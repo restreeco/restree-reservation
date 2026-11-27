@@ -994,7 +994,7 @@
     try { var v = JSON.parse(s); return v == null ? fallback : v; } catch (e) { return fallback; }
   }
   function loadSettings() {
-    var base = { webAppUrl: "", slotCapacity: CONFIG.defaultCapacity, adminPassword: CONFIG.defaultPassword, allowHoliday: false, lastSync: "" };
+    var base = { webAppUrl: "https://script.google.com/macros/s/AKfycbwa3fEuNwFEDrak0N0ieoz3Lss_E7fnhQwXrsGJpiqfKzTdBEwvpeDDZIZ9Fi0zrTRp/exec", slotCapacity: CONFIG.defaultCapacity, adminPassword: CONFIG.defaultPassword, allowHoliday: false, lastSync: "" };
     var s = {};
     try { s = safeJSON(localStorage.getItem(SET_KEY), {}) || {}; } catch (e) { s = {}; }
     for (var k in base) { if (s[k] === undefined) s[k] = base[k]; }
