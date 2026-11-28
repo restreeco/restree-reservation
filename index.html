@@ -1,4 +1,15 @@
 <!DOCTYPE html>
+<!--
+  ============================================================================
+   © 2026 김종문 (Restree). All rights reserved.
+
+   본 시스템의 저작권은 제작자 김종문에게 있으며, 허가 없는 무단 사용·복제·
+   재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.
+
+   이 주석과 화면 하단의 저작권 표시를 임의로 삭제·변경하는 행위는
+   저작권 침해에 해당할 수 있습니다.
+  ============================================================================
+-->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -502,6 +513,14 @@
   .price-table td:last-child{text-align:right;font-weight:800;color:var(--forest);white-space:nowrap}
   .price-table tr:last-child td{border-bottom:none}
   .brand-foot{text-align:center;font-size:11px;color:#9C968A;line-height:1.75;padding:6px 4px 0}
+
+  /* ---------- 저작권 고지 (모든 화면 공통) ---------- */
+  .legal-foot{
+    flex:0 0 auto;background:#FBFAF3;border-top:1px solid var(--line);
+    padding:6px 12px 7px;text-align:center;color:#8B8578;
+  }
+  .legal-foot .legal-copy{font-size:10.5px;font-weight:800;letter-spacing:.2px;color:#6F6A5E;margin:0}
+  .legal-foot .legal-warn{font-size:9.8px;line-height:1.45;margin:2px 0 0;color:#8B8578}
   .brand-foot b{color:#7D7466}
   .brand-foot img{height:16px;width:auto;opacity:.75;margin-bottom:4px;display:inline-block}
 
@@ -776,10 +795,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.4"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.4" r="1.3"/></svg>
           </div>
           <h2 class="card-title" style="justify-content:center;margin-bottom:4px">관리자(레스트리) 로그인</h2>
-          <p class="hint" style="text-align:center">전체 예약 조회 · 확정 · 취소를 하실 수 있습니다.<br>기본 비밀번호는 <b>1560</b> 입니다.</p>
+          <p class="hint" style="text-align:center">전체 예약 조회 · 확정 · 취소를 하실 수 있습니다.</p>
           <form id="gateForm">
             <div class="field" id="gPw">
-              <input type="password" id="adminPw" inputmode="numeric" maxlength="12" placeholder="비밀번호" aria-label="관리자 비밀번호" style="letter-spacing:8px;text-align:center;font-size:19px;font-weight:800">
+              <input type="password" id="adminPw" inputmode="text" maxlength="24" placeholder="비밀번호" aria-label="관리자 비밀번호" autocomplete="current-password" spellcheck="false" autocapitalize="off" style="letter-spacing:4px;text-align:center;font-size:19px;font-weight:800">
               <div class="err">비밀번호가 맞지 않습니다.</div>
             </div>
             <button class="btn btn-primary" type="submit">관리자로 들어가기</button>
@@ -858,7 +877,7 @@
                 </div>
                 <div>
                   <label for="pwInput" class="tiny" style="font-weight:700;color:#4B4038">관리자 비밀번호</label>
-                  <input type="text" id="pwInput" maxlength="12" inputmode="numeric">
+                  <input type="text" id="pwInput" maxlength="24" inputmode="text" autocomplete="new-password" spellcheck="false" autocapitalize="off">
                 </div>
               </div>
               <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#4B4038;margin:4px 0 10px">
@@ -879,6 +898,11 @@
       </section>
 
     </div>
+
+    <footer class="legal-foot" role="contentinfo">
+      <p class="legal-copy">© 2026 김종문 (Restree). All rights reserved.</p>
+      <p class="legal-warn">본 시스템의 저작권은 제작자 김종문에게 있으며, 허가 없는 무단 사용·복제·재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.</p>
+    </footer>
 
     <nav class="tabbar" role="tablist" aria-label="주요 메뉴">
       <button class="tab on" data-view="book" role="tab" aria-selected="true" type="button">
@@ -929,7 +953,7 @@
   var CONFIG = {
     slots: ["10:00", "11:00", "13:30", "14:30", "15:30", "16:30", "17:30"],
     windowDays: 60,
-    defaultPassword: "1560",
+    defaultPassword: "kjm!!246476",
     defaultCapacity: 1,
     minCustom: "08:00",
     maxCustom: "21:00",
@@ -999,6 +1023,8 @@
     try { s = safeJSON(localStorage.getItem(SET_KEY), {}) || {}; } catch (e) { s = {}; }
     for (var k in base) { if (s[k] === undefined) s[k] = base[k]; }
     if (!(Number(s.slotCapacity) >= 1)) s.slotCapacity = CONFIG.defaultCapacity;
+    // 2026-11-28 관리자 기본 비밀번호 변경 — 예전 기본값이 저장돼 있으면 새 기본값으로 올린다.
+    if (String(s.adminPassword) === "1560") s.adminPassword = base.adminPassword;
     s.allowHoliday = !!s.allowHoliday;
     return s;
   }
@@ -1783,6 +1809,28 @@
     try { if (on) sessionStorage.setItem(SESSION_KEY, "1"); else sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
   }
 
+  /* 관리자 접속 시도 기록 — 성공·실패 모두 웹앱으로 전송 (비밀번호 평문은 보내지 않음) */
+  function logAdminAccess(success) {
+    if (!settings.webAppUrl) return;
+    var payload = {
+      action: "adminAccessLog",
+      success: !!success,
+      facility: "레스트리 상담예약",
+      at: new Date().toISOString(),
+      userAgent: String(navigator.userAgent || "").slice(0, 400),
+      platform: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ""
+    };
+    try {
+      fetch(settings.webAppUrl, {
+        method: "POST",
+        mode: "cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(function () { /* 알림 전송 실패는 화면 동작에 영향을 주지 않음 */ });
+    } catch (e) {}
+  }
+
   q("#gateForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var pw = q("#adminPw").value.trim();
@@ -1792,9 +1840,11 @@
       q("#adminPw").value = "";
       renderAdmin();
       toast("관리자 화면입니다.");
+      logAdminAccess(true);
     } else {
       setInvalid("#gPw", true);
       q("#adminPw").select();
+      if (pw) logAdminAccess(false);
     }
   });
 
