@@ -414,7 +414,10 @@
     background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;margin:0 0 9px;
     box-shadow:inset 3px 0 0 var(--leaf),0 4px 14px rgba(35,70,37,.06);
   }
-  .bk.canceled{--bk:#D7DCCB;opacity:.72;background:#FAFBF6;box-shadow:inset 3px 0 0 #D7DCCB,0 4px 14px rgba(35,70,37,.04)}
+  .bk.canceled{--bk:#C62828;opacity:1;background:#FEF2F2;border-color:#FECACA;box-shadow:inset 3px 0 0 #C62828,0 4px 14px rgba(198,40,40,.08)}
+  /* 취소된 예약 — 빨간 취소선(삭선) */
+  .bk.canceled .bk-name,.bk.canceled .bk-when,.bk.canceled .bk-meta{text-decoration:line-through;text-decoration-color:#C62828;text-decoration-thickness:2px;color:#C62828}
+  .bk.canceled .bk-meta .tiny{display:inline-block;text-decoration:none;color:#A15858}
   .bk.confirmed{box-shadow:inset 3px 0 0 var(--ok),0 4px 14px rgba(35,70,37,.06)}
   .bk.pending{box-shadow:inset 3px 0 0 var(--gold),0 4px 14px rgba(35,70,37,.06)}
   .bk-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -426,7 +429,7 @@
   .badge.st{background:#F3F4EC;color:#565E4D}
   .badge.st.pending{background:var(--warn-bg);color:#8A5C13}
   .badge.st.confirmed{background:var(--ok-bg);color:var(--ok)}
-  .badge.st.canceled{background:#F3F4EC;color:#828A76}
+  .badge.st.canceled{background:#C62828;color:#FFF}
   .bk-when{margin-left:auto;font-size:12.8px;font-weight:800;color:var(--forest);font-variant-numeric:tabular-nums}
   .bk-name{font-size:15.5px;font-weight:800;margin:6px 0 2px;letter-spacing:-.3px;line-height:1.35}
   .bk-meta{font-size:12.2px;color:var(--muted);line-height:1.55}
@@ -454,7 +457,11 @@
     width:100%;border:1.5px solid var(--line-strong);border-radius:11px;padding:9px;font-size:13.5px;background:#fff;min-height:42px;
   }
   .adm-row{border:1px solid var(--line);border-radius:13px;padding:11px 11px;margin-bottom:8px;background:#fff}
-  .adm-row.canceled{opacity:.64;background:#FBF8F1}
+  .adm-row.canceled{border:1px solid #FECACA;background:#FEF2F2;opacity:1}
+  .adm-row.canceled .adm-time,.adm-row.canceled .adm-line{text-decoration:line-through;text-decoration-color:#C62828;text-decoration-thickness:2px;color:#C62828}
+  .adm-row.canceled .adm-line b{color:#C62828}
+  .adm-row.canceled .adm-line a{color:#C62828}
+  .adm-row.canceled .adm-line.tiny{display:inline-block;text-decoration:none;color:#A15858}
   .adm-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .adm-date{font-size:11px;color:var(--muted);font-weight:700;margin-left:auto}
   .adm-line{font-size:12.4px;color:#4B4038;margin-top:4px;line-height:1.5}
@@ -835,7 +842,7 @@
                 <option value="">전체 상태</option>
                 <option value="pending">대기</option>
                 <option value="confirmed">확정</option>
-                <option value="canceled">취소</option>
+                <option value="canceled">취소됨</option>
               </select></label>
               <label class="flt"><span>검색 (기관·신청자·연락처)</span><input type="search" id="filterQuery" placeholder="예: 비봉골든케어" aria-label="검색"></label>
             </div>
@@ -985,7 +992,7 @@
   var STATUS = {
     pending: { label: "대기" },
     confirmed: { label: "확정" },
-    canceled: { label: "취소" }
+    canceled: { label: "취소됨" }
   };
 
   var STORE_KEY = "restree.bookings.v1";
@@ -2148,7 +2155,7 @@
         '<div class="adm-line">' + MODES[b.mode].label + " · " + esc(b.applicant) + (b.role ? " " + esc(b.role) : "") + ' · <a href="tel:' + digits(b.phone) + '">' + esc(b.phone) + "</a></div>" +
         (b.region ? '<div class="adm-line">지역 <b>' + esc(b.region) + "</b></div>" : "") +
         (b.note ? '<div class="adm-line">문의 ' + esc(b.note) + "</div>" : "") +
-        '<div class="adm-line" style="font-size:11px;color:#7C8574">금액 ' + TYPES[b.type].price + (TYPES[b.type].priceNote ? " · " + TYPES[b.type].priceNote : "") + " · 접수 " + esc(b.id) + " · " + fmtTime(b.createdAt) + "</div>" +
+        '<div class="adm-line tiny" style="font-size:11px;color:#7C8574">금액 ' + TYPES[b.type].price + (TYPES[b.type].priceNote ? " · " + TYPES[b.type].priceNote : "") + " · 접수 " + esc(b.id) + " · " + fmtTime(b.createdAt) + "</div>" +
         '<div class="adm-actions">' + acts.join("") + "</div></div>";
     }).join("");
 
