@@ -12,7 +12,9 @@
    글꼴: 맑은 고딕 (사용자 지시)
    ========================================================= */
 :root{
-  --font:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+  /* 글꼴: 맑은 고딕(Malgun Gothic) 무조건 최우선 — 사용자 지시(2026-12-15) */
+  --font:"Malgun Gothic","맑은 고딕","RESTREE Malgun","Apple SD Gothic Neo",sans-serif;
+  --font-doc:"Malgun Gothic","맑은 고딕","RESTREE Malgun","Apple SD Gothic Neo",sans-serif;
   --ink:#12211c; --ink-2:#2c3f37; --muted:#6d7d75; --muted-2:#93a09a;
   --bg:#f4f6f2; --card:#ffffff; --line:#e2e7e1; --line-2:#eef1ec;
   --forest:#0f2f26; --forest-2:#153c30; --primary:#166b51; --primary-d:#0f5540;
@@ -33,9 +35,22 @@ body{
   font-family:var(--font); font-size:var(--fs); color:var(--ink); background:var(--bg);
   line-height:1.55; letter-spacing:-.1px;
 }
-button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button,input,select,textarea{font-family:var(--font);font-size:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:var(--primary);text-decoration:none}
+
+/* ---------- 글꼴 통일 (맑은 고딕 최우선) ----------
+   화면 UI·입력요소·표·A4 인쇄·별지 서식 모달까지 모든 요소가
+   'Malgun Gothic'을 첫 글꼴로 쓰도록 고정한다.
+   (Noto Sans KR·Pretendard·Batang·Dotum·-apple-system·Segoe UI 등
+    다른 글꼴이 앞서거나 섞이지 않도록 스택에서 제거)
+   'RESTREE Malgun'은 한글판/영문판/붙임 표기('맑은고딕'·'MalgunGothic')를
+   모두 같은 로컬 글꼴로 잡기 위한 이름 브리지 */
+@font-face{font-family:'RESTREE Malgun';src:local('Malgun Gothic'),local('MalgunGothic'),local('맑은 고딕'),local('맑은고딕');font-weight:100 500}
+@font-face{font-family:'RESTREE Malgun';src:local('Malgun Gothic Bold'),local('MalgunGothic-Bold'),local('맑은 고딕 Bold'),local('맑은 고딕');font-weight:600 900}
+html,body,body *{font-family:var(--font)}
+button,input,select,textarea,optgroup,option,table,th,td,input::placeholder,textarea::placeholder{font-family:var(--font)}
+#printRoot,#printRoot *,.doc,.doc *,.lf,.lf *{font-family:var(--font-doc)}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-thumb{background:#cdd6cf;border-radius:8px;border:2px solid var(--bg)}
 ::-webkit-scrollbar-track{background:transparent}
@@ -473,6 +488,7 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
 @media print{
   @page{size:A4;margin:14mm 12mm 16mm}
   html,body{background:#fff!important}
+  html,body,#printRoot,#printRoot *,.doc,.doc *,.lf,.lf *{font-family:"Malgun Gothic","맑은 고딕","RESTREE Malgun","Apple SD Gothic Neo",sans-serif!important}
   #app,#modalRoot,#toast{display:none!important}
   #printRoot{display:block!important}
   tr,td,th{page-break-inside:avoid}
@@ -1706,8 +1722,8 @@ xls(modId){
   const {cols,rows}=this.tableData(modId); const m=MODULES[modId];
   const t='<table border="1"><tr>'+cols.map(c=>'<th>'+esc(c.l)+'</th>').join('')+'</tr>'+
     rows.map(r=>'<tr>'+cols.map(c=>{ let v=r[c.k]; if(v===undefined||v===null)v=''; if(c.t==='check')v=v?'예':''; return '<td>'+esc(v)+'</td>';}).join('')+'</tr>').join('')+'</table>';
-  const html='<html><head><meta charset="utf-8"><style>td,th{font-family:"Malgun Gothic";font-size:11pt;mso-number-format:"\\@"}</style></head><body>'+
-    '<h3 style="font-family:Malgun Gothic">'+esc(db.org.name)+' · '+esc(m.nm)+'</h3>'+t+'</body></html>';
+  const html='<html><head><meta charset="utf-8"><style>td,th{font-family:"Malgun Gothic","맑은 고딕",sans-serif;font-size:11pt;mso-number-format:"\\@"}</style></head><body>'+
+    '<h3 style="font-family:\'Malgun Gothic\',\'맑은 고딕\',sans-serif">'+esc(db.org.name)+' · '+esc(m.nm)+'</h3>'+t+'</body></html>';
   dl('레스트리ERP_'+m.nm+'_'+ymd(TODAY)+'.xls',html,'application/vnd.ms-excel;charset=utf-8');
   toast('엑셀 파일을 내려받았습니다');
 },
