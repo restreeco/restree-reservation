@@ -1,4 +1,15 @@
 <!DOCTYPE html>
+<!--
+  ============================================================================
+   © 2026 김종문 (Restree). All rights reserved.
+
+   본 시스템의 저작권은 제작자 김종문에게 있으며, 허가 없는 무단 사용·복제·
+   재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.
+
+   이 주석과 화면 하단의 저작권 표시를 임의로 삭제·변경하는 행위는
+   저작권 침해에 해당할 수 있습니다.
+  ============================================================================
+-->
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -102,7 +113,7 @@ nav#nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border:0}
 .chip-score b{color:var(--primary);font-size:14px;font-weight:800;letter-spacing:-.3px}
 .chip-score i{font-style:normal;background:var(--primary-soft);color:var(--primary-d);border-radius:20px;padding:2px 9px;font-size:11px;font-weight:700}
 .chip-date{font-size:12px;color:var(--muted);padding:6px 12px;border:1px solid var(--line);border-radius:30px;background:#fff;white-space:nowrap}
-#view{padding:22px 24px 60px;max-width:1560px;width:100%;margin:0 auto}
+#view{padding:22px 24px 34px;max-width:1560px;width:100%;margin:0 auto}
 
 /* ---------- 페이지 헤더 ---------- */
 .page-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:2px 0 16px}
@@ -490,10 +501,19 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
   html,body{background:#fff!important}
   html,body,#printRoot,#printRoot *,.doc,.doc *,.lf,.lf *{font-family:"Malgun Gothic","맑은 고딕","RESTREE Malgun","Apple SD Gothic Neo",sans-serif!important}
   #app,#modalRoot,#toast{display:none!important}
+  .legal-foot{display:none!important}   /* 법정 별지 인쇄물에는 저작권 고지를 넣지 않는다 */
   #printRoot{display:block!important}
   tr,td,th{page-break-inside:avoid}
   table{page-break-inside:auto}
 }
+
+/* ---------- 저작권 고지 (모든 화면 공통, 2026-12-15) ---------- */
+.legal-foot{
+  flex:0 0 auto;margin-top:auto;background:#fbfcfa;border-top:1px solid var(--line);
+  padding:13px 24px 15px;text-align:center;color:var(--muted);
+}
+.legal-foot .legal-copy{font-size:11.5px;font-weight:800;letter-spacing:.2px;color:var(--ink-2);margin:0;line-height:1.5}
+.legal-foot .legal-warn{font-size:10.5px;line-height:1.55;margin:3px 0 0;color:var(--muted);word-break:keep-all}
 
 /* ---------- 법정 별지 바 (v1.1) ---------- */
 .lfbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #cfdbd3;background:linear-gradient(180deg,#f7faf8,#fff);border-radius:12px;padding:11px 14px;margin-bottom:14px}
@@ -514,7 +534,7 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
 }
 @media (max-width:1180px){
   :root{--side:224px}
-  #view{padding:18px 16px 50px}
+  #view{padding:18px 16px 30px}
   .dash-grid{grid-template-columns:1fr}
   .hero{grid-template-columns:240px 1fr}
   .ind-head{grid-template-columns:40px 1fr 76px 104px 80px 30px;gap:8px}
@@ -546,7 +566,7 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
 }
 @media (max-width:560px){
   :root{--fs:13.5px;--top:54px}
-  #view{padding:14px 11px 40px}
+  #view{padding:14px 11px 24px}
   .page-head h1{font-size:18.5px}
   .page-head .sub{font-size:11.5px}
   .page-head .act{width:100%;margin-left:0}
@@ -574,6 +594,9 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
   .top-right{gap:4px}
   .tab .n{display:none}
   .rep-grid{grid-template-columns:1fr}
+  .legal-foot{padding:11px 12px 13px}
+  .legal-foot .legal-copy{font-size:11px}
+  .legal-foot .legal-warn{font-size:10px;line-height:1.5}
 }
 </style>
 </head>
@@ -618,6 +641,10 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
       </div>
     </header>
     <main id="view"></main>
+    <footer class="legal-foot" role="contentinfo">
+      <p class="legal-copy">© 2026 김종문 (Restree). All rights reserved.</p>
+      <p class="legal-warn">본 시스템의 저작권은 제작자 김종문에게 있으며, 허가 없는 무단 사용·복제·재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.</p>
+    </footer>
   </div>
 </div>
 <div id="modalRoot"><div class="mask" onclick="ERP.closeModal()"></div><div class="modal" id="modalBox"></div></div>
