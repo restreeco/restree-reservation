@@ -2029,6 +2029,7 @@ function lf24(rid, all){
 /* ---------- 본인부담금 수납 영수증 (별지 제24호 겸용) ---------- */
 function lfReceiptPage(r, ym){
   const a=lf24Amounts(r, ym);
+  const amt=(a.paid11>0? a.paid11 : a.pay12);
   const receiptNo = ym.replace('-','')+'-'+String(r.no||'00').replace(/[^0-9]/g,'').padStart(2,'0');
   return '<div class="pg lf lf-receipt">'+
     '<div class="rc-h"><div class="rc-l"><b>'+esc(LF.org().name)+'</b><span>장기요양기관기호 '+esc(LF.org().code)+'</span></div>'+
@@ -2047,9 +2048,9 @@ function lfReceiptPage(r, ym){
       '<tr><td>비급여 ⑤~⑦</td><td class="r">'+LF.won(a.add5+a.beauty6+a.room7)+'</td><td>기타 비급여</td></tr>'+
       '</tbody>'+
       '<tfoot><tr class="total"><td>본인부담총액 ⑩</td><td class="r">'+LF.won(a.own10)+'</td><td>이미 납부 ⑪ '+LF.won(a.paid11)+'원</td></tr>'+
-      '<tr class="sum big"><td>수납금액 ⑫</td><td class="r">'+LF.won(a.pay12)+'</td><td>'+(a.status==='수납'?'수납 완료':'미수납')+'</td></tr></tfoot>'+
+      '<tr class="total big"><td>수납금액 ⑫</td><td class="r">'+LF.won(amt)+'</td><td>'+(a.status==='수납'?'수납 완료':'미수납')+'</td></tr></tfoot>'+
     '</table>'+
-    '<div class="rc-amt"><span>금액</span><b>'+LF.won(a.pay12)+' 원</b><span class="rc-kr">('+esc(lfKorAmount(a.pay12))+')</span></div>'+
+    '<div class="rc-amt"><span>금액</span><b>'+LF.won(amt)+' 원</b><span class="rc-kr">('+esc(lfKorAmount(amt))+')</span></div>'+
     '<table class="lf-t lf24-sign" style="margin-top:4mm"><tr>'+
       '<td style="width:40%">결제수단 : '+(a.paid11?'현금':'　')+' □ 카드　□ 현금영수증</td>'+
       '<td style="width:36%">수납자 : </td>'+
@@ -2569,7 +2570,7 @@ function lf34(){
     const a=lf24Amounts(r,ym); no++;
     tm+=a.own1; ts+=a.meal4+a.add5+a.beauty6+a.room7; tp+=a.paid11;
     return '<tr><td class="c">'+no+'</td><td>'+esc(r.name)+'</td><td class="c">'+esc(LF.certOf(r))+'</td>'+
-      '<td class="c">'+esc(LF.grade(r))+'</td><td class="c">'+LF.span(ym).replace(/\./g,'.').slice(0,20)+'</td>'+
+      '<td class="c">'+esc(LF.grade(r))+'</td><td class="c" style="font-size:6.6pt">'+LF.span(ym)+'</td>'+
       '<td class="r">'+LF.won(a.own1)+'</td><td class="r">'+LF.won(a.meal4+a.add5+a.beauty6+a.room7)+'</td>'+
       '<td class="r">'+LF.won(a.own10)+'</td><td class="c">'+esc(a.paidDate? String(a.paidDate).slice(5):'-')+'</td>'+
       '<td class="r">'+LF.won(a.paid11)+'</td><td class="c">'+(a.paid11?'현금':'-')+'</td><td></td></tr>';
@@ -2731,6 +2732,17 @@ function seedDailyCare(d){
       if((ri+k)%2===0) add('nursing',{date,resident:r.name,temp:(36.3+((ri+k)%7)/10).toFixed(1),bp:(110+(ri*3+k)%25)+'/'+(70+(k*2)%18),pulse:70+(ri+k)%14,symptom:(n===4?'식욕 저하':'특이사항 없음'),action:(n===4?'식사량 관찰·보호자 안내':'경과 관찰'),staff:(ri%2?'정민수':'박서연')});
       if((ri+k)%2===1) add('med',{date,resident:r.name,time:['08:00','12:30','18:00'][(ri+k)%3],drug:['아스피린정 100mg','메트포르민정 500mg','암로디핀정 5mg','오메가3 캡슐'][(ri+k)%4],dose:'1정',remain:String(28-k),giver:st,note:''});
       if((k+ri)%2===0) add('rehab',{date,resident:r.name,kind:['신체기능훈련','기본동작훈련','일상생활동작훈련'][(ri+k)%3],content:'관절운동·보행훈련',minutes:20+((ri+k)%3)*10,staff:['이하늘','오세라'][(ri+k)%2],note:''});
+    }
+  });
+  /* 월간 근무표(가상) — 이미 입력된 날짜는 건너뜀 */
+  const dim=new Date(TODAY.getFullYear(), TODAY.getMonth()+1, 0).getDate();
+  const pat=['D(주간)','D(주간)','E(오후)','E(오후)','N(야간)','휴','D(주간)','E(오후)','휴','오프'];
+  (d.staff||[]).forEach((st,si)=>{
+    for(let k=1;k<=dim;k++){
+      const date=ym+'-'+String(k).padStart(2,'0');
+      if((d.mods.shift||[]).some(x=>x.staff===st.name&&x.date===date)) continue;
+      const sh=pat[(si*3+k)%pat.length];
+      add('shift',{date:date,staff:st.name,shift:sh,area:st.role,note:''});
     }
   });
 }
