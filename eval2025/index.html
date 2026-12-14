@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2f26">
+<title>레스트리 요양원 ERP · 평가중심 신규디자인 v1.0</title>
+<style>
+/* =========================================================
+   RESTREE CARE ERP — 평가중심 신규 디자인 v1.0
+   디자인: 딥 포레스트 + 크림 + 앰버 · 카드형 벤토 · PC 우선 반응형
+   글꼴: 맑은 고딕 (사용자 지시)
+   ========================================================= */
+:root{
+  --font:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ink:#12211c; --ink-2:#2c3f37; --muted:#6d7d75; --muted-2:#93a09a;
+  --bg:#f4f6f2; --card:#ffffff; --line:#e2e7e1; --line-2:#eef1ec;
+  --forest:#0f2f26; --forest-2:#153c30; --primary:#166b51; --primary-d:#0f5540;
+  --primary-soft:#e6f1eb; --primary-soft-2:#d5e8de;
+  --amber:#b9822f; --amber-soft:#fbf2e2; --amber-line:#eeddbd;
+  --red:#b8432f; --red-soft:#fbece8; --blue:#2b6890; --blue-soft:#e8f1f7;
+  --ok:#1b7a55; --warn:#a97316;
+  --r:14px; --r-s:9px; --r-xs:7px;
+  --sh:0 1px 2px rgba(18,33,28,.04),0 8px 24px -16px rgba(18,33,28,.22);
+  --sh-l:0 24px 60px -24px rgba(9,32,24,.35);
+  --side:252px; --top:60px;
+  --fs:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font); font-size:var(--fs); color:var(--ink); background:var(--bg);
+  line-height:1.55; letter-spacing:-.1px;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--primary);text-decoration:none}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#cdd6cf;border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 사이드바 ---------- */
+#app{display:flex;min-height:100vh}
+#sidebar{
+  width:var(--side); flex:0 0 var(--side); background:linear-gradient(175deg,var(--forest) 0%,#0c2821 60%,#0a221c 100%);
+  color:#dfe9e3; position:fixed; inset:0 auto 0 0; z-index:60; display:flex; flex-direction:column;
+  border-right:1px solid rgba(255,255,255,.05);
+}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px}
+.brand .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(150deg,#1f7d5e,#0d4635);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.brand .mark svg{width:22px;height:22px}
+.brand b{display:block;font-size:15.5px;letter-spacing:.5px;color:#fff;line-height:1.15}
+.brand span{display:block;font-size:11px;color:#8fb2a4;letter-spacing:.3px;margin-top:2px}
+.orgbox{margin:0 14px 12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07)}
+.orgbox b{display:block;font-size:12.5px;color:#eaf3ee;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orgbox span{font-size:10.5px;color:#8fb2a4;display:block;margin-top:2px}
+nav#nav{flex:1;overflow-y:auto;padding:4px 10px 16px}
+nav#nav::-webkit-scrollbar{width:6px}
+nav#nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border:0}
+.nav-grp{margin:12px 0 2px;padding:0 8px;font-size:10px;letter-spacing:1.2px;color:#6f9184;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:#c8d8d1;font-size:13px;margin:1px 0;position:relative;width:100%;text-align:left;transition:background .14s,color .14s}
+.nav-item svg{width:17px;height:17px;flex:0 0 17px;opacity:.85}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.on{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+.nav-item.on:before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#4fb98d}
+.nav-item .cnt{margin-left:auto;font-size:10.5px;background:rgba(255,255,255,.12);color:#d6e6df;padding:1px 6px;border-radius:20px;font-weight:600}
+.nav-item.on .cnt{background:#2c7a5d;color:#fff}
+.side-foot{padding:10px 14px 14px;border-top:1px solid rgba(255,255,255,.07);display:flex;gap:6px}
+.side-foot button{flex:1;font-size:11px;color:#9db8ac;padding:7px 4px;border-radius:8px;border:1px solid rgba(255,255,255,.1)}
+.side-foot button:hover{background:rgba(255,255,255,.07);color:#fff}
+
+/* ---------- 본문 ---------- */
+#main{flex:1;min-width:0;margin-left:var(--side);display:flex;flex-direction:column}
+#topbar{
+  height:var(--top); position:sticky; top:0; z-index:40; background:rgba(244,246,242,.86);
+  backdrop-filter:saturate(140%) blur(10px); border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:12px; padding:0 24px;
+}
+#topbar .burger{display:none;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;place-items:center}
+#topbar .burger svg{width:18px;height:18px}
+.crumb{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);min-width:0}
+.crumb b{color:var(--ink);font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb .sep{color:#c3cdc6}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.chip-score{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);padding:5px 6px 5px 12px;border-radius:30px;font-size:12px;color:var(--muted);box-shadow:var(--sh)}
+.chip-score b{color:var(--primary);font-size:14px;font-weight:800;letter-spacing:-.3px}
+.chip-score i{font-style:normal;background:var(--primary-soft);color:var(--primary-d);border-radius:20px;padding:2px 9px;font-size:11px;font-weight:700}
+.chip-date{font-size:12px;color:var(--muted);padding:6px 12px;border:1px solid var(--line);border-radius:30px;background:#fff;white-space:nowrap}
+#view{padding:22px 24px 60px;max-width:1560px;width:100%;margin:0 auto}
+
+/* ---------- 페이지 헤더 ---------- */
+.page-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:2px 0 16px}
+.page-head h1{font-size:23px;line-height:1.25;margin:0;letter-spacing:-.7px;font-weight:800}
+.page-head .sub{font-size:12.5px;color:var(--muted);margin-top:5px;max-width:760px}
+.page-head .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink-2);transition:.14s;white-space:nowrap}
+.btn svg{width:15px;height:15px}
+.btn:hover{border-color:#c9d4cc;background:#fbfcfb;transform:translateY(-1px)}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 6px 16px -10px rgba(22,107,81,.9)}
+.btn.pri:hover{background:var(--primary-d);border-color:var(--primary-d)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 9px;font-size:11.5px;border-radius:7px}
+.btn.danger{color:var(--red);border-color:#f0d5ce}
+.btn.danger:hover{background:var(--red-soft)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ---------- 카드 ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+.card-h h2{font-size:14.5px;margin:0;font-weight:700;letter-spacing:-.3px}
+.card-h .note{font-size:11.5px;color:var(--muted)}
+.card-h .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.card-b{padding:16px}
+
+/* ---------- 탭 ---------- */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:9px 14px 10px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-weight:600;position:relative;top:1px}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--primary-d);border-bottom-color:var(--primary)}
+.tab .n{font-size:10.5px;background:var(--line-2);color:var(--muted);border-radius:20px;padding:0 6px;margin-left:5px;font-weight:700}
+.tab.on .n{background:var(--primary-soft);color:var(--primary-d)}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.kpi .lb{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.1px}
+.kpi .vl{font-size:22px;font-weight:800;letter-spacing:-.8px;margin-top:3px;line-height:1.1}
+.kpi .vl small{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:3px;letter-spacing:0}
+.kpi .dsc{font-size:10.5px;color:var(--muted-2);margin-top:2px}
+.kpi .bar{height:4px;border-radius:4px;background:var(--line-2);margin-top:9px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;border-radius:4px;background:var(--primary)}
+.kpi.amber .vl{color:var(--amber)} .kpi.amber .bar i{background:var(--amber)}
+.kpi.red .vl{color:var(--red)} .kpi.red .bar i{background:var(--red)}
+.kpi.blue .vl{color:var(--blue)} .kpi.blue .bar i{background:var(--blue)}
+
+/* ---------- 툴바/검색 ---------- */
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line-2);background:#fcfdfc}
+.search{position:relative;flex:1;min-width:170px;max-width:330px}
+.search input{width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px 7px 31px;font-size:12.5px;outline:none}
+.search input:focus{border-color:#a9c4b6;box-shadow:0 0 0 3px rgba(22,107,81,.08)}
+.search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted-2)}
+select.flt{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;font-size:12.5px;outline:none;color:var(--ink-2)}
+select.flt:focus{border-color:#a9c4b6}
+.toolbar .tcount{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.toolbar .tcount b{color:var(--ink);font-size:12.5px}
+
+/* ---------- 표 ---------- */
+.tbl-wrap{width:100%;overflow-x:auto}
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:640px}
+table.tbl th{position:sticky;top:0;background:#f7f9f6;color:var(--muted);font-weight:700;font-size:11px;letter-spacing:.2px;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+table.tbl th.srt{cursor:pointer;user-select:none}
+table.tbl th.srt:hover{color:var(--primary)}
+table.tbl th .ar{opacity:.35;font-size:9px;margin-left:2px}
+table.tbl td{padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:middle;color:var(--ink-2)}
+table.tbl tbody tr:hover td{background:#fafcf9}
+table.tbl tbody tr:last-child td{border-bottom:0}
+table.tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.tbl td.name{font-weight:600;color:var(--ink)}
+table.tbl td.wrap{white-space:normal;min-width:180px;max-width:340px}
+table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
+.icon-btn{width:27px;height:27px;border-radius:7px;display:grid;place-items:center;border:1px solid transparent;color:var(--muted)}
+.icon-btn:hover{background:var(--line-2);color:var(--ink)}
+.icon-btn svg{width:14px;height:14px}
+.empty{padding:44px 20px;text-align:center;color:var(--muted)}
+.empty .em{width:46px;height:46px;margin:0 auto 10px;border-radius:14px;background:var(--line-2);display:grid;place-items:center;color:var(--muted-2)}
+.empty .em svg{width:22px;height:22px}
+.tbl-foot{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line-2);font-size:11.5px;color:var(--muted);background:#fcfdfc;flex-wrap:wrap}
+
+/* ---------- 배지 ---------- */
+.bdg{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;line-height:1.6}
+.bdg.ok{background:#e7f4ec;color:#176b4a}
+.bdg.warn{background:var(--amber-soft);color:var(--warn)}
+.bdg.bad{background:var(--red-soft);color:var(--red)}
+.bdg.mute{background:#f0f2ef;color:#71807a}
+.bdg.blue{background:var(--blue-soft);color:var(--blue)}
+.bdg.line{background:#fff;border:1px solid var(--line);color:var(--muted)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+
+/* ---------- 대시보드 ---------- */
+.dash-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px;align-items:start}
+.hero{grid-column:1 / -1;display:grid;grid-template-columns:280px 1fr;gap:0;background:linear-gradient(120deg,#0f2f26,#164a39 55%,#1b5b45);border-radius:18px;color:#eaf3ee;overflow:hidden;box-shadow:var(--sh-l);border:1px solid #1d4e3d}
+.hero .gauge{padding:20px 18px 20px 24px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid rgba(255,255,255,.1)}
+.hero .gauge .t{font-size:11px;letter-spacing:1.4px;color:#8fbfa9;font-weight:700}
+.hero .gauge .v{font-size:44px;font-weight:800;letter-spacing:-2px;line-height:1;margin-top:6px;color:#fff}
+.hero .gauge .v span{font-size:15px;font-weight:600;color:#9cc7b4;letter-spacing:0;margin-left:3px}
+.hero .gauge .s{font-size:11.5px;color:#a9cbbd;margin-top:6px}
+.hero .gauge .gb{height:6px;border-radius:6px;background:rgba(255,255,255,.14);margin-top:12px;overflow:hidden}
+.hero .gauge .gb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7ee2b0,#43c08b)}
+.hero .areas{padding:16px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;align-content:center}
+.area-line{font-size:11.5px;color:#c6ddd2}
+.area-line .top{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+.area-line .top b{color:#fff;font-weight:600;font-size:11.5px}
+.area-line .top span{color:#9cc7b4;font-variant-numeric:tabular-nums;font-size:11px}
+.area-line .b{height:4px;border-radius:4px;background:rgba(255,255,255,.13);overflow:hidden}
+.area-line .b i{display:block;height:100%;border-radius:4px;background:#57c79a}
+.area-line.low .b i{background:#e9b45c}
+
+.todo-list{display:flex;flex-direction:column;gap:0}
+.todo{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line-2);align-items:flex-start}
+.todo:last-child{border-bottom:0}
+.todo .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:0 0 26px;background:var(--primary-soft);color:var(--primary-d)}
+.todo .ic svg{width:14px;height:14px}
+.todo.red .ic{background:var(--red-soft);color:var(--red)}
+.todo.amber .ic{background:var(--amber-soft);color:var(--warn)}
+.todo .tt{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.35}
+.todo .ds{font-size:11px;color:var(--muted);margin-top:2px}
+.todo .go{margin-left:auto;font-size:11px;color:var(--primary);font-weight:700;white-space:nowrap}
+
+.feed{display:flex;flex-direction:column}
+.feed .fi{display:flex;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line-2);align-items:baseline}
+.feed .fi:last-child{border-bottom:0}
+.feed .fi .dt{font-size:10.5px;color:var(--muted-2);font-variant-numeric:tabular-nums;flex:0 0 44px}
+.feed .fi .tx{font-size:12px;color:var(--ink-2);line-height:1.4}
+.feed .fi .tx em{font-style:normal;color:var(--muted);font-size:11px;margin-left:4px}
+
+.mini-stat{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line-2);border-radius:10px;overflow:hidden}
+.mini-stat div{background:#fff;padding:11px 13px}
+.mini-stat .l{font-size:10.5px;color:var(--muted)}
+.mini-stat .v{font-size:17px;font-weight:800;letter-spacing:-.5px;margin-top:1px}
+.mini-stat .v small{font-size:10.5px;color:var(--muted);font-weight:600}
+
+/* ---------- 평가 지표 ---------- */
+.ind-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line-2);background:#fcfdfc}
+.fchip{font-size:11.5px;padding:5px 10px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.fchip:hover{border-color:#bccfc4;color:var(--ink)}
+.fchip.on{background:var(--forest);border-color:var(--forest);color:#fff}
+.fchip .c{font-size:10.5px;opacity:.75;font-variant-numeric:tabular-nums}
+.ind-area{margin-bottom:16px}
+.ind-area-h{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fbfcfa;border:1px solid var(--line);border-bottom:0;border-radius:var(--r) var(--r) 0 0;flex-wrap:wrap}
+.ind-area-h .tag{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--primary-soft);color:var(--primary-d)}
+.ind-area-h b{font-size:13.5px}
+.ind-area-h .pts{font-size:11px;color:var(--muted)}
+.ind-area-h .pr{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);min-width:150px}
+.ind-area-h .pr .b{flex:1;height:5px;border-radius:5px;background:var(--line-2);overflow:hidden;min-width:70px}
+.ind-area-h .pr .b i{display:block;height:100%;background:var(--primary)}
+.ind-row{border:1px solid var(--line);border-bottom:0;background:#fff}
+.ind-row:last-child{border-bottom:1px solid var(--line);border-radius:0 0 var(--r) var(--r)}
+.ind-row.open{background:#fdfefd}
+.ind-head{display:grid;grid-template-columns:46px 1fr 88px 116px 92px 34px;gap:10px;align-items:center;padding:11px 14px;cursor:pointer}
+.ind-row.open .ind-head{border-bottom:1px solid var(--line-2)}
+.ind-head .no{font-size:11px;color:var(--muted-2);font-weight:700;font-variant-numeric:tabular-nums}
+.ind-head .nm{min-width:0}
+.ind-head .nm b{display:block;font-size:13px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ind-head .nm span{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.ind-head .sc{font-size:12px;font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
+.ind-head .sc b{font-size:13.5px;color:var(--ink)}
+.ind-head .st select{border:1px solid var(--line);border-radius:7px;padding:4px 6px;font-size:11.5px;background:#fff;width:100%;outline:none;font-weight:600}
+.ind-head .st select.y{border-color:#bfe0cd;background:#f3fbf6;color:#176b4a}
+.ind-head .st select.p{border-color:var(--amber-line);background:#fdf8ee;color:var(--warn)}
+.ind-head .st select.n{border-color:#f0d5ce;background:#fdf4f1;color:var(--red)}
+.ind-head .cv{transition:transform .18s;color:var(--muted-2);display:grid;place-items:center}
+.ind-row.open .ind-head .cv{transform:rotate(180deg)}
+.ind-body{padding:4px 16px 16px 60px;background:#fdfefd;display:none}
+.ind-row.open .ind-body{display:block}
+.ind-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:8px 0 12px}
+.ind-meta .m{background:#f4f7f3;border:1px solid var(--line-2);border-radius:7px;padding:3px 8px}
+.crit{display:flex;gap:9px;padding:7px 0;border-bottom:1px dashed var(--line-2);align-items:flex-start}
+.crit:last-child{border-bottom:0}
+.crit .mk{flex:0 0 22px;height:22px;border-radius:6px;background:#f1f5f1;color:var(--muted);display:grid;place-items:center;font-size:11px;font-weight:700}
+.crit .tx{font-size:12px;color:var(--ink-2);line-height:1.55;flex:1}
+.crit .ck{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.crit input[type=checkbox]{width:15px;height:15px;accent-color:var(--primary);cursor:pointer}
+.ind-note{margin-top:10px;display:grid;grid-template-columns:1fr 150px 130px;gap:8px}
+.ind-note textarea,.ind-note input{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px;outline:none;width:100%;background:#fff}
+.ind-note textarea{min-height:38px;resize:vertical}
+.ind-note textarea:focus,.ind-note input:focus{border-color:#a9c4b6;box-shadow:0 0 0 3px rgba(22,107,81,.07)}
+.ind-sum{position:sticky;bottom:12px;margin-top:14px;background:var(--forest);color:#e8f2ec;border-radius:12px;padding:12px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;box-shadow:var(--sh-l);z-index:5}
+.ind-sum .big{font-size:24px;font-weight:800;letter-spacing:-1px;color:#fff}
+.ind-sum .big small{font-size:12px;color:#9cc7b4;font-weight:600;margin-left:2px}
+.ind-sum .sep{width:1px;height:26px;background:rgba(255,255,255,.16)}
+.ind-sum .st{font-size:11.5px;color:#b6d3c6}
+.ind-sum .st b{color:#fff}
+.ind-sum .r{margin-left:auto;display:flex;gap:8px}
+.relbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 16px;border-bottom:1px solid var(--line-2);background:#fbfcfa;font-size:11px;color:var(--muted)}
+.relbar b{font-weight:700;color:var(--ink-2);margin-right:2px}
+.relbar .fchip{font-size:11px;padding:3px 9px}
+.ind-sum .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#eaf3ee}
+.ind-sum .btn:hover{background:rgba(255,255,255,.17)}
+
+/* ---------- 프로그램 주간표 ---------- */
+.week{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.week .day{background:#fbfcfa;border:1px solid var(--line);border-radius:10px;min-height:200px;display:flex;flex-direction:column}
+.week .day h4{margin:0;padding:8px 10px;font-size:12px;border-bottom:1px solid var(--line-2);display:flex;justify-content:space-between;color:var(--ink-2)}
+.week .day h4 span{font-size:10.5px;color:var(--muted)}
+.week .day h4.today{background:var(--primary-soft);color:var(--primary-d);border-radius:9px 9px 0 0}
+.week .ev{margin:5px 6px;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:11px;box-shadow:0 1px 1px rgba(0,0,0,.02)}
+.week .ev b{display:block;font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week .ev span{font-size:10px;color:var(--muted);display:block;margin-top:1px}
+.week .ev.k1{border-left:3px solid #4a9e77}
+.week .ev.k2{border-left:3px solid #b9822f}
+.week .ev.k3{border-left:3px solid #2b6890}
+
+/* ---------- 면회 보드 ---------- */
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.slot{border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.slot .sh{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f7f9f5;border-bottom:1px solid var(--line-2);font-size:12px;font-weight:700}
+.slot .sh span{margin-left:auto;font-size:10.5px;color:var(--muted);font-weight:600}
+.slot .sb{flex:1;padding:7px;display:flex;flex-direction:column;gap:6px;min-height:58px}
+.slot .rs{padding:6px 8px;border-radius:7px;font-size:11px;background:var(--primary-soft);color:#14503c;border:1px solid #d3e7dc;line-height:1.35}
+.slot .rs.out{background:var(--amber-soft);color:#7a5212;border-color:var(--amber-line)}
+.slot .rs b{font-weight:700}
+.slot .rs i{font-style:normal;display:block;font-size:10px;opacity:.75}
+.slot .none{font-size:10.5px;color:var(--muted-2);padding:8px 2px;text-align:center}
+.slot .add{margin:0 7px 7px;font-size:10.5px;color:var(--primary);border:1px dashed #cfe0d7;border-radius:7px;padding:4px;background:#fcfdfc}
+
+/* ---------- 보고서 ---------- */
+.rep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:12px}
+.rep{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--sh);transition:.15s}
+.rep:hover{transform:translateY(-2px);border-color:#cbdbd1;box-shadow:0 12px 30px -20px rgba(18,33,28,.4)}
+.rep .ic{width:34px;height:34px;border-radius:10px;background:var(--primary-soft);color:var(--primary-d);display:grid;place-items:center}
+.rep .ic svg{width:17px;height:17px}
+.rep b{font-size:13px}
+.rep p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5;flex:1}
+.rep .row{display:flex;gap:6px}
+
+/* ---------- 모달 ---------- */
+#modalRoot{position:fixed;inset:0;z-index:100;display:none}
+#modalRoot.on{display:block}
+.mask{position:absolute;inset:0;background:rgba(10,26,21,.42);backdrop-filter:blur(2px)}
+.modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 28px));max-height:calc(100vh - 48px);background:#fff;border-radius:16px;box-shadow:var(--sh-l);display:flex;flex-direction:column;overflow:hidden;animation:pop .16s ease-out}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.modal-h{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line-2)}
+.modal-h b{font-size:15px}
+.modal-h .sub{font-size:11.5px;color:var(--muted)}
+.modal-h .x{margin-left:auto;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+.modal-h .x:hover{background:var(--line-2)}
+.modal-b{padding:16px 18px;overflow-y:auto}
+.modal-f{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--line-2);background:#fcfdfc;justify-content:flex-end}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:11px 12px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld.full{grid-column:1/-1}
+.fld label{font-size:11.5px;color:var(--muted);font-weight:600}
+.fld label .req{color:var(--red);margin-left:2px}
+.fld input,.fld select,.fld textarea{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12.5px;outline:none;background:#fff;width:100%;color:var(--ink)}
+.fld textarea{min-height:66px;resize:vertical;line-height:1.5}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:#9dbdac;box-shadow:0 0 0 3px rgba(22,107,81,.08)}
+.fld .hint{font-size:10.5px;color:var(--muted-2)}
+.fld.err input,.fld.err select,.fld.err textarea{border-color:#e2b3a8;background:#fffafa}
+.chkline{display:flex;align-items:center;gap:7px;padding-top:18px}
+.chkline input{width:16px;height:16px;accent-color:var(--primary)}
+.chkline span{font-size:12.5px}
+
+/* ---------- 토스트 ---------- */
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--forest);color:#eaf3ee;padding:10px 18px;border-radius:30px;font-size:12.5px;box-shadow:var(--sh-l);opacity:0;pointer-events:none;transition:.2s;z-index:200;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast svg{width:15px;height:15px;color:#7ee2b0}
+
+/* ---------- 인쇄(A4) ---------- */
+#printRoot{display:none}
+.doc{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#111;background:#fff;font-size:10.5pt;line-height:1.5}
+.doc .dhead{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #16302a;padding-bottom:8px;margin-bottom:10px}
+.doc .dhead .l b{font-size:15pt;letter-spacing:-.5px;display:block}
+.doc .dhead .l span{font-size:9pt;color:#555}
+.doc .dhead .r{text-align:right;font-size:8.5pt;color:#444;line-height:1.5}
+.doc h3{font-size:11pt;margin:12px 0 6px;padding-left:7px;border-left:3px solid #24624c}
+.doc table{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:8px}
+.doc table th,.doc table td{border:1px solid #b9c2bb;padding:3.5px 5px;vertical-align:top;text-align:left}
+.doc table th{background:#f1f4f0;font-weight:700;text-align:center;font-size:8.5pt}
+.doc table td.c{text-align:center}
+.doc table td.r{text-align:right}
+.doc .sum{display:flex;gap:14px;font-size:9pt;margin:8px 0;flex-wrap:wrap}
+.doc .sum div{border:1px solid #c9d2cb;padding:5px 10px;border-radius:4px;background:#fafbf9}
+.doc .sum b{font-size:10pt}
+.doc .note{font-size:8.5pt;color:#555;margin-top:6px;line-height:1.6}
+.doc.dense table{font-size:7.4pt}
+.doc.dense table th,.doc.dense table td{padding:2.2px 3px}
+.doc.dense table th{font-size:7pt}
+.doc .sig{display:flex;gap:40px;margin-top:18px;font-size:9pt;justify-content:flex-end}
+.doc .sig div{text-align:center}
+.doc .sig div i{display:block;width:120px;height:34px;border-bottom:1px solid #555;margin-bottom:3px}
+.doc .dfoot{margin-top:12px;text-align:center;font-size:7.5pt;color:#777;border-top:1px solid #ddd;padding-top:3px}
+.doc .legend{font-size:8pt;color:#555;margin:4px 0 6px}
+.doc .bar-row{display:flex;align-items:center;gap:6px;font-size:8.5pt;margin:2px 0}
+.doc .bar-row .nm{width:70px;flex:0 0 70px}
+.doc .bar-row .bx{flex:1;height:7px;background:#eee;border-radius:2px;overflow:hidden}
+.doc .bar-row .bx i{display:block;height:100%;background:#2d7a5d}
+.doc .bar-row .vv{width:38px;text-align:right}
+
+@media print{
+  @page{size:A4;margin:14mm 12mm 16mm}
+  html,body{background:#fff!important}
+  #app,#modalRoot,#toast{display:none!important}
+  #printRoot{display:block!important}
+  tr,td,th{page-break-inside:avoid}
+  table{page-break-inside:auto}
+}
+
+/* ---------- 반응형 ---------- */
+@media (max-width:1400px){
+  .dash-grid{grid-template-columns:1fr 1fr}
+  .hero{grid-column:1/-1}
+}
+@media (max-width:1180px){
+  :root{--side:224px}
+  #view{padding:18px 16px 50px}
+  .dash-grid{grid-template-columns:1fr}
+  .hero{grid-template-columns:240px 1fr}
+  .ind-head{grid-template-columns:40px 1fr 76px 104px 80px 30px;gap:8px}
+  .ind-body{padding-left:16px}
+}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);transition:transform .22s;box-shadow:var(--sh-l)}
+  body.nav-open #sidebar{transform:translateX(0)}
+  body.nav-open:after{content:"";position:fixed;inset:0;background:rgba(10,26,21,.4);z-index:55}
+  #main{margin-left:0}
+  #topbar{padding:0 14px;gap:8px}
+  #topbar .burger{display:grid}
+  .chip-date{display:none}
+  .hero{grid-template-columns:1fr}
+  .hero .gauge{border-right:0;border-bottom:1px solid rgba(255,255,255,.1)}
+  .form{grid-template-columns:1fr}
+  .ind-note{grid-template-columns:1fr}
+  .page-head h1{font-size:20px}
+  .week{grid-template-columns:repeat(2,1fr)}
+  .ind-head{grid-template-columns:30px 1fr 96px 30px}
+  .ind-head .sc,.ind-head .st{grid-column:auto}
+  .ind-head .sc,.ind-head .go{display:none}
+  .crumb span{display:none}
+  .chip-score span{display:none}
+  .chip-score i{display:none}
+  .chip-score{padding:5px 10px}
+  .chip-score b::after{content:'점';font-size:11px;color:var(--muted);margin-left:1px;font-weight:700}
+  .ind-head .st select{font-size:11px}
+}
+@media (max-width:560px){
+  :root{--fs:13.5px;--top:54px}
+  #view{padding:14px 11px 40px}
+  .page-head h1{font-size:18.5px}
+  .page-head .sub{font-size:11.5px}
+  .page-head .act{width:100%;margin-left:0}
+  .page-head .act .btn{flex:1;justify-content:center}
+  .kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{padding:10px 11px}
+  .kpi .vl{font-size:18px}
+  .ind-head{grid-template-columns:24px 1fr 92px 26px;padding:9px 10px;gap:6px}
+  .ind-head .nm b{font-size:12px}
+  .ind-head .nm span{display:none}
+  .toolbar{padding:10px}
+  .search{max-width:none}
+  .card-h{padding:12px}
+  .week{grid-template-columns:1fr}
+  .tab{padding:8px 10px 9px;font-size:12px}
+  table.tbl{font-size:11.5px;min-width:560px}
+  table.tbl th{font-size:10px;padding:8px 9px}
+  table.tbl td{padding:8px 9px}
+  .modal{border-radius:12px;max-height:92vh}
+  .ind-sum{padding:10px 12px;gap:10px;position:static}
+  .ind-sum .big{font-size:20px}
+  .ind-sum .sep,.ind-sum .st{display:none}
+  .ind-sum .r{margin-left:auto;gap:6px}
+  .ind-sum .r .btn{padding:6px 9px;font-size:11px}
+  .top-right{gap:4px}
+  .tab .n{display:none}
+  .rep-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#cdeadd" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21v-7"/><path d="M12 14c0-3.5-2.6-6.3-6-6.8C6 10.9 8.6 14 12 14z"/>
+          <path d="M12 14c0-3.5 2.6-6.3 6-6.8C18 10.9 15.4 14 12 14z"/>
+          <path d="M12 8.4C12 5.9 13.3 3.6 15.4 3c.6 2.5-.6 5-3.4 5.4z"/>
+        </svg>
+      </div>
+      <div>
+        <b>RESTREE</b>
+        <span>요양원 ERP · 평가중심</span>
+      </div>
+    </div>
+    <div class="orgbox">
+      <b id="orgName">비봉골든케어재활요양원</b>
+      <span id="orgSub">정원 40인 · 2025년 시설급여 평가 대비</span>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <button onclick="ERP.backup()">백업</button>
+      <button onclick="ERP.restore()">복원</button>
+      <button onclick="ERP.reset()">초기화</button>
+    </div>
+  </aside>
+  <div id="main">
+    <header id="topbar">
+      <button class="burger" onclick="ERP.toggleNav()" aria-label="메뉴">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="crumb" id="crumb"><span>평가 홈</span></div>
+      <div class="top-right">
+        <div class="chip-score" id="scoreChip" title="자체 점검 총점">
+          <span>자체 점검</span><b>0</b><i>/100</i>
+        </div>
+        <div class="chip-date" id="todayChip">2026. 12. 14 (월)</div>
+      </div>
+    </header>
+    <main id="view"></main>
+  </div>
+</div>
+<div id="modalRoot"><div class="mask" onclick="ERP.closeModal()"></div><div class="modal" id="modalBox"></div></div>
+<div id="toast"></div>
+<div id="printRoot"></div>
+<script>
+/* ============================================================
+   RESTREE CARE ERP · 평가중심 신규디자인 v1.0
+   단일 HTML · localStorage 전용 · 외부 연동 없음
+   ============================================================ */
+'use strict';
+
+/* ---------------- 날짜 유틸 ---------------- */
+const TODAY = new Date();
+function ymd(d){ const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function dFrom(n){ const d=new Date(TODAY); d.setDate(d.getDate()+n); return ymd(d); }
+function dAgo(n){ return dFrom(-n); }
+function koDate(s){
+  if(!s) return '';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)){ const [y,m,d]=s.split('-'); return y+'. '+Number(m)+'. '+Number(d)+'.'; }
+  return s;
+}
+function koDow(s){
+  const w=['일','월','화','수','목','금','토'];
+  const d=new Date(s+'T00:00:00');
+  return isNaN(d)?'':w[d.getDay()];
+}
+function monthKey(s){ return (s||'').slice(0,7); }
+function thisMonth(){ return ymd(TODAY).slice(0,7); }
+function lastMonth(){ const d=new Date(TODAY); d.setDate(1); d.setMonth(d.getMonth()-1); return ymd(d).slice(0,7); }
+function quarter(){ return Math.floor(TODAY.getMonth()/3)+1; }
+function inThisMonth(s){ return monthKey(s)===thisMonth(); }
+function inThisQuarter(s){
+  if(!s) return false;
+  const d=new Date(s+'T00:00:00');
+  return d.getFullYear()===TODAY.getFullYear() && Math.floor(d.getMonth()/3)+1===quarter();
+}
+function weekStart(d){ const x=new Date(d); const w=x.getDay(); const diff=(w===0?-6:1-w); x.setDate(x.getDate()+diff); return x; }
+function weekDates(){
+  const s=weekStart(TODAY); return [0,1,2,3,4].map(i=>{const d=new Date(s);d.setDate(d.getDate()+i);return ymd(d);});
+}
+function money(n){ return (Number(n)||0).toLocaleString('ko-KR'); }
+function pct(a,b){ return b? Math.round(a/b*1000)/10 : 0; }
+
+/* ---------------- 아이콘 ---------------- */
+const I={
+  dash:'<path d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zM13 9h8V3h-8v6z"/>',
+  check:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  building:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M9 13h1M9 17h1M14 9h1M14 13h1M14 17h1"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  clip:'<path d="M9 2h6a2 2 0 0 1 2 2v1H7V4a2 2 0 0 1 2-2z"/><rect x="5" y="5" width="14" height="17" rx="2"/><path d="M9 11h6M9 15h6M9 19h3"/>',
+  heart:'<path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.6l-1-1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+  activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  door:'<path d="M4 21V4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="13.5" cy="12" r="1"/>',
+  wallet:'<path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h16v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M18 12a1 1 0 0 0 0 2h3v-2h-3z"/>',
+  doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  print:'<path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>',
+  down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
+  edit:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/>',
+  trash:'<path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>',
+  chev:'<path d="M6 9l6 6 6-6"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  ok:'<circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/>',
+  spark:'<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
+  bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+  pill:'<path d="M10.5 20.5a6.4 6.4 0 0 1-9-9l7-7a6.4 6.4 0 0 1 9 9z"/><path d="M8.5 8.5l7 7"/>',
+  food:'<path d="M3 2v7a3 3 0 0 0 6 0V2M6 2v20M18 2c-2 2-2 5-2 7s1 2 2 2 2-1 2-2V2h-2z"/>',
+  grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>'
+};
+function ic(n,cls){ return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(I[n]||I.doc)+'</svg>'; }
+
+/* ---------------- 메뉴 ---------------- */
+const MENUS=[
+  {id:'home',  nm:'평가 홈',        ic:'dash',     grp:'평가',   sub:'총점·영역별 충족률·오늘 할 일'},
+  {id:'ind',   nm:'평가 지표',      ic:'check',    grp:'평가',   sub:'2025년 시설급여 45개 지표 자체 점검'},
+  {id:'ops',   nm:'기관 운영',      ic:'building', grp:'운영',   sub:'운영규정·사업계획·운영위원회·교육·질향상'},
+  {id:'safe',  nm:'시설·안전',      ic:'shield',   grp:'운영',   sub:'환경점검·낙상환경·재난훈련·설비·감염'},
+  {id:'rights',nm:'수급자 권리',    ic:'user',     grp:'돌봄',   sub:'상담·교류·인권·신체제한·야간·생애말기'},
+  {id:'assess',nm:'입소·사정·계획', ic:'clip',     grp:'돌봄',   sub:'수급자 대장·욕구사정·급여계획·결과평가'},
+  {id:'care',  nm:'일상·요양케어',  ic:'heart',    grp:'돌봄',   sub:'구강·목욕·배설·체중·식사·욕창'},
+  {id:'prog',  nm:'기능회복·프로그램',ic:'activity',grp:'돌봄',  sub:'프로그램 계획·실시·주간표·기능훈련'},
+  {id:'health',nm:'건강·간호',      ic:'pill',     grp:'돌봄',   sub:'건강진단·간호기록·투약·접종'},
+  {id:'staff', nm:'직원·근무',      ic:'users',    grp:'운영',   sub:'직원 대장·근무표·건강검진·장기근속'},
+  {id:'visit', nm:'면회·외출',      ic:'door',     grp:'운영',   sub:'면회·외출·외박·병원외출 예약'},
+  {id:'bill',  nm:'수납·청구',      ic:'wallet',   grp:'운영',   sub:'월별 급여비·본인부담·수납관리'},
+  {id:'report',nm:'보고서·출력',    ic:'doc',      grp:'평가',   sub:'A4 평가결과표·체크리스트·각종 대장'}
+];
+
+/* ---------------- 평가 영역 (자체 설계 · 매뉴얼 지표 순서 기준) ---------------- */
+const AREAS=[
+  {c:'A', nm:'기관운영',        menus:'기관 운영',      d:'1~8번 · 기관의 규정·계획·위원회·직원 교육·권익'},
+  {c:'B', nm:'시설·안전',       menus:'시설·안전',      d:'9~12번 · 환경·낙상·재난·설비 안전'},
+  {c:'C', nm:'수급자 권리',     menus:'수급자 권리',    d:'13~20번 · 의견수렴·교류·인권·야간·생애말기'},
+  {c:'D', nm:'건강·안전',       menus:'건강·간호',      d:'21~23번 · 응급·감염·건강진단'},
+  {c:'E', nm:'사정·계획·평가',  menus:'입소·사정·계획', d:'24~25, 36~38번 · 욕구사정·급여계획·결과평가·사례관리'},
+  {c:'F', nm:'일상·요양케어',   menus:'일상·요양케어',  d:'26~30, 40, 44번 · 구강·목욕·배설·욕창·투약·체중·식사'},
+  {c:'G', nm:'기능회복·프로그램',menus:'기능회복·프로그램',d:'31~35번 · 신체·인지·여가 프로그램, 기능회복훈련'},
+  {c:'H', nm:'간호·의료·성과',  menus:'건강·간호',      d:'39, 41~43번 · 간호·의료, 접종률, 욕창회복, 장기근속'},
+  {c:'I', nm:'만족도',          menus:'수급자 권리',    d:'45번 · 보호자 유선 만족도 조사'}
+];
+
+/* ---------------- 2025년 시설급여 평가 지표 45개 ---------------- */
+const IND=[
+ {n:1,a:'A',nm:'운영규정',d:'기관운영에 필요한 운영규정을 충실하게 마련하여 비치합니다.',pts:1,how:'기록·현장·전산',mod:'rules',doc:'운영규정집 · 비치대장',
+  c:['운영규정 11개 항목을 충실히 마련해 직원이 열람 가능한 장소에 비치','노인복지법 시행규칙 제22조 제2항 [별표5] 항목 전부 포함']},
+ {n:2,a:'A',nm:'사업계획 및 평가',d:'체계적인 기관운영을 위해 연도별 사업계획을 수립하고 평가 후 차기연도 계획에 반영합니다.',pts:2,how:'기록',mod:'bizplan',doc:'사업계획서 · 사업결과평가서',
+  c:['연도별 사업계획 수립 (기관운영·서비스제공·직원관리 3개 분야 / 세부사업명·목표·내용·대상·예산·일정)','사업계획 추진결과 종합평가 후 차기연도 사업계획에 반영']},
+ {n:3,a:'A',nm:'운영위원회',d:'운영위원회를 정기적으로 개최하고, 그 결과를 기관운영에 반영합니다.',pts:3,how:'기록',mod:'committee',doc:'운영위원회 회의록 · 위원 명부',
+  c:['위원장 포함 5인 이상 15인 이하로 구성','분기별 1회 이상 개최·회의록 작성(회의일자·내용·참석자명)','종사자 대표를 반기별 1회 이상 참여시켜 처우개선 의견 수렴','수렴한 처우개선 의견을 연 1회 이상 반영','수급자·보호자 대표 반기 1회 이상 참여, 인권보호교육 보고·학대예방 의견 청취']},
+ {n:4,a:'A',nm:'직원교육',d:'직원이 기관의 운영규정과 급여제공지침 등을 숙지할 수 있도록 노력합니다.',pts:2,how:'기록·현장·전산·면담',mod:'training',doc:'교육일지 · 서명부 · 급여제공지침',
+  c:['급여제공지침 등 13개 항목 마련·비치, 전 직원 연 1회 이상 운영규정 교육','전 직원 연 1회 이상 급여제공지침 교육','직원이 지침별 내용을 모두 숙지(면담 확인)']},
+ {n:5,a:'A',nm:'직원건강관리',d:'직원의 건강관리를 위해 노력하고, 정기검진을 매년 실시합니다.',pts:4,how:'기록·현장·전산',mod:'healthchk',doc:'건강검진 결과통보서 · 근골격계 검사결과 · 비품대장',
+  c:['전 직원 결핵검진 포함 건강검진 매년 실시(계측·요·혈액·영상·판정 5개 영역)','신규 입사자는 근무 시작일까지 건강검진 결과통보서 제출','전 직원 근골격계 질환 검사 연 1회 이상 실시','검사결과 증상이 있는 직원에게 적절한 조치','근골격계 질환 예방을 위한 전동침대 구비','목욕(또는 이동) 리프트 구비']},
+ {n:6,a:'A',nm:'직원권익향상',d:'직원의 권익향상을 위해 노력합니다.',pts:3,how:'기록·전산·면담',mod:'staff',doc:'보험 자격·납부확인 · 복지제도 자료',
+  c:['5대 보험(건강·장기요양·연금·고용·산재) 가입·보험료 완납','직전 정기평가 가산금의 50% 이상을 직원 처우개선에 사용','처우개선을 위한 다양한 복지제도 운영','직원이 고충처리절차를 알고 적절한 조치를 받음']},
+ {n:7,a:'A',nm:'직원인권보호',d:'직원의 인권을 보호하기 위해 노력합니다.',pts:2,how:'기록·현장·면담',mod:'human',doc:'안내 발송대장 · 게시 포스터',
+  c:['폭언·폭행·성희롱 예방 포스터(스티커)를 잘 보이는 곳에 게시','직원과 수급자의 상호 존중 포스터 게시','수급자(보호자)에게 급여개시일까지 문자 등으로 안내(일자·수급자명·보호자명·방법)','직원이 「직원 인권침해대응지침」을 숙지']},
+ {n:8,a:'A',nm:'질향상노력',d:'노인장기요양 제도 발전과 서비스 질 향상을 위해 노력합니다.',pts:1,how:'기록·현장·전산',mod:'quality',doc:'결산자료 · 사업 참여 확인서',
+  c:['연간 인건비 지출비율 준수','치매전담실·전문요양실 운영','경영실태조사 참여·관련 자료 제출','인권지킴이 사업 참여','친환경(ESG) 경영 노력','요양보호사 보수교육 참여 지원']},
+ {n:9,a:'B',nm:'안전하고 쾌적한 환경',d:'수급자가 안전하고 쾌적한 환경에서 생활할 수 있도록 시설환경을 관리합니다.',pts:3,how:'현장·전산·면담',mod:'env',doc:'환기 일일점검표 · 시설점검표',
+  c:['외부·계단 출입구 잠금장치, 주방 잠금장치, 유리문 충돌방지 표시','환기수칙에 따른 환기 실시·실내환기 일일점검표 비치','수급자가 쾌적한 환경(온·습도·냄새·청결)에서 생활','안내표지판·층별 위치도·피난안내도 부착']},
+ {n:10,a:'B',nm:'낙상예방 환경조성',d:'수급자의 낙상을 방지하기 위해 시설환경을 안전하게 관리합니다.',pts:3,how:'현장·면담·시연',mod:'fall',doc:'낙상환경 점검표 · 고위험자 명단',
+  c:['복도 양쪽·물리치료실·프로그램실·목욕실·세면대·변기 주위에 안전손잡이 설치','낙상위험 공간 미끄럼방지 처리, 낙상주의·낙상 고위험 안내표지 부착','침실·거실·프로그램실·목욕실·화장실·식당의 턱과 적재물 제거','휠체어 이동공간(침실·복도·목욕실·화장실·거실·휴게실) 확보','낙상 고위험 수급자를 파악하고 예방방법을 숙지','수급자 이동방법(침대↔휠체어, 바닥↔휠체어) 숙지']},
+ {n:11,a:'B',nm:'재난상황대응',d:'화재, 지진 등 재난 상황에 대비할 수 있도록 훈련을 실시합니다.',pts:2,how:'기록·면담·시연',mod:'disaster',doc:'재난대응훈련 기록 · 훈련사진',
+  c:['재난대응 매뉴얼 비치, 화재 등 대응훈련을 수급자·직원 대상 반기 1회 이상 실시(일자·시간·장소·참가자·내용·사진)','재난 대응방법과 소화기 작동방법을 숙지(면담·시연 확인)']},
+ {n:12,a:'B',nm:'시설안전',d:'화재 등 재난 상황에 대비할 수 있도록 시설 설비를 관리합니다.',pts:2,how:'기록·현장',mod:'facility',doc:'소방점검표 · 안전점검 확인서',
+  c:['소화설비·경보설비(소화기·간이스프링클러·자동화재탐지·자동화재속보) 갖추고 매월 점검·화재위험요인 제거','소방시설 작동기능점검 연 1회 이상 실시','전기·가스설비 안전점검 연 1회 이상(한국전기안전공사·한국가스안전공사 등)','전기·가스설비 매월 점검(일자·점검내용·점검자명)']},
+ {n:13,a:'C',nm:'수급자·보호자 의견수렴',d:'기관운영 및 서비스 제공과정에서 수급자와 보호자의 의견이 충분히 반영되도록 노력합니다.',pts:3,how:'기록·면담',mod:'consult',doc:'상담일지 · 의견반영 기록',
+  c:['전 수급자·보호자와 분기별 1회 이상 상담(일자·상담직원·방법·대상·내용), 신규 수급자는 입소 4주간','상담결과 의견을 연 1회 이상 급여에 반영','보호자와 분기별 1회 이상 소통(소식지·SNS·정기회의)','수급자가 본인 요구사항을 부담 없이 표현']},
+ {n:14,a:'C',nm:'가족 및 지역사회 교류',d:'가족 및 지역사회와 교류를 통해 수급자의 사회관계 증진을 위해 노력합니다.',pts:2,how:'기록·전산',mod:'exchange',doc:'프로그램 참여기록 · 자원봉사 대장',
+  c:['가족(보호자)·지역주민이 참여하는 프로그램 분기별 1회 이상 제공','수급자가 지역사회 행사에 연 1회 이상 참여','자원봉사자가 월 1회 이상 활동(소속·활동시간·내용·서명)']},
+ {n:15,a:'C',nm:'수급자의 권리',d:'수급자의 존엄성과 개인의 권리를 보장하기 위해 노력합니다.',pts:3,how:'기록·현장·면담',mod:'info',doc:'영상정보 열람대장 · 개인정보 관리대장',
+  c:['침상마다 커튼 설치, 개인물품 보관함 구비, 남·여 침실 구분, 존엄 서비스 제공','개인정보 보관함 잠금, CCTV 내부관리계획·영상정보 열람대장 관리','열람대장 필수항목(구분·일자·요청자·파일명·목적·시간·장소·담당자) 기재','전 직원에게 CCTV 영상정보 교육 연 1회 이상 실시']},
+ {n:16,a:'C',nm:'개별욕구존중',d:'수급자 개인별 욕구를 급여에 반영할 수 있도록 노력합니다.',pts:2,how:'현장·면담',mod:'consult',doc:'욕구 면담 기록',
+  c:['수급자가 안전하게 활동할 수 있도록 지원','수급자가 목욕 급여를 제공받는 시간을 조정할 수 있음']},
+ {n:17,a:'C',nm:'야간보호',d:'야간에 수급자의 안전을 위해 노력합니다.',pts:2,how:'기록',mod:'night',doc:'야간점검일지 · 인수인계 기록',
+  c:['야간점검일지 작성(일자·점검시간·수급자상태·안전점검내용·점검자명·특이사항)','야간·주간 근무자가 인계(전달)할 내용을 매일 작성']},
+ {n:18,a:'C',nm:'정보제공',d:'수급자에게 급여이용에 대한 정보를 제공하여 급여선택권 보장을 위해 노력합니다.',pts:1,how:'현장·전산',mod:'info',doc:'게시물 · 홈페이지 화면',
+  c:['급여이용 정보(운영규정 개요·종사자 근무체계·급여 종류·비급여 비용·시설 규모·배상책임보험) 게시','변경된 경우 지체 없이 수정(시군구 신고항목·홈페이지 등록항목)']},
+ {n:19,a:'C',nm:'노인인권보호',d:'수급자 학대를 예방하고, 신체적 제한을 하지 않는 등 노인인권보호를 위해 노력합니다.',pts:3,how:'기록·현장·면담',mod:'human',doc:'인권교육 일지 · 신체제한 기록',
+  c:['노인학대 신고기관·유형 등 정보를 게시·수록','노인 인권 및 학대예방을 위한 활동 실시','전 직원에게 노인 인권·학대예방교육 분기별 1회 이상(일시·강사·내용·방법·서명)','신체 제한 시 가족 등에게 통지하고 자세히 기록(사유·일시·제한자·방법·통지)']},
+ {n:20,a:'C',nm:'생애말기돌봄',d:'수급자의 생애말기 돌봄을 준비하기 위해 노력합니다.',pts:2,how:'기록·현장·면담',mod:'eol',doc:'교육일지 · 연명의료 안내 확인서',
+  c:['호스피스(완화의료) 교육 연 1회 이상 실시(일시·장소·교육자·내용·참석자)','보호자(수급자)에게 연명의료결정제도 안내','임종돌봄·감염병 발생 등 상황을 위한 별도 공간 마련']},
+ {n:21,a:'D',nm:'응급상황 대응체계',d:'응급상황에 관한 대응체계를 갖추고, 응급상황 발생 시 적절히 대처합니다.',pts:2,how:'현장·면담',mod:'equip',doc:'응급기기 점검표 · 비치대장',
+  c:['응급의료기기(산소통·산소마스크·흡인기·설압자·기도확보장치) 구비·적정 관리','응급상황 알림장치를 침실·화장실 칸별·목욕실에 설치하고 정상 작동','응급상황(심정지·질식·경련·화상·낙상) 대응방법 숙지·대처']},
+ {n:22,a:'D',nm:'감염관리',d:'수급자와 직원의 안전을 위해 감염관리 활동을 실시하며, 감염병 발생 시 필요한 조치를 합니다.',pts:2,how:'기록·현장·면담',mod:'disinfect',doc:'소독일지 · 의료폐기물 배출 확인',
+  c:['간호비품 소독·청결 관리(소독일자·비품명·방법·소독자명)','의료폐기물 분리배출(전문업체 배출만 인정)','분기별 1회 이상 실내·외 전문소독(계약서·증명서·지출내역)','감염병 유행·발생 대비 대응체계 수립 및 적절한 조치']},
+ {n:23,a:'D',nm:'수급자 건강관리',d:'수급자에 대한 감염병 건강진단을 정기적으로 실시합니다.',pts:2,how:'기록',mod:'healthchk',doc:'건강진단 결과 · 검진대장',
+  c:['모든 수급자 결핵검진 포함 건강진단 연 1회 이상 실시','신규 수급자는 급여개시 전 건강진단(입소일 포함 30일 이내 결과)']},
+ {n:24,a:'E',nm:'통합적사정',d:'수급자의 건강상태와 개인적 특성 등을 고려한 종합적 욕구사정을 실시합니다.',pts:2,how:'기록',mod:'assess',doc:'욕구사정지 · 위험도 평가도구',
+  c:['모든 수급자 종합 욕구사정 반기별 1회 이상(11개 항목, 신규는 급여개시 전)','모든 수급자 낙상위험도 평가 반기별 1회 이상','모든 수급자 욕창위험도 평가 반기별 1회 이상','모든 수급자 인지기능 평가 반기별 1회 이상']},
+ {n:25,a:'E',nm:'급여제공계획 수립 및 제공',d:'종합적인 욕구사정 등을 바탕으로 개별 급여제공계획을 세우고, 계획에 따라 급여를 제공합니다.',pts:2,how:'기록·전산',mod:'careplan',doc:'급여제공계획서 · 심의록',
+  c:['개별 급여제공계획 반기별 1회 이상 수립(목표·필요내용·세부제공내용·횟수/시간·종합의견, 신규는 급여개시 전)','30인 이상 시설은 급여제공계획 심의를 받아 공단에 통보','급여제공계획에 따라 급여 제공','변경이 필요한 경우 사유를 기록하고 변경된 계획에 따라 제공']},
+ {n:26,a:'F',nm:'구강관리',d:'수급자의 구강청결과 구강건강을 위해 노력합니다.',pts:2,how:'기록·현장',mod:'oral',doc:'구강관리 기록 · 교육일지',
+  c:['구강관리 교육 실시(일시·방법·내용·참석자명)','개별 구강관리도구(양치·틀니관리·구강면봉) 위생적 관리','구강상태에 문제가 있는 수급자에게 적절한 조치']},
+ {n:27,a:'F',nm:'목욕 서비스',d:'수급자가 청결하고 쾌적한 신체 상태를 유지할 수 있도록 목욕서비스를 제공합니다.',pts:2,how:'기록',mod:'bath',doc:'목욕 기록지 · 피부관찰 기록',
+  c:['모든 수급자에게 월 5회 이상 목욕서비스 제공','목욕 전·후 수급자의 상태를 관찰하고 기록']},
+ {n:28,a:'F',nm:'배설관리',d:'수급자의 기능 상태에 따라 배설서비스를 제공합니다.',pts:2,how:'기록',mod:'toilet',doc:'집중배설관찰기록표 · 배설관리 기록',
+  c:['신규 수급자 급여개시 14일 이내 72시간 집중배설관찰 기록(섭취량·대소변·기저귀 교환)','배설관리가 필요한 수급자에게 적절한 조치(배설 확인 후 즉시 기저귀 교환)']},
+ {n:29,a:'F',nm:'욕창예방 및 관리',d:'욕창발생 위험이 있는 수급자를 관리하고, 욕창발생 수급자에 대해 적절히 관리합니다.',pts:4,how:'기록·현장·면담',mod:'pressure',doc:'욕창관리 기록 · 체위변경 기록',
+  c:['욕창발생 위험 수급자의 욕창위험도 분기별 1회 이상 파악','욕창·위험 수급자에게 욕창방지 보조도구 제공','욕창 위험·고위험 수급자를 알고 예방방법 숙지','고위험 수급자 욕창발생 여부 1일 1회 이상 관찰·기록','욕창 위험 수급자 최소 2시간(수면 포함)마다 체위변경·기록','욕창 보유자 간호·상태변화 주 1회 이상 관리·기록(부위·크기·조치)']},
+ {n:30,a:'F',nm:'투약 및 약품관리',d:'약품을 안전하게 관리하고, 수급자의 투약 관련 정보를 숙지하여 정확하게 투약합니다.',pts:3,how:'기록·현장·면담',mod:'med',doc:'투약기록지 · 약품점검대장',
+  c:['약품보관함에 잠금장치','일반의약품 사용기한·보관상태 분기별 1회 이상 점검(일자·약품명·효능·사용기한·점검자·폐기일자)','수급자별 적정한 투약 제공','전문의약품 투약 기록·관리(일자·시간·약품명·투약량·잔량·제공자)','퇴소 수급자의 의약품을 보호자에게 전달하거나 폐기']},
+ {n:31,a:'G',nm:'신체기능 프로그램',d:'수급자의 신체 특성을 고려한 서비스 제공을 위해 노력합니다.',pts:2,how:'기록',mod:'program',doc:'프로그램 계획서 · 실시일지',
+  c:['프로그램 계획 연 1회 이상 수립(프로그램명·목표·대상자·내용·횟수·작성일자, 그룹 분류)','계획에 따라 주 2회 이상 실시(일자·시간·진행자·참석자·내용, 그룹별 주 1회 이상)','수급자(보호자) 의견수렴 분기 1회, 연 1회 이상 반영']},
+ {n:32,a:'G',nm:'인지기능 프로그램',d:'치매 등 수급자의 개별 특성을 고려한 서비스 제공을 위해 노력합니다.',pts:2,how:'기록',mod:'program',doc:'인지프로그램 계획 · 실시일지',
+  c:['인지기능 프로그램 계획 연 1회 이상 수립(그룹 분류)','계획에 따라 주 3회 이상 실시(그룹별 주 1회 이상)','의견수렴 분기 1회, 연 1회 이상 반영']},
+ {n:33,a:'G',nm:'여가활동 프로그램',d:'수급자의 다양한 여가활동 욕구 충족을 위한 프로그램을 실시합니다.',pts:2,how:'기록',mod:'program',doc:'여가프로그램 계획 · 활동일지',
+  c:['여가프로그램 계획 연 1회 이상 수립(그룹 분류)','계획에 따라 주 2회 이상 실시(그룹별 주 1회 이상)','의견수렴 분기 1회, 연 1회 이상 반영']},
+ {n:34,a:'G',nm:'기능회복훈련 계획',d:'수급자의 신체 상태를 반영하여 일상생활 유지에 필요한 기능회복훈련 계획을 수립합니다.',pts:2,how:'기록',mod:'rehab',doc:'기능회복훈련 계획서',
+  c:['수급자 신체상태를 반영한 기능회복훈련 계획 연 1회 이상 수립']},
+ {n:35,a:'G',nm:'기능회복훈련',d:'수급자의 잔존능력 유지를 위해 개별 훈련을 실시합니다.',pts:3,how:'면담',mod:'rehab',doc:'훈련 기록 · 면담',
+  c:['잔존능력 유지를 위한 신체기능훈련 제공','기본동작훈련 제공','일상생활동작훈련 제공']},
+ {n:36,a:'E',nm:'관절구축 예방',d:'입소 후 급여를 제공받은 수급자의 관절 구축을 예방합니다.',pts:1,how:'기록·전산',mod:'assess',doc:'욕구사정 결과 비교',
+  c:['최근 2회 욕구사정 결과 재활(관절)영역이 유지된 수급자 수 확인']},
+ {n:37,a:'E',nm:'급여제공 결과평가',d:'급여제공에 대한 결과를 정기적으로 평가하고 기록합니다.',pts:2,how:'기록·전산',mod:'result',doc:'결과평가서 · 재작성 계획',
+  c:['급여제공 결과 정기 평가(일자·총평 또는 종합소견·작성자명)','평가결과를 반영해 급여제공계획을 30일 이내 재작성']},
+ {n:38,a:'E',nm:'사례관리',d:'수급자에 대한 체계적인 사례관리를 실시합니다.',pts:2,how:'기록',mod:'case',doc:'사례관리 회의록 · 반영 평가',
+  c:['사례관리회의 주기적 실시(현원 30인 이상 분기 1회·10~30인 반기 1회, 일자·선정사유·내용·내부참가자 전원 의견)','회의 다음날부터 30일 이내 급여 등에 반영하고 평가']},
+ {n:39,a:'H',nm:'간호 및 의료서비스',d:'수급자에게 적정한 간호 및 의료서비스 제공을 위해 노력합니다.',pts:2,how:'기록·전산',mod:'nursing',doc:'간호기록 · 연계기록지',
+  c:['진찰하고 기록','의료적 조치가 필요한 경우 적절하게 조치','전원·퇴소 시 급여이용종료상담 실시, 연계기록지 작성·제공(사본·제공대장)']},
+ {n:40,a:'F',nm:'체중관리',d:'수급자의 체중을 주기적으로 파악하여, 건강을 관리합니다.',pts:2,how:'기록·현장',mod:'weight',doc:'체중측정 기록',
+  c:['모든 수급자의 체중을 월 1회 측정','체중이 과도하게 감소하는 수급자에게 적절한 조치','기능상태에 따른 체중관리를 위한 특수 체중계 구비']},
+ {n:41,a:'H',nm:'백신 접종률',d:'수급자의 환절기 건강관리를 위해 예방접종을 실시합니다.',pts:1,how:'기록',mod:'healthchk',doc:'접종대장',
+  c:['인플루엔자 예방접종률(평가 전전년 12월 31일 입소 유지 수급자 기준)','COVID19 예방접종률']},
+ {n:42,a:'H',nm:'욕창 회복관리',d:'수급자의 피부를 관리하여 욕창이 회복되도록 노력합니다.',pts:2,how:'기록·전산',mod:'pressure',doc:'욕창관리 기록 · 청구내역',
+  c:['욕창 치유율 20% 이상(입소 후 욕창이 완치된 수급자)']},
+ {n:43,a:'H',nm:'장기근속 현황',d:'안정적으로 장기요양 서비스를 제공하는 장기근속 직원이 많습니다.',pts:1,how:'기록·전산',mod:'staff',doc:'인사기록 · 청구내역',
+  c:['장기근속 장려금 청구 이력이 있는 직원 비율']},
+ {n:44,a:'F',nm:'식사(간식) 제공결과',d:'수급자의 욕구를 반영한 식사를 제공하기 위해 노력합니다.',pts:4,how:'기록·면담',mod:'meal',doc:'식단표 · 급여제공기록',
+  c:['수급자 욕구를 반영한 식사(간식) 월 1회 이상 제공','급여제공(특이사항) 기록 등 욕구 반영 확인자료','식사(간식) 만족도를 높이기 위한 노력','영양사가 작성한 1식 4찬 이상 식단표 게시']},
+ {n:45,a:'I',nm:'서비스 만족도 조사(유선)',d:'보호자는 기관에서 제공하는 서비스에 만족합니다.',pts:3,how:'유선',mod:'consult',doc:'만족도 조사 결과',
+  c:['보호자 유선 만족도 조사(5문항) 결과 평균 9점 이상']}
+];
+
+const IND_BY_NO={}; IND.forEach(x=>IND_BY_NO[x.n]=x);
+</script>
+<script>
+/* ============================================================
+   모듈 정의 · 초기 시드 (비봉골든케어 실데이터 구조 호환 / 인물은 가상)
+   ============================================================ */
+const R_NAMES=['김순자','이만복','박정호','최말순','정길동','한복순','오명숙','서영수','장미란','고영철'];
+const STAFF_NAMES=['김도현','박서연','정민수','이하늘','오세라','최지우','강민지','윤태호','한소영','문경자'];
+function resName(i){ return R_NAMES[i%R_NAMES.length]; }
+function stName(i){ return STAFF_NAMES[i%STAFF_NAMES.length]; }
+
+const MODULES={
+/* ---------- 기관 운영 ---------- */
+rules:{menu:'ops',nm:'운영규정 11항목',desc:'노인복지법 시행규칙 제22조 제2항 [별표5] 운영규정 11개 항목의 비치·개정 현황',sign:true,
+ f:[{k:'no',l:'번호',t:'text',w:55},{k:'item',l:'항목명',t:'text',w:280,req:1},{k:'status',l:'비치상태',t:'select',o:['비치','보완필요','미비'],w:90},
+    {k:'doc',l:'문서명',t:'text',w:200},{k:'rev',l:'최종개정',t:'date',w:110},{k:'owner',l:'담당',t:'staff',w:80}],
+ sd:[['1','조직·인사·급여·회계·물품 규정','비치','운영규정집 p.1~8','2026-03-02',0],
+     ['2','입소정원 및 모집방법에 관한 사항','비치','운영규정집 p.9','2026-03-02',0],
+     ['3','입소계약에 관한 사항(기간·목적·월이용료·신원인수인 권리·해제)','비치','입소계약서 표준안','2026-03-02',1],
+     ['4','이용료 등 비용의 변경방법 및 절차','비치','운영규정집 p.14','2026-03-02',0],
+     ['5','서비스의 내용과 비용 부담에 관한 사항','비치','운영규정집 p.16','2026-09-15',1],
+     ['6','특별한 보호가 필요한 경우의 서비스 기준·비용','비치','운영규정집 p.19','2026-03-02',2],
+     ['7','의료가 필요한 경우의 구체적인 처리절차','보완필요','운영규정집 p.21','2026-03-02',2],
+     ['8','시설물 사용상의 주의사항','비치','운영규정집 p.23','2026-03-02',0],
+     ['9','서비스 제공자의 배상책임·면책범위','비치','운영규정집 p.24 · 배상책임보험 증권','2026-09-15',1],
+     ['10','운영규정의 개정방법 및 절차','비치','운영규정집 p.26','2026-03-02',0],
+     ['11','운영위원회의 설치·운영에 관한 사항','비치','운영규정집 p.27','2026-09-15',0]]},
+
+bizplan:{menu:'ops',nm:'사업계획 및 평가',desc:'연도별 사업계획(기관운영·서비스제공·직원관리)과 추진결과 평가·차기 반영 기록',sign:true,
+ f:[{k:'year',l:'연도',t:'text',w:60,req:1},{k:'area',l:'분야',t:'select',o:['기관운영','서비스제공','직원관리'],w:100},
+    {k:'goal',l:'사업목표',t:'text',w:220,req:1},{k:'content',l:'사업내용',t:'area',w:260},
+    {k:'budget',l:'사업예산',t:'text',w:120},{k:'schedule',l:'추진일정',t:'text',w:130},
+    {k:'result',l:'추진결과 평가',t:'area',w:240},{k:'reflect',l:'차기 반영',t:'text',w:160}],
+ sd:[['2026','기관운영','2025년 평가 지적사항 100% 개선','평가 대응 전담 T/F 운영, 월 1회 자체 점검','12,000,000','2026-01~12','90개 항목 중 84개 자체 점검 완료','2027년 사업계획에 반영'],
+     ['2026','서비스제공','욕구사정-급여계획-결과평가 연계 강화','개별 급여제공계획 표준서식 개정, 사례관리 분기 1회','6,500,000','2026-03~11','급여제공계획 재작성률 100% 달성','2027년 상반기 사례관리 월 1회로 확대'],
+     ['2026','직원관리','직원 처우개선·장기근속 유지','가산금 처우개선 사용, 근골격계 예방 비품 보강','18,000,000','2026-01~12','장기근속 장려금 대상 7명','2027년 복지포인트 신설'],
+     ['2025','기관운영','운영규정 정비 및 위원회 내실화','운영규정 11개 항목 전면 개정','3,000,000','2025-01~06','11개 항목 비치 완료','2026년 계획에 반영 완료'],
+     ['2025','서비스제공','프로그램 참여율 향상','그룹별 프로그램 편성, 가족 참여 프로그램 분기 1회','4,200,000','2025-01~12','평균 참여율 82%','2026년 주 2회 이상 유지'],
+     ['2025','직원관리','직원 교육 이수율 향상','연간 교육계획 수립, 분기별 인권교육','5,000,000','2025-01~12','전 직원 연 1회 이상 이수','2026년 교육 이수율 100% 유지']]},
+
+committee:{menu:'ops',nm:'운영위원회',desc:'분기별 1회 이상 개최 · 위원 구성 · 종사자·수급자 대표 참여 및 의견 반영',sign:true,
+ f:[{k:'date',l:'회의일자',t:'date',w:110,req:1},{k:'round',l:'차수',t:'text',w:70},
+    {k:'attendees',l:'참석인원',t:'num',w:80},{k:'staffRep',l:'종사자대표 참여',t:'check',w:110},
+    {k:'userRep',l:'수급자·보호자대표',t:'check',w:130},{k:'agenda',l:'안건',t:'area',w:260},
+    {k:'decisions',l:'회의 내용·결정사항',t:'area',w:300},{k:'reflect',l:'운영 반영',t:'text',w:200}],
+ sd:[['2026-03-18','제1차 정기회의',9,1,1,'2026년 사업계획(안) 심의 / 2025년 결산 보고 / 인권보호교육 결과 보고','사업계획 원안 가결, 종사자 처우개선 건의 2건 접수','처우개선 건의 중 1건 4월 반영'],
+     ['2026-06-17','제2차 정기회의',10,1,1,'상반기 급여제공 결과평가 / 종사자 처우개선 의견 수렴','프로그램 운영시간 조정 건의, 보호자 소통 강화 요청','프로그램 편성표 7월 개정'],
+     ['2026-09-16','제3차 정기회의',9,1,0,'하반기 사업 추진 점검 / 노인학대예방 교육 결과 보고','보호자 대표 참석 요청 재공지, 식단 다양화 건의','식단표 4찬 이상 유지'],
+     ['2026-12-09','제4차 정기회의',11,1,1,'2027년 사업계획(안) / 2026년 평가 대비 자체점검 결과 보고','평가 대비 미비 3건 보완 완료 보고, 직원 교육 확대 의결','2027년 사업계획에 반영']]},
+
+training:{menu:'ops',nm:'직원교육',desc:'운영규정·급여제공지침·인권·개인정보 등 법정 교육 이수 기록',sign:true,
+ f:[{k:'date',l:'교육일자',t:'date',w:110,req:1},{k:'staff',l:'대상직원',t:'staff',w:80},
+    {k:'kind',l:'교육구분',t:'select',o:['운영규정','급여제공지침','노인인권·학대예방','직원인권','개인정보·CCTV','감염관리','재난대응','기타'],w:130},
+    {k:'hours',l:'시간',t:'num',w:60},{k:'method',l:'방법',t:'select',o:['집합','온라인','자체교육','외부위탁'],w:90},
+    {k:'signed',l:'서명확인',t:'check',w:80},{k:'note',l:'비고',t:'text',w:180}],
+ sd:[['2026-02-11',0,'운영규정',1,'집합',1,'전 직원 대상 운영규정 개정 교육'],
+     ['2026-02-11',1,'운영규정',1,'집합',1,''],
+     ['2026-02-11',2,'급여제공지침',1,'집합',1,'13개 지침 항목 안내'],
+     ['2026-03-19',4,'노인인권·학대예방',1,'집합',1,'1분기 인권교육'],
+     ['2026-04-08',5,'개인정보·CCTV',1,'온라인',1,'영상정보 열람대장 작성법'],
+     ['2026-05-13',6,'감염관리',2,'집합',1,'손위생·의료폐기물'],
+     ['2026-06-10',7,'재난대응',2,'자체교육',1,'화재 대피·소화기 시연'],
+     ['2026-07-15',8,'직원인권',1,'집합',1,'직원 인권침해대응지침'],
+     ['2026-09-09',9,'노인인권·학대예방',1,'집합',1,'3분기 인권교육'],
+     ['2026-11-11',3,'급여제공지침',1,'집합',1,'개정 지침 재교육']]},
+
+quality:{menu:'ops',nm:'질향상 과제',desc:'인건비 지출비율·치매전담실·경영실태조사·인권지킴이·ESG 등 질향상 노력 점검',sign:true,
+ f:[{k:'item',l:'과제',t:'text',w:240,req:1},{k:'target',l:'기준·목표',t:'text',w:200},
+    {k:'status',l:'이행상태',t:'select',o:['이행','추진중','미이행'],w:90},{k:'evidence',l:'증빙',t:'text',w:220},{k:'owner',l:'담당',t:'staff',w:80}],
+ sd:[['연간 인건비 지출비율 준수','총지출의 법정 인건비 비율 이상','이행','2026년 결산자료',0],
+     ['치매전담실·전문요양실 운영','치매전담실 1실(4인) 운영','이행','배치도·운영일지',1],
+     ['경영실태조사 참여','공단 경영실태조사 자료 제출','이행','제출 공문',2],
+     ['인권지킴이 사업 참여','노인보호전문기관 연계','추진중','참여 신청서',3],
+     ['친환경(ESG) 경영','일회용품 감축·에너지 절약','추진중','절감 실적',4],
+     ['요양보호사 보수교육 참여 지원','연 8시간 이상 이수 지원','이행','이수증 7건',5]]},
+
+/* ---------- 시설·안전 ---------- */
+env:{menu:'safe',nm:'시설환경 일일점검',desc:'출입구·주방 잠금, 유리문 표시, 환기, 실내환경(온·습도·냄새), 안내표지 점검',sign:true,
+ f:[{k:'date',l:'점검일',t:'date',w:105,req:1},{k:'shift',l:'교대',t:'select',o:['주간','야간'],w:70},
+    {k:'temp',l:'온도',t:'num',w:60},{k:'humi',l:'습도',t:'num',w:60},
+    {k:'vent',l:'환기',t:'check',w:60},{k:'lock',l:'출입구·주방 잠금',t:'check',w:110},
+    {k:'glass',l:'유리문 표시',t:'check',w:90},{k:'sign',l:'안내·피난표지',t:'check',w:100},
+    {k:'odor',l:'냄새 없음',t:'check',w:90},{k:'staff',l:'점검자',t:'staff',w:80},{k:'note',l:'특이사항',t:'text',w:150}],
+ sd:[[dAgo(1),'주간',23,48,1,1,1,1,1,0,''], [dAgo(2),'야간',24,46,1,1,1,1,1,4,'2층 복도 창문 환기'],
+     [dAgo(3),'주간',23,50,1,1,1,1,1,4,''],[dAgo(4),'주간',24,47,1,1,1,1,1,5,'유리문 표시 1개 보수'],
+     [dAgo(5),'야간',22,45,1,1,1,1,1,6,''],[dAgo(6),'주간',23,49,0,1,1,1,1,4,'환기 미실시 → 즉시 환기'],
+     [dAgo(7),'주간',24,48,1,1,1,1,1,5,''],[dAgo(8),'야간',23,47,1,1,1,1,1,6,''],
+     [dAgo(9),'주간',23,51,1,1,1,1,0,4,'식당 냄새 → 탈취 실시'],[dAgo(10),'주간',24,46,1,1,1,1,1,5,'']]},
+
+fall:{menu:'safe',nm:'낙상예방 환경점검',desc:'안전손잡이·미끄럼방지·턱과 적재물·휠체어 이동공간 구역별 점검',sign:true,
+ f:[{k:'date',l:'점검일',t:'date',w:105,req:1},{k:'zone',l:'구역',t:'text',w:120,req:1},
+    {k:'handle',l:'안전손잡이',t:'check',w:95},{k:'nonslip',l:'미끄럼방지',t:'check',w:95},
+    {k:'trip',l:'턱·적재물 없음',t:'check',w:110},{k:'sign',l:'낙상표지',t:'check',w:85},
+    {k:'owner',l:'점검자',t:'staff',w:80},{k:'note',l:'보완사항',t:'text',w:160}],
+ sd:[[dAgo(3),'복도(양쪽 벽면)',1,1,1,1,0,''], [dAgo(3),'목욕실',1,1,1,1,1,'욕조 손잡이 견고 확인'],
+     [dAgo(3),'화장실',1,1,1,1,1,'변기 주위 손잡이 추가 설치'], [dAgo(3),'식당',1,1,0,1,4,'의자 통로 적재물 제거'],
+     [dAgo(3),'프로그램실',1,1,1,1,4,''], [dAgo(3),'물리치료실',1,1,1,1,5,''],
+     [dAgo(3),'침실 1·2층',1,1,1,1,5,'침상 바퀴 잠금 확인'], [dAgo(3),'현관·휴게실',1,1,1,1,0,'']]},
+
+disaster:{menu:'safe',nm:'재난대응훈련',desc:'화재·지진 등 재난대응훈련 실시 기록(반기 1회 이상) — 일자·시간·장소·참가자·사진',sign:true,
+ f:[{k:'date',l:'훈련일',t:'date',w:105,req:1},{k:'kind',l:'훈련종류',t:'select',o:['화재','지진','태풍·호우','기타'],w:90},
+    {k:'place',l:'장소',t:'text',w:100},{k:'participants',l:'참가인원',t:'num',w:80},
+    {k:'content',l:'훈련내용',t:'area',w:250},{k:'photo',l:'사진첨부',t:'check',w:80},{k:'lead',l:'주관',t:'staff',w:80}],
+ sd:[['2025-05-21','화재','1층 식당·비상구',38,'화재 발생 가정 대피훈련, 소화기 사용법 시연, 수급자 이동 보조',1,0],
+     ['2025-11-12','지진','생활실·복도',36,'지진 대피요령 교육 후 책상 아래 대피·야외 이동 훈련',1,1],
+     ['2026-05-20','화재','2층 생활실',40,'야간 화재 대피 훈련, 비상벨·유도등 확인',1,0],
+     ['2026-11-18','화재','1층 프로그램실',39,'소방서 합동훈련, 소화기·옥내소화전 작동 시연',1,2]]},
+
+facility:{menu:'safe',nm:'설비·소방점검',desc:'소화·경보설비 월 점검, 작동기능점검, 전기·가스 안전점검 기록',sign:true,
+ f:[{k:'date',l:'점검일',t:'date',w:105,req:1},{k:'kind',l:'점검종류',t:'select',o:['소화설비','경보설비','소방 작동기능점검','전기설비','가스설비','기타'],w:130},
+    {k:'inspector',l:'점검자·기관',t:'text',w:150},{k:'result',l:'결과',t:'select',o:['이상없음','보완완료','보완필요'],w:90},
+    {k:'nextDue',l:'차기점검',t:'date',w:105},{k:'note',l:'내용',t:'text',w:200}],
+ sd:[[dAgo(6),'소화설비','김도현',0,'2027-01-05','소화기 18개 압력 정상'],
+     [dAgo(6),'경보설비','김도현',0,'2027-01-05','자동화재탐지설비 정상'],
+     ['2026-08-12','소방 작동기능점검','한국소방시설관리',0,'2027-08-12','작동기능점검 완료'],
+     ['2026-09-02','전기설비','한국전기안전공사',0,'2027-09-02','정기 안전점검 완료'],
+     ['2026-09-16','가스설비','한국가스안전공사',0,'2027-09-16','가스 누출 없음'],
+     [dAgo(20),'전기설비','박서연',1,'2027-01-05','분전반 차단기 표시 정비']]},
+
+equip:{menu:'safe',nm:'응급의료기기·알림장치',desc:'산소·흡인기·설압자·기도확보장치, 응급 알림장치 비치·작동 점검',sign:true,
+ f:[{k:'item',l:'기기·설비',t:'text',w:180,req:1},{k:'qty',l:'수량',t:'num',w:70},{k:'place',l:'설치장소',t:'text',w:140},
+    {k:'checked',l:'점검일',t:'date',w:105},{k:'state',l:'상태',t:'select',o:['정상','교체필요','보완필요'],w:90},{k:'note',l:'비고',t:'text',w:150}],
+ sd:[['산소통',2,'1층 간호실·2층 처치실',dAgo(4),'정상','잔량 90% 이상'],['산소마스크(연결관 포함)',10,'간호실',dAgo(4),'정상',''],
+     ['흡인기',2,'간호실·2층',dAgo(4),'정상',''],['설압자',6,'간호실',dAgo(4),'정상',''],
+     ['기도확보장치(Airway)',6,'간호실',dAgo(4),'정상',''],['응급 알림장치(침실)',40,'전 생활실',dAgo(4),'정상','작동 확인'],
+     ['응급 알림장치(화장실)',16,'화장실 칸별',dAgo(4),'정상',''],['응급 알림장치(목욕실)',2,'목욕실',dAgo(4),'보완필요','1개 교체 요청']]},
+
+disinfect:{menu:'safe',nm:'감염·소독 관리',desc:'간호비품 소독, 의료폐기물 배출, 분기 1회 전문소독, 감염병 대응체계',sign:true,
+ f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'kind',l:'구분',t:'select',o:['간호비품 소독','전문소독','의료폐기물 배출','감염병 대응 점검'],w:130},
+    {k:'target',l:'대상',t:'text',w:170},{k:'method',l:'방법',t:'text',w:150},
+    {k:'staff',l:'담당',t:'staff',w:80},{k:'contract',l:'계약·증명서',t:'check',w:100},{k:'note',l:'비고',t:'text',w:150}],
+ sd:[[dAgo(2),'간호비품 소독','흡인 카테터·설압자','70% 알코올 소독',2,1,''],
+     [dAgo(5),'의료폐기물 배출','전용용기 3개','전문업체 위탁 배출',3,1,'위탁계약 유효'],
+     ['2026-10-14','전문소독','전 생활실·화장실','전문업체 분무소독',4,1,'소독증명서 보관'],
+     [dAgo(9),'간호비품 소독','욕창드레싱 세트','멸균·일회용 관리',2,1,''],
+     ['2026-11-11','감염병 대응 점검','대응체계·비상연락망','모의 점검',2,1,'독감 유행 대비'],
+     [dAgo(15),'의료폐기물 배출','전용용기 2개','전문업체 위탁 배출',3,1,'']]},
+
+/* ---------- 수급자 권리 ---------- */
+consult:{menu:'rights',nm:'상담일지',desc:'수급자·보호자 상담(분기 1회 이상) · 의견 급여 반영 · 만족도 조사',sign:true,
+ f:[{k:'date',l:'상담일',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'kind',l:'방법',t:'select',o:['전화','면담','방문','유선 만족도'],w:110},
+    {k:'topic',l:'상담주제',t:'text',w:130},{k:'content',l:'상담내용',t:'area',w:280},
+    {k:'action',l:'조치',t:'text',w:170},{k:'reflect',l:'급여반영',t:'check',w:80},{k:'staff',l:'상담자',t:'staff',w:80}],
+ sd:[[dAgo(3),0,'전화','식사·간식','점심 반찬이 짜다는 보호자 의견, 저염 조정 요청','영양사와 저염식 조정, 다음 주부터 적용',1,1],
+     [dAgo(5),1,'면담','프로그램 참여','오후 프로그램 참여 시간대 조정 요청','프로그램 편성표 조정',1,1],
+     [dAgo(8),2,'전화','욕창 관리','등 부위 욕창 상태 문의','주 1회 욕창 기록지 보호자 전송',1,2],
+     [dAgo(11),3,'면담','목욕 시간','목욕 시간 오전으로 변경 요청','목욕 일정 변경 반영',1,5],
+     [dAgo(14),4,'방문','면회·외출','주말 외출 절차 문의','외출 신청서 안내 및 예약',0,1],
+     [dAgo(18),5,'전화','투약','신규 약 복용 후 졸림 호소','간호사 확인 후 협약의사 상담',1,2],
+     [dAgo(21),6,'유선 만족도','서비스 만족도','5문항 평균 9.4점','만족 의견 공유·우수 직원 격려',0,3],
+     [dAgo(24),7,'전화','체중 감소','체중 감소 걱정','영양 상담·간식 추가 제공',1,2],
+     [dAgo(35),0,'유선 만족도','서비스 만족도','5문항 평균 9.2점','',0,3],
+     [dAgo(40),2,'전화','가족 참여 프로그램','가족 참여 프로그램 일정 문의','4분기 일정 안내',0,1]]},
+
+exchange:{menu:'rights',nm:'가족·지역사회 교류',desc:'가족 참여 프로그램(분기 1회), 지역사회 행사 참여, 자원봉사자 활동 기록',sign:true,
+ f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'kind',l:'구분',t:'select',o:['가족 참여 프로그램','지역사회 행사','자원봉사'],w:130},
+    {k:'title',l:'프로그램·활동',t:'text',w:200,req:1},{k:'org',l:'소속·기관',t:'text',w:140},
+    {k:'participants',l:'참여인원',t:'num',w:80},{k:'hours',l:'시간',t:'num',w:60},{k:'note',l:'비고',t:'text',w:160}],
+ sd:[[dAgo(12),'가족 참여 프로그램','가족과 함께하는 김장체험', '',18,2,'보호자 8명 참여'],
+     [dAgo(26),'자원봉사','이미용 봉사', '',1,3,'수원시 미용봉사단 2명'],
+     ['2026-10-08','지역사회 행사','영통구 노인의 날 행사 참여','영통구청',22,4,''],
+     ['2026-09-15','가족 참여 프로그램','한가위 가족 송편 만들기', '',20,2,''],
+     [dAgo(40),'자원봉사','말벗 봉사', '',1,2,'대학생 봉사자 3명'],
+     ['2026-07-10','지역사회 행사','여름 문화공연 관람','수원문화재단',15,3,'']]},
+
+human:{menu:'rights',nm:'인권보호·교육',desc:'노인·직원 인권교육, 학대예방 활동, 신체제한 통지·기록',sign:true,
+ f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'kind',l:'구분',t:'select',o:['노인 인권교육','직원 인권교육','인권·학대예방 활동','게시·홍보'],w:130},
+    {k:'title',l:'내용',t:'text',w:200,req:1},{k:'teacher',l:'강사·담당',t:'text',w:110},
+    {k:'participants',l:'참여인원',t:'num',w:80},{k:'method',l:'방법',t:'text',w:100},{k:'note',l:'비고',t:'text',w:150}],
+ sd:[['2026-03-19','노인 인권교육','노인학대 유형과 신고절차','노인보호전문기관',10,'집합',1],
+     ['2026-06-19','노인 인권교육','2분기 인권·학대예방 교육','박서연',10,'집합',1],
+     ['2026-09-17','노인 인권교육','3분기 인권교육 및 사례 토의','박서연',9,'집합',1],
+     ['2026-07-15','직원 인권교육','직원 인권침해대응지침','김도현',10,'집합',1],
+     ['2026-04-02','게시·홍보','노인학대 신고기관·유형 포스터 게시', '',0,'게시',1],
+     ['2026-04-02','게시·홍보','폭언·폭행·성희롱 예방 포스터 게시', '',0,'게시',1],
+     [dAgo(16),'인권·학대예방 활동','보호자 대상 상호존중 안내문자 발송', '',42,'문자',1],
+     [dAgo(45),'직원 인권교육','성희롱 예방 교육', '',10,'온라인',1]]},
+
+restraint:{menu:'rights',nm:'신체제한 기록',desc:'부득이한 신체 제한 시 사유·방법·시간·보호자 통지 기록',sign:true,
+ f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'time',l:'시간',t:'time',w:80},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'reason',l:'사유(수급자 상태)',t:'text',w:200,req:1},{k:'method',l:'제한 방법',t:'text',w:150},
+    {k:'minutes',l:'제한시간(분)',t:'num',w:100},{k:'notified',l:'보호자 통지',t:'check',w:100},
+    {k:'notifiedAt',l:'통지일시',t:'text',w:120},{k:'staff',l:'기록자',t:'staff',w:80}],
+ sd:[[dAgo(7),'14:20',2,'낙상 고위험, 혼자 서려는 행동 반복으로 낙상 우려','침대 난간(양측)',40,1,'2026-12-07 14:40 유선',2],
+     [dAgo(19),'21:10',5,'야간 배회 중 계단 진입 시도','휠체어 안전벨트',30,1,'2026-11-25 21:30 유선',2],
+     [dAgo(33),'10:05',7,'투약 거부 및 타 수급자 공격성','보호실 내 안정',25,1,'2026-11-11 10:30 유선',1]]},
+
+night:{menu:'rights',nm:'야간점검일지',desc:'야간 점검시간·수급자 상태·안전점검·특이사항 및 주야간 인수인계',sign:true,
+ f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'time',l:'점검시간',t:'time',w:90},
+    {k:'resident',l:'수급자',t:'resident',w:80},{k:'state',l:'수급자 상태',t:'select',o:['수면','뒤척임','배회','호소','특이없음'],w:100},
+    {k:'safety',l:'안전점검',t:'text',w:170},{k:'staff',l:'점검자',t:'staff',w:80},{k:'note',l:'특이사항·인계',t:'text',w:190}],
+ sd:[[dAgo(1),'22:00',0,'수면','출입문 잠금·복도 조명 확인',4,'주간 인계: 식사량 양호'],
+     [dAgo(1),'02:00',3,'뒤척임','야간 순회 2회',6,'체위변경 2시간 간격 실시'],
+     [dAgo(2),'22:00',1,'특이없음','비상벨 작동 확인',4,''],
+     [dAgo(2),'02:00',5,'호소','통증 호소 → 진통제 투여',6,'간호사 보고'],
+     [dAgo(3),'22:00',2,'수면','창문 잠금 확인',4,''],
+     [dAgo(3),'02:00',7,'배회','복도 3회 순회, 침실 유도',6,'낙상 주의'],
+     [dAgo(4),'22:00',4,'특이없음','소화기 위치 확인',4,''],
+     [dAgo(4),'02:00',0,'수면','',6,''], 
+     [dAgo(5),'22:00',6,'수면','출입구 잠금',4,''],
+     [dAgo(5),'02:00',9,'뒤척임','체위변경',6,'']]},
+
+eol:{menu:'rights',nm:'생애말기 돌봄',desc:'호스피스·완화의료 교육, 연명의료결정제도 안내, 임종 대응 공간 점검',sign:true,
+ f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'kind',l:'구분',t:'select',o:['호스피스·완화의료 교육','연명의료결정제도 안내','임종·감염병 대응 공간 점검'],w:170},
+    {k:'target',l:'대상',t:'text',w:130},{k:'content',l:'내용',t:'area',w:250},{k:'staff',l:'담당',t:'staff',w:80}],
+ sd:[['2026-04-15','호스피스·완화의료 교육','전 직원','임종기 징후(호흡·체온·혈압 변화)와 돌봄 방법',2],
+     ['2026-04-22','연명의료결정제도 안내','보호자 6명','연명의료결정제도 절차·서식 안내',1],
+     [dAgo(30),'임종·감염병 대응 공간 점검','별도 임종실','1인실 임종 공간·이동식 침대·비품 확인',0],
+     ['2026-10-20','연명의료결정제도 안내','신규 입소 보호자 4명','제도 안내 및 서식 작성 지원',1]]},
+
+info:{menu:'rights',nm:'정보공개·개인정보',desc:'급여이용 정보 게시·변경, CCTV 영상정보 열람대장, 개인정보 보호',sign:true,
+ f:[{k:'item',l:'항목',t:'text',w:230,req:1},{k:'place',l:'게시·보관 장소',t:'text',w:160},
+    {k:'updated',l:'최종 수정',t:'date',w:110},{k:'state',l:'상태',t:'select',o:['게시중','수정필요','보관중'],w:90},{k:'note',l:'비고',t:'text',w:160}],
+ sd:[['운영규정 개요','1층 안내판·홈페이지','2026-09-15',0,''],
+     ['종사자 근무체계(직종별·주야간·평휴일 인력)','1층 안내판','2026-11-01',0,''],
+     ['제공 장기요양급여의 종류','1층 안내판','2026-03-02',0,''],
+     ['비급여 대상 및 항목별 비용','1층 안내판·상담실','2026-12-01',0,'식사재료비·간식비'],
+     ['시설 규모·설비','홈페이지','2026-03-02',0,''],
+     ['화재·영업·전문인배상 책임보험 증권','상담실','2026-11-20',0,''],
+     ['CCTV 영상정보 열람대장','1층 사무실(잠금)','2026-12-12',0,'5건 기록'],
+     ['개인정보 보관함 잠금 상태','1층 사무실·상담실','2026-12-05',1,'열쇠 관리자 지정']]},
+
+/* ---------- 입소·사정·계획 ---------- */
+residents:{menu:'assess',nm:'수급자 대장',desc:'비봉 수급자 목록 구조 호환 · 입소·인정·보호자·질환 정보',sign:false,key:'residents',
+ f:[{k:'no',l:'수급자번호',t:'text',w:80},{k:'status',l:'수급현황',t:'select',o:['입소중','외출중','병원입원','퇴소'],w:80},
+    {k:'name',l:'수급자명',t:'text',w:70,req:1},{k:'gender',l:'성별',t:'select',o:['여','남'],w:50},
+    {k:'birth',l:'생년월일',t:'text',w:90},{k:'grade',l:'인정등급',t:'select',o:['1등급','2등급','3등급','4등급','5등급','인지지원'],w:80},
+    {k:'copay',l:'본인부담률',t:'select',o:['일반(20%)','감경(6%)','감경(0%)','기초(0%)'],w:100},
+    {k:'room',l:'생활실',t:'text',w:60},{k:'admit',l:'입소일',t:'date',w:100},
+    {k:'cert',l:'인정번호',t:'text',w:120},{k:'certPeriod',l:'인정기간',t:'text',w:170,hid:1},
+    {k:'phone',l:'연락처',t:'text',w:110,hid:1},{k:'disease',l:'주요질환',t:'text',w:150},
+    {k:'guardian',l:'보호자명',t:'text',w:70},{k:'relation',l:'관계',t:'select',o:['자녀','배우자','며느리','손자녀','형제','기타'],w:60},
+    {k:'mobile',l:'보호자 휴대폰',t:'text',w:115,hid:1}],
+ sd:[['A-01','입소중','김순자','여','1935-07-14','3등급','일반(20%)','205','2026-05-04','L220260001','2025-02-27 ~ 2027-02-26','010-0000-1011','고혈압·배뇨장애','이정희','자녀','010-0000-2011'],
+     ['A-02','입소중','이만복','남','1942-03-21','2등급','일반(20%)','203','2025-11-12','L220260002','2025-10-01 ~ 2027-09-30','010-0000-1012','파킨슨·당뇨','이수진','자녀','010-0000-2012'],
+     ['A-03','입소중','박정호','남','1946-01-09','4등급','감경(6%)','201','2026-02-18','L220260003','2025-12-15 ~ 2027-12-14','010-0000-1013','뇌졸중·편마비','박미영','자녀','010-0000-2013'],
+     ['A-04','입소중','최말순','여','1934-12-09','1등급','기초(0%)','206','2024-08-22','L220260004','2025-07-01 ~ 2027-06-30','010-0000-1014','치매·욕창 병력','최은영','자녀','010-0000-2014'],
+     ['A-05','입소중','정길동','남','1943-12-01','3등급','일반(20%)','202','2026-03-11','L220260005','2025-11-01 ~ 2027-10-31','010-0000-1015','고혈압·백내장','정하늘','자녀','010-0000-2015'],
+     ['A-06','외출중','한복순','여','1937-06-30','2등급','감경(6%)','204','2025-06-03','L220260006','2025-05-20 ~ 2027-05-19','010-0000-1016','골다공증·관절염','한지민','손자녀','010-0000-2016'],
+     ['A-07','입소중','오명숙','여','1940-09-18','3등급','일반(20%)','207','2026-04-27','L220260007','2025-03-10 ~ 2027-03-09','010-0000-1017','당뇨·신장기능저하','오세훈','자녀','010-0000-2017'],
+     ['A-08','입소중','서영수','남','1948-02-14','5등급','일반(20%)','301','2026-07-06','L220260008','2026-06-01 ~ 2028-05-31','010-0000-1018','전립선·보행장애','서지안','자녀','010-0000-2018'],
+     ['A-09','입소중','장미란','여','1941-11-25','2등급','일반(20%)','302','2025-09-14','L220260009','2025-08-01 ~ 2027-07-31','010-0000-1019','치매·우울증','장민호','자녀','010-0000-2019'],
+     ['A-10','병원입원','고영철','남','1945-04-03','1등급','일반(20%)','303','2026-01-19','L220260010','2025-12-01 ~ 2027-11-30','010-0000-1020','폐렴·심부전','고유진','자녀','010-0000-2020']]},
+
+assess:{menu:'assess',nm:'통합 욕구사정',desc:'반기 1회 이상 종합 욕구사정(11개 항목) · 낙상·욕창·인지 위험도 평가',sign:true,
+ f:[{k:'date',l:'사정일',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'period',l:'구분',t:'select',o:['신규(급여개시 전)','정기(반기)','변경'],w:130},
+    {k:'adl',l:'ADL 점수',t:'num',w:80},{k:'cog',l:'인지상태',t:'select',o:['정상','경도','중등도','중증'],w:80},
+    {k:'fall',l:'낙상위험도',t:'select',o:['낮음','보통','높음'],w:85},{k:'pres',l:'욕창위험도',t:'select',o:['낮음','보통','높음'],w:85},
+    {k:'joint',l:'관절(재활)',t:'select',o:['유지','경미 저하','저하'],w:90},{k:'staff',l:'작성자',t:'staff',w:80},{k:'note',l:'종합의견',t:'text',w:170}],
+ sd:[[dAgo(10),0,'정기(반기)',18,'중등도','높음','높음','유지',1,'식사·배설 부분 도움'],
+     [dAgo(12),1,'정기(반기)',12,'경도','보통','보통','유지',1,'보행기 사용'],
+     [dAgo(15),2,'변경',15,'정상','높음','보통','경미 저하',2,'편마비 측 관절운동 필요'],
+     [dAgo(18),3,'정기(반기)',6,'중증','높음','높음','유지',2,'완전 도움, 욕창 관리 중'],
+     [dAgo(20),4,'정기(반기)',16,'경도','보통','낮음','유지',1,''],
+     [dAgo(23),6,'정기(반기)',14,'경도','보통','높음','경미 저하',2,'당뇨·피부 관찰'],
+     [dAgo(26),7,'신규(급여개시 전)',20,'정상','보통','낮음','유지',1,'보행 보조'],
+     [dAgo(29),8,'정기(반기)',11,'중등도','높음','보통','저하',2,'우울 관찰'],
+     [dAgo(33),9,'정기(반기)',8,'중등도','높음','높음','저하',1,'욕창 드레싱'],
+     [dAgo(36),5,'정기(반기)',13,'경도','보통','보통','유지',1,'']]},
+
+careplan:{menu:'assess',nm:'급여제공계획',desc:'반기 1회 이상 개별 급여제공계획(목표·제공내용·횟수·종합의견)과 변경 이력',sign:true,
+ f:[{k:'resident',l:'수급자',t:'resident',w:80},{k:'written',l:'작성일',t:'date',w:105,req:1},
+    {k:'writer',l:'작성자',t:'staff',w:80},{k:'goal',l:'장기요양 목표',t:'text',w:220,req:1},
+    {k:'body',l:'세부 제공내용',t:'area',w:300},{k:'freq',l:'횟수·시간',t:'text',w:120},
+    {k:'opinion',l:'종합의견',t:'area',w:220},{k:'review',l:'재수립 예정',t:'date',w:110}],
+ sd:[[0,'2026-11-20',1,'잔존 식사능력 유지·낙상 예방','신체활동 지원(식사·이동), 인지자극 프로그램 주 3회, 낙상 예방 순회','주 5회 / 1일 2회','본인 의사 표현 가능, 보호자 요청 반영','2027-05-20'],
+     [1,'2026-11-20',1,'보행 유지·약 복용 관리','보행훈련 주 2회, 투약 관리 1일 3회, 배뇨 관찰','주 2회','파킨슨 증상 안정적','2027-05-20'],
+     [2,'2026-12-02',2,'편마비 관절 구축 예방','관절운동 주 3회, 체위변경 2시간, 식사 도움','주 3회','관절 가동범위 유지 목표','2027-06-02'],
+     [3,'2026-11-25',2,'욕창 회복·피부 유지','욕창 드레싱 1일 1회, 체위변경 2시간, 단백질 보충','1일 1회','욕창 2기 → 회복 진행 중','2027-05-25'],
+     [4,'2026-11-28',1,'일상생활 자립 유지','식사·목욕 부분 도움, 여가 프로그램 주 2회','주 2회','','2027-05-28'],
+     [6,'2026-12-05',2,'체중 유지·식사 만족','저염식 조정, 간식 추가, 체중 월 1회','1일 3회','체중 2kg 감소 → 영양 상담','2027-06-05'],
+     [7,'2026-12-05',1,'보행 보조 적응','보행기 사용 훈련 주 2회, 낙상 예방','주 2회','신규 입소 적응 양호','2027-06-05'],
+     [8,'2026-11-30',2,'정서 안정·사회적 교류','인지 프로그램 주 3회, 개별 상담 월 1회','주 3회','우울 척도 관찰','2027-05-30'],
+     [9,'2026-12-01',1,'욕창 회복·영양 관리','욕창 드레싱, 단백질 보충, 체위변경','1일 1회','병원 입원 중 → 복귀 후 재평가','2027-06-01']]},
+
+result:{menu:'assess',nm:'급여제공 결과평가',desc:'급여제공 결과 정기 평가와 30일 이내 급여제공계획 재작성',sign:true,
+ f:[{k:'date',l:'평가일',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'summary',l:'총평·종합소견',t:'area',w:300},{k:'writer',l:'작성자',t:'staff',w:80},
+    {k:'replanDue',l:'재작성 기한',t:'date',w:110},{k:'done',l:'재작성 완료',t:'check',w:100}],
+ sd:[[dAgo(6),0,'식사량 증가, 낙상 없음. 프로그램 참여도 향상','박서연',dFrom(24),1],
+     [dAgo(9),1,'보행 거리 소폭 증가, 투약 순응도 양호','박서연',dFrom(21),1],
+     [dAgo(13),2,'관절 가동범위 유지, 식사 도움 필요','정민수',dFrom(17),0],
+     [dAgo(17),3,'욕창 2기 → 1기로 호전, 체위변경 준수','정민수',dFrom(13),1],
+     [dAgo(21),4,'일상생활 안정적, 특이사항 없음','박서연',dFrom(9),1],
+     [dAgo(25),8,'정서 안정, 프로그램 참여 60%','박서연',dFrom(5),0]]},
+
+case:{menu:'assess',nm:'사례관리',desc:'현원 30인 이상 분기 1회 사례관리회의 · 30일 이내 급여 반영·평가',sign:true,
+ f:[{k:'date',l:'회의일',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'reason',l:'선정사유',t:'text',w:190,req:1},{k:'members',l:'내부 참가자(직종)',t:'text',w:170},
+    {k:'content',l:'회의 내용(전원 의견)',t:'area',w:300},{k:'reflectDate',l:'급여 반영일',t:'date',w:110},
+    {k:'resolved',l:'해결여부',t:'select',o:['해결','진행중','미해결'],w:85}],
+ sd:[[dAgo(8),3,'욕창 2기 악화 및 영양 저하','사회복지사·간호사·요양보호사·영양사·물리치료사','영양 보충제 도입, 2시간 체위변경 강화, 주 1회 욕창 사진 기록. 전원 찬성',dAgo(2),'진행중'],
+     [dAgo(15),8,'우울감·프로그램 참여 저조','사회복지사·간호사·요양보호사','인지 프로그램 소그룹 배정, 개별 상담 월 1회, 보호자 면담. 전원 찬성',dAgo(9),'해결'],
+     [dAgo(22),2,'편마비 관절 구축 진행','물리치료사·간호사·요양보호사','관절운동 주 3회로 확대, 보조기 착용. 전원 찬성',dAgo(15),'해결'],
+     [dAgo(29),6,'체중 2kg 감소·식사 거부','영양사·간호사·사회복지사','저염식 조정, 간식 추가, 식사 관찰 기록. 전원 찬성',dAgo(22),'진행중'],
+     [dAgo(36),5,'낙상 2회 발생','간호사·요양보호사·물리치료사·사회복지사','낙상 고위험 등록, 침상 난간·미끄럼방지, 이동 보조 강화. 전원 찬성',dAgo(30),'해결']]},
+
+/* ---------- 일상·요양케어 ---------- */
+oral:{menu:'care',nm:'구강관리',desc:'구강 상태 관찰·개별 구강도구 관리·문제 시 조치 기록',sign:true,
+ f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'state',l:'구강상태',t:'select',o:['양호','치석','틀니','구내염','충치'],w:90},
+    {k:'care',l:'관리내용',t:'text',w:200},{k:'staff',l:'담당',t:'staff',w:80},{k:'note',l:'비고',t:'text',w:150}],
+ sd:[[dAgo(1),0,'양호','양치 보조·구강면봉',4,''], [dAgo(1),3,'틀니','틀니 세정·보관함 소독',4,''], 
+     [dAgo(2),1,'양호','양치 보조',5,''], [dAgo(3),2,'치석','치과 방문 권고',6,'협약치과 상담'],
+     [dAgo(4),8,'구내염','구강 연고 도포',6,'2일 후 호전'], [dAgo(5),4,'양호','양치 보조',5,''],
+     [dAgo(6),7,'양호','개별 칫솔 교체',4,''], [dAgo(7),9,'틀니','틀니 세정',4,'']]},
+
+bath:{menu:'care',nm:'목욕 서비스',desc:'월 5회 이상 목욕 제공, 목욕 전·후 피부 상태 관찰 기록',sign:true,
+ f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'type',l:'방법',t:'select',o:['샤워','침상목욕','부분목욕'],w:90},
+    {k:'before',l:'전 상태',t:'select',o:['양호','발적','상처','욕창'],w:80},
+    {k:'after',l:'후 상태',t:'select',o:['양호','발적','상처','욕창'],w:80},
+    {k:'staff',l:'담당',t:'staff',w:80},{k:'note',l:'관찰내용',t:'text',w:160}],
+ sd:()=>{const out=[]; const days=[13,12,11,10,9,8,7,6,5,4,3,2,1];
+   R_NAMES.forEach((nm,i)=>{
+     const bed=(i===3||i===9);
+     const n=bed?4:5; // 월 5회 기준(입소자별 5회 내외)
+     days.slice(0,n+ (i%2)).forEach((d,j)=>{
+       const before=(i===3&&j<2)?'욕창':(i===6&&j===1?'발적':'양호');
+       const after=(i===3&&j<2)?'욕창':(before==='발적'?'양호':'양호');
+       out.push([dAgo(d),i,bed?'침상목욕':'샤워',before,after,4+(j%3),(before==='욕창'?'욕창 드레싱 유지':(before==='발적'?'발적 부위 보습 처리':''))]);
+     });
+   });
+   return out.sort((a,b)=> a[0]<b[0]?1:-1);}},
+
+toilet:{menu:'care',nm:'배설관리',desc:'신규 수급자 72시간 집중배설관찰, 배설 상태·기저귀 교환 기록',sign:true,
+ f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'kind',l:'구분',t:'select',o:['소변','대변','기저귀 교환','집중관찰(72h)'],w:120},
+    {k:'count',l:'횟수',t:'num',w:60},{k:'state',l:'상태',t:'select',o:['정상','변비','설사','실금'],w:80},
+    {k:'staff',l:'담당',t:'staff',w:80},{k:'note',l:'비고',t:'text',w:160}],
+ sd:[[dAgo(1),0,'소변',5,'정상',4,''], [dAgo(1),0,'기저귀 교환',6,'정상',5,''],
+     [dAgo(1),3,'기저귀 교환',8,'실금',6,''], [dAgo(2),1,'대변',1,'변비',5,'유산균 제공'],
+     [dAgo(3),8,'집중관찰(72h)','','정상',6,'신규 3일 관찰 완료'], [dAgo(4),2,'소변',4,'정상',4,''],
+     [dAgo(5),6,'대변',1,'정상',5,''], [dAgo(6),9,'기저귀 교환',7,'실금',6,'']]},
+
+weight:{menu:'care',nm:'체중관리',desc:'월 1회 체중 측정, 과도한 감소 시 조치',sign:true,
+ f:[{k:'date',l:'측정일',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'kg',l:'체중(kg)',t:'num',w:85},{k:'diff',l:'증감(kg)',t:'num',w:85},
+    {k:'action',l:'조치',t:'text',w:200},{k:'staff',l:'측정자',t:'staff',w:80}],
+ sd:[[dAgo(4),0,52.4,-0.6,'',4], [dAgo(4),1,61.2,0.3,'',4], [dAgo(4),2,58.7,0.1,'',5],
+     [dAgo(5),3,44.8,-1.2,'영양 상담·간식 추가',2], [dAgo(6),6,54.1,-2.0,'단백질 보충·식사 관찰',2], [dAgo(6),7,66.3,0.8,'',4],
+     [dAgo(7),8,47.9,-0.3,'',5], [dAgo(7),9,55.6,-1.5,'경관영양 검토',2], [dAgo(8),5,49.2,0.2,'',4]]},
+
+meal:{menu:'care',nm:'식사·간식',desc:'욕구 반영 식사·간식 제공, 섭취량·특이사항 기록, 1식 4찬 식단표',sign:true,
+ f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'meal',l:'구분',t:'select',o:['조식','중식','석식','간식'],w:75},
+    {k:'want',l:'욕구 반영',t:'text',w:170},{k:'intake',l:'섭취량',t:'select',o:['전량','3/4','1/2','1/4','미섭취'],w:80},
+    {k:'staff',l:'담당',t:'staff',w:80},{k:'note',l:'특이사항',t:'text',w:160}],
+ sd:[[dAgo(1),0,'중식','저염 조정',2,4,''], [dAgo(1),3,'중식','죽 형태',1,4,'연하 곤란'],
+     [dAgo(2),1,'조식','',1,5,''], [dAgo(2),6,'석식','간식 추가 제공',1,5,'체중 감소'],
+     [dAgo(3),2,'중식','',2,4,''], [dAgo(4),4,'간식','과일 다식',1,5,''],
+     [dAgo(5),8,'중식','반찬 다식 요청',1,4,''], [dAgo(6),9,'조식','',3,6,''],
+     [dAgo(7),7,'석식','',1,4,''], [dAgo(8),5,'중식','',1,5,'']]},
+
+pressure:{menu:'care',nm:'욕창·체위변경',desc:'욕창 위험도·발생 관찰, 2시간 체위변경, 주 1회 욕창 간호 기록',sign:true,
+ f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'stage',l:'욕창 단계',t:'select',o:['없음','1기','2기','3기','4기'],w:85},
+    {k:'site',l:'부위',t:'text',w:100},{k:'size',l:'크기',t:'text',w:90},
+    {k:'turn',l:'체위변경(회/일)',t:'num',w:110},{k:'care',l:'간호 내용',t:'text',w:200},{k:'staff',l:'담당',t:'staff',w:80}],
+ sd:[[dAgo(1),3,'2기','천골부','3.2×2.1cm',12,'폼드레싱·체위변경 2시간',2],
+     [dAgo(2),3,'1기','천골부','2.4×1.6cm',12,'폼드레싱',2],
+     [dAgo(3),6,'없음','-','-',12,'보조도구(방석) 적용',5],
+     [dAgo(4),6,'1기','발뒤꿈치','1.2×1.0cm',12,'보호패드',5],
+     [dAgo(5),9,'2기','엉덩이','4.0×3.0cm',12,'습윤드레싱·2시간 체위',2],
+     [dAgo(6),2,'없음','-','-',10,'보조도구 적용',6],
+     [dAgo(7),8,'없음','-','-',12,'',5],
+     [dAgo(8),4,'없음','-','-',12,'',4]]},
+
+/* ---------- 기능회복·프로그램 ---------- */
+program:{menu:'prog',nm:'프로그램',desc:'신체·인지·여가 프로그램 계획 및 실시(주별 목표 횟수)·의견수렴 기록',sign:true,
+ f:[{k:'date',l:'실시일',t:'date',w:105,req:1},{k:'kind',l:'영역',t:'select',o:['신체기능','인지기능','여가활동'],w:95},
+    {k:'name',l:'프로그램명',t:'text',w:180,req:1},{k:'group',l:'그룹',t:'text',w:90},
+    {k:'leader',l:'진행자',t:'staff',w:80},{k:'participants',l:'참석',t:'num',w:65},
+    {k:'content',l:'진행내용',t:'area',w:220},{k:'feedback',l:'의견·반영',t:'text',w:150}],
+ sd:()=>{const w=weekDates(); const out=[];
+   const P={신체기능:[['앉아서 팔 운동','A그룹'],['보행 훈련','B그룹'],['의자 체조','전체'],['발목 운동','C그룹']],
+            인지기능:[['기억 카드 맞추기','A그룹'],['숫자 퍼즐','B그룹'],['그림 회상','C그룹'],['노래 따라 부르기','전체'],['종이접기','A그룹']],
+            여가활동:[['화투·고스톱','B그룹'],['영화 감상','전체'],['뜨개질','C그룹']]};
+   const lg={신체기능:7,인지기능:8,여가활동:9};
+   w.forEach((d,i)=>{
+     if(i<4){ out.push([d,'신체기능',P.신체기능[i][0],P.신체기능[i][1],lg.신체기능,9+i,'그룹별 30분',i===0?'참여도 높음':'']); }
+     if(i<4){ out.push([d,'인지기능',P.인지기능[i][0],P.인지기능[i][1],lg.인지기능,8+i,'인지자극 40분','']); }
+     if(i%2===0){ out.push([d,'여가활동',P.여가활동[i%3][0],P.여가활동[i%3][1],lg.여가활동,10,'여가 30분','']); }
+     if(i===3){ out.push([d,'인지기능',P.인지기능[4][0],P.인지기능[4][1],lg.인지기능,7,'소근육 활동','']); }
+   });
+   out.push([dAgo(2),'신체기능','의자 요가','A그룹',7,8,'30분','허리 부담 호소 → 동작 조정']);
+   out.push([dAgo(4),'여가활동','노래방','전체',9,22,'40분','가족 참여 2명']);
+   return out; }},
+
+rehab:{menu:'prog',nm:'기능회복훈련',desc:'기능회복훈련 계획(연 1회 이상) 및 신체기능·기본동작·일상생활동작 훈련 실시 기록',sign:true,
+ f:[{k:'date',l:'실시일',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'kind',l:'훈련종류',t:'select',o:['신체기능훈련','기본동작훈련','일상생활동작훈련'],w:130},
+    {k:'content',l:'훈련내용',t:'text',w:210},{k:'minutes',l:'시간(분)',t:'num',w:85},
+    {k:'staff',l:'담당',t:'staff',w:80},{k:'note',l:'비고',t:'text',w:150}],
+ sd:[[dAgo(1),2,'신체기능훈련','상지 관절 가동범위 운동',30,7,''],
+     [dAgo(2),0,'기본동작훈련','앉기·일어서기 반복',20,7,''],
+     [dAgo(3),1,'일상생활동작훈련','식사 자세·숟가락 사용',30,8,''],
+     [dAgo(4),3,'신체기능훈련','하지 근력 강화',20,7,''],
+     [dAgo(5),4,'일상생활동작훈련','세수·양치 동작',25,8,''],
+     [dAgo(6),6,'기본동작훈련','보행기 사용 보행',30,7,''],
+     [dAgo(7),7,'신체기능훈련','균형 훈련',20,7,''],
+     [dAgo(8),8,'일상생활동작훈련','옷 입기 연습',25,8,'']]},
+
+/* ---------- 건강·간호 ---------- */
+healthchk:{menu:'health',nm:'건강진단·접종',desc:'수급자 결핵검진 포함 건강진단(연 1회)·신규 검진·예방접종 기록',sign:true,
+ f:[{k:'resident',l:'수급자',t:'resident',w:80},{k:'date',l:'검진·접종일',t:'date',w:110,req:1},
+    {k:'kind',l:'구분',t:'select',o:['일반건강진단','결핵검진','인플루엔자 접종','COVID19 접종'],w:130},
+    {k:'place',l:'기관',t:'text',w:130},{k:'result',l:'결과',t:'select',o:['정상','요관찰','치료중','접종완료'],w:90},
+    {k:'nextDue',l:'차기 예정',t:'date',w:110},{k:'note',l:'비고',t:'text',w:140}],
+ sd:[[0,dAgo(20),'일반건강진단','협약의원','정상','2027-12-31',''], [1,dAgo(20),'결핵검진','보건소','정상','2027-12-31',''],
+     [2,dAgo(22),'인플루엔자 접종','보건소','접종완료','2027-10-01',''], [3,dAgo(25),'결핵검진','보건소','정상','2027-12-31',''],
+     [4,dAgo(24),'COVID19 접종','보건소','접종완료','2027-10-01',''], [6,dAgo(26),'일반건강진단','협약의원','요관찰','2027-12-31','신장기능 관찰'],
+     [7,dAgo(30),'일반건강진단','협약의원','정상','2027-12-31','신규 입소 검진'], [8,dAgo(28),'인플루엔자 접종','보건소','접종완료','2027-10-01',''],
+     [9,dAgo(18),'일반건강진단','협약병원','치료중','2027-12-31','폐렴 치료 병행'], [5,dAgo(33),'결핵검진','보건소','정상','2027-12-31','']]},
+
+nursing:{menu:'health',nm:'간호기록',desc:'활력징후·증상·간호조치, 진찰·의료적 조치 및 연계기록지',sign:true,
+ f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'temp',l:'체온',t:'num',w:65},{k:'bp',l:'혈압',t:'text',w:85},{k:'pulse',l:'맥박',t:'num',w:65},
+    {k:'symptom',l:'증상',t:'text',w:170},{k:'action',l:'간호조치',t:'area',w:220},{k:'staff',l:'간호사',t:'staff',w:80}],
+ sd:[[dAgo(1),3,36.8,'128/78',82,'욕창 드레싱','폼드레싱 교체, 삼출물 감소',2],
+     [dAgo(1),6,37.4,'135/82',90,'발열·기침','해열제 투여, 수분 섭취, 협약의사 보고',2],
+     [dAgo(2),9,37.9,'118/70',96,'발열·식욕저하','해열제 투여, 흉부청진, 병원 이송 상담',2],
+     [dAgo(3),2,36.5,'142/86',78,'편마비 측 통증','진통제 투여, 체위 조정',2],
+     [dAgo(4),1,36.4,'126/80',74,'특이없음','정기 관찰',2],
+     [dAgo(5),8,36.9,'130/84',84,'불면','수면 위생 교육, 야간 관찰',2],
+     [dAgo(6),4,36.6,'124/76',72,'특이없음','정기 관찰',2],
+     [dAgo(7),0,37.1,'138/88',88,'식사 후 소화불량','소화제 투여, 식사량 관찰',2]]},
+
+med:{menu:'health',nm:'투약·약품관리',desc:'수급자별 투약 기록(일자·시간·약품·량·잔량·제공자), 약품 보관·점검',sign:true,
+ f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'time',l:'시간',t:'time',w:80},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'drug',l:'약품명',t:'text',w:150,req:1},{k:'dose',l:'투약량',t:'text',w:80},
+    {k:'remain',l:'잔량',t:'text',w:80},{k:'giver',l:'제공자',t:'staff',w:80},{k:'note',l:'비고',t:'text',w:150}],
+ sd:[[dAgo(1),'08:00',0,'암로디핀 5mg','1정','28정',2,''], [dAgo(1),'12:30',1,'레보도파 100mg','1정','26정',2,''],
+     [dAgo(1),'18:00',3,'가바펜틴 300mg','1캡슐','30캡슐',2,''], [dAgo(2),'08:00',2,'아스피린 100mg','1정','29정',5,''],
+     [dAgo(2),'08:00',6,'메트포르민 500mg','1정','24정',2,''], [dAgo(2),'12:30',8,'설트랄린 50mg','1정','27정',2,''],
+     [dAgo(3),'20:00',4,'졸피뎀 5mg','1정','25정',5,'수면'], [dAgo(3),'08:00',7,'오메프라졸 20mg','1캡슐','28캡슐',2,''],
+     [dAgo(4),'09:00',9,'푸로세미드 40mg','1정','26정',2,''], [dAgo(5),'08:00',5,'칼슘+비타민D','1정','29정',5,'']]},
+
+/* ---------- 직원 ---------- */
+staff:{menu:'staff',nm:'직원 대장',desc:'직종·입사일·건강검진·근골격계 검사·4대보험 가입 현황',sign:false,key:'staff',
+ f:[{k:'no',l:'사번',t:'text',w:65},{k:'name',l:'성명',t:'text',w:70,req:1},
+    {k:'role',l:'직종',t:'select',o:['시설장','사회복지사','간호사','간호조무사','요양보호사','물리치료사','영양사','조리원','사무원'],w:100},
+    {k:'empDate',l:'입사일',t:'date',w:100},{k:'phone',l:'연락처',t:'text',w:110,hid:1},
+    {k:'health',l:'건강검진',t:'date',w:105},{k:'msk',l:'근골격계',t:'date',w:105},
+    {k:'insurance',l:'4대보험',t:'check',w:80},{k:'note',l:'비고',t:'text',w:150}],
+ sd:[['S-01','김도현','시설장','2019-03-04','010-0000-3001','2026-09-10','2026-09-10',1,''],
+     ['S-02','박서연','사회복지사','2020-07-01','010-0000-3002','2026-08-21','2026-08-21',1,''],
+     ['S-03','정민수','간호사','2021-02-15','010-0000-3003','2026-07-14','2026-07-14',1,''],
+     ['S-04','이하늘','간호조무사','2022-05-09','010-0000-3004','2026-07-14','2026-08-04',1,''],
+     ['S-05','오세라','요양보호사','2019-11-18','010-0000-3005','2026-06-30','2026-06-30',1,''],
+     ['S-06','최지우','요양보호사','2023-01-16','010-0000-3006','2026-09-01','2026-09-01',1,''],
+     ['S-07','강민지','요양보호사','2023-09-04','010-0000-3007','2026-08-12','2026-08-12',1,''],
+     ['S-08','윤태호','물리치료사','2024-03-11','010-0000-3008','2026-07-20','2026-07-20',1,''],
+     ['S-09','한소영','영양사','2025-02-03','010-0000-3009','2026-06-25','2026-06-25',1,''],
+     ['S-10','문경자','조리원','2024-10-21','010-0000-3010','2026-06-25','2026-07-02',1,'']]},
+
+shift:{menu:'staff',nm:'근무표',desc:'주간 근무 편성(D/오후/야간/휴)과 담당 구역',sign:true,
+ f:[{k:'date',l:'근무일',t:'date',w:105,req:1},{k:'staff',l:'직원',t:'staff',w:80},
+    {k:'shift',l:'근무',t:'select',o:['D(주간)','E(오후)','N(야간)','휴','오프'],w:95},
+    {k:'area',l:'담당',t:'text',w:110},{k:'note',l:'비고',t:'text',w:150}],
+ sd:()=>{const w=weekDates(); const out=[];
+   w.forEach((d,i)=>{
+     out.push([d,0,'D(주간)','총괄','']); out.push([d,1,'D(주간)','상담·사례','']);
+     out.push([d,2,'D(주간)','간호','']); out.push([d,4,i%2?'D(주간)':'E(오후)','1층 생활실','']);
+     out.push([d,5,'E(오후)','2층 생활실','']); out.push([d,6,'N(야간)','야간 총괄','']);
+     out.push([d,7,'D(주간)','기능회복','']); out.push([d,9,'D(주간)','조리','']);
+   });
+   return out; }},
+
+/* ---------- 면회·외출 ---------- */
+resv:{menu:'visit',nm:'면회·외출 예약',filter:'type',desc:'면회예약 앱과 동일한 구조(type·date·time·elderName·applicantName·relation·phone·visitors·status)',sign:true,key:'resv',
+ f:[{k:'date',l:'예약일',t:'date',w:105,req:1},{k:'time',l:'시간',t:'select',o:['10:30','11:00','13:30','14:00','15:00','16:00'],w:80},
+    {k:'type',l:'구분',t:'select',o:['면회','외출','외박','병원외출'],w:85},
+    {k:'elderName',l:'수급자',t:'resident',w:80},{k:'applicantName',l:'신청자',t:'text',w:80,req:1},
+    {k:'relation',l:'관계',t:'select',o:['자녀','배우자','며느리','손자녀','형제','기타'],w:65},
+    {k:'phone',l:'연락처',t:'text',w:110},{k:'visitors',l:'인원',t:'num',w:60},
+    {k:'returnDate',l:'복귀일시',t:'text',w:120},{k:'status',l:'상태',t:'select',o:['신청','확정','취소'],w:70},
+    {k:'note',l:'비고',t:'text',w:150}],
+ sd:[[dFrom(0),'10:30','면회',0,'이정희','자녀','010-0000-2011',2,'','확정',''],
+     [dFrom(0),'10:30','면회',4,'정하늘','자녀','010-0000-2015',1,'','확정',''],
+     [dFrom(0),'13:30','외출',1,'이수진','자녀','010-0000-2012',1,'2026-12-14 17:00','확정','외출 후 복귀'],
+     [dFrom(0),'15:00','면회',3,'최은영','자녀','010-0000-2014',3,'','신청',''],
+     [dFrom(1),'11:00','면회',2,'박미영','자녀','010-0000-2013',2,'','확정',''],
+     [dFrom(1),'14:00','병원외출',9,'고유진','자녀','010-0000-2020',2,'2026-12-15 18:00','확정','협약병원 진료'],
+     [dFrom(2),'10:30','면회',6,'한지민','손자녀','010-0000-2016',2,'','신청',''],
+     [dFrom(2),'16:00','외박',7,'오세훈','자녀','010-0000-2017',1,'2026-12-17 18:00','확정',''],
+     [dAgo(1),'10:30','면회',0,'이정희','자녀','010-0000-2011',2,'','확정',''],
+     [dAgo(2),'13:30','병원외출',9,'고유진','자녀','010-0000-2020',2,'2026-12-12 20:00','확정','']]},
+
+/* ---------- 수납·청구 ---------- */
+bill:{menu:'bill',nm:'월별 청구·수납',filter:'month',desc:'월별 급여비·본인부담·식사재료비·비급여와 수납 상태',sign:true,key:'bill',
+ f:[{k:'month',l:'청구월',t:'text',w:85,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+    {k:'copay',l:'본인부담률',t:'select',o:['20%','6%','0%'],w:80},
+    {k:'benefit',l:'급여비(공단)',t:'num',w:110},{k:'self',l:'본인부담',t:'num',w:100},
+    {k:'meal',l:'식사재료비',t:'num',w:100},{k:'extra',l:'비급여',t:'num',w:95},
+    {k:'status',l:'수납상태',t:'select',o:['미청구','청구','수납','미납'],w:85},{k:'paidDate',l:'수납일',t:'date',w:105}],
+ sd:()=>{const m=lastMonth(), t=thisMonth();
+   const base=[[0,20,'20%',1280000,256000,372000,0],[1,20,'20%',1560000,312000,372000,0],[2,'6%','6%',1720000,103200,372000,0],
+               [3,'0%','0%',1980000,0,372000,0],[4,20,'20%',1190000,238000,310000,0],[6,20,'20%',1420000,284000,372000,0],
+               [7,20,'20%',980000,196000,372000,0],[8,20,'20%',1610000,322000,434000,0]];
+   const out=[];
+   base.forEach((b,i)=>{
+     out.push([m,b[0],b[2],b[3],b[4],b[5],b[6], i<6?'수납':'청구', i<6?m+'-25':'']);
+     if(i<5) out.push([t,b[0],b[2],Math.round(b[3]*1.02),Math.round(b[4]*1.02),b[5],b[6],'청구','']);
+   });
+   return out; }}
+};
+
+/* ---------- 모듈별 집계(지표 연계) ---------- */
+function careRes(){ return db.residents.filter(r=>r.status!=='퇴소'); }
+MODULES.bath.hl=function(rows,all){
+  const R=careRes(), m=thisMonth();
+  const cntOf=r=>all.filter(b=>b.resident===r.name&&monthKey(b.date)===m).length;
+  const dim=new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0).getDate();
+  const pace=Math.max(1,Math.ceil(5*TODAY.getDate()/dim));
+  const ok5=R.filter(r=>cntOf(r)>=pace).length, zero=R.filter(r=>cntOf(r)===0).length;
+  return [{l:'이번 달 목욕 기록',v:all.filter(b=>inThisMonth(b.date)).length,s:'건'},
+          {l:'월 5회 페이스 달성',v:ok5,s:'/ '+R.length+'명',bar:pct(ok5,R.length),cls:ok5<R.length?'amber':'',d:'오늘 기준 '+pace+'회 이상'}, 
+          {l:'이번 달 기록 없음',v:zero,s:'명',cls:zero?'red':''},
+          {l:'침상목욕',v:all.filter(b=>b.type==='침상목욕').length,s:'건'}];
+};
+MODULES.consult.hl=function(rows,all){
+  const R=careRes();
+  const done=R.filter(r=>all.some(c=>c.resident===r.name&&inThisQuarter(c.date))).length;
+  const sat=all.filter(c=>c.kind==='유선 만족도');
+  return [{l:'이번 분기 상담 인원',v:done,s:'/ '+R.length+'명',bar:pct(done,R.length),cls:done<R.length?'amber':''},
+          {l:'분기 미상담',v:R.length-done,s:'명',cls:(R.length-done)?'red':''},
+          {l:'유선 만족도 조사',v:sat.length,s:'건',d:'지표 45 · 평균 9점 이상'},
+          {l:'표시 기록',v:rows.length,s:'건'}];
+};
+MODULES.weight.hl=function(rows,all){
+  const R=careRes();
+  const w=R.filter(r=>all.some(x=>x.resident===r.name&&inThisMonth(x.date))).length;
+  const down=all.filter(x=>Number(x.diff)<-1).length;
+  return [{l:'이번 달 측정 인원',v:w,s:'/ '+R.length+'명',bar:pct(w,R.length),cls:w<R.length?'amber':''},
+          {l:'미측정',v:R.length-w,s:'명',cls:(R.length-w)?'red':''},
+          {l:'2kg 이상 감소',v:down,s:'건',cls:down?'amber':''},
+          {l:'표시 기록',v:rows.length,s:'건'}];
+};
+MODULES.pressure.hl=function(rows,all){
+  const have=new Set(all.filter(x=>x.stage&&x.stage!=='없음').map(x=>x.resident));
+  const week=all.filter(x=>x.date>=dAgo(7)).length;
+  const turn=all.length?Math.round(all.reduce((s,x)=>s+(Number(x.turn)||0),0)/all.length):0;
+  return [{l:'욕창 보유 수급자',v:have.size,s:'명',cls:have.size?'amber':''},
+          {l:'최근 7일 관찰 기록',v:week,s:'건'},
+          {l:'평균 체위변경',v:turn,s:'회/일'},
+          {l:'표시 기록',v:rows.length,s:'건'}];
+};
+MODULES.program.hl=function(rows,all){
+  const wk=weekDates(); const c=k=>all.filter(p=>p.kind===k&&wk.includes(p.date)).length;
+  return [{l:'신체기능 (주 2회 목표)',v:c('신체기능'),s:'회',bar:Math.min(100,c('신체기능')/2*100),cls:c('신체기능')<2?'amber':''},
+          {l:'인지기능 (주 3회 목표)',v:c('인지기능'),s:'회',bar:Math.min(100,c('인지기능')/3*100),cls:c('인지기능')<3?'amber':''},
+          {l:'여가활동 (주 2회 목표)',v:c('여가활동'),s:'회',bar:Math.min(100,c('여가활동')/2*100),cls:c('여가활동')<2?'amber':''},
+          {l:'이번 주 참석 인원',v:all.filter(p=>wk.includes(p.date)).reduce((s,p)=>s+(Number(p.participants)||0),0),s:'명'}];
+};
+MODULES.night.hl=function(rows,all){
+  const days=new Set(all.filter(n=>n.date>=dAgo(6)).map(n=>n.date)).size;
+  const m=all.filter(n=>inThisMonth(n.date)).length;
+  return [{l:'최근 7일 작성',v:days,s:'/ 7일',bar:pct(days,7),cls:days<7?'amber':''},
+          {l:'이번 달 점검',v:m,s:'건'},
+          {l:'야간 인계 누락',v:all.filter(n=>!n.note).length,s:'건'},
+          {l:'표시 기록',v:rows.length,s:'건'}];
+};
+</script>
+<script>
+/* ============================================================
+   엔진 — 상태·라우팅·표·폼·인쇄·내보내기
+   ============================================================ */
+const KEY='restree.eval2025.v1';
+const UI={search:{},filter:{},sort:{},openInd:{},area:'ALL',indFilter:'ALL',resvDate:null,billMonth:null,tab:{},modalCb:null};
+
+let db=null;
+
+const ERP={
+/* ---------- 저장 ---------- */
+load(){
+  let raw=null; try{ raw=localStorage.getItem(KEY); }catch(e){}
+  if(raw){ try{ db=JSON.parse(raw); }catch(e){ db=null; } }
+  if(!db||!db.v){ db=buildSeed(); this.save(); }
+  if(!db.ind) db.ind={};
+  if(!db.mods) db.mods={};
+},
+save(){ db.meta.updated=new Date().toISOString(); try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast('저장 공간이 부족합니다'); } },
+reset(){
+  this.ask('샘플 데이터로 초기화','이 브라우저에 저장된 모든 입력 내용이 지워지고 처음 샘플로 돌아갑니다.','초기화',()=>{
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    db=buildSeed(); this.save(); this.route(); toast('샘플 데이터로 초기화했습니다');
+  });
+},
+backup(){
+  dl('레스트리ERP_백업_'+ymd(TODAY)+'.json', JSON.stringify(db,null,1),'application/json');
+  toast('백업 파일을 내려받았습니다');
+},
+restore(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+  inp.onchange=async e=>{
+    const f=e.target.files&&e.target.files[0]; if(!f) return;
+    try{
+      const d=JSON.parse(await f.text());
+      if(!d||!d.v||!d.mods) throw new Error('bad');
+      db=d; if(!db.ind) db.ind={}; ERP.save(); ERP.buildNav(); ERP.route(); toast('백업에서 복원했습니다');
+    }catch(err){ toast('백업 파일을 읽을 수 없습니다'); }
+  };
+  inp.click();
+},
+
+/* ---------- 라우팅 ---------- */
+toggleNav(){ document.body.classList.toggle('nav-open'); },
+go(menu,tab){ if(tab) UI.tab[menu]=tab; location.hash='#/'+menu+(tab?'/'+tab:''); },
+route(){
+  document.body.classList.remove('nav-open');
+  const h=(location.hash||'#/home').replace(/^#\/?/,'').split('/');
+  const menu=h[0]||'home'; const tab=h[1];
+  if(tab) UI.tab[menu]=tab;
+  const v=document.getElementById('view');
+  let html='';
+  if(menu==='home') html=vHome();
+  else if(menu==='ind') html=vInd();
+  else if(menu==='visit') html=vVisit();
+  else if(menu==='bill') html=vBill();
+  else if(menu==='report') html=vReport();
+  else html=vMenu(menu);
+  v.innerHTML=html;
+  this.markNav(menu);
+  this.chip();
+  window.scrollTo({top:0,behavior:'instant'});
+},
+markNav(menu){
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('on', el.dataset.m===menu));
+  const m=MENUS.find(x=>x.id===menu);
+  document.getElementById('crumb').innerHTML='<b>'+(m?m.nm:'평가 홈')+'</b>'+(m?'<span class="sep">·</span><span>'+m.sub+'</span>':'');
+},
+chip(){
+  const s=scoreAll();
+  const c=document.getElementById('scoreChip');
+  c.querySelector('b').textContent=s.total;
+  c.querySelector('i').textContent='/ 100';
+},
+buildNav(){
+  const nav=document.getElementById('nav'); let html=''; let last='';
+  MENUS.forEach(m=>{
+    if(m.grp!==last){ html+='<div class="nav-grp">'+m.grp+'</div>'; last=m.grp; }
+    let cnt='';
+    if(m.id==='ind'){ const n=IND.filter(x=>(db.ind[x.n]||{}).st).length; cnt='<span class="cnt">'+n+'/45</span>'; }
+    if(m.id==='visit'){ const n=(db.mods.resv||[]).filter(r=>r.date===ymd(TODAY)&&r.status!=='취소').length; cnt=n?'<span class="cnt">'+n+'</span>':''; }
+    html+='<button class="nav-item" data-m="'+m.id+'" onclick="ERP.go(\''+m.id+'\')">'+ic(m.ic)+'<span>'+m.nm+'</span>'+cnt+'</button>';
+  });
+  nav.innerHTML=html;
+  document.getElementById('orgName').textContent=db.org.name;
+  const cur=db.residents.filter(r=>r.status!=='퇴소').length;
+  document.getElementById('orgSub').textContent='정원 '+db.org.capacity+'인 · 재원 '+cur+'인 · 2025 평가';
+  const w=['일','월','화','수','목','금','토'];
+  document.getElementById('todayChip').textContent=TODAY.getFullYear()+'. '+(TODAY.getMonth()+1)+'. '+TODAY.getDate()+'. ('+w[TODAY.getDay()]+')';
+},
+
+/* ---------- 데이터 접근 ---------- */
+rows(modId){
+  const m=MODULES[modId];
+  if(m.key==='residents') return db.residents;
+  if(m.key==='staff') return db.staff;
+  if(m.key==='resv') return db.mods.resv||[];
+  if(m.key==='bill') return db.mods.bill||[];
+  return db.mods[modId]||[];
+},
+setRows(modId,arr){
+  const m=MODULES[modId];
+  if(m.key==='residents') db.residents=arr;
+  else if(m.key==='staff') db.staff=arr;
+  else if(m.key==='resv') db.mods.resv=arr;
+  else if(m.key==='bill') db.mods.bill=arr;
+  else db.mods[modId]=arr;
+},
+residentNames(){ return db.residents.filter(r=>r.status!=='퇴소').map(r=>r.name); },
+staffNames(){ return db.staff.map(r=>r.name); },
+
+/* ---------- 평가 점수 ---------- */
+indState(n){ if(!db.ind[n]) db.ind[n]={st:'',ratio:0.5,chk:{},memo:'',owner:'',date:''}; return db.ind[n]; },
+setInd(n,k,v,sub){
+  const s=this.indState(n);
+  if(k==='chk'){ s.chk[sub]=v; } else s[k]=v;
+  if(!s.date) s.date=ymd(TODAY);
+  this.save(); this.chip(); this.refreshInd();
+},
+refreshInd(){
+  if(!location.hash.startsWith('#/ind')) return;
+  const v=document.getElementById('view');
+  v.innerHTML=vInd(); // 상태 반영
+},
+indScore(n){
+  const s=db.ind[n]||{}; const p=IND_BY_NO[n].pts;
+  if(s.st==='X') return null;
+  if(s.st==='Y') return p;
+  if(s.st==='P') return Math.round(p*(s.ratio||0.5)*100)/100;
+  return 0;
+},
+scoreAll(){
+  let earned=0, max=0, done=0, cnt={Y:0,P:0,N:0,X:0,'':0};
+  IND.forEach(x=>{
+    const s=db.ind[x.n]||{}; cnt[s.st||'']=(cnt[s.st||'']||0)+1;
+    if(s.st) done++;
+    if(s.st==='X') return;
+    max+=x.pts; earned+=this.indScore(x.n)||0;
+  });
+  const total=max?Math.round(earned/max*1000)/10:0;
+  const pts=IND.reduce((a,x)=>{const st=(db.ind[x.n]||{}).st; return st==='X'?a:a+x.pts;},0);
+  return {earned:Math.round(earned*100)/100,max:pts,total:Math.min(100,total),done,cnt};
+},
+areaScore(c){
+  let e=0,m=0; IND.filter(x=>x.a===c).forEach(x=>{ const s=db.ind[x.n]||{}; if(s.st==='X') return; m+=x.pts; e+=this.indScore(x.n)||0; });
+  return {earned:Math.round(e*100)/100,max:m,pct:m?Math.round(e/m*100):0};
+},
+
+/* ---------- 모달 ---------- */
+openModal(html){ document.getElementById('modalBox').innerHTML=html; document.getElementById('modalRoot').classList.add('on'); },
+closeModal(){ document.getElementById('modalRoot').classList.remove('on'); UI.modalCb=null; },
+ask(title,msg,okLabel,cb,danger){
+  UI.modalCb=cb;
+  this.openModal(
+   '<div class="modal-h"><b>'+esc(title)+'</b><button class="x" onclick="ERP.closeModal()">✕</button></div>'+
+   '<div class="modal-b"><div style="font-size:13px;color:#3d4f47;line-height:1.6">'+esc(msg)+'</div></div>'+
+   '<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button>'+
+   '<button class="btn '+(danger?'danger':'pri')+'" onclick="ERP.askOk()">'+esc(okLabel||'확인')+'</button></div>');
+},
+askOk(){ const cb=UI.modalCb; this.closeModal(); if(cb) cb(); },
+
+/* ---------- 폼 ---------- */
+form(modId,id){
+  const m=MODULES[modId];
+  const rec=id? this.rows(modId).find(r=>r._id===id) : null;
+  const F=m.f;
+  const body=F.map(f=>{
+    const v=rec? (rec[f.k]===undefined?'':rec[f.k]) : '';
+    let inp='';
+    if(f.t==='select'){
+      inp='<select data-k="'+f.k+'">'+f.o.map(o=>'<option'+(String(v)===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+    }else if(f.t==='resident'){
+      inp='<select data-k="'+f.k+'">'+[''].concat(this.residentNames()).map(o=>'<option'+(String(v)===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+    }else if(f.t==='staff'){
+      inp='<select data-k="'+f.k+'">'+[''].concat(this.staffNames()).map(o=>'<option'+(String(v)===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+    }else if(f.t==='area'){
+      inp='<textarea data-k="'+f.k+'" rows="2">'+esc(v)+'</textarea>';
+    }else if(f.t==='check'){
+      inp='<label class="chkline"><input type="checkbox" data-k="'+f.k+'"'+(v?' checked':'')+'><span>예</span></label>';
+    }else if(f.t==='num'){
+      inp='<input type="number" step="any" data-k="'+f.k+'" value="'+esc(v)+'">';
+    }else if(f.t==='date'||f.t==='time'){
+      inp='<input type="'+f.t+'" data-k="'+f.k+'" value="'+esc(v)+'">';
+    }else{
+      inp='<input type="text" data-k="'+f.k+'" value="'+esc(v)+'">';
+    }
+    const full=(f.t==='area');
+    return '<div class="fld'+(full?' full':'')+'" data-fk="'+f.k+'"><label>'+esc(f.l)+(f.req?'<span class="req">*</span>':'')+'</label>'+inp+'</div>';
+  }).join('');
+  this.openModal(
+   '<div class="modal-h"><div><b>'+(rec?'기록 수정':'새 기록')+' · '+esc(m.nm)+'</b><div class="sub">'+esc(m.desc)+'</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>'+
+   '<div class="modal-b"><div class="form" id="frm">'+body+'</div></div>'+
+   '<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button>'+
+   '<button class="btn pri" onclick="ERP.saveForm(\''+modId+'\','+(id?"'"+id+"'":'null')+')">저장</button></div>');
+},
+saveForm(modId,id){
+  const m=MODULES[modId];
+  const box=document.getElementById('frm'); const rec={};
+  let bad=null;
+  m.f.forEach(f=>{
+    const el=box.querySelector('[data-k="'+f.k+'"]');
+    let v = f.t==='check' ? (el.checked?1:0) : el.value.trim();
+    if(f.req && (v===''||v===null)){ bad=f; }
+    if(f.t==='num') v = v===''?'':Number(v);
+    rec[f.k]=v;
+  });
+  if(bad){
+    const fd=box.querySelector('[data-fk="'+bad.k+'"]'); fd.classList.add('err');
+    box.querySelector('[data-k="'+bad.k+'"]').focus();
+    toast('필수 항목을 입력하세요: '+bad.l); return;
+  }
+  const arr=this.rows(modId);
+  if(id){ const r=arr.find(x=>x._id===id); Object.assign(r,rec); }
+  else { rec._id='r'+Date.now()+Math.random().toString(36).slice(2,6); arr.unshift(rec); }
+  this.setRows(modId,arr); this.save(); this.closeModal(); this.route(); this.buildNav();
+  toast(id?'수정했습니다':'저장했습니다');
+},
+del(modId,id){
+  const m=MODULES[modId];
+  this.ask('기록 삭제','이 기록을 삭제합니다. 되돌릴 수 없습니다.','삭제',()=>{
+    this.setRows(modId,this.rows(modId).filter(r=>r._id!==id));
+    this.save(); this.route(); this.buildNav(); toast('삭제했습니다');
+  },true);
+},
+
+/* ---------- 표 ---------- */
+colsOf(m){ return m.f.filter(f=>!f.hid); },
+filtered(modId){
+  const m=MODULES[modId]; let arr=this.rows(modId).slice();
+  const q=(UI.search[modId]||'').toLowerCase();
+  const fk=m.filter|| (m.f.find(f=>f.t==='select')||{}).k;
+  const fv=UI.filter[modId]||'';
+  if(fv && fk) arr=arr.filter(r=>String(r[fk])===fv);
+  if(q) arr=arr.filter(r=>m.f.some(f=>String(r[f.k]||'').toLowerCase().includes(q)));
+  const s=UI.sort[modId];
+  if(s){ arr.sort((a,b)=>{ const A=a[s.k]||'',B=b[s.k]||''; return (A>B?1:A<B?-1:0)*(s.d==='d'?-1:1); }); }
+  return arr;
+},
+tbl(modId){
+  const m=MODULES[modId], cols=this.colsOf(m), arr=this.filtered(modId);
+  const s=UI.sort[modId]||{};
+  if(!arr.length) return '<div class="empty"><div class="em">'+ic('doc')+'</div>조건에 맞는 기록이 없습니다.<br><span style="font-size:11.5px">오른쪽 위 <b>새 기록</b>으로 추가하세요.</span></div>';
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr>'+
+    cols.map(c=>'<th class="srt" onclick="ERP.sortBy(\''+modId+'\',\''+c.k+'\')">'+esc(c.l)+(s.k===c.k?'<span class="ar">'+(s.d==='d'?'▼':'▲')+'</span>':'')+'</th>').join('')+
+    '<th style="text-align:right;width:70px">관리</th></tr></thead><tbody>'+
+    arr.map(r=>'<tr>'+cols.map((c,i)=>{
+      let v=r[c.k]; if(v===undefined||v===null) v='';
+      let cls=(i===0?'name ':'')+(c.t==='num'?'num ':'')+((c.t==='area'||String(v).length>22)?'wrap':'');
+      if(c.t==='check') return '<td class="'+(i===0?'name':'')+'">'+(v?'<span class="bdg ok">예</span>':'<span class="bdg mute">-</span>')+'</td>';
+      if(c.t==='date'&&v) v=koDate(v);
+      if(c.t==='num'&&v!==''&&!isNaN(Number(v))) v=Number(v).toLocaleString('ko-KR');
+      if(c.k==='status'||c.k==='state'||c.k==='result'||c.k==='resolved'||c.k==='stage'||c.k==='shift') return '<td>'+badge(String(v))+'</td>';
+      return '<td class="'+cls+'">'+esc(v)+'</td>';
+    }).join('')+
+    '<td><div class="rowact">'+
+      '<button class="icon-btn" title="수정" onclick="ERP.form(\''+modId+'\',\''+r._id+'\')">'+ic('edit')+'</button>'+
+      '<button class="icon-btn" title="삭제" onclick="ERP.del(\''+modId+'\',\''+r._id+'\')">'+ic('trash')+'</button>'+
+    '</div></td></tr>').join('')+
+    '</tbody></table></div>';
+},
+sortBy(modId,k){
+  const s=UI.sort[modId];
+  UI.sort[modId]= s&&s.k===k ? {k,d:s.d==='a'?'d':'a'} : {k,d:'a'};
+  document.getElementById('mod-'+modId).querySelector('.mod-body').innerHTML=this.tbl(modId);
+},
+search(modId,v){ UI.search[modId]=v; const el=document.getElementById('mod-'+modId); if(el) el.querySelector('.mod-body').innerHTML=this.tbl(modId); const c=document.getElementById('cnt-'+modId); if(c) c.textContent=this.filtered(modId).length; },
+flt(modId,v){ UI.filter[modId]=v; const el=document.getElementById('mod-'+modId); el.querySelector('.mod-body').innerHTML=this.tbl(modId); document.getElementById('cnt-'+modId).textContent=this.filtered(modId).length; },
+
+/* ---------- KPI ---------- */
+kpi(modId){
+  const m=MODULES[modId], all=this.rows(modId), arr=this.filtered(modId);
+  if(m.hl) return m.hl(arr,all);
+  const sf=(m.filter?m.f.find(f=>f.k===m.filter):null)||m.f.find(f=>f.t==='select');
+  const out=[{l:'표시 기록',v:arr.length,s:'건',d:'전체 '+all.length+'건'}];
+  if(sf){
+    const cnt={}; arr.forEach(r=>{const v=r[sf.k]||'-'; cnt[v]=(cnt[v]||0)+1;});
+    Object.keys(cnt).slice(0,2).forEach(k=>out.push({l:sf.l+' · '+k,v:cnt[k],s:'건',bar:pct(cnt[k],arr.length)}));
+  }
+  const dk=(m.f.find(f=>f.t==='date')||{}).k;
+  if(dk) out.push({l:'이번 달',v:arr.filter(r=>inThisMonth(r[dk])).length,s:'건',d:thisMonth().replace('-','. ')+'.'});
+  const stf=m.f.find(f=>f.t==='staff');
+  if(stf){ const u=new Set(arr.map(r=>r[stf.k]).filter(Boolean)); if(u.size) out.push({l:'담당자',v:u.size,s:'명'}); }
+  return out;
+},
+kpiHTML(list){
+  return '<div class="kpis">'+list.map(k=>'<div class="kpi '+(k.cls||'')+'"><div class="lb">'+esc(k.l)+'</div><div class="vl">'+esc(String(k.v))+(k.s?'<small>'+esc(k.s)+'</small>':'')+'</div>'+(k.d?'<div class="dsc">'+esc(k.d)+'</div>':'')+
+    (k.bar!==undefined?'<div class="bar"><i style="width:'+Math.max(0,Math.min(100,k.bar))+'%"></i></div>':'')+'</div>').join('')+'</div>';
+},
+
+/* ---------- 모듈 화면 ---------- */
+moduleView(modId,noKpi){
+  const m=MODULES[modId]; const arr=this.filtered(modId);
+  const rel=IND.filter(x=>x.mod===modId);
+  const sf=(m.filter?m.f.find(f=>f.k===m.filter):null)||m.f.find(f=>f.t==='select');
+  const opts=sf? Array.from(new Set(this.rows(modId).map(r=>String(r[sf.k]||'')).filter(Boolean))):[];
+  return '<div id="mod-'+modId+'">'+
+    (rel.length?'<div class="relbar" style="border:1px solid var(--line);border-radius:11px;margin-bottom:12px"><b>관련 평가 지표</b>'+
+      rel.map(x=>'<button class="fchip" onclick="ERP.openInd('+x.n+')">'+x.n+'. '+esc(x.nm)+' <span class="c">'+x.pts+'점</span></button>').join('')+
+      '<span style="margin-left:auto">이 화면의 기록이 지표 판정의 근거가 됩니다</span></div>':'')+
+    (noKpi?'':this.kpiHTML(this.kpi(modId)))+
+    '<div class="card">'+
+      '<div class="toolbar">'+
+        '<div class="search">'+ic('search')+'<input type="search" placeholder="검색" oninput="ERP.search(\''+modId+'\',this.value)" value="'+esc(UI.search[modId]||'')+'"></div>'+
+        (sf?'<select class="flt" onchange="ERP.flt(\''+modId+'\',this.value)"><option value="">'+esc(sf.l)+' 전체</option>'+opts.map(o=>'<option'+(UI.filter[modId]===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>':'')+
+        '<div class="tcount"><b id="cnt-'+modId+'">'+arr.length+'</b>건</div>'+
+        '<button class="btn sm" onclick="ERP.printModule(\''+modId+'\')">'+ic('print')+'A4 인쇄</button>'+
+        '<button class="btn sm" onclick="ERP.csv(\''+modId+'\')">'+ic('down')+'CSV</button>'+
+        '<button class="btn sm" onclick="ERP.xls(\''+modId+'\')">'+ic('down')+'엑셀</button>'+
+        '<button class="btn sm pri" onclick="ERP.form(\''+modId+'\')">'+ic('plus')+'새 기록</button>'+
+      '</div>'+
+      '<div class="mod-body">'+this.tbl(modId)+'</div>'+
+      '<div class="tbl-foot">'+esc(m.nm)+' · 총 '+this.rows(modId).length+'건 저장 · 화면 표시 '+arr.length+'건 '+
+        '<span style="margin-left:auto">자동 저장(localStorage)</span></div>'+
+    '</div></div>';
+},
+
+/* ---------- 내보내기 ---------- */
+tableData(modId){
+  const m=MODULES[modId]; const cols=this.colsOf(m); const arr=this.filtered(modId);
+  return {cols, rows:arr};
+},
+csv(modId){
+  const {cols,rows}=this.tableData(modId);
+  const lines=[cols.map(c=>'"'+c.l.replace(/"/g,'""')+'"').join(',')];
+  rows.forEach(r=>lines.push(cols.map(c=>{
+    let v=r[c.k]; if(v===undefined||v===null)v='';
+    if(c.t==='check') v=v?'예':'';
+    return '"'+String(v).replace(/"/g,'""')+'"';
+  }).join(',')));
+  dl('레스트리ERP_'+MODULES[modId].nm+'_'+ymd(TODAY)+'.csv','\uFEFF'+lines.join('\r\n'),'text/csv;charset=utf-8');
+  toast('CSV 파일을 내려받았습니다');
+},
+xls(modId){
+  const {cols,rows}=this.tableData(modId); const m=MODULES[modId];
+  const t='<table border="1"><tr>'+cols.map(c=>'<th>'+esc(c.l)+'</th>').join('')+'</tr>'+
+    rows.map(r=>'<tr>'+cols.map(c=>{ let v=r[c.k]; if(v===undefined||v===null)v=''; if(c.t==='check')v=v?'예':''; return '<td>'+esc(v)+'</td>';}).join('')+'</tr>').join('')+'</table>';
+  const html='<html><head><meta charset="utf-8"><style>td,th{font-family:"Malgun Gothic";font-size:11pt;mso-number-format:"\\@"}</style></head><body>'+
+    '<h3 style="font-family:Malgun Gothic">'+esc(db.org.name)+' · '+esc(m.nm)+'</h3>'+t+'</body></html>';
+  dl('레스트리ERP_'+m.nm+'_'+ymd(TODAY)+'.xls',html,'application/vnd.ms-excel;charset=utf-8');
+  toast('엑셀 파일을 내려받았습니다');
+},
+
+/* ---------- 인쇄 ---------- */
+docHead(title,sub,right){
+  return '<div class="dhead"><div class="l"><b>'+esc(title)+'</b><span>'+esc(sub||'')+'</span></div>'+
+    '<div class="r">'+esc(db.org.name)+'<br>'+esc(db.org.addr||'')+'<br>출력일 '+koDate(ymd(TODAY))+(right?'<br>'+right:'')+'</div></div>';
+},
+docFoot(){
+  return '<div class="dfoot">'+esc(db.org.name)+' · 레스트리 요양원 ERP 평가중심 v1.0 · '+koDate(ymd(TODAY))+' 출력</div>';
+},
+docTable(cols,rows,opt){
+  opt=opt||{};
+  return '<table><thead><tr>'+cols.map(c=>'<th'+(c.w?' style="width:'+c.w+'"':'')+'>'+esc(c.l)+'</th>').join('')+'</tr></thead><tbody>'+
+    (rows.length?rows.map(r=>'<tr>'+cols.map(c=>{
+      let v=r[c.k]; if(v===undefined||v===null)v=''; if(c.t==='check')v=v?'○':'';
+      if(c.t==='num'&&v!==''&&!isNaN(Number(v))) v=Number(v).toLocaleString('ko-KR');
+      if(c.t==='date'&&v) v=koDate(v);
+      return '<td'+(c.t==='num'?' class="r"':'')+'>'+esc(v)+'</td>';
+    }).join('')+'</tr>').join(''):'<tr><td colspan="'+cols.length+'" class="c">기록 없음</td></tr>')+
+    '</tbody></table>';
+},
+print(html,cls){
+  document.getElementById('printRoot').innerHTML='<div class="doc '+(cls||'')+'">'+html+'</div>';
+  setTimeout(()=>{ window.print(); },80);
+},
+printModule(modId){
+  const m=MODULES[modId]; const cols=this.colsOf(m).map(c=>({l:c.l,k:c.k,t:c.t,w:c.w?c.w+'px':null}));
+  const rows=this.filtered(modId);
+  const sub=m.desc+' · '+rows.length+'건';
+  this.print(this.docHead(m.nm,sub)+this.docTable(cols,rows)+
+    '<div class="note">※ 본 출력물은 레스트리 요양원 ERP에 입력된 내부 기록을 그대로 출력한 것입니다. 평가 시 증빙자료와 함께 보관하세요.</div>'+
+    '<div class="sig"><div><i></i>작성자</div><div><i></i>확인자(시설장)</div></div>'+this.docFoot(), cols.length>9?'dense':'');
+  toast('A4 인쇄 화면을 열었습니다');
+},
+
+/* ---------- 토스트 ---------- */
+};
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.innerHTML=ic('ok')+'<span>'+esc(msg)+'</span>'; t.classList.add('on');
+  clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('on'),2200);
+}
+function esc(s){ return String(s===undefined||s===null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function badge(v){
+  const map={'입소중':'ok','외출중':'warn','병원입원':'blue','퇴소':'mute','비치':'ok','보완필요':'warn','미비':'bad',
+    '수납':'ok','청구':'warn','미청구':'mute','미납':'bad','확정':'ok','신청':'warn','취소':'bad',
+    '이상없음':'ok','보완완료':'ok','교체필요':'bad','정상':'ok','해결':'ok','진행중':'warn','미해결':'bad',
+    '게시중':'ok','수정필요':'warn','보관중':'ok','이행':'ok','추진중':'warn','미이행':'bad',
+    '양호':'ok','발적':'warn','상처':'bad','욕창':'bad','없음':'mute','1기':'warn','2기':'bad','3기':'bad','4기':'bad',
+    'D(주간)':'ok','E(오후)':'blue','N(야간)':'warn','휴':'mute','오프':'mute','접종완료':'ok','요관찰':'warn','치료중':'bad'};
+  const c=map[v]||'mute';
+  return '<span class="bdg '+c+'">'+esc(v||'-')+'</span>';
+}
+/* 전역 별칭 */
+function scoreAll(){ return ERP.scoreAll(); }
+function areaScore(c){ return ERP.areaScore(c); }
+function dl(name,content,mime){
+  const blob=new Blob([content],{type:mime||'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);
+}
+</script>
+<script>
+/* ============================================================
+   시드 · 화면(대시보드·지표·메뉴·면회·수납·보고서) · 시작
+   ============================================================ */
+function buildSeed(){
+  const d={v:1,
+    org:{name:'비봉골든케어재활요양원', capacity:40, current:38,
+         addr:'경기도 수원시 영통구 망포동', owner:'김도현'},
+    residents:[], staff:[], mods:{}, ind:{}, meta:{}};
+  let seq=0;
+  Object.keys(MODULES).forEach(id=>{
+    const m=MODULES[id];
+    let sd = typeof m.sd==='function' ? m.sd() : (m.sd||[]);
+    const recs=sd.map(row=>{
+      const o={};
+      m.f.forEach((f,i)=>{
+        let v=row[i];
+        if(v===undefined||v===null) v='';
+        if(f.t==='resident' && typeof v==='number') v=resName(v);
+        if(f.t==='staff' && typeof v==='number') v=stName(v);
+        o[f.k]=v;
+      });
+      o._id='s'+(++seq);
+      return o;
+    });
+    if(m.key==='residents') d.residents=recs;
+    else if(m.key==='staff') d.staff=recs;
+    else d.mods[id]=recs;
+  });
+  /* 지표 자체 판정 샘플 — 실제 평가 결과가 아닌 시연용 */
+  const st={7:['P',.5],14:['N',0],16:['P',.5],20:['',0],23:['Y',1],26:['P',.75],29:['P',.75],30:['P',.5],
+            33:['',0],36:['X',0],38:['N',0],41:['P',.75],42:['P',.5],45:['Y',1],8:['P',.75],12:['Y',1]};
+  IND.forEach(x=>{
+    const s=st[x.n]||['Y',1];
+    const rec={st:s[0],ratio:s[1]||0.5,chk:{},memo:'',owner:'박서연',date:ymd(TODAY)};
+    if(s[0]==='Y'||s[0]==='P'||s[0]==='X'){ x.c.forEach((c,i)=>{ if(s[0]==='Y'||s[0]==='X'||i<Math.ceil(x.c.length*0.6)) rec.chk['c'+i]=1; }); }
+    if(s[0]==='N') rec.memo='보완 필요 — 담당자 지정 후 재점검';
+    if(x.n===7) rec.memo='신규 입소자 2명 안내문자 발송 완료, 잔여 1명 발송 예정';
+    if(x.n===30) rec.memo='일반의약품 점검 3분기 1회 누락';
+    if(x.n===38) rec.memo='4분기 사례관리회의 12월 20일 예정';
+    if(x.n===36) rec.memo='대상자 없음(관절구축 진행 0명) — 총점 100점 환산 대상';
+    d.ind[x.n]=rec;
+  });
+  return d;
+}
+
+/* ---------------- 공통 조각 ---------------- */
+function pageHead(title,sub,actions){
+  return '<div class="page-head"><div><h1>'+esc(title)+'</h1><div class="sub">'+esc(sub)+'</div></div>'+
+    '<div class="act">'+(actions||'')+'</div></div>';
+}
+function indStatusOptions(cur){
+  return [['','미확인'],['Y','충족'],['P','부분충족'],['N','미충족'],['X','제외(해당없음)']]
+    .map(o=>'<option value="'+o[0]+'"'+(cur===o[0]?' selected':'')+'>'+o[1]+'</option>').join('');
+}
+function stClass(s){ return s==='Y'?'y':s==='P'?'p':s==='N'?'n':''; }
+function sumInner(){
+  const s=scoreAll();
+  const excluded=IND.filter(x=>(db.ind[x.n]||{}).st==='X').length;
+  return '<div><div class="st">자체 점검 총점</div><div class="big">'+s.total+'<small>/ 100</small></div></div>'+
+    '<div class="sep"></div>'+
+    '<div class="st">확인 완료 <b>'+s.done+'</b> / 45 지표<br>충족 <b>'+s.cnt.Y+'</b> · 부분 <b>'+s.cnt.P+'</b> · 미충족 <b>'+s.cnt.N+'</b> · 미확인 <b>'+s.cnt['']+'</b>'+(excluded?' · 제외 '+excluded:'')+'</div>'+
+    '<div class="sep"></div>'+
+    '<div class="st">환산 배점 <b>'+s.max+'점</b> 기준<br>획득 <b>'+s.earned+'점</b></div>'+
+    '<div class="r"><button class="btn" onclick="ERP.printInd(\'result\')">'+ic('print')+'결과표 인쇄</button>'+
+    '<button class="btn" onclick="ERP.printInd(\'check\')">'+ic('clip')+'체크리스트 인쇄</button></div>';
+}
+
+/* ---------------- 평가 지표 ---------------- */
+function vInd(){
+  const f=UI.indFilter;
+  const rows=IND.filter(x=> (UI.area==='ALL'||x.a===UI.area) && (f==='ALL'||(db.ind[x.n]||{}).st===f) );
+  const chip=function(key,label,on,extra){
+    return '<button class="fchip '+(on?'on':'')+'" onclick="ERP.indArea(\''+key+'\')">'+esc(label)+(extra?'<span class="c">'+extra+'</span>':'')+'</button>';
+  };
+  let chips=chip('ALL','전체 45',UI.area==='ALL')+AREAS.map(a=>{
+    const n=IND.filter(x=>x.a===a.c).length; const sc=areaScore(a.c);
+    return chip(a.c,a.nm,UI.area===a.c,sc.pct+'%');
+  }).join('');
+  let html=pageHead('2025년 시설급여 평가 지표 45',
+      '평가매뉴얼(2025년 개정안)의 45개 지표를 레스트리 방식으로 재편성했습니다. 지표를 눌러 평가기준을 펼치고, 판정·증빙을 기록하면 총점이 자동 계산됩니다.',
+      '<button class="btn" onclick="ERP.printInd(\'check\')">'+ic('clip')+'체크리스트 인쇄</button>'+
+      '<button class="btn pri" onclick="ERP.printInd(\'result\')">'+ic('print')+'평가 결과표</button>');
+  html+='<div class="card"><div class="ind-toolbar">'+chips+
+     '<select class="flt" style="margin-left:auto" onchange="ERP.indStatus(this.value)">'+
+       [['ALL','판정 전체'],['','미확인'],['Y','충족'],['P','부분충족'],['N','미충족'],['X','제외']].map(o=>'<option value="'+o[0]+'"'+(f===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+
+     '</select></div>';
+  AREAS.forEach(a=>{
+    const list=rows.filter(x=>x.a===a.c); if(!list.length) return;
+    const sc=areaScore(a.c);
+    html+='<div class="ind-area"><div class="ind-area-h"><div class="tag">'+a.c+'</div><b>'+a.nm+'</b>'+
+      '<span class="pts">'+IND.filter(x=>x.a===a.c).length+'개 지표 · '+IND.filter(x=>x.a===a.c).reduce((s,x)=>s+x.pts,0)+'점</span>'+
+      '<div class="pr"><div class="b"><i id="ap-'+a.c+'" style="width:'+sc.pct+'%"></i></div><span id="apt-'+a.c+'">'+sc.pct+'%</span></div></div>';
+    list.forEach(x=>{
+      const s=db.ind[x.n]||{st:''};
+      const open=!!UI.openInd[x.n];
+      html+='<div class="ind-row'+(open?' open':'')+'" id="indrow-'+x.n+'">'+
+        '<div class="ind-head" onclick="ERP.toggleInd('+x.n+')">'+
+          '<div class="no">'+x.n+'</div>'+
+          '<div class="nm"><b>'+esc(x.nm)+'</b><span>'+esc(x.how)+' · 증빙: '+esc(x.doc)+'</span></div>'+
+          '<div class="sc"><b id="sc-'+x.n+'">'+fmtScore(x.n)+'</b> / '+x.pts+'</div>'+
+          '<div class="st" onclick="event.stopPropagation()"><select class="'+stClass(s.st)+'" onchange="ERP.setInd('+x.n+',\'st\',this.value)">'+indStatusOptions(s.st)+'</select></div>'+
+          '<div class="go" onclick="event.stopPropagation()"><button class="btn sm ghost" onclick="ERP.go(\''+x.mod+'\')">기록</button></div>'+
+          '<div class="cv">'+ic('chev')+'</div>'+
+        '</div>'+
+        '<div class="ind-body">'+
+          '<div class="ind-meta"><span class="m">평가기준 '+x.c.length+'개</span><span class="m">배점 '+x.pts+'점</span><span class="m">'+esc(x.d)+'</span></div>'+
+          x.c.map((c,i)=>'<div class="crit"><div class="mk">'+(i+1)+'</div><div class="tx">'+esc(c)+'</div>'+
+            '<label class="ck"><input type="checkbox" '+(s.chk&&s.chk['c'+i]?'checked':'')+' onchange="ERP.setInd('+x.n+',\'chk\',this.checked,\'c'+i+'\')">확인</label></div>').join('')+
+          '<div class="ind-note">'+
+            '<textarea placeholder="증빙 위치·보완 메모" onchange="ERP.setInd('+x.n+',\'memo\',this.value)">'+esc(s.memo||'')+'</textarea>'+
+            '<input type="text" placeholder="담당자" value="'+esc(s.owner||'')+'" onchange="ERP.setInd('+x.n+',\'owner\',this.value)">'+
+            '<input type="date" value="'+esc(s.date||'')+'" onchange="ERP.setInd('+x.n+',\'date\',this.value)">'+
+          '</div>'+
+        '</div></div>';
+    });
+    html+='</div>';
+  });
+  if(!rows.length) html+='<div class="empty"><div class="em">'+ic('check')+'</div>조건에 맞는 지표가 없습니다.</div>';
+  html+='<div class="ind-sum" id="indSum">'+sumInner()+'</div></div>';
+  return html;
+}
+function fmtScore(n){ const v=ERP.indScore(n); return v===null?'제외':(Math.round(v*100)/100); }
+ERP.openInd=function(n){
+  UI.area=IND_BY_NO[n].a; UI.openInd[n]=true; UI.indFilter='ALL';
+  location.hash='#/ind'; ERP.route();
+  setTimeout(()=>{ const el=document.getElementById('indrow-'+n); if(el) el.scrollIntoView({block:'center',behavior:'smooth'}); },120);
+};
+ERP.toggleInd=function(n){ UI.openInd[n]=!UI.openInd[n]; const el=document.getElementById('indrow-'+n); if(el) el.classList.toggle('open'); };
+ERP.indArea=function(k){ UI.area=k; document.getElementById('view').innerHTML=vInd(); };
+ERP.indStatus=function(v){ UI.indFilter=v; document.getElementById('view').innerHTML=vInd(); };
+ERP.refreshInd=function(){
+  const sum=document.getElementById('indSum'); if(sum) sum.innerHTML=sumInner();
+  IND.forEach(x=>{ const el=document.getElementById('sc-'+x.n); if(el) el.textContent=fmtScore(x.n);
+    const sel=document.querySelector('#indrow-'+x.n+' .st select'); if(sel) sel.className=stClass((db.ind[x.n]||{}).st);
+  });
+  AREAS.forEach(a=>{ const sc=areaScore(a.c); const b=document.getElementById('ap-'+a.c); const t=document.getElementById('apt-'+a.c);
+    if(b) b.style.width=sc.pct+'%'; if(t) t.textContent=sc.pct+'%'; });
+};
+
+/* ---------------- 메뉴(탭 + 모듈) ---------------- */
+function tabsFor(menuId){
+  const mods=Object.keys(MODULES).filter(k=>MODULES[k].menu===menuId).map(k=>({id:k,nm:MODULES[k].nm,cnt:ERP.rows(k).length}));
+  if(menuId==='prog') mods.push({id:'week',nm:'주간 편성표',cnt:null});
+  if(menuId==='staff') mods.push({id:'tenure',nm:'장기근속 현황',cnt:null});
+  return mods;
+}
+function vMenu(menuId){
+  const m=MENUS.find(x=>x.id===menuId);
+  const tabs=tabsFor(menuId);
+  const cur=UI.tab[menuId]&&tabs.some(t=>t.id===UI.tab[menuId])?UI.tab[menuId]:tabs[0].id;
+  const mod=MODULES[cur];
+  let html=pageHead(m.nm, m.sub+' · '+m.nm+' 업무 기록은 모두 자동 저장되고 A4 인쇄·CSV/엑셀 내보내기가 됩니다.',
+    mod? '<button class="btn" onclick="ERP.printModule(\''+cur+'\')">'+ic('print')+'현재 목록 인쇄</button>'+
+         '<button class="btn pri" onclick="ERP.form(\''+cur+'\')">'+ic('plus')+'새 기록</button>':'');
+  html+='<div class="tabs">'+tabs.map(t=>'<button class="tab '+(t.id===cur?'on':'')+'" onclick="ERP.go(\''+menuId+'\',\''+t.id+'\')">'+esc(t.nm)+(t.cnt!==null?'<span class="n">'+t.cnt+'</span>':'')+'</button>').join('')+'</div>';
+  if(cur==='week') html+=vWeek();
+  else if(cur==='tenure') html+=vTenure();
+  else html+=ERP.moduleView(cur);
+  return html;
+}
+
+/* ---------------- 주간 편성표 ---------------- */
+function vWeek(){
+  const w=weekDates(); const all=db.mods.program;
+  const cnt=k=>all.filter(p=>p.kind===k&&w.includes(p.date)).length;
+  const targets={'신체기능':2,'인지기능':3,'여가활동':2};
+  let html='<div class="kpis">'+Object.keys(targets).map(k=>{
+    const n=cnt(k); const t=targets[k];
+    return '<div class="kpi '+(n<t?'amber':'')+'"><div class="lb">'+k+' 프로그램 (주간 목표 '+t+'회)</div><div class="vl">'+n+'<small>회</small></div>'+
+      '<div class="bar"><i style="width:'+Math.min(100,n/t*100)+'%"></i></div></div>';
+  }).join('')+
+  '<div class="kpi blue"><div class="lb">이번 주 총 실시</div><div class="vl">'+all.filter(p=>w.includes(p.date)).length+'<small>회</small></div><div class="dsc">참석 인원 합계 '+all.filter(p=>w.includes(p.date)).reduce((s,p)=>s+(Number(p.participants)||0),0)+'명</div></div></div>';
+  html+='<div class="card"><div class="card-h"><h2>이번 주 프로그램 편성</h2><span class="note">'+koDate(w[0])+' ~ '+koDate(w[4])+'</span>'+
+    '<div class="right"><button class="btn sm" onclick="ERP.printWeek()">'+ic('print')+'주간표 인쇄</button>'+
+    '<button class="btn sm pri" onclick="ERP.form(\'program\')">'+ic('plus')+'실시 기록</button></div></div><div class="card-b"><div class="week">';
+  w.forEach((d,i)=>{
+    const evs=all.filter(p=>p.date===d);
+    const nm=['월','화','수','목','금'][i];
+    html+='<div class="day"><h4 class="'+(d===ymd(TODAY)?'today':'')+'">'+nm+'요일 '+d.slice(5).replace('-','.')+'<span>'+evs.length+'건</span></h4>';
+    evs.forEach(e=>{ const k=e.kind==='신체기능'?'k1':e.kind==='인지기능'?'k2':'k3';
+      html+='<div class="ev '+k+'"><b>'+esc(e.name)+'</b><span>'+esc(e.kind)+' · '+esc(e.group||'-')+' · '+esc(e.leader||'')+(e.participants?' · '+e.participants+'명':'')+'</span></div>'; });
+    if(!evs.length) html+='<div class="none" style="margin:10px 8px">편성 없음</div>';
+    html+='</div>';
+  });
+  html+='</div></div></div>';
+  return html;
+}
+
+/* ---------------- 장기근속 현황 ---------------- */
+function tenureOf(s){
+  const d=new Date((s.empDate||'2020-01-01')+'T00:00:00');
+  const m=(TODAY.getFullYear()-d.getFullYear())*12+(TODAY.getMonth()-d.getMonth());
+  return m;
+}
+function vTenure(){
+  const arr=db.staff.slice().sort((a,b)=>tenureOf(b)-tenureOf(a));
+  const over1=arr.filter(s=>tenureOf(s)>=12), over3=arr.filter(s=>tenureOf(s)>=36);
+  const avg=arr.length?Math.round(arr.reduce((x,s)=>x+tenureOf(s),0)/arr.length):0;
+  let html='<div class="kpis">'+
+    '<div class="kpi"><div class="lb">평균 근속</div><div class="vl">'+Math.floor(avg/12)+'<small>년</small> '+(avg%12)+'<small>개월</small></div></div>'+
+    '<div class="kpi"><div class="lb">1년 이상 근속</div><div class="vl">'+over1.length+'<small>/ '+arr.length+'명</small></div><div class="bar"><i style="width:'+pct(over1.length,arr.length)+'%"></i></div></div>'+
+    '<div class="kpi blue"><div class="lb">3년 이상 근속</div><div class="vl">'+over3.length+'<small>명</small></div><div class="bar"><i style="width:'+pct(over3.length,arr.length)+'%"></i></div></div>'+
+    '<div class="kpi amber"><div class="lb">장기근속 장려금 대상</div><div class="vl">'+over1.length+'<small>명</small></div><div class="dsc">지표 43 · 청구 이력 기준</div></div></div>';
+  html+='<div class="card"><div class="card-h"><h2>장기근속 현황 (지표 43)</h2><span class="note">입사일 기준 자동 계산</span><div class="right"><button class="btn sm" onclick="ERP.printTenure()">'+ic('print')+'인쇄</button><button class="btn sm" onclick="ERP.csvTenure()">'+ic('down')+'CSV</button></div></div>'+
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>성명</th><th>직종</th><th>입사일</th><th>근속</th><th>장기근속</th><th>건강검진</th><th>근골격계</th></tr></thead><tbody>'+
+    arr.map(s=>{ const m=tenureOf(s);
+      return '<tr><td class="name">'+esc(s.name)+'</td><td>'+esc(s.role)+'</td><td>'+esc(s.empDate)+'</td>'+
+        '<td class="num">'+Math.floor(m/12)+'년 '+(m%12)+'개월</td>'+
+        '<td>'+(m>=12?'<span class="bdg ok">대상</span>':'<span class="bdg mute">-</span>')+'</td>'+
+        '<td>'+esc(s.health||'-')+'</td><td>'+esc(s.msk||'-')+'</td></tr>'; }).join('')+
+    '</tbody></table></div><div class="tbl-foot">장기근속 장려금 청구 이력은 공단 청구 자료로 확인 · 본 표는 입사일 기준 자동 계산</div></div>';
+  return html;
+}
+
+/* ---------------- 면회·외출 ---------------- */
+function vVisit(){
+  const d=UI.resvDate||ymd(TODAY);
+  const arr=db.mods.resv||[];
+  const slots=['10:30','11:00','13:30','14:00','15:00','16:00'];
+  const day=arr.filter(r=>r.date===d&&r.status!=='취소');
+  const cnt=t=>day.filter(r=>r.type===t).length;
+  let html=pageHead('면회·외출 예약',
+    '면회예약 앱과 같은 구조(면회·외출·외박·병원외출)로 기록합니다. 시간대별 면회 2건 제한은 앱과 동일하게 표시됩니다.',
+    '<button class="btn" onclick="ERP.printModule(\'resv\')">'+ic('print')+'예약대장 인쇄</button>'+
+    '<button class="btn pri" onclick="ERP.form(\'resv\')">'+ic('plus')+'새 예약</button>');
+  html+='<div class="kpis">'+
+    '<div class="kpi"><div class="lb">'+koDate(d)+' 면회</div><div class="vl">'+cnt('면회')+'<small>건</small></div><div class="dsc">시간대별 2건까지</div></div>'+
+    '<div class="kpi blue"><div class="lb">외출</div><div class="vl">'+cnt('외출')+'<small>건</small></div></div>'+
+    '<div class="kpi amber"><div class="lb">외박·병원외출</div><div class="vl">'+(cnt('외박')+cnt('병원외출'))+'<small>건</small></div></div>'+
+    '<div class="kpi"><div class="lb">이번 주 전체</div><div class="vl">'+arr.filter(r=>weekDates().includes(r.date)&&r.status!=='취소').length+'<small>건</small></div></div></div>';
+  html+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>시간대별 예약 현황</h2>'+
+    '<div class="right"><input type="date" class="flt" value="'+d+'" onchange="ERP.setResvDate(this.value)">'+
+    '<button class="btn sm" onclick="ERP.setResvDate(\''+ymd(TODAY)+'\')">오늘</button></div></div><div class="card-b"><div class="slots">';
+  slots.forEach(t=>{
+    const list=day.filter(r=>r.time===t);
+    const visit=list.filter(r=>r.type==='면회').length;
+    html+='<div class="slot"><div class="sh">'+t+'<span>면회 '+visit+'/2</span></div><div class="sb">';
+    if(!list.length) html+='<div class="none">예약 없음</div>';
+    list.forEach(r=>{
+      const out=r.type!=='면회';
+      html+='<div class="rs '+(out?'out':'')+'"><b>'+esc(r.elderName||'-')+'</b> · '+esc(r.type)+'<i>'+esc(r.applicantName||'')+' ('+esc(r.relation||'-')+') '+esc(r.visitors||1)+'명'+(r.returnDate?' · 복귀 '+esc(r.returnDate):'')+'</i></div>';
+    });
+    html+='</div><button class="add" onclick="ERP.form(\'resv\')">+ 예약 추가</button></div>';
+  });
+  html+='</div></div></div>';
+  html+=ERP.moduleView('resv',true);
+  return html;
+}
+ERP.setResvDate=function(v){ UI.resvDate=v; document.getElementById('view').innerHTML=vVisit(); };
+
+/* ---------------- 수납·청구 ---------------- */
+function vBill(){
+  const all=db.mods.bill||[];
+  const months=Array.from(new Set(all.map(r=>r.month))).sort().reverse();
+  const cur=UI.billMonth||months[0]||thisMonth();
+  UI.filter.bill=cur;
+  const rows=all.filter(r=>r.month===cur);
+  const benefit=rows.reduce((s,r)=>s+(Number(r.benefit)||0),0);
+  const self=rows.reduce((s,r)=>s+(Number(r.self)||0),0);
+  const meal=rows.reduce((s,r)=>s+(Number(r.meal)||0),0);
+  const extra=rows.reduce((s,r)=>s+(Number(r.extra)||0),0);
+  const paid=rows.filter(r=>r.status==='수납').reduce((s,r)=>s+(Number(r.self)||0)+(Number(r.meal)||0)+(Number(r.extra)||0),0);
+  const due=rows.filter(r=>r.status!=='수납').reduce((s,r)=>s+(Number(r.self)||0)+(Number(r.meal)||0)+(Number(r.extra)||0),0);
+  let html=pageHead('수납·청구','월별 급여비(공단)·본인부담·식사재료비·비급여와 수납 상태를 정리합니다. 공단 전송은 하지 않고 내부 집계·출력만 합니다.',
+    '<button class="btn" onclick="ERP.printBill()">'+ic('print')+'청구·수납 대장 인쇄</button>'+
+    '<button class="btn pri" onclick="ERP.form(\'bill\')">'+ic('plus')+'새 청구</button>');
+  html+='<div class="ind-toolbar" style="border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:14px">'+
+    months.map(m=>'<button class="fchip '+(m===cur?'on':'')+'" onclick="ERP.setBill(\''+m+'\')">'+m.replace('-','년 ')+'월</button>').join('')+
+    '<span style="margin-left:auto;font-size:11.5px;color:var(--muted)">'+rows.length+'건 · 수납률 '+pct(paid,paid+due)+'%</span></div>';
+  html+='<div class="kpis">'+
+    '<div class="kpi"><div class="lb">급여비(공단)</div><div class="vl">'+money(benefit)+'<small>원</small></div></div>'+
+    '<div class="kpi blue"><div class="lb">본인부담 합계</div><div class="vl">'+money(self)+'<small>원</small></div></div>'+
+    '<div class="kpi amber"><div class="lb">식사재료비·비급여</div><div class="vl">'+money(meal+extra)+'<small>원</small></div></div>'+
+    '<div class="kpi '+(due?'red':'')+'"><div class="lb">미수납</div><div class="vl">'+money(due)+'<small>원</small></div><div class="bar"><i style="width:'+pct(paid,paid+due)+'%"></i></div></div></div>';
+  html+=ERP.moduleView('bill',true);
+  return html;
+}
+ERP.setBill=function(m){ UI.billMonth=m; document.getElementById('view').innerHTML=vBill(); };
+
+/* ---------------- 보고서·출력 ---------------- */
+const REPORTS=[
+ {id:'eval',   nm:'2025년 평가 지표 결과표', d:'영역별 배점·획득·충족률과 지표별 판정을 A4 1~2장으로', ic:'check'},
+ {id:'evalchk',nm:'평가 지표별 체크리스트', d:'45개 지표의 평가기준·확인방법·증빙·판정 전체', ic:'clip'},
+ {id:'committee',nm:'운영위원회 회의록 모음', d:'분기별 회의 일자·참석·안건·결정사항', ic:'users'},
+ {id:'consult',nm:'월간 상담일지', d:'이번 달 수급자·보호자 상담 기록', ic:'user'},
+ {id:'night',  nm:'야간점검일지(월간)', d:'야간 점검시간·상태·안전점검·특이사항', ic:'clock'},
+ {id:'careplan',nm:'급여제공계획 목록', d:'수급자별 목표·제공내용·재수립 예정', ic:'clip'},
+ {id:'program',nm:'프로그램 실시일지(월간)', d:'신체·인지·여가 프로그램 실시 기록', ic:'activity'},
+ {id:'bill',   nm:'월별 청구·수납 대장', d:'급여비·본인부담·식사재료비·수납 상태', ic:'wallet'},
+ {id:'staff',  nm:'직원 교육·건강검진 현황', d:'직원별 교육 이수·건강검진·근골격계 검사', ic:'users'},
+ {id:'census', nm:'수급자 현황표(재원자 명단)', d:'입소·인정등급·보호자·주요질환', ic:'doc'}
+];
+function vReport(){
+  const s=scoreAll();
+  let html=pageHead('보고서·출력','평가 대비 산출물을 A4로 바로 인쇄합니다. 모든 문서는 맑은 고딕으로 출력되고 브라우저 인쇄 → PDF 저장으로 보관할 수 있습니다.',
+    '<button class="btn pri" onclick="ERP.printInd(\'result\')">'+ic('print')+'평가 결과표 바로 인쇄</button>');
+  html+='<div class="kpis">'+
+    '<div class="kpi"><div class="lb">자체 점검 총점</div><div class="vl">'+s.total+'<small>/ 100</small></div><div class="bar"><i style="width:'+s.total+'%"></i></div></div>'+
+    '<div class="kpi"><div class="lb">확인 완료 지표</div><div class="vl">'+s.done+'<small>/ 45</small></div><div class="bar"><i style="width:'+pct(s.done,45)+'%"></i></div></div>'+
+    '<div class="kpi amber"><div class="lb">미충족·보완</div><div class="vl">'+(s.cnt.N+s.cnt.P)+'<small>건</small></div><div class="dsc">충족 '+s.cnt.Y+' · 부분 '+s.cnt.P+' · 미충족 '+s.cnt.N+'</div></div>'+
+    '<div class="kpi blue"><div class="lb">출력 가능 문서</div><div class="vl">'+REPORTS.length+'<small>종</small></div></div></div>';
+  html+='<div class="rep-grid">'+REPORTS.map(r=>'<div class="rep"><div class="ic">'+ic(r.ic)+'</div><b>'+esc(r.nm)+'</b><p>'+esc(r.d)+'</p>'+
+    '<div class="row"><button class="btn sm pri" onclick="ERP.printRep(\''+r.id+'\')">'+ic('print')+'A4 인쇄</button>'+
+    '<button class="btn sm" onclick="ERP.printRep(\''+r.id+'\',1)">'+ic('doc')+'미리보기</button></div></div>').join('')+'</div>';
+  return html;
+}
+
+/* ---------------- 인쇄 문서 ---------------- */
+function docEvalResult(){
+  const s=scoreAll();
+  let h=ERP.docHead('2025년 시설급여 평가 자체 점검 결과표','노인요양시설 · 45개 지표 (레스트리 자체 점검)');
+  h+='<div class="sum"><div>총점 <b>'+s.total+'점</b> / 100</div><div>환산 배점 <b>'+s.max+'점</b></div><div>획득 <b>'+s.earned+'점</b></div>'+
+     '<div>충족 <b>'+s.cnt.Y+'</b> · 부분 <b>'+s.cnt.P+'</b> · 미충족 <b>'+s.cnt.N+'</b> · 미확인 <b>'+s.cnt['']+'</b></div></div>';
+  h+='<h3>영역별 충족 현황</h3>'+ERP.docTable([{l:'영역',k:'a',w:'46%'},{l:'배점',k:'m',t:'num',w:'14%'},{l:'획득',k:'e',t:'num',w:'16%'},{l:'충족률(%)',k:'p',t:'num',w:'16%'}],
+    AREAS.map(a=>{const x=areaScore(a.c);return {a:a.c+'. '+a.nm,m:x.max,e:x.earned,p:x.pct};}));
+  h+='<h3>지표별 판정</h3>'+ERP.docTable([{l:'번호',k:'n',w:'8%'},{l:'평가지표',k:'nm',w:'52%'},{l:'배점',k:'pts',t:'num',w:'9%'},{l:'판정',k:'st',w:'15%'},{l:'점수',k:'sc',t:'num',w:'9%'}],
+    IND.map(x=>{const st=db.ind[x.n]||{};return {n:x.n,nm:x.nm,pts:x.pts,st:{Y:'충족',P:'부분',N:'미충족',X:'제외'}[st.st]||'미확인',sc:(ERP.indScore(x.n)===null?'-':ERP.indScore(x.n))};}));
+  h+='<div class="note">※ 본 결과표는 기관이 자체 점검한 기록이며, 공단 평가 결과와 다를 수 있습니다. 지표 36·45 등 해당없음(제외) 지표는 총점에서 제외하고 100점으로 환산했습니다.</div>'+
+     '<div class="sig"><div><i></i>작성자</div><div><i></i>확인자(시설장)</div></div>'+ERP.docFoot();
+  return h;
+}
+function docEvalCheck(){
+  let h=ERP.docHead('2025년 시설급여 평가 지표별 체크리스트','45개 지표 · 평가기준·확인방법·증빙·판정');
+  AREAS.forEach(a=>{
+    h+='<h3>'+a.c+'. '+a.nm+' ('+IND.filter(x=>x.a===a.c).reduce((s,x)=>s+x.pts,0)+'점)</h3>';
+    h+=ERP.docTable([{l:'번호',k:'n',w:'6%'},{l:'지표',k:'nm',w:'18%'},{l:'평가기준',k:'c'},{l:'확인방법',k:'how',w:'11%'},{l:'증빙',k:'doc',w:'14%'},{l:'판정',k:'st',w:'8%'}],
+      IND.filter(x=>x.a===a.c).map(x=>{const st=db.ind[x.n]||{};
+        return {n:x.n,nm:x.nm,c:x.c.join(' ⦁ '),how:x.how,doc:x.doc,st:{Y:'충족',P:'부분',N:'미충족',X:'제외'}[st.st]||'미확인'};}));
+  });
+  h+='<div class="note">※ 체크박스 확인 여부는 ERP 화면에서 지표별로 관리됩니다. 출력일 기준 판정입니다.</div>'+ERP.docFoot();
+  return h;
+}
+ERP.printInd=function(kind){
+  ERP.print(kind==='result'?docEvalResult():docEvalCheck());
+};
+ERP.showDoc=function(html,title){
+  ERP.openModal('<div class="modal-h"><b>'+esc(title)+'</b><button class="x" onclick="ERP.closeModal()">✕</button></div>'+
+   '<div class="modal-b" id="docPrev" style="background:#eceee9;padding:14px"><div class="doc" style="background:#fff;padding:16px;box-shadow:0 6px 20px -12px rgba(0,0,0,.4)">'+html+'</div></div>'+
+   '<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">닫기</button><button class="btn pri" onclick="ERP.printLast()">'+ic('print')+'인쇄</button></div>');
+  ERP._lastDoc=html;
+};
+ERP.printLast=function(){ if(ERP._lastDoc) ERP.print(ERP._lastDoc); };
+ERP.printWeek=function(){
+  const w=weekDates();
+  let h=ERP.docHead('주간 프로그램 편성표',koDate(w[0])+' ~ '+koDate(w[4]));
+  h+=ERP.docTable([{l:'일자',k:'d',w:'14%'},{l:'영역',k:'k',w:'12%'},{l:'프로그램',k:'n'},{l:'그룹',k:'g',w:'12%'},{l:'진행자',k:'l',w:'12%'},{l:'참석',k:'p',t:'num',w:'8%'}],
+    db.mods.program.filter(p=>w.includes(p.date)).sort((a,b)=>a.date>b.date?1:-1).map(p=>({d:p.date,k:p.kind,n:p.name,g:p.group,l:p.leader,p:p.participants})));
+  h+='<div class="sig"><div><i></i>작성자</div><div><i></i>확인자</div></div>'+ERP.docFoot();
+  ERP.print(h);
+};
+ERP.printTenure=function(){
+  let h=ERP.docHead('직원 장기근속 현황','입사일 기준 자동 계산');
+  h+=ERP.docTable([{l:'성명',k:'n',w:'12%'},{l:'직종',k:'r',w:'16%'},{l:'입사일',k:'e',w:'16%'},{l:'근속',k:'t',w:'16%'},{l:'장기근속',k:'l',w:'14%'}],
+    db.staff.map(s=>({n:s.name,r:s.role,e:s.empDate,t:Math.floor(tenureOf(s)/12)+'년 '+(tenureOf(s)%12)+'개월',l:tenureOf(s)>=12?'대상':'-'})));
+  h+='<div class="sig"><div><i></i>작성자</div><div><i></i>확인자(시설장)</div></div>'+ERP.docFoot(); ERP.print(h);
+};
+ERP.csvTenure=function(){
+  const rows=[['성명','직종','입사일','근속개월','장기근속대상']];
+  db.staff.forEach(s=>rows.push([s.name,s.role,s.empDate,tenureOf(s),tenureOf(s)>=12?'대상':'']));
+  dl('레스트리ERP_장기근속현황_'+ymd(TODAY)+'.csv','\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');
+  toast('CSV 파일을 내려받았습니다');
+};
+ERP.printBill=function(){
+  const cur=UI.billMonth||(db.mods.bill[0]||{}).month||thisMonth();
+  const rows=(db.mods.bill||[]).filter(r=>r.month===cur);
+  let h=ERP.docHead('급여비용 청구·수납 대장',cur.replace('-','년 ')+'월 · '+rows.length+'건');
+  h+=ERP.docTable([{l:'수급자',k:'resident',w:'12%'},{l:'본인부담률',k:'copay',w:'11%'},{l:'급여비(공단)',k:'benefit',t:'num'},{l:'본인부담',k:'self',t:'num'},{l:'식사재료비',k:'meal',t:'num'},{l:'비급여',k:'extra',t:'num'},{l:'수납',k:'status',w:'9%'},{l:'수납일',k:'paidDate',w:'12%'}],rows);
+  const t=k=>rows.reduce((s,r)=>s+(Number(r[k])||0),0);
+  h+='<div class="sum"><div>급여비 합계 <b>'+money(t('benefit'))+'원</b></div><div>본인부담 <b>'+money(t('self'))+'원</b></div><div>식사재료비 <b>'+money(t('meal'))+'원</b></div><div>비급여 <b>'+money(t('extra'))+'원</b></div></div>';
+  h+='<div class="sig"><div><i></i>작성자</div><div><i></i>확인자(시설장)</div></div>'+ERP.docFoot(); ERP.print(h);
+};
+function docFor(id){
+  if(id==='eval') return docEvalResult();
+  if(id==='evalchk') return docEvalCheck();
+  const R={committee:()=>{
+      let h=ERP.docHead('운영위원회 회의록 모음','2026년도 · '+db.mods.committee.length+'회');
+      h+=ERP.docTable([{l:'회의일',k:'date',w:'13%'},{l:'차수',k:'round',w:'15%'},{l:'참석',k:'attendees',t:'num',w:'7%'},{l:'종사자대표',k:'s',w:'9%'},{l:'수급자·보호자',k:'u',w:'11%'},{l:'안건',k:'agenda'},{l:'결정사항',k:'decisions'}],
+        db.mods.committee.map(r=>({date:r.date,round:r.round,attendees:r.attendees,s:r.staffRep?'참여':'미참여',u:r.userRep?'참여':'미참여',agenda:r.agenda,decisions:r.decisions})));
+      return h;
+    },
+    consult:()=>{
+      const m=thisMonth(); const rows=db.mods.consult.filter(r=>monthKey(r.date)===m);
+      let h=ERP.docHead('월간 상담일지',m.replace('-','년 ')+'월 · '+rows.length+'건');
+      h+=ERP.docTable([{l:'일자',k:'date',w:'12%'},{l:'수급자',k:'resident',w:'11%'},{l:'방법',k:'kind',w:'10%'},{l:'주제',k:'topic',w:'14%'},{l:'상담내용',k:'content'},{l:'조치',k:'action',w:'18%'},{l:'상담자',k:'staff',w:'10%'}],rows);
+      return h;
+    },
+    night:()=>{
+      const m=thisMonth(); const rows=db.mods.night.filter(r=>monthKey(r.date)===m);
+      let h=ERP.docHead('야간점검일지',m.replace('-','년 ')+'월 · '+rows.length+'건');
+      h+=ERP.docTable([{l:'일자',k:'date',w:'12%'},{l:'시간',k:'time',w:'8%'},{l:'수급자',k:'resident',w:'11%'},{l:'상태',k:'state',w:'10%'},{l:'안전점검',k:'safety'},{l:'특이사항·인계',k:'note'},{l:'점검자',k:'staff',w:'10%'}],rows);
+      return h;
+    },
+    careplan:()=>{
+      let h=ERP.docHead('급여제공계획 목록','수급자별 개별 급여제공계획 · '+db.mods.careplan.length+'건');
+      h+=ERP.docTable([{l:'수급자',k:'resident',w:'10%'},{l:'작성일',k:'written',w:'11%'},{l:'작성자',k:'writer',w:'9%'},{l:'목표',k:'goal',w:'24%'},{l:'세부 제공내용',k:'body'},{l:'재수립',k:'review',w:'11%'}],db.mods.careplan);
+      return h;
+    },
+    program:()=>{
+      const m=thisMonth(); const rows=db.mods.program.filter(r=>monthKey(r.date)===m);
+      let h=ERP.docHead('프로그램 실시일지',m.replace('-','년 ')+'월 · '+rows.length+'건');
+      h+=ERP.docTable([{l:'일자',k:'date',w:'12%'},{l:'영역',k:'kind',w:'11%'},{l:'프로그램',k:'name',w:'20%'},{l:'그룹',k:'group',w:'10%'},{l:'진행자',k:'leader',w:'10%'},{l:'참석',k:'participants',t:'num',w:'7%'},{l:'진행내용',k:'content'}],rows);
+      return h;
+    },
+    bill:()=>{
+      const cur=UI.billMonth||(db.mods.bill[0]||{}).month||thisMonth();
+      const rows=(db.mods.bill||[]).filter(r=>r.month===cur);
+      let h=ERP.docHead('월별 청구·수납 대장',cur.replace('-','년 ')+'월');
+      h+=ERP.docTable([{l:'수급자',k:'resident',w:'12%'},{l:'본인부담률',k:'copay',w:'11%'},{l:'급여비(공단)',k:'benefit',t:'num'},{l:'본인부담',k:'self',t:'num'},{l:'식사재료비',k:'meal',t:'num'},{l:'비급여',k:'extra',t:'num'},{l:'수납',k:'status',w:'9%'}],rows);
+      return h;
+    },
+    staff:()=>{
+      let h=ERP.docHead('직원 교육·건강검진 현황','직원 '+db.staff.length+'명');
+      h+=ERP.docTable([{l:'성명',k:'name',w:'12%'},{l:'직종',k:'role',w:'14%'},{l:'입사일',k:'empDate',w:'12%'},{l:'건강검진',k:'health',w:'12%'},{l:'근골격계',k:'msk',w:'12%'},{l:'4대보험',k:'ins',w:'9%'},{l:'교육 이수',k:'tr'}],
+        db.staff.map(s=>{const t=db.mods.training.filter(x=>x.staff===s.name);return {name:s.name,role:s.role,empDate:s.empDate,health:s.health,msk:s.msk,ins:s.insurance?'가입':'미가입',tr:t.length+'회 ('+t.map(x=>x.kind).slice(-2).join(', ')+')'};}));
+      return h;
+    },
+    census:()=>{
+      let h=ERP.docHead('수급자 현황표(재원자 명단)',ymd(TODAY)+' 기준 · '+db.residents.filter(r=>r.status!=='퇴소').length+'명');
+      h+=ERP.docTable([{l:'번호',k:'no',w:'8%'},{l:'성명',k:'name',w:'9%'},{l:'성별',k:'gender',w:'6%'},{l:'생년월일',k:'birth',w:'11%'},{l:'등급',k:'grade',w:'8%'},{l:'생활실',k:'room',w:'7%'},{l:'입소일',k:'admit',w:'11%'},{l:'주요질환',k:'disease'},{l:'보호자',k:'g',w:'14%'}],
+        db.residents.filter(r=>r.status!=='퇴소').map(r=>({no:r.no,name:r.name,gender:r.gender,birth:r.birth,grade:r.grade,room:r.room,admit:r.admit,disease:r.disease,g:r.guardian+'('+r.relation+')'})));
+      h+='<div class="note">※ 개인정보가 포함된 출력물입니다. 보관·폐기 시 개인정보 보호 규정을 준수하세요.</div>'+ERP.docFoot();
+      return h;
+    }};
+  let h=R[id]?R[id]():'';
+  if(!h) return '';
+  h+='<div class="sig"><div><i></i>작성자</div><div><i></i>확인자(시설장)</div></div>'+ERP.docFoot();
+  return h;
+}
+ERP.printRep=function(id,preview){
+  const h=docFor(id); if(!h) return;
+  if(preview){ const r=REPORTS.find(x=>x.id===id); ERP.showDoc(h, r?r.nm:'문서 미리보기'); return; }
+  ERP.print(h);
+};
+
+/* ---------------- 평가 홈(대시보드) ---------------- */
+function todoList(){
+  const out=[]; const R=db.residents.filter(r=>r.status!=='퇴소');
+  if(!(db.mods.committee||[]).some(c=>inThisQuarter(c.date)))
+    out.push({cls:'red',ic:'users',t:'이번 분기 운영위원회 미개최',d:'지표 3-② · 분기 1회 이상 회의·회의록 필요',go:['ops','committee']});
+  const noConsult=R.filter(r=>!(db.mods.consult||[]).some(c=>c.resident===r.name&&inThisQuarter(c.date)));
+  if(noConsult.length) out.push({cls:'amber',ic:'user',t:noConsult.length+'명 분기 상담 미실시',d:'지표 13-① · '+noConsult.slice(0,3).map(r=>r.name).join(', ')+(noConsult.length>3?' 외':''),go:['rights','consult']});
+  if(!(db.mods.night||[]).some(n=>n.date===dAgo(1))) out.push({cls:'red',ic:'clock',t:'어제 야간점검일지 미작성',d:'지표 17-① · 매일 점검일지·인계 필요',go:['rights','night']});
+  const wk=weekDates(); const pc=k=>(db.mods.program||[]).filter(p=>p.kind===k&&wk.includes(p.date)).length;
+  if(pc('신체기능')<2) out.push({cls:'amber',ic:'activity',t:'신체기능 프로그램 주 2회 미달 (현재 '+pc('신체기능')+'회)',d:'지표 31-② · 그룹별 주 1회 이상',go:['prog','program']});
+  if(pc('인지기능')<3) out.push({cls:'amber',ic:'activity',t:'인지기능 프로그램 주 3회 미달 (현재 '+pc('인지기능')+'회)',d:'지표 32-② · 그룹별 주 1회 이상',go:['prog','program']});
+  const noWeight=R.filter(r=>!(db.mods.weight||[]).some(w=>w.resident===r.name&&inThisMonth(w.date)));
+  if(noWeight.length) out.push({cls:'amber',ic:'heart',t:'이번 달 체중 미측정 '+noWeight.length+'명',d:'지표 40-① · 월 1회 측정',go:['care','weight']});
+  const noBath=R.filter(r=>!(db.mods.bath||[]).some(b=>b.resident===r.name&&inThisMonth(b.date)));
+  if(noBath.length) out.push({cls:'red',ic:'heart',t:'이번 달 목욕 기록 없는 수급자 '+noBath.length+'명',d:'지표 27-① · 월 5회 이상 제공',go:['care','bath']});
+  if(!(db.mods.disaster||[]).some(d=>d.date>=dFrom(-183))) out.push({cls:'amber',ic:'shield',t:'반기 재난대응훈련 기록 없음',d:'지표 11-① · 반기 1회 이상',go:['safe','disaster']});
+  const noHealth=db.staff.filter(s=>!s.health||s.health<'2026-01-01');
+  if(noHealth.length) out.push({cls:'amber',ic:'users',t:'직원 건강검진 미확인 '+noHealth.length+'명',d:'지표 5-① · 매년 건강검진',go:['staff','healthchk']});
+  const un=IND.filter(x=>!(db.ind[x.n]||{}).st).length;
+  if(un) out.push({cls:'',ic:'check',t:'미확인 평가 지표 '+un+'개',d:'지표를 열어 판정·증빙을 기록하세요',go:['ind',null]});
+  return out;
+}
+function recentFeed(){
+  const list=[]; const today=ymd(TODAY);
+  Object.keys(MODULES).forEach(id=>{
+    const m=MODULES[id]; const dk=(m.f.find(f=>f.t==='date')||{}).k; if(!dk) return;
+    let n=0;
+    ERP.rows(id).forEach(r=>{
+      if(!r[dk] || r[dk]>today || n>=2) return;
+      const label=[r.resident,r.elderName,r.name,r.staff,r.item,r.title,r.no].filter(Boolean)[0]||'';
+      list.push({d:r[dk],mod:m.nm,menu:m.menu,tab:id,tx:label||m.nm}); n++;
+    });
+  });
+  list.sort((a,b)=>a.d<b.d?1:-1);
+  return list.slice(0,8);
+}
+function vHome(){
+  const s=scoreAll();
+  let html=pageHead('2025년 평가 대비 자체 점검',
+    '평가매뉴얼 45개 지표를 레스트리 업무 흐름으로 재편성했습니다. 왼쪽 메뉴에서 업무를 기록하면 지표 충족률과 오늘 할 일이 자동으로 갱신됩니다.',
+    '<button class="btn" onclick="ERP.go(\'report\')">'+ic('doc')+'보고서·출력</button>'+
+    '<button class="btn pri" onclick="ERP.go(\'ind\')">'+ic('check')+'평가 지표 점검</button>');
+  html+='<div class="dash-grid">';
+  html+='<div class="hero"><div class="gauge"><div class="t">2025 시설급여 평가 · 자체 점검</div>'+
+    '<div class="v">'+s.total+'<span>/ 100</span></div>'+
+    '<div class="s">확인 완료 '+s.done+'/45 지표 · 충족 '+s.cnt.Y+' · 부분 '+s.cnt.P+' · 미충족 '+s.cnt.N+'</div>'+
+    '<div class="gb"><i style="width:'+s.total+'%"></i></div></div>'+
+    '<div class="areas">'+AREAS.map(a=>{const x=areaScore(a.c);return '<div class="area-line '+(x.pct<80?'low':'')+'"><div class="top"><b>'+a.nm+'</b><span>'+x.pct+'%</span></div><div class="b"><i style="width:'+x.pct+'%"></i></div></div>';}).join('')+'</div></div>';
+
+  html+='<div class="card"><div class="card-h"><h2>오늘 할 일</h2><span class="note">지표 기준 자동 점검</span><div class="right"><button class="btn sm ghost" onclick="ERP.go(\'ind\')">전체</button></div></div><div class="todo-list">'+
+    todoList().slice(0,6).map(t=>'<div class="todo '+(t.cls||'')+'"><div class="ic">'+ic(t.ic)+'</div><div><div class="tt">'+esc(t.t)+'</div><div class="ds">'+esc(t.d)+'</div></div>'+
+      '<button class="go" onclick="ERP.go(\''+t.go[0]+'\''+(t.go[1]?",'"+t.go[1]+"'":'')+')">바로가기 →</button></div>').join('')+
+    '</div></div>';
+
+  html+='<div class="card"><div class="card-h"><h2>최근 기록</h2><span class="note">전체 메뉴 최신순</span></div><div class="feed">'+
+    recentFeed().map(f=>'<div class="fi"><span class="dt">'+f.d.slice(5)+'</span><span class="tx">'+esc(f.tx)+'<em>'+esc(f.mod)+'</em></span></div>').join('')+'</div></div>';
+
+  html+='<div class="card"><div class="card-h"><h2>기관 현황</h2></div><div class="card-b"><div class="mini-stat">'+
+    '<div><div class="l">재원 수급자</div><div class="v">'+db.residents.filter(r=>r.status!=='퇴소').length+'<small>명</small></div></div>'+
+    '<div><div class="l">직원</div><div class="v">'+db.staff.length+'<small>명</small></div></div>'+
+    '<div><div class="l">오늘 면회·외출</div><div class="v">'+(db.mods.resv||[]).filter(r=>r.date===ymd(TODAY)&&r.status!=='취소').length+'<small>건</small></div></div>'+
+    '<div><div class="l">이번 달 프로그램</div><div class="v">'+(db.mods.program||[]).filter(p=>inThisMonth(p.date)).length+'<small>회</small></div></div>'+
+    '</div><div style="margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.7">'+
+    '운영위원회 이번 분기 <b>'+(db.mods.committee||[]).filter(c=>inThisQuarter(c.date)).length+'회</b> · '+
+    '야간점검 최근 7일 <b>'+(db.mods.night||[]).filter(n=>n.date>=dAgo(7)).length+'건</b><br>'+
+    '미수납 <b>'+(db.mods.bill||[]).filter(b=>b.status==='미납'||b.status==='청구').length+'건</b> · '+
+    '욕창 관찰 기록 이번 주 <b>'+(db.mods.pressure||[]).filter(p=>p.date>=dAgo(7)).length+'건</b></div></div></div>';
+  html+='</div>';
+  html+='<div class="card" style="margin-top:14px"><div class="card-h"><h2>사용 안내</h2><span class="note">단일 HTML · 외부 연동 없음</span></div><div class="card-b" style="font-size:12px;color:var(--muted);line-height:1.85">'+
+    '• 입력한 모든 내용은 <b style="color:var(--ink)">이 브라우저의 localStorage</b>에 자동 저장됩니다. 다른 PC·브라우저로 옮길 때는 왼쪽 아래 <b style="color:var(--ink)">백업</b>으로 JSON을 내려받아 <b style="color:var(--ink)">복원</b>하세요.<br>'+
+    '• 공단 전송·희망이음·CMS·PG·문자 대행·케어포 연동은 넣지 않았습니다. 내부 기록·집계·출력만 동작합니다.<br>'+
+    '• A4 인쇄는 맑은 고딕으로 출력되며, 브라우저 인쇄 창에서 <b style="color:var(--ink)">PDF로 저장</b>하면 보관용 파일이 됩니다.<br>'+
+    '• 초기 샘플의 수급자·직원 이름은 모두 가상 인물이며, 비봉 수급자 목록과 같은 항목 구조를 사용합니다.</div></div>';
+  return html;
+}
+
+/* ---------------- 시작 ---------------- */
+ERP.load(); ERP.buildNav(); ERP.route();
+window.addEventListener('hashchange',()=>ERP.route());
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') ERP.closeModal(); });
+if('serviceWorker' in navigator){} // 외부 연동 없음
+</script>
+</body>
+</html>
