@@ -378,6 +378,98 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
 .doc .bar-row .bx i{display:block;height:100%;background:#2d7a5d}
 .doc .bar-row .vv{width:38px;text-align:right}
 
+/* ---------- 법정 별지 서식 (v1.1) ---------- */
+.doc .pg{page-break-after:always;break-after:page}
+.doc .pg:last-child{page-break-after:auto;break-after:auto}
+.doc .lf{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#000;font-size:9pt;line-height:1.35}
+.doc .lf .lf-law{font-size:6.8pt;color:#333;text-align:right;letter-spacing:-.2px}
+.doc .lf .lf-h1{font-size:16pt;text-align:center;font-weight:700;letter-spacing:5px;margin:1.5mm 0 2.5mm;padding-bottom:1.6mm;border-bottom:1.8px solid #000}
+.doc .lf .lf-h1-s{font-size:13.5pt;letter-spacing:3px}
+.doc .lf .lf-h1 small{font-size:9pt;letter-spacing:0;font-weight:600}
+.doc .lf .lf16-sub{text-align:center;font-size:8pt;color:#222;margin:-1.5mm 0 2mm}
+.doc .lf table.lf-t{width:100%;table-layout:fixed;border-collapse:collapse;margin:0 0 2mm;font-size:7.6pt}
+.doc .lf table.lf-t th,.doc .lf table.lf-t td{border:1px solid #000;padding:1.8px 3px;font-size:7.6pt;line-height:1.3;text-align:left;background:none;vertical-align:middle;word-break:break-all;white-space:normal}
+.doc .lf table.lf-t th{background:#f4f5f4;font-weight:700;text-align:center;font-size:7.2pt}
+.doc .lf table.lf-t th.it{background:#fbfbfa;text-align:left;font-weight:600;font-size:7pt;padding-left:4px}
+.doc .lf table.lf-t th.an{background:#eef1ee;font-size:7.6pt;letter-spacing:-.4px}
+.doc .lf table.lf-t td.k{font-weight:700;text-align:center;background:#f8f9f8}
+.doc .lf table.lf-t td.c,.doc .lf table.lf-t td.r{font-size:7.6pt}
+.doc .lf table.lf-t td.c{text-align:center}
+.doc .lf table.lf-t td.r{text-align:right;font-variant-numeric:tabular-nums}
+.doc .lf table.lf-t tr.total td,.doc .lf table.lf-t tr.total th{background:#f2f4f2;font-weight:700}
+
+.doc .lf .lf-small{font-size:6.8pt;color:#333}
+.doc .lf .dim{color:#666}
+.doc .lf .empty{padding:18mm 6mm;text-align:center;font-size:10pt;color:#555}
+.doc .lf .lf-foot{margin-top:2.5mm;text-align:center;font-size:6.4pt;color:#666;border-top:1px solid #ccc;padding-top:1.2mm}
+.doc .lf .lf-note{margin:1mm 0 0;font-size:6.8pt;color:#222;line-height:1.45}
+.doc .lf .lf-note p{margin:0 0 1px}
+.doc .lf .lf-h3{font-size:9.5pt;margin:3mm 0 1.5mm;padding-left:0;border-left:none;border-bottom:1.2px solid #333;padding-bottom:1mm}
+.doc .lf .lf-box{min-height:14mm;border:1px solid #000;padding:2mm;font-size:8pt;white-space:pre-wrap;margin-bottom:2mm}
+.doc .lf .lf-ol{margin:1mm 0 0 4mm;padding:0;font-size:7.4pt;line-height:1.5}
+.doc .lf .lf-ol li{margin-bottom:1px}
+.doc .lf .lf-sign3 td{font-size:7.6pt;height:9mm;padding:2px 4px}
+.doc .lf .dots{display:inline-block;width:26mm;border-bottom:1px solid #555;margin-left:4px}
+.doc .lf .sign-cell{height:9mm}
+.doc .lf .seal{display:inline-block;width:12mm;height:12mm;border:1.4px solid #b03a3a;border-radius:50%;color:#b03a3a;font-size:6.2pt;line-height:12mm;text-align:center;vertical-align:middle}
+.doc .lf .lf16-note p{font-size:6.4pt;line-height:1.4}
+/* 별지 제24호 */
+.doc .lf .lf24-flag{text-align:right;font-size:8pt;margin:-3mm 0 1.5mm}
+.doc .lf .lf24-flag .chk{font-size:9pt}
+.doc .lf .lf24-wrap{display:flex;gap:2mm;align-items:flex-start}
+.doc .lf .lf24-wrap .lf24-main{flex:1 1 68%}
+.doc .lf .lf24-wrap .lf24-side{flex:0 0 30%;margin-bottom:2mm}
+.doc .lf .lf24-side th{font-size:6.6pt;text-align:left;padding-left:3px;line-height:1.2}
+.doc .lf .lf24-pay th,.doc .lf .lf24-pay td{font-size:6.8pt;padding:1.4px 2px}
+.doc .lf .lf24-sign td{font-size:8pt;height:10mm;padding:2mm 3px}
+.doc .lf .lf24-sign td.lf-seal-cell{white-space:nowrap;text-align:right}
+.doc .lf .lf24-sign td.lf-seal-cell .seal{margin-left:2mm}
+/* 영수증 */
+.doc .lf .rc-h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.2px solid #000;padding-bottom:1.5mm}
+.doc .lf .rc-h .rc-l b{font-size:12pt;display:block}
+.doc .lf .rc-h .rc-l span{font-size:7pt;color:#333}
+.doc .lf .rc-h .rc-r{font-size:7.4pt;text-align:right}
+.doc .lf .rc-t{margin:3mm 0 1mm;letter-spacing:3px}
+.doc .lf .rc-sub{text-align:center;font-size:7pt;color:#333;margin-bottom:3mm}
+.doc .lf .rc-items td,.doc .lf .rc-items th{font-size:8.4pt;padding:2.2px 4px}
+.doc .lf .rc-amt{display:flex;align-items:baseline;gap:4mm;border:1.6px solid #000;padding:3mm;margin:2mm 0}
+.doc .lf .rc-amt span{font-size:8pt}
+.doc .lf .rc-amt b{font-size:15pt;letter-spacing:1px}
+.doc .lf .rc-amt .rc-kr{font-size:8pt;color:#333}
+/* 제공기록지 31열 격자 */
+.doc .lf table.f16{table-layout:fixed}
+.doc .lf table.f16 th,.doc .lf table.f16 td{padding:0 0;font-size:5.6pt;line-height:1.15;text-align:center;border-color:#333}
+.doc .lf table.f16 th.it{font-size:5.6pt;padding:0 1px;text-align:left;letter-spacing:-.35px;line-height:1.12}
+.doc .lf table.f16 th.d{font-size:5.4pt;padding:0;background:#eef1ee;line-height:1.05}
+.doc .lf table.f16 th.d span{display:block;font-size:4.4pt;font-weight:400;color:#555}
+.doc .lf table.f16 th.d.sun{color:#b03a3a}
+.doc .lf table.f16 th.d.sat{color:#1f4d8a}
+.doc .lf table.f16 td.c{font-size:5.2pt;padding:0;height:4.1mm}
+.doc .lf table.f16 td.c.note{font-size:4.4pt;line-height:1.05;letter-spacing:-.4px;word-break:break-all;overflow:hidden}
+.doc .lf table.f16 th.an{font-size:6pt;letter-spacing:-.5px;padding:0 1px;line-height:1.1}
+.doc .lf table.f16 td.state{font-size:6.2pt;text-align:left;padding:1px 3px;line-height:1.45}
+.doc .lf table.f16 tr.area td{border-top:1.2px solid #000}
+.doc .lf table.f16b th,.doc .lf table.f16b td{font-size:6.4pt;line-height:1.3;padding:1.2px 3px}
+.doc .lf table.f16b th.it{font-size:6.2pt}
+/* 급여제공 계획서(별지 제11호의4) */
+.doc .lf .lf-plan-h th,.doc .lf .lf-plan-h td,.doc .lf .lf-plan-c th,.doc .lf .lf-plan-c td{font-size:6.9pt;padding:1.4px 2px}
+.doc .lf .lf-plan-c th.goals{text-align:left;font-weight:600;background:#fff;padding:2mm 2.5mm}
+.doc .lf .lf-plan-c .goal-list{margin-top:1mm;font-size:7.2pt;font-weight:400;line-height:1.5;columns:2;column-gap:6mm}
+.doc .lf .lf-plan-c td.tgt{font-size:6.6pt;padding:1.4px 2.5px;vertical-align:top;line-height:1.35}
+.doc .lf .lf-plan-c td.it2{font-size:6.6pt;padding-left:2.5px;vertical-align:top;line-height:1.3}
+.doc .lf .lf-plan-op th{font-size:7pt;text-align:left;padding-left:3px}
+.doc .lf .lf-plan-op td{font-size:7pt;line-height:1.45;min-height:8mm}
+.doc .lf .lf-notice{font-size:6.8pt;margin:2mm 0 1.5mm;line-height:1.45;border:1px dashed #999;padding:1.6mm 2mm;text-align:center}
+.doc .lf .lf-signrow{display:flex;justify-content:space-between;font-size:8pt;margin:2mm 0 1mm;align-items:center}
+.doc .lf .lf-consent{font-size:7.4pt;text-align:center;margin:1mm 0;border-top:1px solid #ccc;padding-top:1.5mm}
+.doc .lf .lf-to{text-align:center;font-size:10pt;font-weight:700;letter-spacing:1px;margin:2mm 0 0}
+.doc .lf .lf16-cap{font-size:6.4pt;color:#333;margin:0 0 1mm;text-align:center}
+.doc .lf .lf16-head th,.doc .lf .lf16-head td{font-size:6.8pt;padding:1.4px 2px}
+.doc .lf .lf16-head td.c{text-align:center}
+.doc .lf .lf16-notes{font-size:6.2pt;line-height:1.5;margin:0 0 1.5mm;border:1px solid #999;padding:1.2mm 2mm}
+.doc .lf .lf16-notes b{display:block;font-size:6.6pt;margin-bottom:.5mm}
+.doc .lf .lf16-notes span{display:inline-block;margin-right:3mm}
+
 @media print{
   @page{size:A4;margin:14mm 12mm 16mm}
   html,body{background:#fff!important}
@@ -386,6 +478,18 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
   tr,td,th{page-break-inside:avoid}
   table{page-break-inside:auto}
 }
+
+/* ---------- 법정 별지 바 (v1.1) ---------- */
+.lfbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #cfdbd3;background:linear-gradient(180deg,#f7faf8,#fff);border-radius:12px;padding:11px 14px;margin-bottom:14px}
+.lfbar .lb{display:flex;flex-direction:column;gap:2px;min-width:180px}
+.lfbar .lb b{font-size:12.5px;color:var(--primary-d);display:flex;align-items:center;gap:6px}
+.lfbar .lb b:before{content:"";width:4px;height:13px;border-radius:2px;background:var(--primary)}
+.lfbar .lb span{font-size:10.6px;color:var(--muted)}
+.lfbar .btns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin:2px 0 10px}
+.sec-h{font-size:14px;font-weight:700;color:var(--ink);border-left:3px solid var(--primary);padding-left:8px}
+.sec-h span{font-size:11px;font-weight:400;color:var(--muted)}
+.rep.legal .ic{background:#eef4f0}
 
 /* ---------- 반응형 ---------- */
 @media (max-width:1400px){
@@ -1204,7 +1308,7 @@ bill:{menu:'bill',nm:'월별 청구·수납',filter:'month',desc:'월별 급여�
    const out=[];
    base.forEach((b,i)=>{
      out.push([m,b[0],b[2],b[3],b[4],b[5],b[6], i<6?'수납':'청구', i<6?m+'-25':'']);
-     if(i<5) out.push([t,b[0],b[2],Math.round(b[3]*1.02),Math.round(b[4]*1.02),b[5],b[6],'청구','']);
+     out.push([t,b[0],b[2],Math.round(b[3]*1.02),Math.round(b[4]*1.02),b[5],b[6], i<3?'수납':'청구', i<3?t+'-05':'']);
    });
    return out; }}
 };
@@ -1269,7 +1373,7 @@ MODULES.night.hl=function(rows,all){
 /* ============================================================
    엔진 — 상태·라우팅·표·폼·인쇄·내보내기
    ============================================================ */
-const KEY='restree.eval2025.v1';
+const KEY='restree.eval2025.v1.1';
 const UI={search:{},filter:{},sort:{},openInd:{},area:'ALL',indFilter:'ALL',resvDate:null,billMonth:null,tab:{},modalCb:null};
 
 let db=null;
@@ -1571,6 +1675,7 @@ moduleView(modId,noKpi){
         (sf?'<select class="flt" onchange="ERP.flt(\''+modId+'\',this.value)"><option value="">'+esc(sf.l)+' 전체</option>'+opts.map(o=>'<option'+(UI.filter[modId]===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>':'')+
         '<div class="tcount"><b id="cnt-'+modId+'">'+arr.length+'</b>건</div>'+
         '<button class="btn sm" onclick="ERP.printModule(\''+modId+'\')">'+ic('print')+'A4 인쇄</button>'+
+        (typeof LF!=='undefined'?LF.moduleBtn(modId):'')+
         '<button class="btn sm" onclick="ERP.csv(\''+modId+'\')">'+ic('down')+'CSV</button>'+
         '<button class="btn sm" onclick="ERP.xls(\''+modId+'\')">'+ic('down')+'엑셀</button>'+
         '<button class="btn sm pri" onclick="ERP.form(\''+modId+'\')">'+ic('plus')+'새 기록</button>'+
@@ -1669,8 +1774,967 @@ function dl(name,content,mime){
 </script>
 <script>
 /* ============================================================
+   법정 별지 서식 엔진 (v1.1 추가)
+   -「노인장기요양보험법 시행규칙」 별지 제16호서식 장기요양급여 제공기록지(시설급여/단기보호)
+   - 별지 제24호서식 장기요양급여비용 명세서 (= 본인부담금 수납 영수증)
+   - 별지 제25호서식 장기요양급여비 납부확인서
+   - 별지 제34호서식 본인부담금수납대장
+   -「장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시」서식
+     : 개인별 장기요양급여제공계획서 · 급여제공 결과평가서
+   - 기관 기록지: 통합 욕구사정 · 상태변화 · 간호·투약 · 근무일정
+   모든 서식은 맑은 고딕 · A4(210×297mm) 인쇄 기준입니다.
+   ============================================================ */
+'use strict';
+
+const LF = {
+  /* ---------- 기관 정보 ---------- */
+  org(){
+    const o = db.org || {};
+    return {
+      name: o.name || '○○요양원',
+      code: o.code || '00000000000',
+      biz:  o.biz  || '000-00-00000',
+      ceo:  o.owner || o.ceo || '-',
+      addr: o.addr || '-',
+      tel:  o.tel || '000-0000-0000',
+      fax:  o.fax || '-'
+    };
+  },
+  reseal(){
+    return '<span class="seal">직인</span>';
+  },
+  /* ---------- 공통 유틸 ---------- */
+  won(n){ return money(Math.round(Number(n)||0)); },
+  days(ym){
+    const p = String(ym).split('-').map(Number);
+    return new Date(p[0], p[1], 0).getDate();
+  },
+  mlabel(ym){ const p=String(ym).split('-'); return p[0]+'.'+p[1]; },
+  span(ym){
+    const p=String(ym).split('-').map(Number), d=this.days(ym);
+    return p[0]+'.'+String(p[1]).padStart(2,'0')+'.01 ~ '+p[0]+'.'+String(p[1]).padStart(2,'0')+'.'+String(d).padStart(2,'0');
+  },
+  dow(date){
+    const p=String(date).split('-').map(Number);
+    return '일월화수목금토'[new Date(p[0],p[1]-1,p[2]).getDay()];
+  },
+  res(name){ return (db.residents||[]).find(r=>r.name===name) || null; },
+  active(){ return (db.residents||[]).filter(r=>r.status!=='퇴소'); },
+  copay(r){
+    const m=String((r&&r.copay)||'').match(/(\d+)\s*%/);
+    return m?Number(m[1]):20;
+  },
+  copayLabel(r){
+    const p=this.copay(r);
+    if(p===0) return '감경(0%)';
+    if(p===6) return '감경(6%)';
+    if(p===12) return '감경(12%)';
+    return '일반(20%)';
+  },
+  grade(r){ return (r&&r.grade)||'-'; },
+  certOf(r){ return (r&&r.cert)||'-'; },
+  periodOf(r){ return (r&&r.certPeriod)||'-'; },
+  billRows(ym){ return (db.mods.bill||[]).filter(b=>b.month===ym); },
+  billOf(r, ym){ return this.billRows(ym).find(b=>b.resident===r.name)||null; },
+  monthOf(){
+    if(UI.billMonth) return UI.billMonth;
+    const rows=db.mods.bill||[]; const cur=thisMonth();
+    if(rows.some(b=>b.month===cur)) return cur;
+    return (rows[0]||{}).month || lastMonth();
+  },
+  dayRecords(mod, r, date){ return (db.mods[mod]||[]).filter(x=>x.resident===r.name && x.date===date); },
+  monthRecords(mod, r, ym){ return (db.mods[mod]||[]).filter(x=>x.resident===r.name && monthKey(x.date)===ym); },
+  usedDays(r, ym){
+    const mods=['oral','bath','toilet','meal','pressure','nursing','med','rehab'];
+    const set=new Set();
+    mods.forEach(m=>this.monthRecords(m,r,ym).forEach(x=>set.add(x.date)));
+    return set.size;
+  },
+  head(title, kind, extra){
+    return '<div class="lf-top"><div class="lf-law">■ 「노인장기요양보험법 시행규칙」 '+(kind||'')+'</div>'+
+      (extra||'')+'</div>'+
+      '<h1 class="lf-h1">'+title+'</h1>';
+  },
+  orgTable(){
+    const o=this.org();
+    return '<table class="lf-t"><colgroup><col style="width:15%"><col style="width:23%"><col style="width:13%"><col style="width:20%"><col style="width:12%"><col></colgroup>'+
+      '<tr><th>장기요양<br>기관기호</th><td>'+esc(o.code)+'</td><th>장기요양기관명</th><td>'+esc(o.name)+'</td><th>대표자</th><td>'+esc(o.ceo)+'</td></tr>'+
+      '<tr><th>주소</th><td colspan="3">'+esc(o.addr)+'</td><th>사업자<br>등록번호</th><td>'+esc(o.biz)+'</td></tr>'+
+      '<tr><th>전화·FAX</th><td colspan="5">'+esc(o.tel)+' · '+esc(o.fax)+'</td></tr></table>';
+  },
+  /* 수급자 기본 블록 (2행) */
+  resTable(r, cols){
+    cols = cols || ['성명','장기요양인정번호','인정등급','생년월일','본인부담률','생활실'];
+    return '<table class="lf-t"><colgroup><col style="width:12%"><col><col style="width:13%"><col><col style="width:11%"><col></colgroup>'+
+      '<tr><th>'+cols[0]+'</th><td>'+esc(r.name)+'</td><th>'+cols[1]+'</th><td>'+esc(this.certOf(r))+'</td><th>'+cols[2]+'</th><td>'+esc(this.grade(r))+'</td></tr>'+
+      '<tr><th>'+cols[3]+'</th><td>'+esc(r.birth||'-')+'</td><th>'+cols[4]+'</th><td>'+esc(this.copayLabel(r))+'</td><th>'+cols[5]+'</th><td>'+esc(r.room||'-')+'</td></tr>'+
+      '<tr><th>인정기간</th><td colspan="3">'+esc(this.periodOf(r))+'</td><th>입소일</th><td>'+esc(r.admit||'-')+'</td></tr>'+
+      '<tr><th>보호자</th><td colspan="5">'+esc(r.guardian||'-')+' ('+esc(r.relation||'-')+') · '+esc(r.mobile||'-')+'</td></tr>'+
+      '</table>';
+  },
+  foot(){
+    return '<div class="lf-foot">'+esc(this.org().name)+' · 노인장기요양보험법 시행규칙 법정 별지 서식 · 출력일 '+koDate(ymd(TODAY))+' · 레스트리 요양원 ERP v1.1</div>';
+  },
+  /* 모듈별 별지 버튼 (업무 화면 툴바에 삽입) */
+  moduleBtn(modId){
+    const m={
+      assess:   ['lfNeed','통합 욕구사정 기록지'],
+      careplan: ['lfPlan','급여제공 계획서(별지 제11호의4)'],
+      result:   ['lfResult','급여제공 결과 기록지'],
+      oral:     ['lf16','별지 제16호 제공기록지'],
+      bath:     ['lf16','별지 제16호 제공기록지'],
+      toilet:   ['lf16','별지 제16호 제공기록지'],
+      meal:     ['lf16','별지 제16호 제공기록지'],
+      pressure: ['lf16','별지 제16호 제공기록지'],
+      rehab:    ['lf16','별지 제16호 제공기록지'],
+      nursing:  ['lfNurse','간호·투약 기록지'],
+      med:      ['lfNurse','간호·투약 기록지'],
+      shift:    ['lfWork','근무일정표'],
+      bill:     ['lf24','별지 제24호 명세서'],
+      night:    ['lfChange','상태변화 기록지']
+    }[modId];
+    if(!m) return '';
+    return '<button class="btn sm" onclick="ERP.openLegal(\''+m[0]+'\',\''+modId+'\')">'+ic('doc')+esc(m[1])+'</button>';
+  },
+  /* ---------- 수급자 선택(개별) 모달 ---------- */
+  pickResident(modId, kind){
+    let opts='';
+    (db.residents||[]).forEach((r,i)=>{
+      const recs=(db.mods[modId||kind]||[]).filter(x=>x.resident===r.name).length;
+      opts+='<option value="'+esc(r.name)+'">'+esc(r.name)+' · '+esc(r.grade)+' · '+esc(r.room||'-')+' ('+recs+'건)</option>';
+    });
+    if(!opts) opts='<option value="">등록된 수급자가 없습니다</option>';
+    ERP.openModal('<div class="modal-h"><b>별지 서식 인쇄 — 수급자 선택</b><button class="x" onclick="ERP.closeModal()">✕</button></div>'+
+      '<div class="modal-b"><div class="form"><div class="fld full"><label>수급자</label><select id="lfPickRes">'+opts+'</select></div>'+
+      '<div class="fld full"><label>청구월</label><input type="month" id="lfPickMonth" value="'+esc(this.monthOf())+'"></div></div>'+
+      '<div class="note" style="font-size:11.5px;color:#6b7871;margin-top:10px">선택한 수급자의 기록으로 법정 별지 서식을 A4로 만들고 인쇄 미리보기를 엽니다.</div></div>'+
+      '<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">닫기</button>'+
+      '<button class="btn pri" onclick="ERP.closeLegalPick(\''+kind+'\')">인쇄 미리보기</button></div>');
+  }
+};
+
+/* ============================================================
+   별지 제24호서식 · 장기요양급여비용 명세서
+   ============================================================ */
+function lf24Amounts(r, ym){
+  const b = LF.billOf(r, ym) || {};
+  const days = LF.days(ym);
+  const benefit = Number(b.benefit)||0;
+  const own1 = Number(b.self)||0;
+  const aid2 = Math.max(0, benefit - own1);
+  const meal4 = Number(b.meal)||0;
+  const add5 = 0;
+  const beauty6 = 0;
+  const room7 = Number(b.extra)||0;
+  const nbg8 = meal4+add5+beauty6+room7;
+  const total9 = benefit + nbg8;
+  const own10 = own1 + nbg8;
+  const paid11 = b.status==='수납' ? own10 : (Number(b.paid)||0);
+  const pay12 = Math.max(0, own10 - paid11);
+  return {b, days, benefit, own1, aid2, meal4, add5, beauty6, room7, nbg8, total9, own10, paid11, pay12,
+    copay: (String(b.copay||'').match(/\d+/)||[LF.copay(r)])[0]*1,
+    status: b.status||'-', paidDate: b.paidDate||''};
+}
+
+function lf24Page(r, ym){
+  const a = lf24Amounts(r, ym);
+  const c = a.copay;
+  const receiptNo = ym.replace('-','')+'-'+String(r.no||'00').replace(/[^0-9]/g,'').padStart(2,'0');
+  const daily = a.days? Math.round(a.benefit/a.days) : 0;
+  const mealDay = a.days? Math.round(a.meal4/a.days) : 0;
+  const flag = (r.status==='퇴소') ? '<span class="chk">■</span> 퇴 소　<span class="chk">□</span> 중 간'
+                                    : '<span class="chk">□</span> 퇴 소　<span class="chk">■</span> 중 간';
+  return '<div class="pg lf lf24">'+
+    '<div class="lf-law">■ 「노인장기요양보험법 시행규칙」 [별지 제24호서식] <개정 2013.6.10></div>'+
+    '<h1 class="lf-h1">장기요양급여비용 명세서</h1>'+
+    '<div class="lf24-flag">'+flag+'</div>'+
+    LF.orgTable()+
+    '<table class="lf-t"><colgroup><col style="width:9%"><col style="width:12%"><col style="width:16%"><col style="width:17%"><col style="width:11%"><col style="width:15%"><col style="width:10%"><col style="width:10%"></colgroup>'+
+      '<tr><th>성명</th><td class="c">'+esc(r.name)+'</td>'+
+      '<th>장기요양 인정번호</th><td class="c">'+esc(LF.certOf(r))+'</td>'+
+      '<th>급여제공기간</th><td class="c">'+LF.span(ym)+'</td>'+
+      '<th>영수증 번호</th><td class="c">'+esc(receiptNo)+'</td></tr>'+
+      '<tr><th>생년월일</th><td class="c">'+esc(r.birth||'-')+'</td><th>인정등급·부담률</th><td class="c">'+esc(LF.grade(r))+' · '+esc(LF.copayLabel(r))+'</td>'+
+      '<th>이용일수</th><td class="c">'+a.days+'일</td><th>수납상태</th><td class="c">'+esc(a.status)+'</td></tr>'+
+    '</table>'+
+
+    '<div class="lf24-wrap">'+
+    '<table class="lf-t lf24-main">'+
+      '<colgroup><col style="width:11%"><col style="width:40%"><col style="width:19%"><col></colgroup>'+
+      '<thead><tr><th>구분</th><th>항목</th><th>금액(원)</th><th>금액산정내역</th></tr></thead>'+
+      '<tbody>'+
+      '<tr><td rowspan="3" class="k">급여</td><td>본인부담금 ①</td><td class="r">'+LF.won(a.own1)+'</td>'+
+        '<td>급여비용의 '+c+'% ('+esc(LF.copayLabel(r))+')</td></tr>'+
+      '<tr><td>공단부담금 ②</td><td class="r">'+LF.won(a.aid2)+'</td><td>급여비용의 '+(100-c)+'%</td></tr>'+
+      '<tr><td>급여 계 ③(①+②)</td><td class="r">'+LF.won(a.benefit)+'</td>'+
+        '<td>'+esc(LF.grade(r))+' 일당 '+LF.won(daily)+'원 × '+a.days+'일</td></tr>'+
+      '<tr><td rowspan="5" class="k">비급여</td><td>식사재료비 ④</td><td class="r">'+LF.won(a.meal4)+'</td>'+
+        '<td>1일 '+LF.won(mealDay)+'원 × '+a.days+'일</td></tr>'+
+      '<tr><td>추가비용 ⑤</td><td class="r">'+LF.won(a.add5)+'</td><td>추가 식사·간식 등</td></tr>'+
+      '<tr><td>이·미용비 ⑥</td><td class="r">'+LF.won(a.beauty6)+'</td><td>-</td></tr>'+
+      '<tr><td>상급침실 이용에 따른 비급여·기타 ⑦</td><td class="r">'+LF.won(a.room7)+'</td><td>이용실 구분에 따른 비급여</td></tr>'+
+      '<tr><td>비급여 계 ⑧(④+⑤+⑥+⑦)</td><td class="r">'+LF.won(a.nbg8)+'</td><td>수급자 부담 비급여 합계</td></tr>'+
+      '</tbody>'+
+    '</table>'+
+
+    '<table class="lf-t lf24-side"><colgroup><col style="width:62%"><col></colgroup>'+
+      '<tr class="total"><th>총액(급여+비급여) ⑨(③+⑧)</th><td class="r">'+LF.won(a.total9)+'</td></tr>'+
+      '<tr class="total"><th>본인부담총액 ⑩(①+⑧)</th><td class="r">'+LF.won(a.own10)+'</td></tr>'+
+      '<tr><th>신분확인번호</th><td class="c">-</td></tr>'+
+      '<tr><th>현금영수증 승인번호</th><td class="c">-</td></tr>'+
+      '<tr><th>비고</th><td>'+(a.b.status==='수납'?'수납 완료':'미수납 · 청구 예정')+'</td></tr>'+
+      '<tr><th>이미 납부한 금액 ⑪</th><td class="r">'+LF.won(a.paid11)+'</td></tr>'+
+      '<tr class="total"><th>수납금액 ⑫ (⑩-⑪)</th><td class="r">'+LF.won(a.pay12)+'</td></tr>'+
+    '</table>'+
+    '</div>'+
+
+    '<table class="lf-t lf24-pay">'+
+      '<thead><tr><th rowspan="2" style="width:16%">결제수단</th><th colspan="2">카드</th><th colspan="2">현금영수증</th><th colspan="2">현금</th><th rowspan="2" style="width:13%">합계</th></tr>'+
+      '<tr><th style="width:9%">승인</th><th style="width:11%">금액</th><th style="width:9%">승인</th><th style="width:11%">금액</th><th style="width:9%">수납</th><th style="width:11%">금액</th></tr></thead>'+
+      '<tbody><tr><td class="c">수납금액</td><td class="c">-</td><td class="r">-</td><td class="c">-</td><td class="r">-</td>'+
+      '<td class="c">'+(a.paid11?'●':'-')+'</td><td class="r">'+(a.paid11?LF.won(a.paid11):'-')+'</td>'+
+      '<td class="r">'+LF.won(a.paid11)+'</td></tr></tbody>'+
+      '<tfoot><tr><th>신용카드 사용 시</th><td colspan="7" class="lf-small">회원번호 · 카드종류 · 승인번호 · 유효기간 · 할부 · 가맹점번호 · 사용금액 (카드 수납 시 기재)</td></tr></tfoot>'+
+    '</table>'+
+
+    '<table class="lf-t lf24-sign"><colgroup><col style="width:44%"><col style="width:26%"><col></colgroup><tr>'+
+      '<td>장기요양기관명 : <b>'+esc(LF.org().name)+'</b></td>'+
+      '<td>대표자 : '+esc(LF.org().ceo)+'</td>'+
+      '<td class="c lf-seal-cell">'+koDate(ymd(TODAY))+'　(인) '+LF.reseal()+'</td>'+
+    '</tr></table>'+
+
+    '<div class="lf-note">'+
+      '<p>* 이 명세서(영수증)는 「소득세법」에 따른 의료비 또는 「조세특례제한법」에 따른 현금영수증(현금영수증 승인번호가 적힌 경우) 공제신청에 사용할 수 있습니다. 다만, 지출증빙용으로 발급된 현금영수증(지출증빙)은 공제신청에 사용할 수 없습니다.</p>'+
+      '<p>* 이 명세서(영수증)에 대한 세부내역을 요구할 수 있습니다.</p>'+
+      '<p>* 비고란은 장기요양기관의 임의활용 란으로 사용합니다. 다만, 복지용구의 경우 품목과 구입·대여를 구분하여 적으시기 바랍니다.</p>'+
+      '<p class="dim">※ 본 화면은 레스트리 평가중심 ERP의 가상 시드 데이터로 출력한 서식 견본입니다. 실제 청구는 공단 수가 고시·이용일수·감경 여부에 따라 달라집니다.</p>'+
+    '</div>'+
+    '<div class="lf-foot">210mm×297mm[백상지 80g/㎡] · '+esc(LF.org().name)+' · 출력일 '+koDate(ymd(TODAY))+'</div>'+
+  '</div>';
+}
+
+function lf24(rid, all){
+  const ym = LF.monthOf();
+  let list;
+  if(all){ const names=new Set(LF.billRows(ym).map(b=>b.resident)); list=LF.active().filter(r=>names.size?names.has(r.name):true); }
+  else { const r=LF.res(rid)||LF.active()[0]; list=r?[r]:[]; }
+  if(!list.length) return {t:'장기요양급여비용 명세서', s:'수급자 없음', h:'<div class="pg lf"><div class="empty">출력할 수급자가 없습니다.</div></div>'};
+  return {
+    t:'장기요양급여비용 명세서',
+    s:'[별지 제24호서식] · '+LF.mlabel(ym)+' · '+(all?list.length+'명 일괄':list[0].name),
+    h:list.map(r=>lf24Page(r,ym)).join('')
+  };
+}
+
+/* ---------- 본인부담금 수납 영수증 (별지 제24호 겸용) ---------- */
+function lfReceiptPage(r, ym){
+  const a=lf24Amounts(r, ym);
+  const receiptNo = ym.replace('-','')+'-'+String(r.no||'00').replace(/[^0-9]/g,'').padStart(2,'0');
+  return '<div class="pg lf lf-receipt">'+
+    '<div class="rc-h"><div class="rc-l"><b>'+esc(LF.org().name)+'</b><span>장기요양기관기호 '+esc(LF.org().code)+'</span></div>'+
+    '<div class="rc-r">영수증번호 '+esc(receiptNo)+'<br>발행일 '+koDate(ymd(TODAY))+'</div></div>'+
+    '<h1 class="lf-h1 rc-t">본인부담금 수납 영수증</h1>'+
+    '<div class="rc-sub">「노인장기요양보험법 시행규칙」 [별지 제24호서식] 장기요양급여비용 명세서 겸용</div>'+
+    '<table class="lf-t">'+
+      '<tr><th style="width:14%">수급자</th><td style="width:22%">'+esc(r.name)+'</td><th style="width:16%">장기요양인정번호</th><td>'+esc(LF.certOf(r))+'</td></tr>'+
+      '<tr><th>급여제공기간</th><td>'+LF.span(ym)+'</td><th>인정등급·부담률</th><td>'+esc(LF.grade(r))+' · '+esc(LF.copayLabel(r))+'</td></tr>'+
+    '</table>'+
+    '<table class="lf-t rc-items">'+
+      '<thead><tr><th style="width:44%">내역</th><th style="width:22%">금액(원)</th><th>비고</th></tr></thead>'+
+      '<tbody>'+
+      '<tr><td>본인부담금 ①</td><td class="r">'+LF.won(a.own1)+'</td><td>급여비용의 '+a.copay+'%</td></tr>'+
+      '<tr><td>식사재료비 ④</td><td class="r">'+LF.won(a.meal4)+'</td><td>'+a.days+'일분</td></tr>'+
+      '<tr><td>비급여 ⑤~⑦</td><td class="r">'+LF.won(a.add5+a.beauty6+a.room7)+'</td><td>기타 비급여</td></tr>'+
+      '</tbody>'+
+      '<tfoot><tr class="total"><td>본인부담총액 ⑩</td><td class="r">'+LF.won(a.own10)+'</td><td>이미 납부 ⑪ '+LF.won(a.paid11)+'원</td></tr>'+
+      '<tr class="sum big"><td>수납금액 ⑫</td><td class="r">'+LF.won(a.pay12)+'</td><td>'+(a.status==='수납'?'수납 완료':'미수납')+'</td></tr></tfoot>'+
+    '</table>'+
+    '<div class="rc-amt"><span>금액</span><b>'+LF.won(a.pay12)+' 원</b><span class="rc-kr">('+esc(lfKorAmount(a.pay12))+')</span></div>'+
+    '<table class="lf-t lf24-sign" style="margin-top:4mm"><tr>'+
+      '<td style="width:40%">결제수단 : '+(a.paid11?'현금':'　')+' □ 카드　□ 현금영수증</td>'+
+      '<td style="width:36%">수납자 : </td>'+
+      '<td class="c">'+esc(LF.org().name)+' 대표자 (인) '+LF.reseal()+'</td>'+
+    '</tr></table>'+
+    '<div class="lf-note"><p>* 이 영수증은 「소득세법」에 따른 의료비 공제신청에 사용할 수 있습니다.</p>'+
+    '<p class="dim">※ 가상 시드 데이터로 출력한 견본입니다.</p></div>'+
+  '</div>';
+}
+function lfKorAmount(n){
+  n = Math.round(Number(n)||0);
+  if(!n) return '영';
+  const u=['','일','이','삼','사','오','육','칠','팔','구'];
+  const p=['','십','백','천'];
+  const big=['','만','억'];
+  let out='', gi=0;
+  while(n>0 && gi<3){
+    const part=n%10000; n=Math.floor(n/10000);
+    let s='';
+    if(part){
+      const d=String(part).split('').reverse();
+      d.forEach((c,i)=>{ const v=Number(c); if(v) s=u[v]+p[i]+s; });
+      s+=big[gi];
+    }
+    out=s+out; gi++;
+  }
+  return out;
+}
+function lfReceipt(rid, all){
+  const ym=LF.monthOf();
+  let list;
+  if(all){ const names=new Set(LF.billRows(ym).map(b=>b.resident)); list=LF.active().filter(r=>names.size?names.has(r.name):true); }
+  else { const r=LF.res(rid)||LF.active()[0]; list=r?[r]:[]; }
+  if(!list.length) return {t:'본인부담금 수납 영수증',s:'',h:'<div class="pg lf"><div class="empty">출력할 수급자가 없습니다.</div></div>'};
+  return {t:'본인부담금 수납 영수증', s:'[별지 제24호 겸용] · '+LF.mlabel(ym)+' · '+(all?list.length+'명 일괄':list[0].name),
+    h:list.map(r=>lfReceiptPage(r,ym)).join('')};
+}
+
+/* ============================================================
+   별지 제16호서식 · 장기요양급여 제공기록지 (시설급여/단기보호)
+   ============================================================ */
+const LF16_AREAS = [
+  { nm:'신체활동 지원', rows:[
+    {k:'wash',   l:'세면, 구강청결, 머리 감기, 몸단장, 옷 갈아입기 도움 등'},
+    {k:'bath',   l:'목욕'},
+    {k:'mealK',  l:'식사 — 종류'},
+    {k:'mealI',  l:'식사 — 섭취량'},
+    {k:'turn',   l:'체위변경 (2시간마다)'},
+    {k:'toilet', l:'화장실이용하기 (기저귀 교환)'},
+    {k:'move',   l:'이동도움'},
+    {k:'keep',   l:'기능유지·증진'},
+    {k:'out',    l:'산책(외출) 동행'},
+    {k:'note1',  l:'특이사항'},
+    {k:'sign1',  l:'작성자 성명'}
+  ]},
+  { nm:'인지관리 및 의사소통', rows:[
+    {k:'comm',   l:'의사소통 도움 등'},
+    {k:'cog',    l:'인지관리지원 (말벗, 격려)'},
+    {k:'note2',  l:'특이사항'},
+    {k:'sign2',  l:'작성자 성명'}
+  ]},
+  { nm:'건강 및 간호관리', rows:[
+    {k:'health', l:'건강관리 (　　분)'},
+    {k:'nurse',  l:'간호관리 (　　분)'},
+    {k:'emerg',  l:'기타(응급서비스)'},
+    {k:'note3',  l:'특이사항'},
+    {k:'sign3',  l:'작성자 성명'}
+  ]},
+  { nm:'기능회복훈련', rows:[
+    {k:'prog',   l:'신체·인지기능향상 프로그램'},
+    {k:'train',  l:'신체기능·기본동작·일상생활동작훈련'},
+    {k:'cogtr',  l:'인지기능향상훈련'},
+    {k:'pt',     l:'물리(작업)치료'},
+    {k:'note4',  l:'특이사항'},
+    {k:'sign4',  l:'작성자 성명'}
+  ]}
+];
+
+function lf16Index(r, ym){
+  const ix={};
+  const put=(d,k,v)=>{ if(!v) return; (ix[d]=ix[d]||{}); if(ix[d][k]===undefined) ix[d][k]=v; };
+  const staff=(d,s)=>{ if(s){ (ix[d]=ix[d]||{}); ix[d].staff=ix[d].staff||s; } };
+  LF.monthRecords('oral',r,ym).forEach(x=>{ put(x.date,'wash','○'); staff(x.date,x.staff); });
+  LF.monthRecords('bath',r,ym).forEach(x=>{ put(x.date,'bath', x.type==='샤워'?'샤':(x.type==='침상목욕'?'침':'부')); staff(x.date,x.staff); });
+  LF.monthRecords('meal',r,ym).forEach(x=>{
+    if(x.meal!=='간식'){
+      put(x.date,'mealK', x.meal==='조식'?'일':(ix[x.date]&&ix[x.date].mealK?'일':'일'));
+      put(x.date,'mealI', x.intake==='전량'?'1':(x.intake==='미섭취'?'0':(x.intake==='1/4'?'¼':(x.intake==='1/2'?'½':'¾'))));
+    } else { put(x.date,'mealI', (ix[x.date]&&ix[x.date].mealI)||'간'); }
+    staff(x.date,x.staff);
+    if(x.note) put(x.date,'note1', x.note);
+  });
+  LF.monthRecords('toilet',r,ym).forEach(x=>{
+    const prev=Number((ix[x.date]||{}).toiletCnt)||0;
+    (ix[x.date]=ix[x.date]||{}).toiletCnt = prev + (Number(x.count)||1);
+    put(x.date,'toilet', String(prev + (Number(x.count)||1)));
+    staff(x.date,x.staff);
+  });
+  LF.monthRecords('pressure',r,ym).forEach(x=>{ put(x.date,'turn', String(x.turn||'')); staff(x.date,x.staff); if(x.care&&!x.care.includes('없음')) put(x.date,'note1',x.care); });
+  LF.monthRecords('nursing',r,ym).forEach(x=>{
+    put(x.date,'health','○'); staff(x.date,x.staff);
+    const t=[x.temp?'체온 '+x.temp:'', x.bp?'혈압 '+x.bp:'', x.symptom||''].filter(Boolean).join(' · ');
+    if(t) put(x.date,'note3', t);
+  });
+  LF.monthRecords('med',r,ym).forEach(x=>{ put(x.date,'nurse','○'); staff(x.date,x.giver||x.staff); });
+  LF.monthRecords('rehab',r,ym).forEach(x=>{
+    put(x.date,'train', x.kind==='신체기능훈련'?'신':(x.kind==='기본동작훈련'?'기':'일')); staff(x.date,x.staff);
+  });
+  LF.monthRecords('consult',r,ym).forEach(x=>{ put(x.date,'cog','○'); staff(x.date,x.staff); if(x.content) put(x.date,'note2', x.content); });
+  (db.mods.resv||[]).forEach(x=>{
+    if(x.elderName===r.name && monthKey(x.date)===ym && x.type!=='면회') put(x.date,'out','○');
+  });
+  LF.monthRecords('night',r,ym).forEach(x=>{ if(x.note) put(x.date,'note4', x.note); });
+  Object.keys(ix).forEach(d=>{ ix[d].sign1=ix[d].sign1||ix[d].staff||''; ix[d].sign2=ix[d].sign2||ix[d].staff||''; });
+  return ix;
+}
+
+function lf16Page(r, ym, ix){
+  const days=LF.days(ym), p=String(ym).split('-').map(Number);
+  const dis=String(r.disease||'');
+  const a=(db.mods.assess||[]).filter(x=>x.resident===r.name).sort((x,y)=>String(y.date).localeCompare(String(x.date)))[0]||{};
+  const bed = (Number(a.adl)<=8) ? '와상' : (Number(a.adl)<=14 ? '준와상' : '자립');
+  const mark=(v,on)=> on? '<b>■</b> '+v : '□ '+v;
+  const hab = ['기관지절개관','틀니(부분/전체)','비위관(鼻胃管, L-tube)','고정소변배출관(유치도뇨관)','방광루','요루(요도샛길)','장루(창자샛길)','기저귀'];
+  const habOn = k=>{
+    if(k==='틀니(부분/전체)') return /틀니|치과/.test(dis);
+    if(k==='기저귀') return /치매|욕창|편마비|와상/.test(dis)||bed!=='자립';
+    if(k==='고정소변배출관(유치도뇨관)') return /배뇨|전립선|도뇨/.test(dis);
+    return false;
+  };
+  const hurt = LF.monthRecords('pressure',r,ym).filter(x=>x.stage&&x.stage!=='없음').slice(-1)[0];
+
+  const headT='<table class="lf-t lf16-head"><colgroup><col style="width:10%"><col style="width:10%"><col style="width:9%"><col style="width:11%"><col style="width:9%"><col style="width:9%"><col style="width:11%"><col style="width:11%"><col style="width:7%"><col style="width:13%"></colgroup>'+
+    '<tr><th>수급자명</th><td class="c">'+esc(r.name)+'</td><th>생년월일</th><td class="c">'+esc(r.birth||'-')+'</td>'+
+    '<th>장기요양등급</th><td class="c">'+esc(LF.grade(r))+'</td><th>장기요양인정번호</th><td class="c">'+esc(LF.certOf(r))+'</td>'+
+    '<th>침 실</th><td class="c">'+esc(r.room||'-')+' 호(실)</td></tr>'+
+    '<tr><th>장기요양기관명</th><td colspan="3" class="c">'+esc(LF.org().name)+'</td><th>장기요양기관기호</th><td colspan="5" class="c">'+esc(LF.org().code)+'</td></tr>'+
+    '<tr><th>수급자<br>상태</th><td colspan="9" class="state">'+
+      ['와상','준와상','자립'].map(v=>mark(v,v===bed)).join('　')+'　'+
+      hab.map(v=>mark(v,habOn(v))).join('　')+'<br>'+
+      '욕창(부위 : '+esc(hurt?(hurt.site||''):'　')+') '+mark('욕창방지 보조도구', !!hurt)+'　'+
+      ['치매','중풍','고혈압','당뇨','관절염'].map(v=>mark(v, dis.includes(v))).join('　')+
+      '　□ 기타( '+esc(dis.split('·').map(x=>x.trim()).filter(x=>x&&!['치매','중풍','고혈압','당뇨','관절염'].some(k=>x.indexOf(k)>=0))[0]||'')+' )</td></tr>'+
+  '</table>';
+
+  let body=''; const noteRows=[];
+  LF16_AREAS.forEach((ar,ai)=>{
+    body+='<tr class="area"><td class="an" rowspan="'+ar.rows.length+'">'+esc(ar.nm)+'</td>';
+    ar.rows.forEach((row,ri)=>{
+      if(ri>0) body+='<tr>';
+      body+='<td class="it">'+esc(row.l)+'</td>';
+      const isSign=row.k.indexOf('sign')===0;
+      for(let d=1; d<=days; d++){
+        const key=ym+'-'+String(d).padStart(2,'0');
+        const v=(ix[key]||{})[row.k];
+        const isNote=row.k.indexOf('note')===0;
+        if(isNote && v) noteRows.push({d:d, txt:String(v)});
+        body+='<td class="c'+(isNote?' note':'')+'">'+(v!==undefined? (isNote?'●':esc(isSign?String(v).slice(0,1):String(v).slice(0,3))) : '')+'</td>';
+      }
+      body+='</tr>';
+    });
+  });
+  /* 외출·외박 / 입·퇴소 */
+  const outs=(db.mods.resv||[]).filter(x=>x.elderName===r.name && monthKey(x.date)===ym && x.type!=='면회');
+  const outTxt=outs.map(x=>x.date.slice(8)+'일 '+esc(x.type)+' '+(x.returnDate?('복귀 '+esc(String(x.returnDate).slice(5))):'')).join(' / ')||'';
+  body+='<tr class="area"><td class="an" colspan="2">수급자의 외출·외박 및 복귀시간<br>입·퇴소 시간</td><td colspan="'+days+'" class="state">'+outTxt+'</td></tr>';
+
+  const dayHead=[...Array(days)].map((_,i)=>{
+    const d=i+1, key=ym+'-'+String(d).padStart(2,'0');
+    const w=LF.dow(key);
+    return '<th class="d'+(w==='일'?' sun':'')+(w==='토'?' sat':'')+'">'+d+'<span>'+w+'</span></th>';
+  }).join('');
+
+  return '<div class="pg lf lf16">'+
+    '<div class="lf-law">■ 「노인장기요양보험법 시행규칙」 [별지 제16호서식] <개정 2019.9.27.>　(앞쪽)</div>'+
+    '<h1 class="lf-h1 lf-h1-s">장기요양급여 제공기록지 <small>(시설급여/단기보호)</small></h1>'+
+    '<div class="lf16-sub">'+esc(LF.span(ym))+' · '+days+'일 · '+esc(r.name)+'</div>'+
+    headT+
+    '<div class="lf16-cap">('+p[0]+'년 '+p[1]+'월) 일자별 제공내역 — 제공한 항목에 √(●) 표시, 식사는 종류(일·죽)·섭취량(1=전량, ½=1/2이상, ¼=1/2미만)</div>'+
+    '<table class="lf-t f16"><colgroup><col style="width:13%"><col style="width:22%">'+
+      [...Array(days)].map(()=>'<col>').join('')+'</colgroup>'+
+      '<thead><tr><th class="it">일자</th><th class="it">항목</th>'+dayHead+'</tr></thead>'+
+      '<tbody>'+body+'</tbody></table>'+
+    (noteRows.length?'<div class="lf16-notes"><b>특이사항(●) 상세</b>'+noteRows.map(x=>'<span>'+x.d+'일 · '+esc(x.txt)+'</span>').join('')+'</div>':'')+
+    '<div class="lf-note lf16-note"><p>1. 수급자의 현재 상태를 확인하고 해당 사항에 √표를 합니다.　2. 목욕은 제공 전·후 상태를 확인하고 그 결과를 기록합니다.　3. 식사는 식사종류 및 섭취량 해당 사항에 √표를 합니다.</p>'+
+      '<p>4. 체위변경은 2시간마다 제공한 경우 √표를 합니다.　5. 화장실 이용하기는 소변·대변 총 횟수를 기록합니다(기저귀 사용 시 교환 횟수).　6. 산책·외출동행을 제공한 경우 √표를 합니다.</p>'+
+      '<p>7. 특이사항은 수급자의 상태변화 등이 있을 경우 조치사항 등을 기록합니다.　8. 각 항목별 서비스를 제공한 종사자가 작성자 란에 서명합니다.</p></div>'+
+    '<div class="lf-foot">210mm×297mm[백상지 80g/㎡] · '+esc(LF.org().name)+' · '+esc(LF.mlabel(ym))+' · 출력일 '+koDate(ymd(TODAY))+'</div>'+
+  '</div>';
+}
+
+function lf16Back(){
+  const rows=[
+    ['신체활동지원','세면도움','얼굴, 목, 손 씻기, 세면장까지의 이동보조, 세면동작지도, 세면 지켜보기'],
+    ['','구강청결 도움','구강청결(양치질 등), 양치 지켜보기, 가글액·물 양치, 틀니손질, 필요물품 준비 및 사용물품의 정리'],
+    ['','머리감기 도움','세면장까지의 이동보조 포함, 머리감기, 머리말리기, 필요물품 준비 및 사용물품의 정리'],
+    ['','몸단장','머리단장, 손발톱 깎기, 면도, 면도 지켜보기, 화장하기, 필요물품 준비 및 사용물품의 정리'],
+    ['','옷 갈아입기 도움','의복준비(양말, 신발 포함), 지켜보기 및 지도, 속옷·겉옷 갈아입히기, 의복정리'],
+    ['','몸씻기 도움','입욕준비, 입욕 시 이동보조, 몸 씻기(샤워 포함), 지켜보기, 욕실정리'],
+    ['','식사도움','아침, 점심, 저녁 및 간식 포함 식사 도움, 지켜보기, 튜브영양공급실시, 식사준비 및 정리'],
+    ['','이동도움','침대에서 휠체어로 옮겨 타기 등, 시설 내 보행 지켜보기, 보행도움, 산책 시 부축 및 동행(차량 이용 포함), 병원 동행 등'],
+    ['','신체기능의 유지·증진','관절오그라듦 예방, 일어나 앉기 연습 도움, 보행, 서있기 연습 보조, 기구사용 운동보조, 보장구 이용 도움(지켜보기 포함)'],
+    ['','화장실 이용하기','화장실 이동보조, 이동변기 사용도움, 배뇨·배변 도움, 지켜보기, 기저귀 교환, 용변 후 처리, 필요물품 준비 및 사용물품의 정리'],
+    ['기능회복훈련','신체·인지기능향상 프로그램','맨손체조, 타월체조, 탄성밴드 운동, 발마사지, 회상훈련, 음악활동, 원예활동, 종이접기, 은행·관공서 등 방문, 야외 나들이, 영화감상 등'],
+    ['','신체기능의 훈련','관절운동범위 평가, 근력증강운동, 삼킴 운동, 팔기능·손가락정교성운동, 조화운동, 지구력 훈련'],
+    ['','기본동작 훈련','기본동작 평가, 뒤집기, 일어나기, 앉아있기, 일어서기, 서있기, 균형, 이동, 휠체어 조작 및 이동, 보행, 보장구 장착 등 지켜보기, 도움 제공'],
+    ['','일상생활동작훈련','식사동작, 배설동작, 옷 갈아입기동작, 목욕동작, 몸단장동작, 이동동작, 요리동작, 가사동작 등 훈련'],
+    ['','인지 및 정신기능 향상훈련','기억전략 훈련, 시간차 회상훈련, 실생활에서의 지각 기능훈련, 판단 및 집행기능훈련 등 인지기능향상을 위한 인지지원 프로그램'],
+    ['','물리치료','온열치료, 전기치료, 수치료, 견인요법 등'],
+    ['','작업치료','운동놀이, 미술활동, 놀이지도, 도구적 일상생활 수행동작 훈련, 타이핑 등'],
+    ['인지관리 및 의사소통 도움','인지관리지원','행동변화 감소 도움 및 대처, 수급자와 수발자 안전관리 도움, 정서적 안정과 생활의욕 향상 도움, 인지기능향상을 위한 인지활동 지원 등'],
+    ['','의사소통 도움','책읽기, 편지 대필, 의사전달 대행, 일상회화, 물품(편지, 신문 등) 배포, 응급벨 대처'],
+    ['','말벗','말벗 및 격려·위로, 정서적 지원, 사회적 지지체계 연계와 관계망 연결, 비상연락망 준비 등 / 안부확인을 위한 방문 및 생활상의 문제 상담, 대화·편지·전화 등의 방법으로 수급자의 욕구파악 및 의사전달 대행'],
+    ['건강 및 간호관리','건강관리(관찰 및 측정)','혈압, 체온, 맥박, 호흡 측정, 신장, 체중, 가슴둘레(흉위) 등 측정'],
+    ['','간호관리','욕창관리(예방·간호), 영양관리[튜브영양공급, 비위관(L-tube) 교환 등], 통증관리, 배설관리[소변배출관(도뇨관) 관리, 방광간호, 회음부 간호, 요루 등], 당뇨발관리, 호흡기간호(흡인간호, 기관절개관 관리, 산소요법 관리 등), 투석간호, 구강간호, 장루간호, 배설간호, 투약관리(먹는약 투여 및 도움·확인, 약 바르기 및 좌약 삽입, 자가주사 교육 및 관찰), 기초건강관리(관찰 및 기초건강사정, 감염간호, 치매돌봄 정보제공, 교육 및 상담, 의료기관 의뢰 등), 인지훈련'],
+    ['','기타(응급서비스)','의식소실, 호흡곤란, 출혈, 외상, 화상 등 응급상황에 대한 대처'],
+    ['시설환경관리','침구·린넨 정리','침구 준비와 정리, 침구·린넨 교환'],
+    ['','환경관리','침대주변 정리정돈, 병실 내 환기, 온도조절, 채광, 방음조정, 전등과 TV 켜고 끄기, 병실 내 청소, 병실·세면대 소독, 병실 쓰레기 버리기'],
+    ['','물품관리','의복, 일용품 정리정돈, 의복수선, 환자보조기구의 관리, 입소자의 용돈관리'],
+    ['','세탁물관리','세탁물 정리정돈, 세탁물 빨기, 널기, 개키기, 배포, 사용물품의 소독']
+  ];
+  let h='<div class="pg lf lf16 lf16b">'+
+    '<div class="lf-law">■ 「노인장기요양보험법 시행규칙」 [별지 제16호서식]　(뒤쪽)</div>'+
+    '<h1 class="lf-h1 lf-h1-s">장기요양급여 제공기록지 <small>세부내용 · 유의사항</small></h1>'+
+    '<table class="lf-t f16b"><colgroup><col style="width:13%"><col style="width:17%"><col></colgroup>'+
+    '<thead><tr><th>구분</th><th>항목</th><th>세부내용</th></tr></thead><tbody>';
+  let last='';
+  rows.forEach(r=>{
+    h+='<tr>';
+    if(r[0]!==last){ h+='<th rowspan="'+rows.filter(x=>x[0]===r[0]).length+'" class="an">'+esc(r[0])+'</th>'; last=r[0]; }
+    h+='<th class="it">'+esc(r[1])+'</th><td>'+esc(r[2])+'</td></tr>';
+  });
+  h+='</tbody></table>'+
+    '<h3 class="lf-h3">유의사항</h3><ol class="lf-ol">'+
+    ['수급자의 현재 상태를 확인하고 해당 사항에 √표를 합니다.',
+     '목욕은 제공 전·후 상태를 확인하고 그 결과를 기록합니다. 예) 이상무, 얼굴창백함, 오한있음 등',
+     '식사는 식사종류 및 섭취량 해당 사항에 √표를 합니다.',
+     '체위변경은 2시간마다 제공한 경우 √표를 합니다.',
+     '화장실 이용하기는 소변·대변 총 횟수를 기록합니다(기저귀를 사용하는 경우 기저귀 교환 횟수를 기록합니다).',
+     '산책, 외출동행을 제공한 경우 해당사항에 √표를 합니다.',
+     '신체·인지기능 향상 프로그램은 제공한 프로그램명을 기록합니다.',
+     '특이사항은 수급자의 상태변화 등이 있을 경우 조치사항 등을 기록합니다(여백 부족 시 별지 사용 가능). 예) 설사를 해서 엉덩이 짓물러 파우더 바름, 미열이 있어 미온수로 닦아냄, 산책을 하고 나서 기분이 좋아짐 등',
+     '각 항목별 서비스를 제공한 종사자가 작성자 란에 서명을 합니다.'].map(t=>'<li>'+esc(t)+'</li>').join('')+
+    '</ol><div class="lf-foot">210mm×297mm[백상지 80g/㎡]</div></div>';
+  return h;
+}
+
+function lf16(rid, all){
+  const ym=LF.monthOf();
+  let list;
+  if(all) list=LF.active();
+  else { const r=LF.res(rid)||LF.active()[0]; list=r?[r]:[]; }
+  if(!list.length) return {t:'장기요양급여 제공기록지',s:'',h:'<div class="pg lf"><div class="empty">수급자가 없습니다.</div></div>'};
+  let h=list.map(r=>lf16Page(r,ym,lf16Index(r,ym))).join('');
+  if(all) h+=lf16Back();
+  return {t:'장기요양급여 제공기록지(시설급여)',
+    s:'[별지 제16호서식] · '+LF.mlabel(ym)+' · '+(all?list.length+'명 일괄 (뒤쪽 세부내용 포함)':list[0].name),
+    h:h};
+}
+
+/* ============================================================
+   [별지 제11호의4서식] 장기요양급여 제공 계획서 (시설급여)
+   - 케어포 10-10 / 1-3 '급여 제공 계획서' 와 동일한 서식 구조
+   ============================================================ */
+const LF_PLAN_ROWS = [
+  /* 영역, 세부목표, 필요내용, 세부 제공내용, 횟수, 시간(분) */
+  ['신체활동지원','도움을 받아 개인위생관리를 통해 청결을 유지하고 자존감을 높일 수 있다.','전적인 도움받아 옷 갈아입기','옷 준비, 상하의 입기, 뒷정리 등 전적인 옷 갈아입기 도움 제공','일 1회','5'],
+  ['','','세면도움','세면 과정에서 도움이 필요한 부분 도와주기(비누칠, 얼굴 닦기 도움 등)','일 1회','5'],
+  ['','','양치도구 준비·양치질 도움','양치도구 준비, 치약 바르기·칫솔질·입 헹구기 도움','일 3회','5'],
+  ['','','틀니관리','틀니 이물질 제거, 세정제 세척, 잇몸 마사지 등 틀니 관리 도움','일 3회','5'],
+  ['','','전적인 도움받아 몸씻기','침상·샤워 등 전적인 목욕 도움, 입욕 전·후 상태 확인','주 2회','30'],
+  ['','','전적인 도움받아 머리감기','머리감기·말리기 도움','주 2회','10'],
+  ['','','몸단장 물품 준비와 지켜보기','도구 준비·정리 및 지켜보고 도움주기(면도, 로션 바르기)','일 1회','5'],
+  ['','','손발톱깎기·머리단장','손발톱 깎기, 머리 빗기 및 손질(이미용)','월 4회','10'],
+  ['','','식사 지시 및 지켜보기','식사 도구 사용 연습 및 식사 지도·지켜보기','일 3회','30'],
+  ['','','적절한 수분 섭취','기능상태 고려하여 적정량의 수분 섭취 도움','일 3회','5'],
+  ['','','규칙적인 체위변경 실시','시간에 맞춰 체위를 변경하고 피부혈액순환 돕기','일 12회','5'],
+  ['','','일어나 앉기 도움·자세 유지','안전하게 일어나 앉혀주고 쿠션·자세변환용구로 바른 자세 유지','필요시','5'],
+  ['','','휠체어 이용한 이동 도움','휠체어로 옮겨앉아 안전한 이동 도움, 낙상 예방','필요시','5'],
+  ['','','화장실 이용하기·기저귀 교환','화장실 이동보조, 기저귀 교환·확인·환기, 청결상태 유지','필요시','10'],
+  ['정서지원','말벗을 통해 정서적 지원을 하고 욕구를 파악해 신속한 케어가 이루어질 수 있다.','말벗 및 위로 등 정서적 지원','일상회화, 말벗·격려, 안부확인을 위한 방문, 비상연락망 준비','일 1회','10'],
+  ['인지관리지원','주변을 정리하여 생활공간 내 위험요소를 제거하고 안전하게 생활할 수 있다.','정서적 안정된 환경조성','익숙하고 안전한 환경 조성으로 행동변화 최소화','일 1회','5'],
+  ['','','생활공간 내 위험요소 제거','생활공간 내 위험한 물건 제거 등 안전사고 예방','일 1회','5'],
+  ['','','관찰을 통한 행동변화 예방','지속적 관찰로 행동변화 파악, 우울·배회 등에 대한 적절한 대처','일 1회','5'],
+  ['건강관리','기초건강관리를 통해 건강을 유지하고 합병증을 예방할 수 있다.','건강상태 관찰 및 측정','혈압·체온·맥박·호흡 측정, 피부·식사량·배변·배뇨 관찰','일 1회','10'],
+  ['','','투약관리 지도','내복약·외용제 투여 및 도움·확인, 자가주사 교육 및 관찰','일 3회','5'],
+  ['','','건강교육 및 상담','질환별 맞춤형 건강교육·상담, 식이요법·약물요법 지도','월 1회','5'],
+  ['','','감염간호','손 씻기·감염관리 교육, 독감·결핵 등 감염병 예방 관리','월 1회','5'],
+  ['','','의사진료 지원·의료기관 의뢰','진찰 지원 및 투약처방 기록, 필요시 의료기관 의뢰','필요시','30'],
+  ['간호처치','욕창과 배설·구강을 관리하여 감염을 예방하고 청결을 유지할 수 있다.','욕창간호(예방관리)','욕창 소독, 체위변경, 피부관리, 환기 등','필요시','5'],
+  ['','','도뇨관 관리·배뇨문제 간호','도뇨관 삽입·소독, 소변량·색깔 관찰, 요실금 등 배뇨장애 관리','일 1회','10'],
+  ['','','구강간호','구강사정(병변·출혈), 의치간호, 구강위생관리 지도','월 1회','5'],
+  ['기능회복훈련','기능회복훈련을 통해 관절구축을 예방하고 프로그램을 통해 인지향상을 도모할 수 있다.','신체·인지기능 향상 프로그램','박수·리듬 동작 따라하기, 회상·음악·원예 활동 등','일 1회','10'],
+  ['','','신체기능의 훈련','관절운동범위 운동, 근력강화·스트레칭','일 1회','10'],
+  ['','','기본동작 훈련','침상에서 일어나 앉기, 기립·자세 유지 훈련','일 1회','10'],
+  ['','','일상생활동작훈련','부분도움으로 식사·양치·세면 후 정리, 머리 빗기 등','일 1회','10'],
+  ['','','인지기능·여가 프로그램','인지훈련도구 활용 인지활동, 취미·요리·미용·산책 등','주 1회','60'],
+  ['','','물리치료','관절운동(ROM ex), 공기압치료 등','주 2회','20'],
+  ['응급지원','응급상황에 신속하게 대처하여 2차 사고를 예방할 수 있다.','응급서비스','의식소실·호흡곤란·출혈·외상 등 응급상황 대처 및 의료기관 이송','필요시','30'],
+  ['생활 및 환경관리','환경관리를 통해 청결하고 쾌적한 시설생활을 할 수 있다.','침구·린넨 교환 및 정리','침구 준비와 정리, 침구·린넨 교환','주 2회','5'],
+  ['','','환경관리','침대주변 정리정돈, 생활실 환기·청소, 온도조절','일 2회','5'],
+  ['','','물품관리','일용품 정리정돈, 보조기구 관리, 개인용품 관리','일 1회','10'],
+  ['','','세탁물관리','의복 등 세탁물 정리·세탁·배포','주 3회','30']
+];
+
+function lfPlanPage(r){
+  const p=(db.mods.careplan||[]).filter(x=>x.resident===r.name).sort((a,b)=>String(b.written).localeCompare(String(a.written)))[0];
+  const a=(db.mods.assess||[]).filter(x=>x.resident===r.name).sort((x,y)=>String(y.date).localeCompare(String(x.date)))[0]||{};
+  const o=LF.org();
+  const w=p?(p.writer||'-'):'-';
+  if(!p){
+    return '<div class="pg lf lf-plan">'+
+      '<div class="lf-law">■ 「노인장기요양보험법 시행규칙」 [별지 제11호의4서식]</div>'+
+      '<h1 class="lf-h1 lf-h1-s">장기요양급여 제공 계획서 <small>(시설급여)</small></h1>'+
+      '<div class="empty">'+esc(r.name)+' 수급자의 급여제공계획이 등록되지 않았습니다.<br>[입소·사정·계획 → 급여제공계획]에서 목표·제공내용을 작성해 주세요.</div></div>';
+  }
+  /* 영역별 rowspan 계산 */
+  const groups=[];
+  LF_PLAN_ROWS.forEach(row=>{
+    if(row[0]) groups.push({nm:row[0], target:row[1], rows:[]});
+    groups[groups.length-1].rows.push(row);
+  });
+  let body='';
+  groups.forEach(g=>{
+    g.rows.forEach((row,ri)=>{
+      body+='<tr>';
+      if(ri===0){
+        body+='<th class="an" rowspan="'+g.rows.length+'">'+esc(g.nm)+'</th>'+
+              '<td class="tgt" rowspan="'+g.rows.length+'">'+esc(g.target)+'</td>';
+      }
+      body+='<td class="it2">'+esc(row[2])+'</td><td>'+esc(row[3])+'</td>'+
+        '<td class="c">'+esc(row[4])+'</td><td class="c">'+esc(row[5])+'</td>'+
+        (ri===0?'<td class="c" rowspan="'+g.rows.length+'">'+esc(w)+'</td>':'')+'</tr>';
+    });
+  });
+  const goals=String(p.goal||'-').split(/[·,]/).map(s=>s.trim()).filter(Boolean);
+  return '<div class="pg lf lf-plan">'+
+    '<div class="lf-law">■ 「노인장기요양보험법 시행규칙」 [별지 제11호의4서식]</div>'+
+    '<h1 class="lf-h1 lf-h1-s">장기요양급여 제공 계획서 <small>(시설급여)</small></h1>'+
+    '<table class="lf-t lf-plan-h"><colgroup><col style="width:7%"><col style="width:12%"><col style="width:7%"><col style="width:12%"><col style="width:7%"><col style="width:12%"><col style="width:9%"><col style="width:12%"><col style="width:9%"><col></colgroup>'+
+      '<tr><th>접수번호</th><td colspan="4"></td><th>접수일</th><td colspan="4"></td></tr>'+
+      '<tr><th rowspan="2">①<br>수급자</th><th>성명</th><td colspan="3">'+esc(r.name)+'</td><th>생년월일</th><td colspan="3">'+esc(r.birth||'-')+'</td></tr>'+
+      '<tr><th>전화번호</th><td colspan="3">'+esc(r.phone||'-')+'</td><th>장기요양등급</th><td colspan="3">'+esc(LF.grade(r))+'</td></tr>'+
+      '<tr><th></th><th>장기요양<br>인정번호</th><td colspan="3">'+esc(LF.certOf(r))+'</td><th>장기요양<br>인정유효기간</th><td colspan="3">'+esc(LF.periodOf(r))+'</td></tr>'+
+      '<tr><th></th><th>개인별장기요양<br>이용계획서 번호</th><td colspan="7"></td></tr>'+
+      '<tr><th rowspan="2">②<br>동의자</th><th>성명</th><td colspan="3">'+esc(r.guardian||'-')+'</td><th>수급자와의 관계</th><td colspan="3">'+esc(r.relation||'-')+'</td></tr>'+
+      '<tr><th>전화번호</th><td colspan="3">'+esc(r.mobile||'-')+'</td><th>동의일</th><td colspan="3">'+esc(p.written||'-')+'</td></tr>'+
+      '<tr><th rowspan="2">③<br>장기요양<br>기관</th><th>장기요양기관명</th><td colspan="3">'+esc(o.name)+'</td><th>장기요양기관기호</th><td colspan="3">'+esc(o.code)+'</td></tr>'+
+      '<tr><th>주소</th><td colspan="7">'+esc(o.addr)+'</td></tr>'+
+      '<tr><th rowspan="3">④<br>급여제공<br>계획작성</th><th>장기요양 급여종류</th><td colspan="3" class="c">노인요양(시설급여)</td><th>장기요양급여 계약일</th><td colspan="3" class="c">'+esc(r.admit||'-')+'</td></tr>'+
+      '<tr><th>장기요양급여 계약기간</th><td colspan="3" class="c">'+esc(r.admit||'-')+' ~ '+esc(p.review||'-')+'</td><th>급여제공계획서<br>적용기간</th><td colspan="3" class="c">'+esc(p.written||'-')+' ~ '+esc(p.review||'-')+'</td></tr>'+
+      '<tr><th>작성일</th><td colspan="3" class="c">'+esc(p.written||'-')+'</td><th>통보일</th><td colspan="3" class="c">'+esc(p.written||'-')+'</td></tr>'+
+    '</table>'+
+    '<table class="lf-t lf-plan-c"><colgroup><col style="width:6%"><col style="width:11%"><col style="width:17%"><col style="width:16%"><col style="width:28%"><col style="width:7%"><col style="width:6%"><col style="width:9%"></colgroup>'+
+      '<tr><th rowspan="2">⑤<br>급여<br>제공<br>계획<br>내용</th><th colspan="7" class="goals">목표 <div class="goal-list">'+goals.map(g=>'○ '+esc(g)).join('<br>')+'</div></th></tr>'+
+      '<tr><th>장기요양<br>필요영역</th><th>장기요양<br>세부목표</th><th>장기요양<br>필요내용</th><th>세부 제공내용</th><th>횟수</th><th>시간<br>(분)</th><th>작성자</th></tr>'+
+      '<tbody>'+body+'</tbody></table>'+
+    '<h3 class="lf-h3">종합의견</h3>'+
+    '<table class="lf-t lf-plan-op"><colgroup><col style="width:16%"><col></colgroup>'+
+      '<tr><th>1. 주요기능상태</th><td>ADL '+esc(a.adl||'-')+'점 · 인지 '+esc(a.cog||'-')+' · 낙상위험 '+esc(a.fall||'-')+' · 욕창위험 '+esc(a.pres||'-')+' · 관절 '+esc(a.joint||'-')+'<br>'+esc(r.disease||'-')+(a.note?' / '+esc(a.note):'')+'</td></tr>'+
+      '<tr><th>2. 서비스제공방향</th><td>'+esc(p.body||'-')+(p.freq?' ('+esc(p.freq)+')':'')+'</td></tr>'+
+      '<tr><th>3. 개인별장기요양<br>이용계획서와 다른 내용</th><td>'+(p.opinion?'':'　')+'</td></tr>'+
+      '<tr><th>4. 특이사항</th><td>'+esc(p.opinion||'　')+'</td></tr>'+
+      '<tr><th>총괄확인자</th><td>'+esc(w)+'　<span class="dots"></span></td></tr>'+
+    '</table>'+
+    '<div class="lf-notice">「노인장기요양보험법」 제27조 및 같은 법 시행령 제13조, 같은 법 시행규칙 제21조의2에 따라 수급자의 장기요양급여 제공 계획서 내용을 국민건강보험공단에 통보합니다.</div>'+
+    '<div class="lf-signrow"><span>'+esc(p.written? String(p.written).replace(/-/g,'. '):'　　 년　월　일')+'</span><span>장기요양기관 장(대표자) <b>'+esc(o.ceo)+'</b> '+LF.reseal()+'</span></div>'+
+    '<div class="lf-consent">위의 급여제공계획에 대해 상세히 설명 들었음을 확인합니다.　　동의자 : '+esc(r.guardian||'')+' <span class="dots"></span></div>'+
+    '<div class="lf-to">국민건강보험공단 이사장 귀하</div>'+
+    '<div class="lf-note"><p class="dim">※ 계획 내용은 [입소·사정·계획]에 등록된 목표·제공내용·의견과 표준 급여제공 항목을 조합해 출력한 견본입니다(가상 시드).</p></div>'+
+    LF.foot()+
+  '</div>';
+}
+function lfPlan(rid, all){
+  const list = all? LF.active() : [LF.res(rid)||LF.active()[0]].filter(Boolean);
+  return {t:'장기요양급여 제공 계획서(시설급여)', s:'[별지 제11호의4서식] · '+(all?list.length+'명 일괄':(list[0]||{}).name||''),
+    h:list.map(r=>lfPlanPage(r)).join('')||'<div class="pg lf"><div class="empty">수급자가 없습니다.</div></div>'};
+}
+
+/* ============================================================
+   통합 욕구사정 기록지
+   ============================================================ */
+function lfNeedPage(r){
+  const a=(db.mods.assess||[]).filter(x=>x.resident===r.name).sort((x,y)=>String(y.date).localeCompare(String(x.date)))[0]||{};
+  const lv=v=>({'낮음':'상','보통':'중','높음':'하'}[v]||'-');
+  const adl=Number(a.adl)||0;
+  const items=[
+    ['신체기능(ADL)','식사·배설·이동·목욕 등 일상생활 수행 정도','ADL '+adl+'점','점수 낮을수록 도움 필요'],
+    ['인지기능','기억·판단·지남력·문제해결','MMSE-K '+esc(a.cog||'-'),'인지저하 정도'],
+    ['정서·심리','우울·불안·불면 등 정서 상태','관찰 기록','정서 안정 여부'],
+    ['의사소통','의사표현·이해·청력·시력','의사소통 도움','의사전달 가능 정도'],
+    ['영양·식사','식사량·저작·연하·체중 변화','체중 기록 연계','영양 위험'],
+    ['배설','배뇨·배변 조절·변비·실금','배설관리 기록','배설 관리 필요도'],
+    ['수면','수면 시간·야간 각성·배회','야간점검 기록','수면 방해 요인'],
+    ['통증','통증 부위·빈도·강도','통증 호소','통증 관리 필요도'],
+    ['안전(낙상·욕창)','낙상 위험 · 욕창 위험','낙상 '+esc(a.fall||'-')+' / 욕창 '+esc(a.pres||'-'),'위험도 '+lv(a.fall)+'/'+lv(a.pres)],
+    ['관절·기동','관절 가동범위·보행·이동','관절 '+esc(a.joint||'-'),'재활 필요도'],
+    ['사회·여가','가족 관계·교류·프로그램 참여','프로그램 참여 기록','사회적 지지']
+  ];
+  return '<div class="pg lf lf-need">'+
+    '<div class="lf-law">■ 「장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시」 · 기관 기록지</div>'+
+    '<h1 class="lf-h1 lf-h1-s">통합 욕구사정 기록지</h1>'+
+    '<div class="lf16-sub">사정일 '+esc(a.date||'-')+' · '+esc(a.period||'-')+' · 작성자 '+esc(a.staff||'-')+'</div>'+
+    LF.resTable(r)+
+    '<table class="lf-t"><colgroup><col style="width:6%"><col style="width:16%"><col><col style="width:17%"><col style="width:16%"></colgroup>'+
+      '<thead><tr><th>연번</th><th>욕구 영역</th><th>확인 내용</th><th>측정·관찰 결과</th><th>판정</th></tr></thead><tbody>'+
+      items.map((it,i)=>'<tr><td class="c">'+(i+1)+'</td><th class="it">'+it[0]+'</th><td>'+esc(it[1])+'</td><td class="c">'+it[2]+'</td><td class="c">'+esc(it[3])+'</td></tr>').join('')+
+      '</tbody></table>'+
+    '<h3 class="lf-h3">종합의견 및 급여 반영</h3><div class="lf-box" style="min-height:20mm">'+esc(a.note||'-')+'</div>'+
+    '<table class="lf-t lf-sign3"><tr><td>사정자 : '+esc(a.staff||'')+' <span class="dots"></span></td>'+
+      '<td>시설장 확인 : <span class="dots"></span> (인)</td><td class="c">'+esc(LF.org().name)+' '+LF.reseal()+'</td></tr></table>'+
+    LF.foot()+'</div>';
+}
+function lfNeed(rid, all){
+  const list = all? LF.active() : [LF.res(rid)||LF.active()[0]].filter(Boolean);
+  return {t:'통합 욕구사정 기록지', s:'11개 영역 · '+(all?list.length+'명 일괄':(list[0]||{}).name||''), h:list.map(r=>lfNeedPage(r)).join('')};
+}
+
+/* ============================================================
+   급여제공 결과 기록지 (케어포 1-3 · 평가 37)
+   ============================================================ */
+function lfResultPage(r){
+  const x=(db.mods.result||[]).filter(v=>v.resident===r.name).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+  const p=(db.mods.careplan||[]).filter(v=>v.resident===r.name).sort((a,b)=>String(b.written).localeCompare(String(a.written)))[0]||{};
+  if(!x) return '<div class="pg lf lf-plan"><h1 class="lf-h1 lf-h1-s">급여제공 결과 기록지</h1><div class="empty">'+esc(r.name)+' 수급자의 결과 기록이 없습니다.</div></div>';
+  return '<div class="pg lf lf-plan">'+
+    '<div class="lf-law">■ 「장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시」 서식</div>'+
+    '<h1 class="lf-h1 lf-h1-s">급여제공 결과 기록지</h1>'+
+    '<div class="lf16-sub">평가일 '+esc(x.date||'-')+' · 작성자 '+esc(x.writer||'-')+' · 계획 재작성 기한 '+esc(x.replanDue||'-')+' ('+(x.done?'완료':'미완료')+')</div>'+
+    LF.resTable(r)+
+    '<h3 class="lf-h3">1. 계획 대비 목표 달성 평가</h3>'+
+    '<table class="lf-t"><colgroup><col style="width:22%"><col><col style="width:20%"></colgroup>'+
+      '<thead><tr><th>구분</th><th>내용</th><th>평가</th></tr></thead><tbody>'+
+      '<tr><th class="an">장기요양 목표</th><td>'+esc(p.goal||'-')+'</td><td class="c">달성 / 부분 / 미달성</td></tr>'+
+      '<tr><th class="an">제공 내용</th><td>'+esc(p.body||'-')+'</td><td class="c">계획대로 제공</td></tr>'+
+      '<tr><th class="an">종합 소견</th><td colspan="2">'+esc(x.summary||'-')+'</td></tr>'+
+      '</tbody></table>'+
+    '<h3 class="lf-h3">2. 급여제공계획 변경 사항</h3>'+
+    '<div class="lf-box" style="min-height:22mm">'+(x.summary?esc(x.summary):'')+'</div>'+
+    '<table class="lf-t lf-sign3" style="margin-top:6mm"><tr><td>작성자 : '+esc(x.writer||'')+' <span class="dots"></span></td>'+
+      '<td>시설장 확인 : <span class="dots"></span> (인)</td><td class="c">'+esc(LF.org().name)+' '+LF.reseal()+'</td></tr></table>'+
+    LF.foot()+'</div>';
+}
+function lfResult(rid, all){
+  const list = all? LF.active() : [LF.res(rid)||LF.active()[0]].filter(Boolean);
+  return {t:'급여제공 결과 기록지', s:'케어포 평가 37 · '+(all?list.length+'명 일괄':(list[0]||{}).name||''), h:list.map(r=>lfResultPage(r)).join('')};
+}
+
+/* ============================================================
+   상태변화 기록지
+   ============================================================ */
+function lfChange(rid, all){
+  const ym=LF.monthOf();
+  let list = all? LF.active() : [LF.res(rid)||LF.active()[0]].filter(Boolean);
+  const pages=list.map(r=>{
+    const rows=[];
+    LF.monthRecords('night',r,ym).forEach(x=>{ if(x.note) rows.push({date:x.date,time:x.time||'',kind:'야간점검',body:x.note,act:x.state||'',staff:x.staff}); });
+    LF.monthRecords('nursing',r,ym).forEach(x=>{ if(x.symptom) rows.push({date:x.date,time:'',kind:'건강·간호',body:x.symptom,act:x.action||'',staff:x.staff}); });
+    LF.monthRecords('meal',r,ym).forEach(x=>{ if(x.note) rows.push({date:x.date,time:'',kind:'식사',body:x.note,act:x.intake||'',staff:x.staff}); });
+    LF.monthRecords('toilet',r,ym).forEach(x=>{ if(x.state&&x.state!=='정상') rows.push({date:x.date,time:'',kind:'배설',body:x.state+' '+(x.note||''),act:x.kind||'',staff:x.staff}); });
+    LF.monthRecords('pressure',r,ym).forEach(x=>{ if(x.stage&&x.stage!=='없음') rows.push({date:x.date,time:'',kind:'욕창',body:x.stage+' '+x.site+' '+x.size,act:x.care||'',staff:x.staff}); });
+    LF.monthRecords('consult',r,ym).forEach(x=>{ rows.push({date:x.date,time:'',kind:'상담',body:x.topic+' · '+x.content,act:x.action||'',staff:x.staff}); });
+    rows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    return '<div class="pg lf lf-change">'+
+      '<div class="lf-law">■ 「노인장기요양보험법 시행규칙」 제18조 급여제공기록 · 기관 기록지</div>'+
+      '<h1 class="lf-h1 lf-h1-s">상태변화 기록지</h1>'+
+      '<div class="lf16-sub">'+esc(LF.span(ym))+' · '+esc(r.name)+'</div>'+
+      '<table class="lf-t"><thead><tr><th style="width:11%">일자</th><th style="width:7%">시간</th><th style="width:11%">구분</th><th>상태변화 내용</th><th style="width:22%">조치·인계</th><th style="width:9%">기록자</th></tr></thead><tbody>'+
+      (rows.length?rows.map(x=>'<tr><td class="c">'+esc(x.date.slice(5))+'</td><td class="c">'+esc(x.time||'-')+'</td><td class="c">'+esc(x.kind)+'</td><td>'+esc(x.body)+'</td><td>'+esc(x.act||'-')+'</td><td class="c">'+esc(x.staff||'-')+'</td></tr>').join('')
+        :'<tr><td colspan="6" class="c dim">이 달의 상태변화 기록이 없습니다.</td></tr>')+
+      '</tbody></table>'+
+      '<div class="lf-note"><p>※ 야간점검·간호기록·배설·욕창·상담 기록에서 상태변화가 있는 건만 모아 출력한 것입니다. 기록 누락 확인용으로도 사용합니다.</p></div>'+
+      '<table class="lf-t lf-sign3"><tr><td>작성자 <span class="dots"></span></td><td>확인자(시설장) <span class="dots"></span></td><td class="c">'+esc(LF.org().name)+' '+LF.reseal()+'</td></tr></table>'+
+      LF.foot()+'</div>';
+  }).join('');
+  return {t:'상태변화 기록지', s:LF.mlabel(ym)+' · '+(all?list.length+'명 일괄':(list[0]||{}).name||''), h:pages};
+}
+
+/* ============================================================
+   간호·투약 기록지
+   ============================================================ */
+function lfNurse(rid, all){
+  const ym=LF.monthOf();
+  const list = all? LF.active() : [LF.res(rid)||LF.active()[0]].filter(Boolean);
+  const pages=list.map(r=>{
+    const nr=LF.monthRecords('nursing',r,ym).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    const mr=LF.monthRecords('med',r,ym).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time).localeCompare(String(b.time)));
+    return '<div class="pg lf lf-nurse">'+
+      '<div class="lf-law">■ 「노인장기요양보험법 시행규칙」 별지 제16호서식 건강 및 간호관리 영역 보조 기록지</div>'+
+      '<h1 class="lf-h1 lf-h1-s">간호 · 투약 기록지</h1>'+
+      '<div class="lf16-sub">'+esc(LF.span(ym))+' · '+esc(r.name)+' · '+esc(LF.grade(r))+'</div>'+
+      LF.resTable(r)+
+      '<h3 class="lf-h3">1. 건강관리 (관찰 및 측정)</h3>'+
+      '<table class="lf-t"><thead><tr><th style="width:11%">일자</th><th style="width:8%">체온</th><th style="width:11%">혈압</th><th style="width:8%">맥박</th><th>증상</th><th style="width:24%">간호조치</th><th style="width:9%">기록자</th></tr></thead><tbody>'+
+      (nr.length?nr.map(x=>'<tr><td class="c">'+esc(String(x.date).slice(5))+'</td><td class="c">'+esc(x.temp||'-')+'</td><td class="c">'+esc(x.bp||'-')+'</td><td class="c">'+esc(x.pulse||'-')+'</td><td>'+esc(x.symptom||'-')+'</td><td>'+esc(x.action||'-')+'</td><td class="c">'+esc(x.staff||'-')+'</td></tr>').join('')
+        :'<tr><td colspan="7" class="c dim">기록 없음</td></tr>')+'</tbody></table>'+
+      '<h3 class="lf-h3">2. 투약 관리</h3>'+
+      '<table class="lf-t"><thead><tr><th style="width:11%">일자</th><th style="width:8%">시간</th><th style="width:24%">약품명</th><th style="width:12%">투약량</th><th style="width:10%">잔량</th><th>비고</th><th style="width:9%">제공자</th></tr></thead><tbody>'+
+      (mr.length?mr.slice(0,60).map(x=>'<tr><td class="c">'+esc(String(x.date).slice(5))+'</td><td class="c">'+esc(x.time||'-')+'</td><td>'+esc(x.drug||'-')+'</td><td class="c">'+esc(x.dose||'-')+'</td><td class="c">'+esc(x.remain||'-')+'</td><td>'+esc(x.note||'-')+'</td><td class="c">'+esc(x.giver||'-')+'</td></tr>').join('')
+        :'<tr><td colspan="7" class="c dim">기록 없음</td></tr>')+'</tbody></table>'+
+      '<div class="lf-note"><p>※ 투약 기록은 최대 60건까지 출력합니다. 잔량·투약 확인은 약품관리 대장과 함께 보관하세요.</p></div>'+
+      '<table class="lf-t lf-sign3"><tr><td>간호사 <span class="dots"></span></td><td>확인자(시설장) <span class="dots"></span></td><td class="c">'+esc(LF.org().name)+' '+LF.reseal()+'</td></tr></table>'+
+      LF.foot()+'</div>';
+  }).join('');
+  return {t:'간호·투약 기록지', s:LF.mlabel(ym)+' · '+(all?list.length+'명 일괄':(list[0]||{}).name||''), h:pages};
+}
+
+/* ============================================================
+   별지 제34호서식 · 본인부담금수납대장
+   ============================================================ */
+function lf34(){
+  const ym=LF.monthOf();
+  const names=new Set(LF.billRows(ym).map(b=>b.resident));
+  const list=LF.active().filter(r=>names.size?names.has(r.name):true);
+  let no=0, tm=0, ts=0, tp=0;
+  const rows=list.map(r=>{
+    const a=lf24Amounts(r,ym); no++;
+    tm+=a.own1; ts+=a.meal4+a.add5+a.beauty6+a.room7; tp+=a.paid11;
+    return '<tr><td class="c">'+no+'</td><td>'+esc(r.name)+'</td><td class="c">'+esc(LF.certOf(r))+'</td>'+
+      '<td class="c">'+esc(LF.grade(r))+'</td><td class="c">'+LF.span(ym).replace(/\./g,'.').slice(0,20)+'</td>'+
+      '<td class="r">'+LF.won(a.own1)+'</td><td class="r">'+LF.won(a.meal4+a.add5+a.beauty6+a.room7)+'</td>'+
+      '<td class="r">'+LF.won(a.own10)+'</td><td class="c">'+esc(a.paidDate? String(a.paidDate).slice(5):'-')+'</td>'+
+      '<td class="r">'+LF.won(a.paid11)+'</td><td class="c">'+(a.paid11?'현금':'-')+'</td><td></td></tr>';
+  }).join('');
+  return {t:'본인부담금수납대장', s:'[별지 제34호서식] · '+LF.mlabel(ym),
+    h:'<div class="pg lf lf34">'+
+      '<div class="lf-law">■ 「노인장기요양보험법 시행규칙」 [별지 제34호서식] · 제27조제4항제5호</div>'+
+      '<h1 class="lf-h1 lf-h1-s">본인부담금수납대장</h1>'+
+      '<div class="lf16-sub">'+esc(LF.org().name)+' · '+LF.span(ym)+'</div>'+
+      LF.orgTable()+
+      '<table class="lf-t"><thead><tr><th style="width:5%">연번</th><th style="width:9%">수급자</th><th style="width:12%">장기요양<br>인정번호</th><th style="width:7%">등급</th><th style="width:15%">급여제공기간</th>'+
+        '<th style="width:10%">본인부담금<br>(급여)</th><th style="width:10%">비급여</th><th style="width:10%">청구액 합계</th><th style="width:7%">수납일</th><th style="width:10%">수납금액</th><th style="width:6%">수납<br>방법</th><th>수납자<br>확인</th></tr></thead><tbody>'+
+        (rows||'<tr><td colspan="12" class="c dim">대상자 없음</td></tr>')+
+        '</tbody><tfoot><tr class="total"><td colspan="5">합계</td><td class="r">'+LF.won(tm)+'</td><td class="r">'+LF.won(ts)+'</td><td class="r">'+LF.won(tm+ts)+'</td><td class="c">-</td><td class="r">'+LF.won(tp)+'</td><td colspan="2"></td></tr></tfoot></table>'+
+      '<div class="lf-note"><p>※ 별지 제34호서식 본인부담금수납대장을 작성·보존하는 경우 장기요양급여비용 명세서 부본에 갈음할 수 있습니다(시행규칙 제27조제4항제5호 단서).</p>'+
+        '<p class="dim">※ 가상 시드 데이터 기준 견본입니다.</p></div>'+
+      '<table class="lf-t lf-sign3"><tr><td>작성자 <span class="dots"></span></td><td>확인자(시설장) <span class="dots"></span></td><td class="c">'+esc(LF.org().name)+' '+LF.reseal()+'</td></tr></table>'+
+      LF.foot()+'</div>'};
+}
+
+/* ============================================================
+   별지 제25호서식 · 장기요양급여비 납부확인서
+   ============================================================ */
+function lf25(rid){
+  const r=LF.res(rid)||LF.active()[0];
+  if(!r) return {t:'장기요양급여비 납부확인서',s:'',h:'<div class="pg lf"><div class="empty">수급자가 없습니다.</div></div>'};
+  const year=(UI.billMonth||thisMonth()).slice(0,4);
+  const months=Array.from(new Set((db.mods.bill||[]).filter(b=>b.resident===r.name&&String(b.month).slice(0,4)===year).map(b=>b.month))).sort();
+  let sum=0;
+  const rows=months.map(m=>{
+    const a=lf24Amounts(r,m); sum+=a.paid11;
+    return '<tr><td class="c">'+LF.mlabel(m)+'</td><td class="r">'+LF.won(a.own1)+'</td><td class="r">'+LF.won(a.meal4+a.add5+a.beauty6+a.room7)+'</td>'+
+      '<td class="r">'+LF.won(a.own10)+'</td><td class="r">'+LF.won(a.paid11)+'</td><td class="c">'+esc(a.paidDate? String(a.paidDate).slice(5):'-')+'</td></tr>';
+  }).join('');
+  return {t:'장기요양급여비 납부확인서', s:'[별지 제25호서식] · '+year+'년 · '+r.name,
+    h:'<div class="pg lf lf25">'+
+      '<div class="lf-law">■ 「노인장기요양보험법 시행규칙」 [별지 제25호서식] · 제27조제3항</div>'+
+      '<h1 class="lf-h1 lf-h1-s">장기요양급여비 납부확인서</h1>'+
+      '<div class="lf16-sub">'+year+'년도 · 소득세법 제59조의4제2항에 따른 의료비 공제 신청용</div>'+
+      LF.orgTable()+
+      LF.resTable(r)+
+      '<table class="lf-t"><thead><tr><th style="width:12%">납부월</th><th style="width:16%">본인부담금(급여)</th><th style="width:16%">비급여</th><th style="width:16%">청구액 합계</th><th style="width:18%">납부금액</th><th>납부일</th></tr></thead>'+
+        '<tbody>'+(rows||'<tr><td colspan="6" class="c dim">납부 내역이 없습니다.</td></tr>')+
+        '</tbody><tfoot><tr class="total"><td>합계</td><td colspan="2"></td><td></td><td class="r">'+LF.won(sum)+'</td><td></td></tr></tfoot></table>'+
+      '<div class="lf-note"><p>위와 같이 '+esc(r.name)+' 님의 '+year+'년도 장기요양급여비 납부 내역을 확인합니다.</p>'+
+        '<p class="dim">※ 가상 시드 데이터 기준 견본입니다.</p></div>'+
+      '<table class="lf-t lf24-sign" style="margin-top:8mm"><tr><td style="width:56%">장기요양기관명 : <b>'+esc(LF.org().name)+'</b></td>'+
+        '<td style="width:26%">대표자 : '+esc(LF.org().ceo)+'</td><td class="c">'+koDate(ymd(TODAY))+'　(인) '+LF.reseal()+'</td></tr></table>'+
+      LF.foot()+'</div>'};
+}
+
+/* ============================================================
+   근무일정표 (월간 · 교대근무)
+   ============================================================ */
+function lfWork(){
+  const ym=LF.monthOf();
+  const days=LF.days(ym);
+  const staffList=(db.staff||[]);
+  const rows=staffList.map((s,si)=>{
+    let cells='';
+    for(let d=1;d<=days;d++){
+      const key=ym+'-'+String(d).padStart(2,'0');
+      const rec=(db.mods.shift||[]).find(x=>x.staff===s.name&&x.date===key);
+      const v=rec? ({'D(주간)':'D','E(오후)':'E','N(야간)':'N','휴':'휴','오프':'O'}[rec.shift]||rec.shift) : '';
+      const w=LF.dow(key);
+      cells+='<td class="c'+(w==='일'?' sun':'')+(w==='토'?' sat':'')+'">'+esc(v)+'</td>';
+    }
+    return '<tr><td class="c">'+esc(s.no||si+1)+'</td><td>'+esc(s.name)+'</td><td class="c">'+esc(s.role)+'</td>'+cells+'</tr>';
+  }).join('');
+  const head=[...Array(days)].map((_,i)=>{
+    const key=ym+'-'+String(i+1).padStart(2,'0'), w=LF.dow(key);
+    return '<th class="d'+(w==='일'?' sun':'')+(w==='토'?' sat':'')+'">'+(i+1)+'<span>'+w+'</span></th>';
+  }).join('');
+  return {t:'근무일정표', s:LF.mlabel(ym)+' · 직원 '+staffList.length+'명',
+    h:'<div class="pg lf lf-work">'+
+      '<div class="lf-law">■ 「노인복지법」 시행규칙 제23조 · 장기요양기관 인력배치 기준 근무일정표</div>'+
+      '<h1 class="lf-h1 lf-h1-s">'+esc(LF.org().name)+' 근무일정표</h1>'+
+      '<div class="lf16-sub">'+esc(LF.span(ym))+' · 직종별 교대근무 (D 주간 · E 오후 · N 야간 · 휴 휴무)</div>'+
+      '<table class="lf-t f16"><colgroup><col style="width:6%"><col style="width:9%"><col style="width:11%">'+
+        [...Array(days)].map(()=>'<col>').join('')+'</colgroup>'+
+        '<thead><tr><th rowspan="2">사번</th><th rowspan="2">성명</th><th rowspan="2">직종</th><th colspan="'+days+'">'+esc(LF.mlabel(ym))+'</th></tr>'+
+        '<tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<div class="lf-note"><p>※ 근무표는 [직원·근무 → 근무표]에 입력된 값을 그대로 출력합니다. 공단 제출용 근무일정(24열)은 월 마감 후 기관장 확인을 받아 제출하세요.</p></div>'+
+      '<table class="lf-t lf-sign3" style="margin-top:4mm"><tr><td>작성자 <span class="dots"></span></td><td>확인자(시설장) <span class="dots"></span></td><td class="c">'+esc(LF.org().name)+' '+LF.reseal()+'</td></tr></table>'+
+      LF.foot()+'</div>'};
+}
+
+/* ============================================================
+   디스패처 · 인쇄/미리보기 연결
+   ============================================================ */
+ERP.legalDoc=function(kind, arg, all){
+  switch(kind){
+    case 'lf24': return lf24(arg, all);
+    case 'lf16': return lf16(arg, all);
+    case 'lfReceipt': return lfReceipt(arg, all);
+    case 'lfPlan': return lfPlan(arg, all);
+    case 'lfNeed': return lfNeed(arg, all);
+    case 'lfResult': return lfResult(arg, all);
+    case 'lfChange': return lfChange(arg, all);
+    case 'lfNurse': return lfNurse(arg, all);
+    case 'lf34': return lf34();
+    case 'lf25': return lf25(arg);
+    case 'lfWork': return lfWork();
+    default: return {t:'서식',s:'',h:''};
+  }
+};
+ERP.legal=function(kind, arg, mode, all){
+  const d=ERP.legalDoc(kind,arg,all);
+  if(!d || !d.h) return;
+  if(mode==='print'){ ERP.print(d.h); toast(d.t+' 인쇄 화면을 열었습니다'); }
+  else { ERP.showDoc(d.h, d.t+(d.s?' · '+d.s:'')); }
+};
+ERP.closeLegalPick=function(kind){
+  const sel=document.getElementById('lfPickRes'), mo=document.getElementById('lfPickMonth');
+  const v=sel?sel.value:'';
+  if(mo && mo.value) UI.billMonth=mo.value;
+  ERP.closeModal();
+  ERP.legal(kind, v, 'view');
+};
+ERP.openLegal=function(kind, modId){
+  if(kind==='lf34'||kind==='lfWork'){ ERP.legal(kind,null,'view'); return; }
+  LF.pickResident(modId, kind);
+};
+ERP.legalAll=function(kind){
+  if(kind==='lf34'||kind==='lfWork'){ ERP.legal(kind,null,'view'); return; }
+  ERP.legal(kind, null, 'view', true);
+};
+</script>
+<script>
+/* ============================================================
    시드 · 화면(대시보드·지표·메뉴·면회·수납·보고서) · 시작
    ============================================================ */
+/* ============================================================
+   일상·요양케어 · 건강 초기 기록 시드 (전부 가상)
+   - 별지 제16호 제공기록지·상태변화·간호투약 기록지가 실제처럼 채워지도록
+     이번 달 1일~오늘까지 수급자별 일일 기록을 생성합니다.
+   ============================================================ */
+function seedDailyCare(d){
+  const ym=thisMonth();
+  const last=Math.min(TODAY.getDate(), 31);
+  const M=id=>d.mods[id]||(d.mods[id]=[]);
+  let sid=80000;
+  const add=(id,o)=>{ o._id='d'+(++sid); M(id).push(o); };
+  const stf=i=>STAFF_NAMES[i%STAFF_NAMES.length];
+  d.residents.filter(r=>r.status!=='퇴소').forEach((r,ri)=>{
+    for(let k=1;k<=last;k++){
+      const date=ym+'-'+String(k).padStart(2,'0');
+      if(r.admit && date<r.admit) continue;
+      const n=(ri*3+k*5)%7;
+      const st=stf(ri+k);
+      add('oral',{date,resident:r.name,state:n===3?'틀니':(n===5?'치석':'양호'),care:n===3?'틀니 세척·구강청결':'구강청결 도움',staff:st,note:''});
+      if((k+ri)%3===0) add('bath',{date,resident:r.name,type:n===2?'침상목욕':'샤워',before:'양호',after:n===4?'발적':'양호',staff:st,note:''});
+      ['조식','중식','석식'].forEach((me,mi)=>{
+        add('meal',{date,resident:r.name,meal:me,want:'',intake:['전량','전량','3/4','1/2','전량','1/4'][(ri+k+mi)%6],staff:st,note:(mi===1&&n===0)?'식사 천천히 지도':''});
+      });
+      if(k%2===0) add('meal',{date,resident:r.name,meal:'간식',want:'',intake:'전량',staff:st,note:''});
+      add('toilet',{date,resident:r.name,kind:(n===1?'기저귀 교환':'소변'),count:(n===1?3:2+n%3),state:(n===6?'변비':'정상'),staff:st,note:''});
+      add('pressure',{date,resident:r.name,stage:(ri===3?'1기':'없음'),site:(ri===3?'천골부':''),size:'',turn:6+n%3,care:(ri===3?'욕창 드레싱·체위변경':'체위변경·피부 관찰'),staff:st});
+      if((ri+k)%2===0) add('nursing',{date,resident:r.name,temp:(36.3+((ri+k)%7)/10).toFixed(1),bp:(110+(ri*3+k)%25)+'/'+(70+(k*2)%18),pulse:70+(ri+k)%14,symptom:(n===4?'식욕 저하':'특이사항 없음'),action:(n===4?'식사량 관찰·보호자 안내':'경과 관찰'),staff:(ri%2?'정민수':'박서연')});
+      if((ri+k)%2===1) add('med',{date,resident:r.name,time:['08:00','12:30','18:00'][(ri+k)%3],drug:['아스피린정 100mg','메트포르민정 500mg','암로디핀정 5mg','오메가3 캡슐'][(ri+k)%4],dose:'1정',remain:String(28-k),giver:st,note:''});
+      if((k+ri)%2===0) add('rehab',{date,resident:r.name,kind:['신체기능훈련','기본동작훈련','일상생활동작훈련'][(ri+k)%3],content:'관절운동·보행훈련',minutes:20+((ri+k)%3)*10,staff:['이하늘','오세라'][(ri+k)%2],note:''});
+    }
+  });
+}
+
 function buildSeed(){
   const d={v:1,
     org:{name:'비봉골든케어재활요양원', capacity:40, current:38,
@@ -1696,6 +2760,8 @@ function buildSeed(){
     else if(m.key==='staff') d.staff=recs;
     else d.mods[id]=recs;
   });
+  /* 일상·요양케어 일일 기록(가상) */
+  seedDailyCare(d);
   /* 지표 자체 판정 샘플 — 실제 평가 결과가 아닌 시연용 */
   const st={7:['P',.5],14:['N',0],16:['P',.5],20:['',0],23:['Y',1],26:['P',.75],29:['P',.75],30:['P',.5],
             33:['',0],36:['X',0],38:['N',0],41:['P',.75],42:['P',.5],45:['Y',1],8:['P',.75],12:['Y',1]};
@@ -1937,6 +3003,14 @@ function vBill(){
   html+='<div class="ind-toolbar" style="border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:14px">'+
     months.map(m=>'<button class="fchip '+(m===cur?'on':'')+'" onclick="ERP.setBill(\''+m+'\')">'+m.replace('-','년 ')+'월</button>').join('')+
     '<span style="margin-left:auto;font-size:11.5px;color:var(--muted)">'+rows.length+'건 · 수납률 '+pct(paid,paid+due)+'%</span></div>';
+  html+='<div class="lfbar"><div class="lb"><b>법정 별지 서식</b><span>노인장기요양보험법 시행규칙 별지 제24호 · 제34호 · 제25호서식 그대로 A4 출력</span></div>'+
+    '<div class="btns">'+
+    '<button class="btn sm" onclick="LF.pickResident(\'bill\',\'lf24\')">'+ic('doc')+'별지 제24호 급여비용 명세서</button>'+
+    '<button class="btn sm" onclick="ERP.legalAll(\'lf24\')">'+ic('print')+'명세서 전체 일괄</button>'+
+    '<button class="btn sm" onclick="LF.pickResident(\'bill\',\'lfReceipt\')">'+ic('wallet')+'본인부담금 수납 영수증</button>'+
+    '<button class="btn sm" onclick="ERP.legal(\'lf34\',null,\'view\')">'+ic('clip')+'별지 제34호 수납대장</button>'+
+    '<button class="btn sm" onclick="LF.pickResident(\'bill\',\'lf25\')">'+ic('check')+'별지 제25호 납부확인서</button>'+
+    '</div></div>';
   html+='<div class="kpis">'+
     '<div class="kpi"><div class="lb">급여비(공단)</div><div class="vl">'+money(benefit)+'<small>원</small></div></div>'+
     '<div class="kpi blue"><div class="lb">본인부담 합계</div><div class="vl">'+money(self)+'<small>원</small></div></div>'+
@@ -1962,16 +3036,34 @@ const REPORTS=[
 ];
 function vReport(){
   const s=scoreAll();
-  let html=pageHead('보고서·출력','평가 대비 산출물을 A4로 바로 인쇄합니다. 모든 문서는 맑은 고딕으로 출력되고 브라우저 인쇄 → PDF 저장으로 보관할 수 있습니다.',
+  const LEGAL=[
+    {id:'lf24',     nm:'[별지 제24호] 장기요양급여비용 명세서', d:'수급자·월별 본인부담금·공단부담금·비급여·수납 내역 (영수증 겸용)', ic:'wallet', all:true},
+    {id:'lfReceipt',nm:'본인부담금 수납 영수증', d:'별지 제24호 겸용 영수증 · 결제수단·수납금액·한글금액', ic:'wallet', all:true},
+    {id:'lf16',     nm:'[별지 제16호] 급여제공기록지(시설급여)', d:'일자별 5개 영역 제공내역 + 뒤쪽 세부내용·유의사항', ic:'clip', all:true},
+    {id:'lfPlan',   nm:'[별지 제11호의4] 급여제공 계획서(시설급여)', d:'수급자·동의자·기관·작성정보 + 영역별 목표·제공내용·횟수·작성자 + 종합의견·공단 통보', ic:'doc', all:false},
+    {id:'lfResult', nm:'급여제공 결과 기록지', d:'계획 대비 평가·재작성 기한 (케어포 평가 37)', ic:'check', all:false},
+    {id:'lfNeed',   nm:'통합 욕구사정 기록지', d:'11개 영역 욕구사정 · 위험도 · 종합의견', ic:'user', all:false},
+    {id:'lfChange', nm:'상태변화 기록지', d:'월간 상태변화·조치·인계 (야간·간호·배설·욕창·상담)', ic:'clock', all:true},
+    {id:'lfNurse',  nm:'간호·투약 기록지', d:'건강관리 측정값 + 투약 관리 대장', ic:'activity', all:true},
+    {id:'lf34',     nm:'[별지 제34호] 본인부담금수납대장', d:'월별 수납대장 · 명세서 부본 갈음', ic:'clip', all:false},
+    {id:'lf25',     nm:'[별지 제25호] 급여비 납부확인서', d:'연말정산 의료비 공제용 납부확인서', ic:'check', all:false},
+    {id:'lfWork',   nm:'근무일정표(월간·교대)', d:'직원별 D·E·N·휴 31일 격자', ic:'users', all:false}
+  ];
+  let html=pageHead('보고서·출력','법정 별지 서식과 평가 대비 산출물을 A4로 바로 인쇄합니다. 모든 문서는 맑은 고딕으로 출력되고 브라우저 인쇄 → PDF 저장으로 보관할 수 있습니다.',
     '<button class="btn pri" onclick="ERP.printInd(\'result\')">'+ic('print')+'평가 결과표 바로 인쇄</button>');
   html+='<div class="kpis">'+
     '<div class="kpi"><div class="lb">자체 점검 총점</div><div class="vl">'+s.total+'<small>/ 100</small></div><div class="bar"><i style="width:'+s.total+'%"></i></div></div>'+
     '<div class="kpi"><div class="lb">확인 완료 지표</div><div class="vl">'+s.done+'<small>/ 45</small></div><div class="bar"><i style="width:'+pct(s.done,45)+'%"></i></div></div>'+
     '<div class="kpi amber"><div class="lb">미충족·보완</div><div class="vl">'+(s.cnt.N+s.cnt.P)+'<small>건</small></div><div class="dsc">충족 '+s.cnt.Y+' · 부분 '+s.cnt.P+' · 미충족 '+s.cnt.N+'</div></div>'+
-    '<div class="kpi blue"><div class="lb">출력 가능 문서</div><div class="vl">'+REPORTS.length+'<small>종</small></div></div></div>';
+    '<div class="kpi blue"><div class="lb">출력 가능 문서</div><div class="vl">'+(REPORTS.length+LEGAL.length)+'<small>종</small></div><div class="dsc">법정 별지 '+LEGAL.length+' · 업무 보고서 '+REPORTS.length+'</div></div></div>';
+  html+='<div class="sec-h">법정 별지 서식<span>「노인장기요양보험법 시행규칙」 및 고시 서식 그대로 · 맑은 고딕 · A4 210×297mm</span></div>';
+  html+='<div class="rep-grid">'+LEGAL.map(r=>'<div class="rep legal"><div class="ic">'+ic(r.ic)+'</div><b>'+esc(r.nm)+'</b><p>'+esc(r.d)+'</p>'+
+    '<div class="row"><button class="btn sm pri" onclick="ERP.openLegal(\''+r.id+'\',\'\')">'+ic('doc')+'미리보기</button>'+
+    (r.all?'<button class="btn sm" onclick="ERP.legalAll(\''+r.id+'\')">'+ic('print')+'전체 일괄</button>':'')+'</div></div>').join('')+'</div>';
+  html+='<div class="sec-h" style="margin-top:20px">업무 보고서 · 출력<span>평가 대비 산출물 10종</span></div>';
   html+='<div class="rep-grid">'+REPORTS.map(r=>'<div class="rep"><div class="ic">'+ic(r.ic)+'</div><b>'+esc(r.nm)+'</b><p>'+esc(r.d)+'</p>'+
-    '<div class="row"><button class="btn sm pri" onclick="ERP.printRep(\''+r.id+'\')">'+ic('print')+'A4 인쇄</button>'+
-    '<button class="btn sm" onclick="ERP.printRep(\''+r.id+'\',1)">'+ic('doc')+'미리보기</button></div></div>').join('')+'</div>';
+    '<div class="row"><button class="btn sm pri" onclick="ERP.printRep(\''+r.id+'\',1)">'+ic('doc')+'미리보기</button>'+
+    '<button class="btn sm" onclick="ERP.printRep(\''+r.id+'\')">'+ic('print')+'A4 인쇄</button></div></div>').join('')+'</div>';
   return html;
 }
 
