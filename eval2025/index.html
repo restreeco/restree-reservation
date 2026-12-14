@@ -2559,6 +2559,111 @@ function lfNurse(rid, all){
 }
 
 /* ============================================================
+   낙상위험도 · 욕창위험도 · 인지선별검사 평가지 / 식사·체위변경 기록지
+   (케어포 1-3 기초평가 관리 · 2-1 요양급여 제공기록 대응)
+   ============================================================ */
+function lfScorePage(r, kind){
+  const a=(db.mods.assess||[]).filter(x=>x.resident===r.name).sort((x,y)=>String(y.date).localeCompare(String(x.date)))[0]||{};
+  const conf={
+    fall:{title:'낙상위험도 평가지', law:'「장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시」 · 케어포 1-3 기초평가', lv:a.fall||'-',
+      items:[['낙상 경험(최근 6개월)','없음 / 1회 / 2회 이상'],['보행·균형 장애','자립 / 보조기구 / 전적 도움'],
+             ['인지기능 저하·배회','없음 / 경도 / 중증'],['복용 약물(진정·이뇨·강압제)','없음 / 1종 / 2종 이상'],
+             ['시력·청력 저하','없음 / 한쪽 / 양쪽'],['기립성 저혈압·어지럼','없음 / 간헐적 / 빈번'],
+             ['배뇨·배변(야간 기상)','없음 / 가끔 / 자주'],['환경 위험요인(조명·바닥·난간)','없음 / 일부 / 다수'],
+             ['의복·신발 부적절','없음 / 일부 / 있음'],['기타 질환(파킨슨·뇌졸중 등)','없음 / 1개 / 2개 이상']],
+      act:['침상 난간·낮은 침대 사용','미끄럼방지 매트·조명 개선','이동 시 부축·보조기구 사용','야간 순회 2시간 간격','보호자 안내 및 교육']},
+    pres:{title:'욕창위험도 평가지', law:'「장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시」 · 케어포 1-3 기초평가', lv:a.pres||'-',
+      items:[['감각 인지(통증 호소)','완전 / 일부 제한 / 완전 손실'],['습기(실금·발한)','없음 / 가끔 / 항상'],
+             ['활동(침상 이탈)','자주 / 가끔 / 침상 생활'],['이동(체위 변경)','자립 / 부분 도움 / 전적 도움'],
+             ['영양 상태','양호 / 부족 / 매우 부족'],['마찰·전단력','없음 / 있음 / 심함'],
+             ['피부 상태(발적·상처)','정상 / 발적 / 상처'],['체중 변화(3개월)','없음 / 2kg↓ / 5kg↓'],
+             ['당뇨·말초순환 장애','없음 / 있음'],['부동(수술·석고 등)','없음 / 있음']],
+      act:['2시간마다 체위변경','피부 관찰·보습·건조 유지','욕창방지 방석·쿠션 사용','단백질·수분 보충','욕창 드레싱 및 보호자 안내']},
+    cog:{title:'인지선별검사 평가지', law:'「장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시」 · 케어포 1-3 기초평가', lv:a.cog||'-',
+      items:[['시간 지남력(년·월·일·요일·계절)','5문항 · 각 1점'],['장소 지남력(시·구·동·집·층)','5문항 · 각 1점'],
+             ['기억 등록(3단어)','3문항 · 각 1점'],['주의집중·계산(100-7)','5문항 · 각 1점'],
+             ['기억 회상(3단어)','3문항 · 각 1점'],['언어(이름대기·따라말하기·지시이행)','7문항 · 각 1점'],
+             ['시공간(오각형 그리기)','2문항 · 각 1점'],['판단력·집행기능','관찰 기록']],
+      act:['인지자극 프로그램 주 3회','회상·음악·원예 활동','일상 대화 및 말벗','보호자 면담·정서 지지','치매안심센터 연계 검토']}
+  }[kind];
+  const lvText=conf.lv;
+  const verdict = kind==='cog' ? ('인지저하 의심: '+(lvText||'-')) : ('위험도: '+(lvText||'-')+' (상·중·하)');
+  const rows=conf.items.map((it,i)=>'<tr><td class="c">'+(i+1)+'</td><th class="it">'+esc(it[0])+'</th><td class="c">'+esc(it[1])+'</td><td class="c"></td><td class="c"></td></tr>').join('');
+  return '<div class="pg lf lf-assess">'+
+    '<div class="lf-law">■ '+esc(conf.law)+'</div>'+
+    '<h1 class="lf-h1 lf-h1-s">'+esc(conf.title)+'</h1>'+
+    '<div class="lf16-sub">사정일 '+esc(a.date||'-')+' · '+esc(a.period||'-')+' · 작성자 '+esc(a.staff||'-')+'</div>'+
+    LF.resTable(r)+
+    '<table class="lf-t"><colgroup><col style="width:6%"><col style="width:30%"><col style="width:26%"><col style="width:13%"><col></colgroup>'+
+      '<thead><tr><th>연번</th><th>평가 항목</th><th>평가 기준</th><th>점수</th><th>비고</th></tr></thead><tbody>'+rows+'</tbody>'+
+      '<tfoot><tr class="total"><td colspan="3">판정</td><td colspan="2" class="c">'+esc(verdict)+'</td></tr></tfoot></table>'+
+    '<h3 class="lf-h3">관리 계획 (해당 항목 체크)</h3>'+
+    '<table class="lf-t"><tr>'+conf.act.map(x=>'<td class="c" style="font-size:7.2pt">□ '+esc(x)+'</td>').join('')+'</tr></table>'+
+    '<div class="lf-note"><p>※ 점수 구간과 판정 기준은 기관 지침에 따르며, 평가 결과는 급여제공계획에 반영합니다.</p><p class="dim">※ 가상 시드 데이터 기준 견본입니다.</p></div>'+
+    '<table class="lf-t lf-sign3"><tr><td>평가자 <span class="dots"></span></td><td>확인자(시설장) <span class="dots"></span></td><td class="c">'+esc(LF.org().name)+' '+LF.reseal()+'</td></tr></table>'+
+    LF.foot()+'</div>';
+}
+function lfAssess(kind, rid, all){
+  const list = all? LF.active() : [LF.res(rid)||LF.active()[0]].filter(Boolean);
+  const nm={fall:'낙상위험도 평가지', pres:'욕창위험도 평가지', cog:'인지선별검사 평가지'}[kind];
+  return {t:nm, s:'기초평가 관리 · '+(all?list.length+'명 일괄':(list[0]||{}).name||''), h:list.map(r=>lfScorePage(r,kind)).join('')};
+}
+
+/* 식사 기록지 · 체위변경 기록지 (31일 격자) */
+function lfMealGrid(rid, all){
+  const ym=LF.monthOf();
+  const list = all? LF.active() : [LF.res(rid)||LF.active()[0]].filter(Boolean);
+  const days=LF.days(ym);
+  const pages=list.map(r=>{
+    const ix={};
+    LF.monthRecords('meal',r,ym).forEach(x=>{ (ix[x.date]=ix[x.date]||{})[x.meal]=x.intake; });
+    const row=(label,key)=>'<tr><th class="it">'+label+'</th>'+[...Array(days)].map((_,i)=>{
+      const d=String(i+1).padStart(2,'0'), v=(ix[ym+'-'+d]||{})[key];
+      return '<td class="c">'+(v?esc({'전량':'1','3/4':'¾','1/2':'½','1/4':'¼','미섭취':'0'}[v]||v):'')+'</td>';
+    }).join('')+'</tr>';
+    return '<div class="pg lf lf16">'+
+      '<div class="lf-law">■ 「노인장기요양보험법 시행규칙」 별지 제16호서식 신체활동지원(식사) 보조 기록지 · 케어포 2-1</div>'+
+      '<h1 class="lf-h1 lf-h1-s">식사 기록지</h1>'+
+      '<div class="lf16-sub">'+esc(LF.span(ym))+' · '+esc(r.name)+' · 섭취량 1=전량 ¾=3/4 ½=1/2 ¼=1/4 0=미섭취</div>'+
+      '<table class="lf-t"><tr><th>수급자</th><td class="c">'+esc(r.name)+'</td><th>인정등급</th><td class="c">'+esc(LF.grade(r))+'</td><th>생활실</th><td class="c">'+esc(r.room||'-')+'</td></tr></table>'+
+      '<table class="lf-t f16"><colgroup><col style="width:16%">'+[...Array(days)].map(()=>'<col>').join('')+'</colgroup>'+
+        '<thead><tr><th class="it">구분</th>'+[...Array(days)].map((_,i)=>'<th class="d">'+(i+1)+'<span>'+LF.dow(ym+'-'+String(i+1).padStart(2,'0'))+'</span></th>').join('')+'</tr></thead>'+
+        '<tbody>'+row('조식','조식')+row('중식','중식')+row('석식','석식')+row('간식','간식')+'</tbody></table>'+
+      '<div class="lf-note"><p>※ 식사 종류·섭취량·특이사항은 [일상·요양케어 → 식사·간식]에 입력된 값을 그대로 출력합니다.</p></div>'+
+      '<table class="lf-t lf-sign3"><tr><td>작성자 <span class="dots"></span></td><td>확인자(시설장) <span class="dots"></span></td><td class="c">'+esc(LF.org().name)+' '+LF.reseal()+'</td></tr></table>'+
+      LF.foot()+'</div>';
+  }).join('');
+  return {t:'식사 기록지', s:LF.mlabel(ym)+' · '+(all?list.length+'명 일괄':(list[0]||{}).name||''), h:pages};
+}
+function lfPosGrid(rid, all){
+  const ym=LF.monthOf();
+  const list = all? LF.active() : [LF.res(rid)||LF.active()[0]].filter(Boolean);
+  const days=LF.days(ym);
+  const times=['00','02','04','06','08','10','12','14','16','18','20','22'];
+  const pages=list.map(r=>{
+    const ix={};
+    LF.monthRecords('pressure',r,ym).forEach(x=>{ ix[x.date]=x; });
+    const rows=times.map((t,ti)=>'<tr><th class="it">'+t+':00</th>'+[...Array(days)].map((_,i)=>{
+      const d=String(i+1).padStart(2,'0'), rec=ix[ym+'-'+d];
+      const on=rec && ti < (Number(rec.turn)||0);
+      return '<td class="c">'+(on?'●':'')+'</td>';
+    }).join('')+'</tr>').join('');
+    return '<div class="pg lf lf16">'+
+      '<div class="lf-law">■ 별지 제16호서식 신체활동지원(체위변경) 보조 기록지 · 케어포 2-1</div>'+
+      '<h1 class="lf-h1 lf-h1-s">체위변경 기록지</h1>'+
+      '<div class="lf16-sub">'+esc(LF.span(ym))+' · '+esc(r.name)+' · 2시간마다 체위변경 시 ● 표시</div>'+
+      '<table class="lf-t"><tr><th>수급자</th><td class="c">'+esc(r.name)+'</td><th>인정등급</th><td class="c">'+esc(LF.grade(r))+'</td><th>욕창 위험</th><td class="c">'+esc((db.mods.assess||[]).filter(x=>x.resident===r.name).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]?.pres||'-')+'</td></tr></table>'+
+      '<table class="lf-t f16"><colgroup><col style="width:9%">'+[...Array(days)].map(()=>'<col>').join('')+'</colgroup>'+
+        '<thead><tr><th class="it">시간</th>'+[...Array(days)].map((_,i)=>'<th class="d">'+(i+1)+'<span>'+LF.dow(ym+'-'+String(i+1).padStart(2,'0'))+'</span></th>').join('')+'</tr></thead>'+
+        '<tbody>'+rows+'</tbody></table>'+
+      '<div class="lf-note"><p>※ [일상·요양케어 → 욕창·체위변경]에 입력된 일일 체위변경 횟수만큼 시간대를 표시합니다.</p></div>'+
+      '<table class="lf-t lf-sign3"><tr><td>작성자 <span class="dots"></span></td><td>확인자(시설장) <span class="dots"></span></td><td class="c">'+esc(LF.org().name)+' '+LF.reseal()+'</td></tr></table>'+
+      LF.foot()+'</div>';
+  }).join('');
+  return {t:'체위변경 기록지', s:LF.mlabel(ym)+' · '+(all?list.length+'명 일괄':(list[0]||{}).name||''), h:pages};
+}
+
+/* ============================================================
    별지 제34호서식 · 본인부담금수납대장
    ============================================================ */
 function lf34(){
@@ -2674,6 +2779,11 @@ ERP.legalDoc=function(kind, arg, all){
     case 'lf34': return lf34();
     case 'lf25': return lf25(arg);
     case 'lfWork': return lfWork();
+    case 'lfFall': return lfAssess('fall', arg, all);
+    case 'lfPres': return lfAssess('pres', arg, all);
+    case 'lfCog': return lfAssess('cog', arg, all);
+    case 'lfMeal': return lfMealGrid(arg, all);
+    case 'lfPos': return lfPosGrid(arg, all);
     default: return {t:'서식',s:'',h:''};
   }
 };
@@ -3055,8 +3165,13 @@ function vReport(){
     {id:'lfPlan',   nm:'[별지 제11호의4] 급여제공 계획서(시설급여)', d:'수급자·동의자·기관·작성정보 + 영역별 목표·제공내용·횟수·작성자 + 종합의견·공단 통보', ic:'doc', all:false},
     {id:'lfResult', nm:'급여제공 결과 기록지', d:'계획 대비 평가·재작성 기한 (케어포 평가 37)', ic:'check', all:false},
     {id:'lfNeed',   nm:'통합 욕구사정 기록지', d:'11개 영역 욕구사정 · 위험도 · 종합의견', ic:'user', all:false},
+    {id:'lfFall',   nm:'낙상위험도 평가지', d:'10개 위험요인 평가 · 판정 · 관리계획 (케어포 1-3)', ic:'check', all:true},
+    {id:'lfPres',   nm:'욕창위험도 평가지', d:'10개 위험요인 평가 · 판정 · 관리계획 (케어포 1-3)', ic:'check', all:true},
+    {id:'lfCog',    nm:'인지선별검사 평가지', d:'지남력·기억·언어·시공간 8영역 (케어포 1-3)', ic:'check', all:true},
     {id:'lfChange', nm:'상태변화 기록지', d:'월간 상태변화·조치·인계 (야간·간호·배설·욕창·상담)', ic:'clock', all:true},
     {id:'lfNurse',  nm:'간호·투약 기록지', d:'건강관리 측정값 + 투약 관리 대장', ic:'activity', all:true},
+    {id:'lfMeal',   nm:'식사 기록지', d:'31일 × 조식·중식·석식·간식 섭취량 (케어포 2-1)', ic:'clip', all:true},
+    {id:'lfPos',    nm:'체위변경 기록지', d:'31일 × 2시간 간격 체위변경 표시 (케어포 2-1)', ic:'clip', all:true},
     {id:'lf34',     nm:'[별지 제34호] 본인부담금수납대장', d:'월별 수납대장 · 명세서 부본 갈음', ic:'clip', all:false},
     {id:'lf25',     nm:'[별지 제25호] 급여비 납부확인서', d:'연말정산 의료비 공제용 납부확인서', ic:'check', all:false},
     {id:'lfWork',   nm:'근무일정표(월간·교대)', d:'직원별 D·E·N·휴 31일 격자', ic:'users', all:false}
