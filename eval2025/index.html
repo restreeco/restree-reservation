@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f2f26">
-<title>레스트리 요양원 ERP · 평가중심 신규디자인 v1.0</title>
+<title>레스트리 요양원 ERP · 평가중심 신규디자인 v1.1 · 법정 별지 서식</title>
 <style>
 /* =========================================================
-   RESTREE CARE ERP — 평가중심 신규 디자인 v1.0
+   RESTREE CARE ERP — 평가중심 신규 디자인 v1.1 (법정 별지 서식)
    디자인: 딥 포레스트 + 크림 + 앰버 · 카드형 벤토 · PC 우선 반응형
    글꼴: 맑은 고딕 (사용자 지시)
    ========================================================= */
@@ -1718,7 +1718,7 @@ docHead(title,sub,right){
     '<div class="r">'+esc(db.org.name)+'<br>'+esc(db.org.addr||'')+'<br>출력일 '+koDate(ymd(TODAY))+(right?'<br>'+right:'')+'</div></div>';
 },
 docFoot(){
-  return '<div class="dfoot">'+esc(db.org.name)+' · 레스트리 요양원 ERP 평가중심 v1.0 · '+koDate(ymd(TODAY))+' 출력</div>';
+  return '<div class="dfoot">'+esc(db.org.name)+' · 레스트리 요양원 ERP 평가중심 v1.1 · '+koDate(ymd(TODAY))+' 출력</div>';
 },
 docTable(cols,rows,opt){
   opt=opt||{};
