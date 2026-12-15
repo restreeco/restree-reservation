@@ -1402,6 +1402,12 @@ function leaveDays(v){ const m=String(v||'').match(/\((\d+)\s*일\)/); return m?
 function leaveHours(v){ return v==='반차'?4:8; }
 /* 연차 잔여 계산에 차감되는 값 (연차 1일 · 반차 0.5일, 경조·병가·대체휴일은 연차에서 빼지 않음) */
 function leaveUnit(v){ return v==='연차'?1:(v==='반차'?0.5:0); }
+/* 연차 지급일수 — 저장값이 0일이면 0일 그대로 유지하고, 값이 아예 없을 때만 기본 15일을 쓴다 */
+function leaveGrant(v){
+  if(v===null||v===undefined||v==='') return 15;
+  const n=Number(v);
+  return Number.isFinite(n)?n:15;
+}
 /* ---------- 비고에 적힌 시간(대체휴무 등) ----------
    '8시간' · '대체 8시간' · '4시간 30분' · '8h' · '8hr' 처럼 숫자+시간 표기가 있으면 그 시간을 쓴다.
    여러 개가 적혀 있으면 마지막 표기(가장 나중에 고친 값)를 쓰고, 하루 24시간을 넘는 숫자는 시간으로 보지 않는다. */
@@ -6723,7 +6729,7 @@ Object.assign(QC,{
     const noteH=mrecs.reduce((a,r)=>a+recLeaveNoteHours(r),0);
     const pctH=base?Math.round(made/base*100):0;
     let h='<div class="modal-h"><div><b>휴가 이력 · '+esc(s.staff)+'</b><div class="sub">'+yr+'년 · 사용 '+used+'일 / 지급 '+
-      ((db.staff||[]).find(x=>x.name===s.staff)||{}).leaveDays+'일</div>'+
+      leaveGrant(((db.staff||[]).find(x=>x.name===s.staff)||{}).leaveDays)+'일</div>'+
       '<div class="sub">'+s.month+' 공단 기준 <b>'+base+'시간</b> / 작성 <b>'+qcHM(made)+'</b> ('+pctH+'%)'+
         (noteH?' <i>· 비고 휴가시간 +'+noteHoursText(noteH)+' 포함</i>':'')+'</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>';
     h+='<div class="modal-b">';
@@ -6800,7 +6806,7 @@ Object.assign(QC,{
     const stf=(db.staff||[]).find(x=>x.name===s.staff)||{};
     const yr=s.month.slice(0,4);
     const usedLeave=(db.mods.shift||[]).filter(r=>r.staff===s.staff&&r.leave&&String(r.date).slice(0,4)===yr).reduce((a,r)=>a+leaveUnit(r.leave),0);
-    const grant=Number(stf.leaveDays||15), remain=Math.max(0,grant-usedLeave);
+    const grant=leaveGrant(stf.leaveDays), remain=Math.max(0,grant-usedLeave);
     const p=this.shiftPreset();
     const floors=['전체','1층','2층','3층','기타'];
     let h='<div class="shift-side">';
@@ -6996,7 +7002,7 @@ Object.assign(QC,{
       const empty=list.filter(r=>!r.leave&&!r.detail&&(!r.start||!r.end)).length;
       const yr=ym.slice(0,4);
       const used=(db.mods.shift||[]).filter(r=>r.staff===st.name&&r.leave&&String(r.date).slice(0,4)===yr).reduce((a,r)=>a+leaveUnit(r.leave),0);
-      const grant=Number(st.leaveDays||15);
+      const grant=leaveGrant(st.leaveDays);
       return {st:st,hr:hr,days:days,lv:lv,off:off,dt:dt,empty:empty,remain:Math.max(0,grant-used)};
     });
     /* 직종별로 묶여 보이도록 표준 직종 순 정렬 */
@@ -7318,7 +7324,7 @@ Object.assign(QC,{
       zone:rec?(rec.zone||''):'1층 생활실', empDate:rec?(rec.empDate||''):'',
       phone:rec?(rec.phone||''):'', health:rec?(rec.health||''):'',
       msk:rec?(rec.msk||''):'', insurance:rec?!!rec.insurance:1,
-      leaveDays:rec?(rec.leaveDays||15):15, note:rec?(rec.note||''):''
+      leaveDays:rec?leaveGrant(rec.leaveDays):15, note:rec?(rec.note||''):''
     }, {_id:id||null});
     this.staffModal();
   },
@@ -7344,8 +7350,8 @@ Object.assign(QC,{
     h+='<div class="qc-lab" style="margin-top:9px">재직 상태</div>'+this.chipRow(STAFF_EMP,s.employ,v=>'QC.sPick(\'employ\',\''+v+'\')');
     h+='<div class="qc-lab" style="margin-top:9px">연차 일수 · 건강검진 · 근골격계 · 4대보험</div>';
     h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
-      '<div class="qc-step"><button onclick="QC.sPick(\'leaveDays\','+Math.max(0,(Number(s.leaveDays)||0)-1)+')">−</button><span class="v">'+(s.leaveDays||15)+'일</span>'+
-      '<button onclick="QC.sPick(\'leaveDays\','+((Number(s.leaveDays)||15)+1)+')">＋</button></div>'+
+      '<div class="qc-step"><button onclick="QC.sPick(\'leaveDays\','+Math.max(0,(Number(s.leaveDays)||0)-1)+')">−</button><span class="v">'+leaveGrant(s.leaveDays)+'일</span>'+
+      '<button onclick="QC.sPick(\'leaveDays\','+((leaveGrant(s.leaveDays))+1)+')">＋</button></div>'+
       '<button class="btn sm" onclick="QC.sPick(\'health\',QC.today())">건강검진 오늘</button><span class="rm" style="font-size:14.3px;color:var(--muted)">'+esc(s.health||'-')+'</span>'+
       '<button class="btn sm" onclick="QC.sPick(\'msk\',QC.today())">근골격계 오늘</button><span class="rm" style="font-size:14.3px;color:var(--muted)">'+esc(s.msk||'-')+'</span>'+
       '<button class="qc-chip sm '+(s.insurance?'on':'')+'" onclick="QC.sPick(\'insurance\','+(s.insurance?0:1)+')">4대보험 가입</button>'+
@@ -7415,7 +7421,7 @@ Object.assign(QC,{
       h+='<td class="rm" style="white-space:normal">'+esc(s.licenses||'-')+'</td>';
       h+='<td class="rm" style="white-space:normal">'+esc(s.zone||'-')+'</td>';
       h+='<td class="rm">'+esc(s.empDate||'-')+'</td>';
-      h+='<td class="rm">'+(s.leaveDays||15)+'</td>';
+      h+='<td class="rm">'+leaveGrant(s.leaveDays)+'</td>';
       h+='<td><button class="icon-btn" onclick="QC.staffEdit(\''+s._id+'\')" title="수정">'+ic('edit')+'</button></td></tr>';
     });
     h+='</tbody></table></div>'+this.foot('staff')+'</div>';
