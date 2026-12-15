@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<!--
+  레스트리 복지용구 연결앱 v2.0 — 품목·본인부담 → 가까운 사업소 → 상담·거래
+  © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·판매 및 불법 유출 금지.
+  적용 기준: 국민건강보험공단 2026년 장기요양기관 재가급여(복지용구) 평가 매뉴얼(2025.12)
+  빌드: work/welfare/build.py (템플릿 → downloads/레스트리_복지용구_연결앱_프로토타입.html)
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>복지용구 연결 | 레스트리</title>
+<meta name="description" content="공단 지정 복지용구 사업소를 내 위치에서 가까운 순서로 찾고, 품목·본인부담금을 계산해 바로 전화로 상담하세요. 상위 노출 업체는 유료광고입니다.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --cream:#FAF9F5; --card:#FFFFFF; --ink:#2F2405; --ink2:#4B4038; --muted:#7A7168;
+  --olive:#234625; --olive-mid:#4F6B3C; --olive-soft:#7C8A6C; --olive-line:#CFDCB6; --olive-bg:#F4F5EE;
+  --gold:#B1882C; --gold-bg:#FFF8E6; --gold-line:#EBD59A; --red:#C62828; --radius:16px; --shadow:0 2px 10px rgba(47,36,5,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif;
+  background:var(--cream); color:var(--ink); font-size:15.5px; line-height:1.55; word-break:keep-all;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header.app-head{position:sticky;top:0;z-index:40;background:rgba(250,249,245,.94);backdrop-filter:blur(8px);border-bottom:1px solid #E9E6DA}
+.app-head .inner{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:11px;background:var(--olive);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-.5px}
+.app-head h1{font-size:16px;margin:0;font-weight:800;letter-spacing:-.3px}
+.app-head .sub{font-size:11.5px;color:var(--muted);margin-top:1px}
+.head-right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.pill{font-size:11px;padding:4px 9px;border-radius:999px;background:var(--olive-bg);color:var(--olive-mid);border:1px solid var(--olive-line);white-space:nowrap}
+.pill.gold{background:var(--gold-bg);color:#8A6413;border-color:var(--gold-line)}
+section.step{padding:18px 0 8px}
+h2.step-t{font-size:19px;margin:0 0 6px;letter-spacing:-.5px;font-weight:800}
+p.step-s{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.55}
+.stepno{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--olive);color:#fff;font-size:12px;font-weight:800;margin-right:7px;vertical-align:2px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.mode{background:var(--card);border:1.5px solid #E9E6DA;border-radius:var(--radius);padding:16px 14px;text-align:left;cursor:pointer;transition:.16s;font-family:inherit;color:inherit;box-shadow:var(--shadow)}
+.mode .em{font-size:26px;display:block;margin-bottom:6px}
+.mode b{font-size:16px;letter-spacing:-.4px}
+.mode span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.mode.on{border-color:var(--olive);background:linear-gradient(180deg,#F6F8F0,#FFFFFF);box-shadow:0 0 0 3px rgba(35,70,37,.08)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font-size:12.5px;padding:8px 13px;border-radius:999px;border:1px solid #E3DFD1;background:#fff;color:var(--ink2);cursor:pointer;font-family:inherit;white-space:nowrap}
+.chip.on{background:var(--olive);color:#fff;border-color:var(--olive);font-weight:700}
+.item{display:flex;gap:12px;background:var(--card);border:1px solid #EDEAE0;border-radius:var(--radius);padding:13px;margin-bottom:10px;box-shadow:var(--shadow)}
+.item .ico{width:46px;height:46px;border-radius:13px;background:var(--olive-bg);display:grid;place-items:center;font-size:23px;flex:0 0 auto}
+.item .body{flex:1;min-width:0}
+.item .nm{font-weight:800;font-size:15px;letter-spacing:-.3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--olive-bg);color:var(--olive-mid);border:1px solid var(--olive-line)}
+.badge.rent{background:#FDF3E3;color:#8A6413;border-color:#EFDDB6}
+.item .ds{font-size:12px;color:var(--muted);margin:3px 0 5px;line-height:1.45}
+.item .pr{font-size:13.5px;font-weight:800;color:var(--olive)}
+.item .pr .muted{font-weight:500;color:var(--muted);font-size:11px;margin-left:4px}
+.add{align-self:center;flex:0 0 auto;border:1.5px solid var(--olive);background:#fff;color:var(--olive);font-weight:800;font-size:12.5px;border-radius:11px;padding:9px 12px;cursor:pointer;font-family:inherit}
+.add.on{background:var(--olive);color:#fff}
+.qty{display:flex;align-items:center;gap:6px;align-self:center}
+.qty button{width:28px;height:28px;border-radius:9px;border:1px solid #DCD8C8;background:#fff;font-size:15px;font-weight:800;color:var(--ink2);cursor:pointer;font-family:inherit;line-height:1}
+.qty span{min-width:18px;text-align:center;font-weight:800;font-size:13px}
+.limit{background:var(--card);border:1px solid #EDEAE0;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin:6px 0 14px}
+.limit .row{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.limit .row b{color:var(--ink);font-size:14px}
+.bar{height:9px;border-radius:99px;background:#EFEDE4;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--olive-mid),var(--olive));width:0;transition:width .35s;border-radius:99px}
+.bar.over i{background:linear-gradient(90deg,#D98C3A,var(--red))}
+.rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.rate label{font-size:12.5px;color:var(--ink2);font-weight:700}
+select,input,textarea{font-family:inherit;font-size:13.5px;padding:9px 10px;border-radius:10px;border:1px solid #DCD8C8;background:#fff;color:var(--ink)}
+.rate select{flex:1;min-width:130px}
+.split3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.split3 div{background:var(--olive-bg);border-radius:11px;padding:9px 10px}
+.split3 small{display:block;font-size:10.5px;color:var(--muted)}
+.split3 b{font-size:13.5px;color:var(--olive)}
+.rentline{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;padding-top:9px;border-top:1px dashed #E7E3D6}
+.rentline div{background:#FDF3E3;border-radius:11px;padding:9px 10px}
+.rentline small{display:block;font-size:10.5px;color:#8A6413}
+.rentline b{font-size:13.5px;color:#8A6413}
+.btn{display:block;text-align:center;text-decoration:none;width:100%;box-sizing:border-box;font-family:inherit;font-size:15px;font-weight:800;padding:14px;border-radius:14px;border:1px solid var(--olive);background:var(--olive);color:#fff;cursor:pointer;letter-spacing:-.3px}
+.btn.gold{background:var(--gold);border-color:var(--gold)}
+.btn.ghost{background:#fff;color:var(--olive)}
+.btn.sm{font-size:13px;padding:10px;border-radius:11px}
+.warn{background:#FFF3F0;border:1px solid #F0C9BE;color:#8C2F1B;border-radius:11px;padding:9px 11px;font-size:11.5px;line-height:1.55;margin-top:8px}
+.empty{background:var(--card);border:1px dashed #DFDACB;border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+.locbox{display:flex;gap:8px;margin-bottom:10px}
+.locbox .btn{flex:0 0 auto;width:auto;padding:10px 13px;font-size:12.5px;border-radius:11px}
+.locbox select{flex:1;min-width:0}
+#map{height:210px;border-radius:16px;border:1px solid #E3DFD1;margin:4px 0 16px;background:#EFEDE4;z-index:1}
+#locState{font-size:12px;color:var(--ink2);background:var(--card);border:1px solid #EDEAE0;border-radius:12px;padding:10px 12px;margin-bottom:12px;line-height:1.55}
+/* 광고(입찰) 영역 */
+.ad-panel{background:linear-gradient(180deg,#FFFDF6,#FFFFFF);border:1.5px solid var(--gold-line);border-radius:18px;padding:12px 12px 4px;margin-bottom:16px;box-shadow:0 3px 14px rgba(177,136,44,.10)}
+.ad-panel .ah{display:flex;align-items:center;gap:8px;margin:2px 2px 8px;flex-wrap:wrap}
+.ad-panel .ah b{font-size:13.5px;letter-spacing:-.3px}
+.ad-tag{font-size:10.5px;font-weight:800;color:#7A5C10;background:var(--gold-bg);border:1px solid var(--gold-line);padding:3px 8px;border-radius:7px}
+.ad-note{font-size:10.5px;color:#8A7B55;line-height:1.5;margin:8px 2px 10px}
+.normal-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin:14px 2px 8px}
+/* 업체 카드 */
+.biz{background:var(--card);border:1px solid #EDEAE0;border-radius:var(--radius);padding:13px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer;transition:.15s}
+.biz.sponsor{border-color:var(--gold-line);background:linear-gradient(180deg,#FFFEF9,#fff)}
+.biz .top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.biz .rank{width:21px;height:21px;border-radius:7px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800;flex:0 0 auto}
+.biz .nm{font-weight:800;font-size:14.5px;letter-spacing:-.3px}
+.biz .dist{font-size:11.5px;color:var(--olive-mid);font-weight:800;background:var(--olive-bg);border-radius:7px;padding:2px 7px;margin-left:auto}
+.biz .meta{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 0}
+.g{font-size:10.5px;color:var(--muted);background:#F7F5EE;border:1px solid #EDEAE0;border-radius:6px;padding:2px 6px}
+.g.A,.g.B{color:#2F6B2B;border-color:#CFE3C4;background:#F2F8EE}
+.ad{font-size:10.5px;font-weight:800;color:#7A5C10;background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:6px;padding:2px 6px}
+.biz .addr{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.45}
+/* 후기 분리 */
+.rv{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.rv .box{border-radius:11px;padding:8px 9px;font-size:11px;line-height:1.45}
+.rv .ext{background:#F7F8FA;border:1px solid #E4E7EC}
+.rv .int{background:var(--olive-bg);border:1px solid var(--olive-line)}
+.rv .h{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:800;margin-bottom:3px}
+.rv .ext .h{color:#3C4A5A}
+.rv .int .h{color:var(--olive-mid)}
+.rv .sc{font-weight:800;font-size:12px}
+.rv .st{color:#C99515;letter-spacing:-1px}
+.rv .ct{color:var(--muted);font-size:10px}
+.rv .tx{color:var(--ink2);font-size:10.5px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rv .none{color:#9A948A;font-size:10.5px;margin-top:2px}
+.acts{display:flex;gap:7px;margin-top:10px}
+.acts .call{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;background:var(--olive);color:#fff;font-weight:800;font-size:12.5px;border-radius:11px;padding:10px}
+.acts button{flex:0 0 auto;font-family:inherit;font-size:12px;font-weight:800;padding:10px 12px;border-radius:11px;border:1.5px solid var(--olive);background:#fff;color:var(--olive);cursor:pointer}
+.acts .call.gold{background:var(--gold)}
+/* 카톡·문자 문의 */
+.acts2{display:flex;gap:7px;margin-top:7px}
+.acts2 button{flex:1;min-width:0;font-family:inherit;font-size:12px;font-weight:800;padding:9px 6px;border-radius:11px;border:1.5px solid #E0DCCB;background:#fff;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.acts2 button.kk{border-color:#F0D48A;background:#FFF8E6;color:#7A5C10}
+.acts2 button.sm{border-color:var(--olive-line);background:var(--olive-bg);color:var(--olive)}
+.selbiz .acts2{margin-top:8px}
+.selbiz .acts2 button{padding:11px 6px;font-size:12.5px}
+.selbiz{background:var(--card);border:1px solid #EDEAE0;border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);margin-bottom:14px}
+.selbiz .nm{font-weight:800;font-size:16px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.selbiz .addr{font-size:12px;color:var(--muted);margin:5px 0 3px;line-height:1.5}
+.selbiz .tel{font-size:13px;font-weight:800;color:var(--olive);margin-bottom:10px}
+.sum{background:var(--card);border:1px solid #EDEAE0;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
+.sum h3{font-size:13.5px;margin:0 0 10px}
+.line{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed #EFEDE4}
+.line:last-child{border-bottom:0}
+.line .n small{display:block;color:var(--muted);font-size:10.5px}
+.line.tot{font-weight:800;font-size:13.5px;color:var(--olive)}
+.form{background:var(--card);border:1px solid #EDEAE0;border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);margin-bottom:14px}
+.form h3{font-size:13.5px;margin:0 0 11px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+.field input,.field textarea,.field select{width:100%}
+.done{background:#F2F8EE;border:1px solid #CFE3C4;border-radius:16px;padding:18px;text-align:center;margin-bottom:14px}
+.done .ok{font-size:30px}
+.done h3{font-size:15px;margin:6px 0}
+.done p{font-size:12.5px;color:var(--ink2);line-height:1.6;margin:0 0 12px}
+.note{font-size:11px;color:var(--muted);line-height:1.6;margin:10px 0 0}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid #E9E6DA;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:flex;gap:6px;max-width:760px;margin:0 auto}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit;font-size:10.5px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 2px;cursor:pointer;position:relative;border-radius:11px}
+.tab .num{width:19px;height:19px;border-radius:7px;background:#EFEDE4;color:var(--ink2);display:grid;place-items:center;font-size:10.5px;font-weight:800}
+.tab.on{color:var(--olive)}
+.tab.on .num{background:var(--olive);color:#fff}
+.tab .dot{position:absolute;top:0;right:22%;background:var(--gold);color:#fff;font-size:9px;font-weight:800;min-width:15px;height:15px;border-radius:99px;display:none;place-items:center;padding:0 3px}
+.tab .dot.show{display:grid}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(12px);background:#2F2405;color:#fff;font-size:12px;font-weight:700;padding:10px 15px;border-radius:11px;opacity:0;transition:.25s;pointer-events:none;z-index:99;max-width:88vw;text-align:center;line-height:1.45}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.cards-grid{display:block}
+/* 온라인몰 연결 */
+.online-link{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#fff;background:var(--ship,#1B6B60);border:1px solid #1B6B60;padding:5px 9px;border-radius:999px;text-decoration:none;white-space:nowrap}
+.online-card{background:linear-gradient(180deg,#EAF5F2,#fff);border:1.5px solid #C4E2DA;border-radius:16px;padding:14px;margin:4px 0 14px;box-shadow:0 2px 10px rgba(27,107,96,.08)}
+.online-card .oc-h{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px}
+.online-card .oc-h .em{font-size:22px;line-height:1.1}
+.online-card .oc-h b{display:block;font-size:14px;letter-spacing:-.3px}
+.online-card .oc-h span{display:block;font-size:11px;color:#7A7168;line-height:1.5;margin-top:2px}
+.online-card .oc-items{font-size:11.5px;font-weight:700;color:#1B6B60;background:#fff;border:1px dashed #C4E2DA;border-radius:10px;padding:8px 10px;margin-bottom:9px;line-height:1.5}
+.online-card .btn{background:#1B6B60;border-color:#1B6B60}
+.online-card .note{text-align:center}
+/* ---------- v2 : 브랜드·검색·필터·평가 ---------- */
+header.app-head .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}
+header.app-head .brand .brandtx{display:flex;flex-direction:column;min-width:0}
+.searchbar{position:relative;display:flex;align-items:center;margin:0 0 10px}
+.searchbar input{flex:1;min-width:0;width:100%;font-size:15px;font-weight:600;padding:13px 44px 13px 40px;border-radius:14px;border:1.5px solid #DCD8C8;background:#fff;color:var(--ink)}
+.searchbar input:focus{outline:none;border-color:var(--olive);box-shadow:0 0 0 3px rgba(35,70,37,.09)}
+.searchbar .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;color:#9A948A;pointer-events:none}
+.searchbar .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#EFEDE4;color:#6B6459;width:28px;height:28px;border-radius:9px;font-size:13px;cursor:pointer;display:none;place-items:center;font-family:inherit}
+.searchbar .clear.show{display:grid}
+.segs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:0 0 11px}
+.seg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;background:#fff;border:1.5px solid #E9E6DA;border-radius:13px;padding:8px 6px;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--ink2);cursor:pointer;letter-spacing:-.3px}
+.seg .em{font-size:17px;line-height:1.1}
+.seg.on{border-color:var(--olive);background:linear-gradient(180deg,#F6F8F0,#fff);color:var(--olive);box-shadow:0 0 0 3px rgba(35,70,37,.08)}
+.filterbar{display:flex;flex-direction:column;gap:7px;margin:0 0 10px}
+.filterbar .frow{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.filterbar .frow::-webkit-scrollbar{display:none}
+.filterbar .flabel{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--muted);min-width:46px}
+.filterbar .chip{font-size:12.5px;padding:8px 13px;min-height:38px;display:inline-flex;align-items:center}
+.qhint{font-size:11.5px;color:var(--muted);margin:0 0 9px;min-height:16px}
+.qhint b{color:var(--olive-mid)}
+.gbtn{display:inline-flex;align-items:center;gap:3px;font-family:inherit;font-size:10.5px;font-weight:800;background:#fff;border:1px solid #E0DCCB;color:var(--ink2);border-radius:6px;padding:2px 7px;cursor:pointer;min-height:24px}
+.gbtn.A,.gbtn.B{color:#2F6B2B;border-color:#CFE3C4;background:#F2F8EE}
+.gbtn.A{background:#E9F3E4}
+.gbtn.C{color:#8A6413;border-color:#EDE0B8;background:#FBF6E4}
+.gbtn.D{color:#96531D;border-color:#F0D6BE;background:#FDF0E5}
+.gbtn.E{color:#9B2C2C;border-color:#F0C9C9;background:#FCEBEB}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(29,22,4,.46);display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none}
+.modal .mp{background:var(--cream);width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);animation:up .2s ease}
+@keyframes up{from{transform:translateY(22px);opacity:.7}to{transform:none;opacity:1}}
+.modal .mh{position:sticky;top:0;background:rgba(250,249,245,.97);backdrop-filter:blur(8px);padding:12px 14px;border-bottom:1px solid #E9E6DA;display:flex;align-items:center;gap:8px;z-index:2}
+.modal .mh b{font-size:15px;letter-spacing:-.3px}
+.modal .mh .x{margin-left:auto;border:1px solid #E3DFD1;background:#fff;width:32px;height:32px;border-radius:9px;font-size:15px;cursor:pointer;color:var(--ink2);font-family:inherit;flex:0 0 auto}
+.modal .mb{padding:13px 14px calc(22px + env(safe-area-inset-bottom));font-size:13px;line-height:1.7;color:var(--ink2)}
+.modal h4{font-size:13px;margin:15px 0 6px;color:var(--ink);letter-spacing:-.2px}
+.modal h4:first-child{margin-top:0}
+.modal .gtab{width:100%;border-collapse:collapse;font-size:12px}
+.modal .gtab th,.modal .gtab td{padding:6px 4px;border-bottom:1px solid #EFEDE4;text-align:left;vertical-align:top}
+.modal .gtab th{font-size:10.5px;color:var(--muted);font-weight:800;background:none}
+.modal .gtab td.num{text-align:left;white-space:nowrap;font-weight:800}
+.modal .gtab th:nth-child(2),.modal .gtab td:nth-child(2){width:86px}
+.modal .gtab-grade th:nth-child(1),.modal .gtab-grade td:nth-child(1){width:56px}
+.modal ul{margin:6px 0 0;padding-left:18px}
+.modal li{margin:3px 0}
+.modal .srcbox{background:var(--olive-bg);border:1px solid var(--olive-line);border-radius:11px;padding:10px 11px;font-size:11px;line-height:1.65;color:var(--olive-mid);margin-top:12px}
+.modal .gbig{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#fff;border:1px solid #EDEAE0;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.modal .gbig .gb{display:grid;place-items:center;min-width:30px;height:30px;border-radius:9px;font-size:15px;font-weight:800;border:1px solid #E0DCCB;background:#F7F6F0;color:var(--ink2)}
+.modal .gbig .nm{font-weight:800;font-size:14px;color:var(--ink)}
+.modal .gbig small{display:block;color:var(--muted);font-size:10.5px;font-weight:600}
+@media(min-width:640px){.modal{align-items:center;padding:24px}.modal .mp{border-radius:20px}}
+@media(min-width:900px){
+  .filterbar{flex-direction:row;flex-wrap:wrap;gap:10px 16px}
+  .filterbar .frow{padding-bottom:0}
+  .segs{max-width:520px}
+  .cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cards-grid .item{margin-bottom:0}
+}
+.legal-foot{max-width:760px;margin:14px auto 0;padding:0 16px calc(96px + env(safe-area-inset-bottom));color:#9A948A;font-size:10.5px;line-height:1.75;text-align:center}
+.legal-foot b{color:#7A7168}
+@media(min-width:900px){.legal-foot{padding-bottom:28px}}
+@media(max-width:430px){#headPill{display:none}}
+@media(max-width:360px){
+  .wrap{padding:0 12px}
+  .filterbar .flabel{display:none}
+  .app-head .sub{display:none}
+  .seg{font-size:12.5px;min-height:50px}
+  .searchbar input{font-size:14px}
+}
+@media print{.tabbar,.toast,.modal,.legal-foot,.searchbar,.filterbar,.segs,#btnEvalGuide{display:none!important}}
+</style>
+</head>
+<body>
+<header class="app-head">
+  <div class="inner">
+    <a class="brand" id="brandHome" href="#step1" title="첫 화면으로">
+      <span class="logo">R</span>
+      <span class="brandtx">
+        <h1>복지용구 연결</h1>
+        <span class="sub">공단 지정 사업소 · 품목별 본인부담 계산</span>
+      </span>
+    </a>
+    <div class="head-right"><a class="online-link" id="onlineHead" href="./레스트리_복지용구_온라인몰_결합.html" target="_blank" rel="noopener">🛵 온라인몰</a><span class="pill" id="headPill">경기 남부 49곳</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="step" id="step1">
+    <h2 class="step-t"><span class="stepno">1</span>어떤 도움이 필요하세요?</h2>
+    <p class="step-s">품목·증상으로 바로 찾고, 본인부담금을 미리 계산해 보세요. 공단 지정 사업소에서 받으면 연간 <b>160만원</b>까지 급여가 적용됩니다.</p>
+
+    <div class="searchbar">
+      <span class="ic">🔍</span>
+      <input id="q" type="search" placeholder="품목·증상 검색 (예: 욕창, 낙상, 변기, 휠체어)" autocomplete="off" aria-label="품목·증상 검색">
+      <button class="clear" id="qClear" type="button" aria-label="검색 지우기">✕</button>
+    </div>
+
+    <div class="segs" role="tablist" aria-label="구매·대여 선택">
+      <button class="seg" data-mode="all" id="modeAll" role="tab"><span class="em">🧾</span>전체</button>
+      <button class="seg on" data-mode="buy" id="modeBuy" role="tab"><span class="em">🛒</span>구매</button>
+      <button class="seg" data-mode="rent" id="modeRent" role="tab"><span class="em">🔄</span>대여</button>
+    </div>
+
+    <div class="filterbar">
+      <div class="frow" id="rateChips">
+        <span class="flabel">본인부담</span>
+        <button class="chip on" data-rate="0.15">15% 일반</button>
+        <button class="chip" data-rate="0.09">9% 감경</button>
+        <button class="chip" data-rate="0.06">6% 감경</button>
+        <button class="chip" data-rate="0">0% 기초</button>
+      </div>
+      <div class="frow" id="chips"></div>
+    </div>
+    <p class="qhint" id="qHint"></p>
+    <div id="itemList"></div>
+    <div class="limit" id="limitPanel">
+      <div class="row"><span>연간 한도 사용</span><b id="limitTxt">0 / 1,600,000원</b></div>
+      <div class="bar" id="limitBar"><i></i></div>
+      <div class="row"><span>선택한 품목 급여가</span><b id="sumVal">0원</b></div>
+      <div class="rate">
+        <label for="rateSel">본인부담률</label>
+        <select id="rateSel">
+          <option value="0.15">15% (일반)</option>
+          <option value="0.09">9% (감경 40%)</option>
+          <option value="0.06">6% (감경 60%)</option>
+          <option value="0">0% (의료급여 1종)</option>
+        </select>
+      </div>
+      <div class="split3">
+        <div><small>예상 본인부담금</small><b id="selfPay">0원</b></div>
+        <div><small>공단 부담</small><b id="govPay">0원</b></div>
+        <div><small>한도 잔액</small><b id="leftVal">1,600,000원</b></div>
+      </div>
+      <div class="warn" id="overWarn" hidden>한도를 넘는 금액은 전액 본인이 부담합니다. 업체와 상담해 품목을 조정해 보세요.</div>
+      <div class="rentline" id="rentLine" hidden>
+        <div><small>월 대여료 합계</small><b id="rentMonth">0원</b></div>
+        <div><small>월 본인부담</small><b id="rentSelf">0원</b></div>
+      </div>
+    </div>
+    <div class="online-card">
+      <div class="oc-h"><span class="em">🛵</span><div><b>매장에 가지 않고 전국 배송으로 받기</b><span>온라인 판매처 비교 · 배송비·출고일 확인 · 비대면 주문</span></div></div>
+      <div class="oc-items" id="ocItems">품목을 담으면 그대로 온라인 주문서로 넘어갑니다.</div>
+      <a class="btn" id="onlineGo" href="./레스트리_복지용구_온라인몰_결합.html" target="_blank" rel="noopener">온라인으로 바로 주문하기 →</a>
+      <p class="note">담은 품목과 본인부담률이 함께 넘어갑니다. 오프라인 매장 상담은 아래 2번 그대로 이용하세요.</p>
+    </div>
+    <button class="btn" id="goStep2">2. 가까운 업체 찾기 →</button>
+  </section>
+
+  <section class="step" id="step2" hidden>
+    <h2 class="step-t"><span class="stepno">2</span>가까운 업체 찾기</h2>
+    <p class="step-s">내 위치에서 가까운 순서로 보여드립니다. 맨 위 <b>추천 업체 3곳은 유료광고</b>이며, 후기·평가등급은 광고 여부와 관계없이 같은 기준으로 표시합니다.</p>
+
+    <div class="searchbar">
+      <span class="ic">🔍</span>
+      <input id="bq" type="search" placeholder="업체명·지역 검색 (예: 동탄, 위드케어)" autocomplete="off" aria-label="업체명·지역 검색">
+      <button class="clear" id="bqClear" type="button" aria-label="검색 지우기">✕</button>
+    </div>
+
+    <div class="filterbar">
+      <div class="frow" id="gradeChips">
+        <span class="flabel">평가등급</span>
+        <button class="chip on" data-grade="">전체</button>
+        <button class="chip" data-grade="A">A</button>
+        <button class="chip" data-grade="B">B</button>
+        <button class="chip" data-grade="C">C</button>
+        <button class="chip" data-grade="D">D</button>
+        <button class="chip" data-grade="E">E</button>
+        <button class="chip" data-grade="none">등급 없음</button>
+      </div>
+    </div>
+    <button class="btn ghost sm" id="btnEvalGuide" type="button" style="margin:-2px 0 12px">📋 공단 복지용구 평가기준 보기</button>
+
+    <div class="locbox">
+      <button class="btn ghost" id="btnGps">📍 내 위치</button>
+      <select id="areaSel" aria-label="지역 선택"></select>
+    </div>
+    <div id="locState">📍 <b>내 위치</b>를 누르면 가장 가까운 업체부터 정렬됩니다. 위치 권한이 없어도 아래에서 지역을 골라 볼 수 있어요.</div>
+    <div id="map"></div>
+
+    <div id="adPanel" class="ad-panel" hidden>
+      <div class="ah">
+        <b>추천 업체</b>
+        <span class="ad-tag" id="adTag">유료광고</span>
+        <span class="pill gold" id="adCountPill">3곳</span>
+      </div>
+      <div id="adList"></div>
+      <div class="ad-note">※ 위 3곳은 사업소가 <b>입찰한 광고비 순위</b>대로 노출되는 <b>유료광고</b>입니다. 후기·등급·거리 표시는 일반 업체와 동일한 기준으로 계산합니다.</div>
+    </div>
+
+    <div class="normal-h" id="normalHead" hidden>거리순 전체 업체 <span class="pill" id="normalCount">0곳</span></div>
+    <div id="bizList"></div>
+  </section>
+
+  <section class="step" id="step3" hidden>
+    <h2 class="step-t"><span class="stepno">3</span>상담·거래 연결</h2>
+    <p class="step-s">고른 업체에 품목과 본인부담금을 그대로 전달하고, 전화로 재고·설치 가능일을 확인하세요.</p>
+    <div id="step3Body"></div>
+  </section>
+</div>
+
+<footer class="legal-foot">
+  <b>© 2026 김종문 (Restree). All rights reserved.</b><br>
+  이 앱의 무단 복제·배포·판매 및 불법 유출을 금합니다.<br>
+  평가등급 근거: 국민건강보험공단 「2026년 장기요양기관 재가급여(복지용구) 평가 매뉴얼」(2025. 12.) · 업체 정보: 공단 노인장기요양보험 장기요양기관 찾기(2026년 12월 조회)<br>
+  급여 기준: 보건복지부 고시(연 한도 160만원) · 상위 추천 업체는 유료광고입니다.
+</footer>
+
+<div class="tabbar">
+  <button class="tab" data-go="1"><span class="num">1</span>물품 고르기<span class="dot" id="dot1">0</span></button>
+  <button class="tab" data-go="2"><span class="num">2</span>업체 찾기</button>
+  <button class="tab" data-go="3"><span class="num">3</span>상담 연결<span class="dot" id="dot3">0</span></button>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="modal" hidden>
+  <div class="mp" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="mh"><b id="mTitle">평가등급 근거</b><button class="x" id="mClose" type="button" aria-label="닫기">✕</button></div>
+    <div class="mb" id="mBody"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* =====================================================================
+   레스트리 복지용구 3종 공통 카톡·문자 발송 모듈  window.RestreeSend  v1.0
+   © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·판매 금지.
+
+   build.py 가 이 파일을 템플릿의 자리표시자 자리에 그대로 넣는다.
+   (연결앱 · 온라인몰 · 관리자 3종이 같은 설정·같은 발송 이력을 쓴다.)
+
+   연동 방식
+     standby : 연동 대기 — 이 기기의 문자앱(sms:)·카카오톡을 열어 보낸다. 서버 불필요.
+     aligo   : 알리고 규격 요청 생성 → 중계 Webhook(또는 서버)으로 전달
+     solapi  : 솔라피(v4 messages) 규격 요청 생성 → 중계 Webhook으로 전달
+     webhook : 자체 Webhook(우리 서버·Apps Script)으로 JSON POST
+
+   ※ API Key 는 브라우저에 저장만 하고, 실제 발송은 서버(중계)에서 처리한다.
+     (정적 HTML 에서 제공자 API 를 직접 부르면 키가 노출되고 CORS 로 막힌다)
+   ===================================================================== */
+window.RestreeSend = (function () {
+  'use strict';
+
+  var LS_CFG = 'restree_welfare_send_v1';
+  var LS_LOG = 'restree_welfare_send_log_v1';
+  var MAX_LOG = 200;
+
+  var MODES = [
+    { k: 'standby', label: '연동 대기 (단말 SMS·카톡 복사)', desc: '계약 없이 바로 사용. 이 기기의 문자앱·카카오톡을 열어 보냅니다.' },
+    { k: 'aligo', label: '알리고', desc: '알리고 발송 규격으로 요청을 만들어 중계 Webhook으로 넘깁니다.' },
+    { k: 'solapi', label: '솔라피', desc: '솔라피(v4 messages) 규격으로 요청을 만들어 중계 Webhook으로 넘깁니다.' },
+    { k: 'webhook', label: '자체 Webhook', desc: '우리 서버·Apps Script로 JSON을 POST하고 서버가 문자·알림톡을 발송합니다.' }
+  ];
+
+  var DEFAULT_CFG = {
+    mode: 'standby', from: '', senderName: '레스트리',
+    kakaoChannel: '', kakaoOn: true, smsOn: true,
+    apiUser: '', apiKey: '', webhook: '', updated: ''
+  };
+
+  function lsGet(k, d) {
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; }
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+
+  function getCfg() {
+    var c = lsGet(LS_CFG, null);
+    var out = {};
+    for (var k in DEFAULT_CFG) out[k] = DEFAULT_CFG[k];
+    if (c && typeof c === 'object') for (var j in c) if (c[j] !== undefined && c[j] !== null) out[j] = c[j];
+    if (!MODES.some(function (m) { return m.k === out.mode; })) out.mode = 'standby';
+    return out;
+  }
+  function setCfg(patch) {
+    var c = getCfg();
+    for (var k in patch) if (patch[k] !== undefined) c[k] = patch[k];
+    c.updated = new Date().toISOString();
+    lsSet(LS_CFG, c);
+    return c;
+  }
+  function modeLabel(k) {
+    var m = MODES.filter(function (x) { return x.k === k; })[0];
+    return m ? m.label : k;
+  }
+
+  function normTel(t) { return String(t == null ? '' : t).replace(/[^0-9]/g, ''); }
+  function telOk(t) { var n = normTel(t); return /^0\d{8,10}$/.test(n); }
+  function telFmt(t) {
+    var n = normTel(t);
+    if (n.length === 11) return n.slice(0, 3) + '-' + n.slice(3, 7) + '-' + n.slice(7);
+    if (n.length === 10) return n.slice(0, 3) + '-' + n.slice(3, 6) + '-' + n.slice(6);
+    if (n.length === 9) return n.slice(0, 2) + '-' + n.slice(2, 5) + '-' + n.slice(5);
+    return String(t || '');
+  }
+
+  /* ---- 카카오 채널 주소 ---------------------------------------------- */
+  function kakaoHref() {
+    var c = String(getCfg().kakaoChannel || '').trim();
+    if (!c) return '';
+    if (/^https?:\/\//i.test(c)) return c;
+    var id = c.replace(/^pf\.kakao\.com\//i, '').replace(/\/+$/, '');
+    if (id.charAt(0) !== '_') id = '_' + id;
+    return 'https://pf.kakao.com/' + id + '/chat';
+  }
+
+  /* ---- 문자(sms:) 주소 — 안드로이드는 ?body= ------------------------ */
+  function smsHref(to, body) {
+    var n = normTel(to);
+    var base = 'sms:' + n;
+    if (body) base += (n ? '?body=' : '?body=') + encodeURIComponent(body);
+    return base;
+  }
+
+  /* ---- 문구 만들기 --------------------------------------------------- */
+  function compose(o) {
+    o = o || {};
+    var L = [];
+    if (o.title) L.push(o.title);
+    (o.lines || []).forEach(function (s) { if (s) L.push(s); });
+    if (o.ask) { L.push(''); L.push(o.ask); }
+    var sign = [];
+    if (o.sender) sign.push(o.sender);
+    if (o.tel) sign.push('T.' + telFmt(o.tel));
+    if (sign.length) { L.push(''); L.push('- ' + sign.join(' / ')); }
+    return L.join('\n');
+  }
+  /* 메시지 길이 안내 (SMS 90byte / LMS 2000byte 기준, 한글 2byte) */
+  function byteLen(s) {
+    var n = 0;
+    String(s || '').split('').forEach(function (ch) {
+      n += ch.charCodeAt(0) > 127 ? 2 : 1;
+    });
+    return n;
+  }
+  function kindOfBody(s) {
+    var b = byteLen(s);
+    return b <= 90 ? 'SMS' : (b <= 2000 ? 'LMS' : '장문(MMS)');
+  }
+
+  /* ---- 발송 요청(payload) — 제공자 규격 ------------------------------ */
+  function buildPayload(cfg, p) {
+    var tel = normTel(p.to);
+    var base = {
+      type: 'restree.welfare.send', version: '1.0', at: new Date().toISOString(),
+      channel: p.channel, to: tel, name: p.name || '', kind: p.kind || '',
+      subject: p.subject || '', text: String(p.body || ''),
+      sender: { name: cfg.senderName || '레스트리', number: normTel(cfg.from) },
+      kakao: { pfId: String(cfg.kakaoChannel || ''), enabled: !!cfg.kakaoOn }
+    };
+    if (cfg.mode === 'aligo') {
+      base.provider = 'aligo';
+      base.request = {
+        provider: 'aligo', endpoint: 'https://apis.aligo.in/send/', method: 'POST',
+        content_type: 'application/x-www-form-urlencoded',
+        note: 'key 값은 중계 서버 환경변수에서 채웁니다. (브라우저에 두지 않음)',
+        fields: {
+          user_id: cfg.apiUser || '', sender: normTel(cfg.from), receiver: tel,
+          msg: String(p.body || ''), msg_type: kindOfBody(p.body),
+          title: p.subject || '' , testmode_yn: 'N'
+        }
+      };
+    } else if (cfg.mode === 'solapi') {
+      base.provider = 'solapi';
+      base.request = {
+        provider: 'solapi', endpoint: 'https://api.solapi.com/messages/v4/send', method: 'POST',
+        note: 'Authorization(HMAC-SHA256) 서명은 중계 서버에서 만듭니다.',
+        body: {
+          messages: [{
+            to: tel, from: normTel(cfg.from), text: String(p.body || ''),
+            subject: p.subject || undefined,
+            kakaoOptions: p.channel === 'kakao' ? { pfId: String(cfg.kakaoChannel || ''), disableSms: false } : undefined
+          }]
+        }
+      };
+    } else {
+      base.provider = 'webhook';
+    }
+    return base;
+  }
+
+  /* ---- 로그 ---------------------------------------------------------- */
+  function history() {
+    var a = lsGet(LS_LOG, []);
+    return Array.isArray(a) ? a.filter(function (x) { return x && x.at; }) : [];
+  }
+  function log(rec) {
+    var a = history();
+    a.unshift({
+      at: rec.at || new Date().toISOString(),
+      channel: rec.channel || 'sms',
+      to: normTel(rec.to), name: rec.name || '',
+      kind: rec.kind || '안내', subject: rec.subject || '',
+      body: String(rec.body || ''),
+      status: rec.status || '단말 발송',
+      mode: rec.mode || getCfg().mode,
+      detail: rec.detail || '',
+      from: rec.from || ''
+    });
+    lsSet(LS_LOG, a.slice(0, MAX_LOG));
+  }
+  function clearLog() { lsSet(LS_LOG, []); }
+  function logCsv() {
+    var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var head = ['일시', '채널', '받는 사람', '연락처', '구분', '상태', '연동 방식', '내용'];
+    var rows = history().map(function (r) {
+      var t = '';
+      try { t = new Date(r.at).toLocaleString('ko-KR'); } catch (e) { t = r.at; }
+      return [t, r.channel === 'kakao' ? '카톡' : '문자', r.name, telFmt(r.to), r.kind, r.status, modeLabel(r.mode), String(r.body || '').replace(/\n/g, ' ')];
+    });
+    return '\ufeff' + [head.map(q).join(',')].concat(rows.map(function (r) { return r.map(q).join(','); })).join('\r\n');
+  }
+
+  /* ---- 복사 ---------------------------------------------------------- */
+  function copy(text) {
+    return new Promise(function (resolve) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { resolve(fallback()); });
+          return;
+        }
+      } catch (e) { /* 아래 fallback */ }
+      resolve(fallback());
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+          document.body.appendChild(ta);
+          ta.select(); ta.setSelectionRange(0, ta.value.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) { return false; }
+      }
+    });
+  }
+
+  /* ---- 열기(문자앱·카카오 채널) -------------------------------------- */
+  function openUrl(url) {
+    try {
+      var a = document.createElement('a');
+      a.href = url; a.style.display = 'none';
+      if (/^https?:/i.test(url)) { a.target = '_blank'; a.rel = 'noopener'; }
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 800);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---- 전송 --------------------------------------------------------- */
+  async function post(url, obj) {
+    var res = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(obj)
+    });
+    var text = '';
+    try { text = await res.text(); } catch (e) { }
+    return { ok: res.ok, status: res.status, text: text.slice(0, 300) };
+  }
+
+  /**
+   * p = {channel:'sms'|'kakao', to, name, kind, subject, body}
+   * 반환 {ok, status, detail, url, copied, payload}
+   *  - standby : 문자앱/카카오 열기 + 복사 → status '단말 발송'
+   *  - 기타     : 중계 Webhook 으로 요청 → '전송 성공' / '전송 실패' / '요청 준비'
+   */
+  async function send(p) {
+    var cfg = getCfg();
+    var body = String(p.body || '');
+    var tel = normTel(p.to);
+    var kind = p.kind || '안내';
+    var subject = p.subject || '';
+
+    if (!body.trim()) return { ok: false, status: '실패', detail: '보낼 내용이 비어 있습니다' };
+    if (!telOk(tel)) return { ok: false, status: '실패', detail: '연락처를 확인해 주세요 (예: 010-0000-0000)' };
+    if (p.channel === 'sms' && !cfg.smsOn) return { ok: false, status: '실패', detail: '설정에서 문자 발송을 꺼 두었습니다' };
+    if (p.channel === 'kakao' && !cfg.kakaoOn) return { ok: false, status: '실패', detail: '설정에서 카톡 발송을 꺼 두었습니다' };
+
+    /* 1) 연동 대기 — 이 기기에서 바로 */
+    if (cfg.mode === 'standby') {
+      var url = p.channel === 'kakao' ? (kakaoHref() || '') : smsHref(tel, body);
+      var copied = false;
+      if (p.channel === 'kakao') {
+        copied = await copy(body);
+        if (url) openUrl(url);
+      } else if (url) {
+        openUrl(url);
+        copied = await copy(body);   /* 문자앱이 안 열리는 기기를 위해 문구도 복사 */
+      }
+      log({ channel: p.channel, to: tel, name: p.name, kind: kind, subject: subject, body: body,
+        status: '단말 발송', mode: cfg.mode,
+        detail: p.channel === 'kakao' ? (url ? '카카오 채널 열기' : '문구 복사') : '문자앱 열기' });
+      return { ok: true, status: '단말 발송', url: url, copied: copied,
+        detail: p.channel === 'kakao' ? (url ? '카카오 채널을 열었습니다' : '문구를 복사했습니다') : '문자앱을 열었습니다' };
+    }
+
+    /* 2) 제공자 규격 요청 → 중계 */
+    var payload = buildPayload(cfg, { channel: p.channel, to: tel, name: p.name, kind: kind, subject: subject, body: body });
+    var hook = String(cfg.webhook || '').trim();
+    if (!hook) {
+      log({ channel: p.channel, to: tel, name: p.name, kind: kind, subject: subject, body: body,
+        status: '요청 준비', mode: cfg.mode, detail: '중계 Webhook 미설정 — 요청(JSON)만 생성' });
+      return { ok: false, status: '요청 준비', detail: '중계 Webhook 주소가 없어 발송 요청만 만들었습니다', payload: payload };
+    }
+    try {
+      var r = await post(hook, payload);
+      var st = r.ok ? '전송 성공' : '전송 실패';
+      log({ channel: p.channel, to: tel, name: p.name, kind: kind, subject: subject, body: body,
+        status: st, mode: cfg.mode, detail: 'HTTP ' + r.status + (r.text ? ' · ' + r.text.slice(0, 80) : '') });
+      return { ok: r.ok, status: st, detail: 'HTTP ' + r.status, payload: payload };
+    } catch (e) {
+      log({ channel: p.channel, to: tel, name: p.name, kind: kind, subject: subject, body: body,
+        status: '전송 실패', mode: cfg.mode, detail: String(e && e.message || e).slice(0, 120) });
+      return { ok: false, status: '전송 실패', detail: '중계 서버에 연결하지 못했습니다 (' + String(e && e.message || e).slice(0, 60) + ')', payload: payload };
+    }
+  }
+
+  /* ---- 연동 테스트 --------------------------------------------------- */
+  async function test(cfgOverride) {
+    var cfg = cfgOverride ? Object.assign(getCfg(), cfgOverride) : getCfg();
+    var items = [];
+    function add(label, ok, detail) { items.push({ label: label, ok: !!ok, detail: detail || '' }); }
+
+    add('연동 방식', true, modeLabel(cfg.mode));
+    add('발신번호', telOk(cfg.from), cfg.from ? telFmt(cfg.from) : '미입력 — 사업소 대표번호를 넣어 주세요');
+    add('발신 표시 이름', !!String(cfg.senderName || '').trim(), cfg.senderName || '미입력');
+
+    var needKakao = cfg.mode !== 'standby' && cfg.kakaoOn;
+    if (needKakao) {
+      var ch = String(cfg.kakaoChannel || '').trim();
+      var chOk = /^https:\/\/pf\.kakao\.com\/.+/.test(ch) || /^_?[A-Za-z0-9]{4,}$/.test(ch);
+      add('카카오 채널 ID', chOk, ch || '미입력 — 예) _restree 또는 https://pf.kakao.com/_restree');
+    } else {
+      add('카카오 채널 ID', true, String(cfg.kakaoChannel || '').trim() ? '입력됨(선택)' : '선택 사항 — 비워 두어도 됩니다');
+    }
+
+    if (cfg.mode === 'aligo' || cfg.mode === 'solapi') {
+      add('API 사용자 ID', !!String(cfg.apiUser || '').trim(), cfg.apiUser || '미입력 — 중계 서버에서도 같은 계정을 씁니다');
+      add('API Key', String(cfg.apiKey || '').trim().length >= 8, cfg.apiKey ? '등록됨(••••)' : '미입력 — 중계 서버에 보관 권장');
+    }
+
+    var hook = String(cfg.webhook || '').trim();
+    if (cfg.mode === 'webhook' || cfg.mode === 'aligo' || cfg.mode === 'solapi') {
+      var urlOk = /^https?:\/\/[^\s]+$/.test(hook);
+      add('Webhook URL', urlOk, hook || '미입력 — 발송 요청을 받을 서버 주소');
+      if (urlOk) {
+        try {
+          var r = await post(hook, {
+            type: 'restree.welfare.test', at: new Date().toISOString(),
+            sender: { name: cfg.senderName, number: normTel(cfg.from) },
+            message: '레스트리 복지용구 관리자 연동 테스트'
+          });
+          add('중계 서버 응답', r.ok, 'HTTP ' + r.status + (r.text ? ' · ' + r.text.slice(0, 60) : ''));
+        } catch (e) {
+          add('중계 서버 응답', false, '연결 실패 — ' + String(e && e.message || e).slice(0, 80));
+        }
+      }
+    } else {
+      add('단말 발송 준비', true, '문자앱(sms:)·카카오톡 열기 사용 — 서버 불필요');
+    }
+    var okAll = items.every(function (i) { return i.ok; });
+    return { ok: okAll, items: items, at: new Date().toISOString(), mode: cfg.mode };
+  }
+
+  /* ---- 상태 요약 ----------------------------------------------------- */
+  function status() {
+    var c = getCfg();
+    var hook = String(c.webhook || '').trim();
+    var ready = c.mode === 'standby' ? true : (!!hook && telOk(c.from));
+    return {
+      mode: c.mode, label: modeLabel(c.mode), ready: ready,
+      from: c.from, kakao: c.kakaoChannel, webhook: hook,
+      note: c.mode === 'standby'
+        ? '이 기기에서 문자앱·카카오톡으로 보냅니다. 서버·계약 없이 사용할 수 있습니다.'
+        : (hook ? '발송 요청을 Webhook으로 보냅니다. 실제 발송은 중계 서버가 처리합니다.'
+                : '중계 Webhook 주소를 넣어야 실제 발송이 됩니다. 지금은 요청만 만들어 집니다.')
+    };
+  }
+
+  return {
+    MODES: MODES, getCfg: getCfg, setCfg: setCfg, modeLabel: modeLabel, status: status,
+    normTel: normTel, telOk: telOk, telFmt: telFmt,
+    smsHref: smsHref, kakaoHref: kakaoHref, compose: compose, byteLen: byteLen, kindOfBody: kindOfBody,
+    buildPayload: buildPayload, send: send, test: test, copy: copy, openUrl: openUrl,
+    history: history, log: log, clearLog: clearLog, logCsv: logCsv
+  };
+})();
+
+</script>
+<script>
+const BUSINESSES = [{"id":"24159000484","name":"베스트메딕스 복지용구점","addr":"경기도 화성시 만세구 남양읍 현대기아로324번길 35 2층 (남양읍)","tel":"070-8181-0226","lat":37.1771223861956,"lng":126.847328873848,"area":"화성시 만세구","grade":"D","note":"2024수시평가"},{"id":"24159000539","name":"성심케어","addr":"경기도 화성시 만세구 마도면 송정서길 210-7 (마도면)","tel":"031-355-5297","lat":37.231000633745,"lng":126.789516499605,"area":"화성시 만세구","grade":"E","note":"2025수시평가"},{"id":"24159000742","name":"향남의료기","addr":"경기도 화성시 만세구 향남읍 발안로 9 1동1층6호 (향남읍)","tel":"031-354-5353","lat":37.1312264784371,"lng":126.911361077171,"area":"화성시 만세구","grade":"","note":"신설기관"},{"id":"24159000816","name":"빌리프케어","addr":"경기도 화성시 만세구 마도면 화성로790번길 26 (마도면)","tel":"031-355-2685","lat":37.2061729506863,"lng":126.77789684794,"area":"화성시 만세구","grade":"","note":"신설기관"},{"id":"24159000501","name":"라인메디케어","addr":"경기도 화성시 효행구 봉담읍 오래3길 14 1층101호 (봉담읍)","tel":"010-9457-0075","lat":37.1985535584289,"lng":127.054256552492,"area":"화성시 효행구","grade":"C","note":"2024 정기평가"},{"id":"34159000371","name":"저스트케어","addr":"경기도 화성시 효행구 봉담읍 태봉길 41-11 가동 (봉담읍)","tel":"070-8114-2787","lat":37.1859747692851,"lng":126.942497400507,"area":"화성시 효행구","grade":"D","note":"2024 정기평가"},{"id":"24159000828","name":"케어플랜복지용구사업소","addr":"경기도 화성시 효행구 봉담읍 샘마을1길 26 201호 (봉담읍)","tel":"010-2318-5270","lat":37.2181431719367,"lng":126.950602514846,"area":"화성시 효행구","grade":"","note":"신설기관"},{"id":"24159000859","name":"사랑방이음터 복지용구사업소","addr":"경기도 화성시 효행구 정남면 보통내길 88-34 (정남면)","tel":"031-353-9263","lat":37.1851995784735,"lng":126.974266663191,"area":"화성시 효행구","grade":"","note":"신설기관"},{"id":"24159000721","name":"삼성의료기","addr":"경기도 화성시 효행구 기배로 138-1 (기안동)","tel":"031-221-1870","lat":37.226288460451,"lng":126.989236054579,"area":"화성시 효행구","grade":"","note":"신설기관"},{"id":"34159000277","name":"(주)나사","addr":"경기도 화성시 병점구 병점로 37-6 1층127호 (진안동, 메트로프라자)","tel":"031-225-7658","lat":37.2109434596203,"lng":127.038357608936,"area":"화성시 병점구","grade":"B","note":"2024 정기평가"},{"id":"34159000300","name":"가온메디케어","addr":"경기도 화성시 병점구 화산중앙로64번길 18 (송산동, 2층)","tel":"070-8264-1756","lat":37.2097048287312,"lng":127.013427681444,"area":"화성시 병점구","grade":"D","note":"2023 정기평가"},{"id":"34159000167","name":"오엠씨노인복지센터","addr":"경기도 화성시 병점구 병점2로 13 3층 (병점동)","tel":"031-232-3159","lat":37.2056389701604,"lng":127.038371483594,"area":"화성시 병점구","grade":"E","note":"2024수시평가"},{"id":"24159000602","name":"인메디케어","addr":"경기도 화성시 병점구 안녕남로142번길 51 (안녕동)","tel":"031-222-7681","lat":37.193555205433,"lng":127.002387438285,"area":"화성시 병점구","grade":"","note":"신설기관"},{"id":"34159000426","name":"이원건강의료기 화성점","addr":"경기도 화성시 병점구 병점동로 78 1층108호 (병점동, 유진클라우스)","tel":"031-223-3322","lat":37.2112139670853,"lng":127.041528031745,"area":"화성시 병점구","grade":"","note":"평가비대상"},{"id":"34159000254","name":"성심티엠","addr":"경기도 화성시 동탄구 동탄중앙로 381-7 103호 (석우동, 동탄성심프라자)","tel":"031-613-1678","lat":37.2158710447652,"lng":127.079188447297,"area":"화성시 동탄구","grade":"D","note":"2024수시평가"},{"id":"24159000563","name":"유더리코","addr":"경기도 화성시 동탄구 동탄기흥로277번길 12 2층211호 (여울동, 동탄2엘에이치씨26단지)","tel":"031-373-4409","lat":37.1855166405054,"lng":127.091513974656,"area":"화성시 동탄구","grade":"E","note":"2025수시평가"},{"id":"24159000789","name":"위드케어 복지용구센터","addr":"경기도 화성시 동탄구 동탄순환대로24길 101 상가2동103호 (영천동, 동탄2엘에이치4단지)","tel":"031-8043-1503","lat":37.2050737300322,"lng":127.119514618406,"area":"화성시 동탄구","grade":"","note":"신설기관"},{"id":"24159000825","name":"케이엘트레이딩","addr":"경기도 화성시 동탄구 금곡로257번길 66 (금곡동)","tel":"070-4200-5953","lat":37.1837476646926,"lng":127.076699974409,"area":"화성시 동탄구","grade":"","note":"신설기관"},{"id":"24159000658","name":"동탄의료기 복지용구","addr":"경기도 화성시 동탄구 동탄공원로 21-41 B103호 (능동)","tel":"031-8043-7306","lat":37.2013891545973,"lng":127.054286967945,"area":"화성시 동탄구","grade":"","note":"신설기관"},{"id":"24159000725","name":"한림보청기의료기","addr":"경기도 화성시 동탄구 큰재봉길 23-11 107호 (석우동)","tel":"031-8003-8496","lat":37.2175028269828,"lng":127.079349688703,"area":"화성시 동탄구","grade":"","note":"신설기관"},{"id":"34137000063","name":"참조은 애(愛)의료기","addr":"경기도 오산시 밀머리로1번길 14 102호 (원동)","tel":"031-8043-3214","lat":37.1415020719912,"lng":127.075099783012,"area":"오산시","grade":"A","note":"2024 정기평가"},{"id":"24137000168","name":"NJC","addr":"경기도 오산시 대호로 146 A동102호 (궐동)","tel":"031-222-6844","lat":37.1633074261955,"lng":127.054310835277,"area":"오산시","grade":"","note":"신설기관"},{"id":"24137000186","name":"스마일라이프","addr":"경기도 오산시 수청로8번길 25 1층5호 (수청동, 스마일라이프)","tel":"010-5044-7573","lat":37.1718420029432,"lng":127.060023445041,"area":"오산시","grade":"","note":"신설기관"},{"id":"34111000448","name":"행복한복지용구","addr":"경기도 수원시 장안구 수성로275번길 115 2층 (정자동)","tel":"031-255-5597","lat":37.2948163956556,"lng":126.99894131777,"area":"수원시 장안구","grade":"A","note":"2023 정기평가"},{"id":"34111000415","name":"케어인서비스복지용구","addr":"경기도 수원시 장안구 장안로115번길 16 1층 (정자동)","tel":"031-244-6707","lat":37.2938280519373,"lng":126.999704177356,"area":"수원시 장안구","grade":"B","note":"2024 정기평가"},{"id":"34111000117","name":"장안요양센터","addr":"경기도 수원시 장안구 파장로82번길 16 3층 (파장동, 동영빌딩)","tel":"031-253-7526","lat":37.3071336071679,"lng":126.992575382143,"area":"수원시 장안구","grade":"B","note":"2024 정기평가"},{"id":"24111001202","name":"한중실버케어","addr":"경기도 수원시 장안구 파장로68번길 30 3층 (파장동)","tel":"031-269-8818","lat":37.3072378752034,"lng":126.992871698261,"area":"수원시 장안구","grade":"","note":"신설기관"},{"id":"24111001140","name":"백세누리복지용구","addr":"경기도 수원시 장안구 경수대로 1082-7 118호 (파장동)","tel":"031-269-3339","lat":37.3098803315291,"lng":126.994353922132,"area":"수원시 장안구","grade":"","note":"신설기관"},{"id":"24111000825","name":"주식회사 케어프렌드","addr":"경기도 수원시 권선구 구운중로32번길 19 1층 (구운동)","tel":"031-812-0084","lat":37.2773043259727,"lng":126.97543991109,"area":"수원시 권선구","grade":"B","note":"2024 정기평가"},{"id":"34111000290","name":"원케어메디칼","addr":"경기도 수원시 권선구 곡선로50번길 37-10 101호 (곡반정동)","tel":"031-234-3345","lat":37.2368654858529,"lng":127.029398836731,"area":"수원시 권선구","grade":"B","note":"2023 정기평가"},{"id":"34111000702","name":"실로암방문요양지원센터","addr":"경기도 수원시 권선구 세권로 114-1 2층 (세류동)","tel":"031-222-1153","lat":37.2573729245458,"lng":127.016826256429,"area":"수원시 권선구","grade":"B","note":"2023 정기평가"},{"id":"34111000124","name":"국제의료기","addr":"경기도 수원시 권선구 권선로 652 1층 (권선동)","tel":"031-233-0379","lat":37.2601276531827,"lng":127.022440935946,"area":"수원시 권선구","grade":"C","note":"2023 정기평가"},{"id":"34111000459","name":"케이메디","addr":"경기도 수원시 권선구 세권로108번길 1 101호 (세류동)","tel":"031-309-2525","lat":37.2575602420769,"lng":127.016248012816,"area":"수원시 권선구","grade":"C","note":"2024 정기평가"},{"id":"34111000544","name":"한결섬김 방문요양센터","addr":"경기도 수원시 권선구 금곡로73번길 71 제주상가동203,204호 (금곡동, 금곡엘지아파트)","tel":"031-293-2507","lat":37.2749274907352,"lng":126.934669539499,"area":"수원시 권선구","grade":"C","note":"2023 정기평가"},{"id":"34111000184","name":"새사랑요양센터","addr":"경기도 수원시 권선구 서수원로183번길 3 105호 (오목천동, 성화빌딩)","tel":"031-216-2172","lat":37.2404290822989,"lng":126.963934775282,"area":"수원시 권선구","grade":"E","note":"2024수시평가"},{"id":"24111000869","name":"마실주야간보호센터","addr":"경기도 수원시 권선구 매곡로 6-12 (호매실동)","tel":"031-1577-5756","lat":37.2667718063107,"lng":126.951101209503,"area":"수원시 권선구","grade":"","note":"신설기관"},{"id":"24111001091","name":"효천사랑재가복지센터","addr":"경기도 수원시 권선구 매송고색로 716 3층 (고색동)","tel":"031-295-5544","lat":37.2511152125745,"lng":126.982798436439,"area":"수원시 권선구","grade":"","note":"신설기관"},{"id":"24111001153","name":"협동조합 따숨복지","addr":"경기도 수원시 권선구 금곡로140번길 95-152 101호 (호매실동)","tel":"031-292-2604","lat":37.2687694797856,"lng":126.944120232041,"area":"수원시 권선구","grade":"","note":"신설기관"},{"id":"24111001073","name":"풍성의료기","addr":"경기도 수원시 권선구 정조로 569 1층 (세류동)","tel":"031-235-0888","lat":37.2599071830042,"lng":127.012596075528,"area":"수원시 권선구","grade":"","note":"신설기관"},{"id":"24111000879","name":"서광노인가정방문요양센터","addr":"경기도 수원시 권선구 상탑로 117 (서둔동)","tel":"031-291-1550","lat":37.2710642904695,"lng":126.98404696152,"area":"수원시 권선구","grade":"","note":"평가비대상"},{"id":"34111000472","name":"수원의료기다님길복지용구","addr":"경기도 수원시 팔달구 중부대로 21 1층 (영동)","tel":"031-241-2408","lat":37.2720482027467,"lng":126.975471496702,"area":"수원시 팔달구","grade":"A","note":"2023 정기평가"},{"id":"34111000750","name":"신기의료기(수원점)","addr":"경기도 수원시 팔달구 화산로 16 1층102호 (화서동)","tel":"031-278-7633","lat":37.2861229906789,"lng":126.986028626228,"area":"수원시 팔달구","grade":"B","note":"2023 정기평가"},{"id":"34111000258","name":"행복한시니어 방문요양센터","addr":"경기도 수원시 팔달구 세지로 281 2층 (지동)","tel":"031-258-4631","lat":37.2785994924425,"lng":127.029985387737,"area":"수원시 팔달구","grade":"C","note":"2023 정기평가"},{"id":"24111000892","name":"희망의료기","addr":"경기도 수원시 팔달구 중부대로 100 103호 (인계동, 풍림빌딩)","tel":"031-233-7337","lat":37.2769375834208,"lng":127.027515054417,"area":"수원시 팔달구","grade":"E","note":"2024수시평가"},{"id":"34111000078","name":"의료기백화점","addr":"경기도 수원시 팔달구 중부대로 100 103호 (인계동, 풍림빌딩 신관)","tel":"031-224-1930","lat":37.2769375834208,"lng":127.027515054417,"area":"수원시 팔달구","grade":"E","note":"2024수시평가"},{"id":"34111000668","name":"연수의료기","addr":"경기도 수원시 팔달구 중부대로 98 (인계동)","tel":"031-238-8244","lat":37.2768841008034,"lng":127.027346015233,"area":"수원시 팔달구","grade":"E","note":"2024수시평가"},{"id":"24111001019","name":"주식회사 사라 수원화서지점","addr":"경기도 수원시 팔달구 팔달로 177 1층 (화서동)","tel":"010-3821-8040","lat":37.2839122988717,"lng":127.006644930838,"area":"수원시 팔달구","grade":"","note":"신설기관"},{"id":"34111000533","name":"무지개메디칼복지용구","addr":"경기도 수원시 영통구 매원로12번길 28 1층 (매탄동)","tel":"031-214-1016","lat":37.2654695976983,"lng":127.046724698966,"area":"수원시 영통구","grade":"A","note":"2024 정기평가"},{"id":"24111000777","name":"가족사랑드림 복지용구","addr":"경기도 수원시 영통구 매탄로 202 1층 (매탄동)","tel":"070-7578-4564","lat":37.2681699370654,"lng":127.046933248964,"area":"수원시 영통구","grade":"B","note":"2024 정기평가"}];
+const ITEMS = [{"code":"01","name":"이동변기","mode":"buy","years":0,"icon":"🚽","tags":["화장실","배설","거동"],"desc":"침실에서 화장실까지 가지 못할 때 쓰는 바퀴 달린 변기","buy":299000,"buyMin":122000,"buyMax":416000,"n":21},{"code":"02","name":"목욕의자","mode":"buy","years":0,"icon":"🪑","tags":["목욕","낙상"],"desc":"욕조 안이나 샤워실에서 앉아서 씻는 의자","buy":183500,"buyMin":157000,"buyMax":720000,"n":25},{"code":"05","name":"안전손잡이","mode":"buy","years":0,"icon":"🚪","tags":["낙상","거동","화장실"],"desc":"화장실·현관에 붙여 잡고 일어서는 손잡이(설치 포함)","buy":176000,"buyMin":32500,"buyMax":265000,"n":119},{"code":"06","name":"미끄럼방지용품","mode":"buy","years":0,"icon":"🧦","tags":["낙상","목욕"],"desc":"욕실 바닥·계단에 붙이는 미끄럼방지 매트·테이프","buy":32200,"buyMin":13600,"buyMax":36500,"n":105},{"code":"07","name":"간이변기","mode":"buy","years":0,"icon":"🪣","tags":["배설","화장실","거동"],"desc":"침대 옆에 두고 쓰는 이동식 변기","buy":14300,"buyMin":7300,"buyMax":15800,"n":8},{"code":"08","name":"지팡이","mode":"buy","years":0,"icon":"🦯","tags":["거동","낙상"],"desc":"걸음이 불안할 때 짚는 지팡이(4발·일반형)","buy":44700,"buyMin":27000,"buyMax":63600,"n":58},{"code":"09","name":"욕창예방방석","mode":"buy","years":0,"icon":"💺","tags":["욕창"],"desc":"휠체어·의자에 앉아 지낼 때 엉덩이 압력을 나눠주는 방석","buy":180000,"buyMin":114000,"buyMax":238000,"n":25},{"code":"10","name":"자세변환용구","mode":"buy","years":0,"icon":"🔄","tags":["욕창","거동"],"desc":"누운 자세를 옆으로 돌려 눕힐 때 쓰는 쿠션형 용구","buy":38400,"buyMin":17100,"buyMax":51600,"n":25},{"code":"17","name":"성인용보행기","mode":"buy","years":0,"icon":"🚶","tags":["거동","낙상"],"desc":"앉아서 밀거나 잡고 걷는 보행보조기(실버카 포함)","buy":274500,"buyMin":185000,"buyMax":525000,"n":63},{"code":"20","name":"요실금팬티","mode":"buy","years":0,"icon":"🩲","tags":["배설"],"desc":"소변 실수를 흡수하는 세탁형 팬티","buy":30400,"buyMin":22200,"buyMax":45600,"n":67},{"code":"22","name":"구강세척기(마우스피스형)","mode":"buy","years":0,"icon":"🦷","tags":["구강"],"desc":"스스로 양치가 어려울 때 쓰는 마우스피스형 구강세척기","buy":440000,"buyMin":440000,"buyMax":440000,"n":1},{"code":"23","name":"기저귀센서","mode":"buy","years":0,"icon":"📡","tags":["배설","인지"],"desc":"기저귀 교체 시기를 알려주는 센서","buy":134000,"buyMin":134000,"buyMax":134000,"n":1},{"code":"24","name":"배회감지기(태그형)","mode":"buy","years":0,"icon":"🏷️","tags":["인지","낙상"],"desc":"옷에 달아 위치를 확인하는 태그형 감지기","buy":15100,"buyMin":15100,"buyMax":15100,"n":1},{"code":"25","name":"고관절보호대","mode":"buy","years":0,"icon":"🦴","tags":["낙상"],"desc":"넘어질 때 고관절 골절을 줄이는 보호대","buy":0,"buyMin":0,"buyMax":0,"n":0},{"code":"28","name":"낙상알림시스템","mode":"buy","years":0,"icon":"🚨","tags":["낙상","인지"],"desc":"침대·매트에서 일어나면 알려주는 낙상 감지 시스템","buy":0,"buyMin":0,"buyMax":0,"n":0},{"code":"11","name":"수동휠체어","mode":"rent","years":5,"icon":"♿","tags":["거동"],"desc":"보호자가 밀어 이동하는 휠체어(월 단위 대여)","rent":29550,"rentMin":21200,"rentMax":50700,"n":47},{"code":"12","name":"전동침대","mode":"rent","years":10,"icon":"🔌","tags":["거동","욕창"],"desc":"등받이·다리 높이를 조절하는 전동 침대(월 대여)","rent":72900,"rentMin":60500,"rentMax":81000,"n":85},{"code":"13","name":"수동침대","mode":"rent","years":10,"icon":"🛌","tags":["거동","욕창"],"desc":"손으로 조절하는 침대(월 대여)","rent":40900,"rentMin":28000,"rentMax":44300,"n":13},{"code":"15","name":"이동욕조","mode":"rent","years":5,"icon":"🛁","tags":["목욕"],"desc":"침대 옆에서 접이식으로 목욕시키는 욕조(월 대여)","rent":29150,"rentMin":25700,"rentMax":33400,"n":4},{"code":"16","name":"목욕리프트","mode":"rent","years":3,"icon":"🛗","tags":["목욕","거동"],"desc":"욕조로 옮겨 앉힐 때 쓰는 리프트(월 대여)","rent":0,"rentMin":0,"rentMax":0,"n":0},{"code":"18","name":"배회감지기","mode":"rent","years":5,"icon":"📍","tags":["인지","낙상"],"desc":"집 밖으로 나가면 알려주는 배회 감지기(월 대여)","rent":17250,"rentMin":5900,"rentMax":26900,"n":5},{"code":"14","name":"욕창예방매트리스","mode":"both","years":3,"icon":"🛏️","tags":["욕창"],"desc":"공기압으로 몸을 받쳐주는 매트리스(구입 또는 대여)","buy":274000,"buyMin":84000,"buyMax":454000,"rent":23850,"rentMin":11600,"rentMax":37800,"n":28},{"code":"21","name":"경사로(실내용)","mode":"both","years":2,"icon":"📐","tags":["거동","낙상"],"desc":"집 안 턱을 넘는 짧은 경사로(구입 또는 대여)","buy":40950,"buyMin":18300,"buyMax":126000,"rent":0,"rentMin":0,"rentMax":0,"n":18},{"code":"19","name":"경사로(실외용)","mode":"both","years":8,"icon":"🛤️","tags":["거동"],"desc":"현관 밖 계단에 놓는 긴 경사로(구입 또는 대여)","buy":0,"buyMin":0,"buyMax":0,"rent":25500,"rentMin":9400,"rentMax":50400,"n":5},{"code":"26","name":"이승보조기기","mode":"both","years":5,"icon":"🏗️","tags":["거동"],"desc":"침대에서 휠체어로 옮길 때 쓰는 보조기기(구입 또는 대여)","buy":0,"buyMin":0,"buyMax":0,"rent":0,"rentMin":0,"rentMax":0,"n":0},{"code":"27","name":"대화형 정서지원기기","mode":"both","years":5,"icon":"🤖","tags":["인지"],"desc":"말벗·인지활동을 돕는 대화형 기기(구입 또는 대여)","buy":0,"buyMin":0,"buyMax":0,"rent":0,"rentMin":0,"rentMax":0,"n":0}];
+const EVAL = {"manual":{"org":"국민건강보험공단","title":"2026년 장기요양기관 재가급여(복지용구) 평가 매뉴얼","published":"2025. 12.","appliedFrom":"2026년 정기평가(2026.2.1~12.31)부터 적용","basis":"노인장기요양보험법 제54조·시행규칙 제38조, 장기요양기관 평가방법 등에 관한 고시","source":"longtermcare.or.kr › 알림·자료실 › 장기요양 기관평가 › 평가 매뉴얼 및 Q&A (공단 배포 PDF 64쪽)","gradeSource":"공단 2026년 재가급여 장기요양기관 정기평가 계획(공고 요양심사실-2025-제3호)"},"total":100,"grades":[{"g":"A","label":"최우수","cut":"90점 이상","cls":"a"},{"g":"B","label":"우수","cut":"80점 이상","cls":"b"},{"g":"C","label":"양호","cut":"70점 이상","cls":"c"},{"g":"D","label":"보통","cut":"60점 이상","cls":"d"},{"g":"E","label":"미흡","cut":"60점 미만","cls":"e"}],"gradeNote":"복지용구사업소는 2026년 정기평가부터 우수(80점 이상)·보통(60점 이상)·미흡(60점 미만) 3단계로 평가·공표합니다. 그 이전 평가는 A~E 5단계로 공표되어 기관 찾기에 그대로 표시됩니다.","gradeUse":"평가등급은 3년마다 정기평가로 정해지고, 공단 가산금 지급(평가방법 고시 제9조: 복지용구는 대여품목 공단부담금의 1%·0.5%)과 지정갱신 심사에 활용됩니다. 등급이 낮아도 급여 이용에는 제한이 없습니다.","indicators":[{"no":1,"area":"기관 운영","name":"제품관리 및 안내","score":15,"page":21,"summary":"23종 제품 취급, 제품관리대장, 전시·안내책자","checks":[{"t":"23종의 판매·대여 제품을 취급한다(2026.1월부터 23종 기준, 20종 이상이면 일부 인정)","pt":5,"how":"현장·전산"},{"t":"제품관리대장을 작성한다 — 일자·수급자명·품목명·제품명·제품코드·구분(판매·대여·회수)·대여기간·배송구분","pt":5,"how":"기록"},{"t":"23종 제품을 전시하고 안내책자를 비치한다(20종 이상 5점·17종 이상 3점)","pt":5,"how":"현장·전산"}],"forms":["제품관리대장"]},{"no":2,"area":"기관 운영","name":"소독관리","score":5,"page":33,"summary":"소독매뉴얼·소독제 관리·소독 전후 분리보관·대여품 소독","checks":[{"t":"복지용구 소독매뉴얼을 비치하고 있다(품목별·재료별 소독, 세척용구 관리 포함)","pt":1,"how":"현장"},{"t":"소독제를 적절하게 보관·사용한다(유효기간 경과 소독제는 불인정)","pt":2,"how":"현장"},{"t":"소독된 제품을 소독 전 물품과 구분해 별도 보관한다(비닐시트 등 밀폐 포장)","pt":1,"how":"현장"},{"t":"모든 대여제품에 소독을 실시한다(소독일지·소독필증·차량소독일지로 확인)","pt":1,"how":"기록"}],"forms":["소독일지(별지 1호)","소독필증(별지 3호)","차량소독일지(별지 4호)","소독제 관리기록(월 1회 이상)"]},{"no":3,"area":"기관 운영","name":"제품수리·보수 관리","score":16,"page":36,"summary":"수리·보수 지침과 관리대장","checks":[{"t":"제품수리·보수 관리지침을 비치하고 내용이 충실하다 — 사후관리(A/S) 방법, 처리기한","pt":8,"how":"현장·기록"},{"t":"제품수리·보수 관리대장을 작성한다 — 접수일자·수급자명·품목명·제품명·제품코드·수리보수사항·처리일자·처리내용","pt":8,"how":"기록"}],"forms":["제품수리·보수 관리지침","제품수리·보수 관리대장"]},{"no":4,"area":"서비스 제공","name":"계약","score":10,"page":40,"summary":"계약 중요사항 설명, 사용법 설명·설명서 제공","checks":[{"t":"급여계약 시 중요사항을 충분히 설명했다 — 본인부담금, 연 한도액(160만원), 입원·시설입소 시 이용 불가, 타급여 중복 이용 불가","pt":5,"how":"면담·유선"},{"t":"제품 사용방법을 설명하고 사용설명서를 제공했다 — 사용법, 주의사항, 수리·교체(A/S) 방법","pt":5,"how":"면담·유선"}],"forms":["급여계약서","제품 사용설명서"]},{"no":5,"area":"서비스 제공","name":"정기방문점검","score":20,"page":43,"summary":"매월 1회 점검·분기 1회 방문, 연장대여 동의서","checks":[{"t":"모든 대여 수급자에게 매월 1회 이상 방문 또는 유선 상담, 분기 1회 이상 방문을 실시한다 — 확인일자·방법·수급자(보호자) 서명·담당자명·상담대상·관계·특이사항","pt":15,"how":"기록"},{"t":"연장 대여기간 이용 동의서를 작성한다 — 제품명·제품코드·대여기간·확인내용·작성일자·동의자 서명·작동상태 점검표","pt":5,"how":"기록·전산"}],"forms":["정기방문(상담) 기록","연장대여 동의서(별지 제26호 서식)","장기요양급여제공기록지(별지 제16호의2)"]},{"no":6,"area":"서비스 제공","name":"정보제공","score":9,"page":49,"summary":"노인장기요양보험 홈페이지 기관정보 게시·수정","checks":[{"t":"노인장기요양보험 홈페이지(longtermcare.or.kr)에 기관 정보를 게시하고, 변경 시 지체 없이 수정한다 — 주소·전화·인력·시설·급여종류·이용계약 사항·사진·교통·주차","pt":9,"how":"전산"}],"forms":["공단 홈페이지 기관정보 게시(계약사항 포함)"]},{"no":7,"area":"서비스 제공","name":"설치 및 제품설명","score":10,"page":57,"summary":"설치 후 사용법 설명, 설치(설명)대장","checks":[{"t":"계약한 제품을 설치한 후 사용법을 설명하고 제품 설치(설명)대장을 작성한다 — 수급자명·설치일자·설치자·설치장소·배송구분·제품명·방법·설명여부·확인자","pt":10,"how":"기록"}],"forms":["제품 설치(설명)대장"]},{"no":8,"area":"서비스 제공","name":"노인인권보호","score":5,"page":58,"summary":"전 직원 노인인권·학대예방 교육 연 1회","checks":[{"t":"모든 직원에게 노인인권교육을 연 1회 이상 실시한다 — 교육일시·강사명·교육내용·교육방법·참석자 서명","pt":5,"how":"기록"}],"forms":["노인인권·학대예방 교육 기록"]},{"no":9,"area":"서비스 만족도","name":"활용도","score":5,"page":61,"summary":"수급자 신체활동·일상생활 도움 정도","checks":[{"t":"복지용구가 신체활동에 도움이 된다(수급자·보호자 면담)","pt":2.5,"how":"면담·유선"},{"t":"복지용구가 일상생활에 도움이 된다(수급자·보호자 면담)","pt":2.5,"how":"면담·유선"}],"forms":["사용 만족 확인(급여제공기록지 특이사항)"]},{"no":10,"area":"서비스 만족도","name":"수급자 요구 대응","score":5,"page":63,"summary":"고장·수리 요구에 신속 대응","checks":[{"t":"대여 제품의 고장 등 수리요구가 있을 때 신속하게 대응한다(접수→처리 결과 기록, 수급자 면담·유선 확인)","pt":5,"how":"면담·유선"}],"forms":["수리·교체 요구 접수·처리 기록"]}],"forms":[{"name":"운영규정","why":"이용계약·비용변경·서비스 내용·제품 안내·제품 유통·제품 소독 6개 항목","cycle":"상시 비치","gijun":"매뉴얼 p.13"},{"name":"제품관리대장","why":"일자·수급자명·품목명·제품명·제품코드·구분(판매/대여/회수)·대여기간·배송구분","cycle":"판매·대여·회수 때마다","gijun":"지표 1② p.15"},{"name":"소독일지·소독필증·차량소독일지","why":"대여 8품목 소독 실시 확인(자체소독 2매, 위탁 3매 발급)","cycle":"소독 때마다(3년 보관)","gijun":"지표 2④ p.34"},{"name":"소독제 관리기록","why":"소독제 종류·희석·유효기간·재고 점검","cycle":"월 1회 이상","gijun":"지표 2② p.33"},{"name":"제품수리·보수 관리지침·대장","why":"A/S 방법·처리기한, 접수일자·처리일자·처리내용","cycle":"요구·처리 때마다","gijun":"지표 3 p.36"},{"name":"급여계약서·사용설명서","why":"본인부담금·연 한도액·중복이용 불가 안내, 사용법·주의사항·A/S 안내","cycle":"계약·제공 때마다","gijun":"지표 4 p.40"},{"name":"정기방문(상담) 기록","why":"확인일자·방법·수급자 서명·담당자·상담대상·관계·특이사항","cycle":"매월 1회 이상 + 분기 1회 방문","gijun":"지표 5① p.43"},{"name":"연장대여 동의서(별지 제26호)","why":"사용가능 햇수 종료 제품의 연장 대여 동의","cycle":"연장 대여 시","gijun":"지표 5② p.48"},{"name":"장기요양급여제공기록지(별지 제16호의2)","why":"기능·안전성·위생상태·수급자 상태 점검 기록, 1부 수급자 제공","cycle":"구입 제공 시 / 대여 최초·회수·매월(최소 3개월 1회 방문)","gijun":"지표 5 p.44"},{"name":"공단 홈페이지 기관정보","why":"주소·전화·인력·시설·급여종류·이용계약 사항·사진·교통·주차","cycle":"변경 시 지체 없이","gijun":"지표 6 p.49"},{"name":"제품 설치(설명)대장","why":"설치일자·설치자·장소·배송구분·제품명·설명여부·확인자","cycle":"설치 때마다","gijun":"지표 7 p.57"},{"name":"노인인권·학대예방 교육 기록","why":"교육일시·강사·내용·방법·참석자 서명","cycle":"연 1회 이상","gijun":"지표 8 p.58"}],"disinfect":{"items":["수동휠체어","전동침대","수동침대","욕창예방매트리스","이동욕조","목욕리프트","경사로(실외용)","배회감지기"],"standard":"표면오염도 400RLU/100㎠ 이하, 일반세균 10CFU/25㎠ 이하, 황색포도상구균 미검출(연 1회 합동점검)","source":"2025년 노인보건복지 사업안내 복지용구 소독 매뉴얼 · 매뉴얼 p.34"},"items23":["이동변기","목욕의자","성인용 보행기","안전손잡이","미끄럼방지용품","간이변기","지팡이","욕창예방방석","자세변환용구","요실금팬티","수동휠체어","전동침대","수동침대","이동욕조","목욕리프트","배회감지기","경사로(실내용·실외용)","욕창예방매트리스","구강세척기(마우스피스형)","기저귀센서","배회감지기(태그형)","고관절보호대","이승보조기기"],"askWhenCalling":["대여 제품이면 소독필증을 받을 수 있나요? (소독일지·필증 발급)","월 1회 방문 또는 유선 점검, 분기 1회 방문 점검을 해 주시나요?","고장·수리 요구 시 며칠 안에 처리되나요? (수리·보수 대장 기록)","설치 후 사용법 설명과 사용설명서를 주시나요?","급여제공기록지(별지 제16호의2)를 매월 받을 수 있나요?","계약할 때 본인부담금·연 한도 160만원·중복이용 불가를 설명해 주시나요?"]};
+</script>
+<script>
+(function(){
+"use strict";
+const LS_BID='restree_welfare_bids_v1';
+const LS_CART='restree_welfare_cart_v1';
+const LS_RATE='restree_welfare_rate_v1';
+const LS_PICK='restree_welfare_pick_v1';
+const LS_CALLS='restree_welfare_calls_v1';
+const LS_LEADS='restree_welfare_leads_v1';
+const LIMIT=1600000;
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const won=n=>Number(Math.round(n||0)).toLocaleString('ko-KR')+'원';
+const ICALL='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.5 2.1L8.1 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.7 2z"/></svg>';
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2300);}
+
+let state={
+  mode:'all', filter:'all', q:'', bq:'', grade:'',
+  cart: lsGet(LS_CART,[]),
+  rate: Number(lsGet(LS_RATE,0.15)),
+  pick: lsGet(LS_PICK,''),
+  origin:null, area:'', step:1
+};
+function saveCart(){lsSet(LS_CART,state.cart);}
+function itemBy(c){return ITEMS.find(i=>i.code===c);}
+function bizById(id){return BUSINESSES.find(b=>b.id===id);}
+function haversine(a,b){
+  const R=6371,dLat=(b.lat-a.lat)*Math.PI/180,dLng=(b.lng-a.lng)*Math.PI/180;
+  const la1=a.lat*Math.PI/180,la2=b.lat*Math.PI/180;
+  const h=Math.sin(dLat/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+function fmtDist(km){
+  if(km==null||isNaN(km)) return '';
+  if(km<1) return Math.round(km*1000)+'m';
+  if(km<10) return km.toFixed(1)+'km';
+  return Math.round(km)+'km';
+}
+function telHref(t){return 'tel:'+String(t||'').replace(/[^0-9+]/g,'');}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* ---------- 후기 (외부 / 내부 분리, 광고·일반 동일 기준) ---------- */
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return Math.abs(h);}
+const INNER_TX=[
+  '설치 기사님이 친절했고 당일 배송해 주셨어요.',
+  '전화 상담이 자세했고 급여 처리도 알아서 해 주셨습니다.',
+  '제품 상태가 좋고 회수 일정도 정확했어요.',
+  '어머니가 쓰시기 편하다고 하십니다. 재방문도 빨랐어요.',
+  '가격·품목 설명이 투명해서 믿고 맡겼습니다.',
+  '주말에도 연락 주셔서 급하게 준비할 수 있었어요.'
+];
+const EXT_TX=['방문 응대가 친절하다는 후기가 많습니다.','설치가 빠르고 설명이 친절합니다.','재고가 다양하다는 평가가 있습니다.','거리 대비 응답이 빠르다는 의견이 있습니다.'];
+function reviews(b){
+  const h=hash(b.id);
+  const nv={score:(4.0+((h%9)/20)).toFixed(1), count:18+(h%170)};
+  const gg={score:(3.9+((Math.floor(h/7)%9)/20)).toFixed(1), count:5+(Math.floor(h/11)%60)};
+  const inn={score:(4.1+((Math.floor(h/13)%9)/20)).toFixed(1), count:Math.floor(h/17)%13};
+  return {
+    ext:{naver:nv, google:gg, text:EXT_TX[h%EXT_TX.length]},
+    int:{score:inn.score, count:inn.count, text:INNER_TX[Math.floor(h/23)%INNER_TX.length]}
+  };
+}
+function stars(score){
+  const n=Math.round(Number(score));
+  return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);
+}
+function reviewHtml(b){
+  const r=reviews(b);
+  const inner = r.int.count>0
+    ? `<div class="box int"><div class="h">🏠 레스트리 후기</div><div><span class="sc">${r.int.score}</span> <span class="st">${stars(r.int.score)}</span> <span class="ct">${r.int.count}건</span></div><div class="tx">${esc(r.int.text)}</div></div>`
+    : `<div class="box int"><div class="h">🏠 레스트리 후기</div><div class="none">아직 앱 내 후기가 없습니다.</div></div>`;
+  return `<div class="rv">
+    <div class="box ext"><div class="h">🌐 외부 후기 <span class="ct">(참고)</span></div>
+      <div><span class="sc">N ${r.ext.naver.score}</span> <span class="ct">${r.ext.naver.count}건</span> · <span class="sc">G ${r.ext.google.score}</span> <span class="ct">${r.ext.google.count}건</span></div>
+      <div class="tx">${esc(r.ext.text)}</div></div>
+    ${inner}
+  </div>`;
+}
+
+/* ---------- 입찰(경매) ---------- */
+const DEFAULT_BIDS=[
+  {bizId:'24159000789',amount:500000,status:'bid',end:'',memo:'동탄'},
+  {bizId:'34159000254',amount:300000,status:'bid',end:'',memo:'동탄'},
+  {bizId:'24159000563',amount:200000,status:'bid',end:'',memo:'동탄2'}
+];
+function readBids(){
+  // 관리자 페이지가 같은 브라우저에 저장한 입찰 설정. 없으면 URL의 cfg 사용.
+  let cfg=lsGet(LS_BID,null);
+  try{
+    const u=new URLSearchParams(location.search).get('cfg');
+    if(u){cfg=JSON.parse(decodeURIComponent(escape(atob(u.replace(/-/g,'+').replace(/_/g,'/')))));}
+  }catch(e){}
+  if(!cfg||!Array.isArray(cfg.bids)) cfg={unit:3000,bids:DEFAULT_BIDS};
+  return cfg;
+}
+function auction(){
+  const cfg=readBids();
+  const today=new Date().toISOString().slice(0,10);
+  const list=cfg.bids
+    .filter(b=>b&&b.bizId&&bizById(b.bizId)&&b.status==='bid'&&Number(b.amount)>0)
+    .filter(b=>(!b.start||b.start<=today)&&(!b.end||b.end>=today))
+    .map(b=>{
+      const biz=bizById(b.bizId);
+      const d=state.origin?haversine(state.origin,biz):null;
+      return {b, biz, d, amount:Number(b.amount)};
+    })
+    .filter(x=>{
+      // 관리자가 정한 노출 반경(가까운 거리순) — 내 위치가 있을 때만 적용
+      const r=Number(x.b.radiusKm||0);
+      if(!r||x.d==null) return true;
+      return x.d<=r;
+    })
+    .sort((x,y)=>{
+      if(y.amount!==x.amount) return y.amount-x.amount;
+      if(x.d!=null&&y.d!=null) return x.d-y.d;
+      return x.biz.name.localeCompare(y.biz.name,'ko');
+    });
+  // 상위 3곳만 노출 (입찰 순위 그대로)
+  return {top:list.slice(0,3), unit:Number(cfg.unit||3000), cfg};
+}
+
+/* ---------- 금액 ---------- */
+function lineAmount(l){
+  const it=itemBy(l.code); if(!it) return 0;
+  if(l.mode==='rent') return (it.rent||0)*(l.months||1);
+  return it.buy||0;
+}
+function cartTotal(){return state.cart.reduce((s,l)=>s+lineAmount(l),0);}
+
+/* ---------- step nav ---------- */
+function showStep(n){
+  state.step=n;
+  [1,2,3].forEach(i=>{ $('#step'+i).hidden=(i!==n); });
+  $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.go===String(n)));
+  if(n===2) renderStep2();
+  if(n===3) renderStep3();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$$('.tab').forEach(t=>t.addEventListener('click',()=>showStep(Number(t.dataset.go))));
+
+/* ---------- step1 ---------- */
+const CHIPS=[['all','전체'],['거동','거동이 불편'],['욕창','욕창 예방'],['낙상','낙상 방지'],['화장실','화장실·욕실'],['목욕','목욕'],['배설','배설·실금'],['인지','인지·배회'],['구강','구강위생']];
+function renderChips(){
+  $('#chips').innerHTML=CHIPS.map(([k,l])=>`<button class="chip${state.filter===k?' on':''}" data-f="${k}">${l}</button>`).join('');
+  $$('#chips .chip').forEach(b=>b.addEventListener('click',()=>{state.filter=b.dataset.f;renderChips();renderItems();}));
+}
+function renderModes(){
+  $('#modeAll').classList.toggle('on',state.mode==='all');
+  $('#modeBuy').classList.toggle('on',state.mode==='buy');
+  $('#modeRent').classList.toggle('on',state.mode==='rent');
+}
+$('#modeAll').addEventListener('click',()=>{state.mode='all';renderModes();renderItems();});
+$('#modeBuy').addEventListener('click',()=>{state.mode='buy';renderModes();renderItems();});
+$('#modeRent').addEventListener('click',()=>{state.mode='rent';renderModes();renderItems();});
+
+/* ---------- 통합 검색 · 원클릭 필터 ---------- */
+function itemMatches(it,q){
+  if(!q) return true;
+  const hay=(it.name+' '+(it.desc||'')+' '+(it.tags||[]).join(' ')).toLowerCase();
+  return q.split(/\s+/).filter(Boolean).every(w=>hay.indexOf(w)>=0);
+}
+const qInput=$('#q');
+qInput.addEventListener('input',()=>{
+  state.q=qInput.value;
+  $('#qClear').classList.toggle('show',!!qInput.value);
+  renderItems();
+});
+$('#qClear').addEventListener('click',()=>{ qInput.value=''; state.q=''; $('#qClear').classList.remove('show'); renderItems(); qInput.focus(); });
+function renderRateChips(){
+  $$('#rateChips .chip').forEach(b=>b.classList.toggle('on',Number(b.dataset.rate)===Number(state.rate)));
+}
+$$('#rateChips .chip').forEach(b=>b.addEventListener('click',()=>{
+  state.rate=Number(b.dataset.rate); lsSet(LS_RATE,state.rate);
+  renderRateChips(); renderLimit(); if(typeof syncOnline==='function') syncOnline();
+}));
+function itemsForMode(){
+  const q=(state.q||'').trim().toLowerCase();
+  return ITEMS.filter(it=>{
+    if(state.mode==='buy') return it.mode==='buy'||it.mode==='both';
+    if(state.mode==='rent') return it.mode==='rent'||it.mode==='both';
+    return true;
+  }).filter(it=>state.filter==='all'||it.tags.includes(state.filter))
+    .filter(it=>itemMatches(it,q));
+}
+function modeOf(it){
+  if(state.mode==='all') return it.mode==='rent'?'rent':'buy';
+  if(state.mode==='rent'&&it.mode!=='buy') return 'rent';
+  return 'buy';
+}
+function priceLine(it,mode){
+  const m=mode||modeOf(it);
+  const isRent=m==='rent'&&(it.mode==='rent'||it.mode==='both')&&it.rent>0;
+  if(isRent) return {main:'월 '+won(it.rent), sub:`대여 ${it.years}년 · ${won(it.rentMin)}~${won(it.rentMax)}`};
+  if(it.buy>0) return {main:'약 '+won(it.buy), sub:`공단 등록제품 ${it.n}개 · ${won(it.buyMin)}~${won(it.buyMax)}`};
+  if(it.rent>0) return {main:'월 '+won(it.rent), sub:`대여 기준 · ${won(it.rentMin)}~${won(it.rentMax)}`};
+  return {main:'가격 상담', sub:'현재 공단 등록제품 없음 · 업체 문의'};
+}
+function renderItems(){
+  const box=$('#itemList');
+  const list=itemsForMode();
+  const q=(state.q||'').trim();
+  if(!list.length){
+    box.innerHTML=`<div class="empty">${q?`‘<b>${esc(q)}</b>’ 검색 결과가 없습니다.`:'이 조건에 맞는 품목이 없습니다.'}<br>다른 단어나 아래 상황 버튼을 골라 보세요.</div>`;
+    $('#qHint').textContent=q?`‘${q}’ 검색 결과 0개`:'조건에 맞는 품목이 없습니다';
+    return;
+  }
+  box.innerHTML=`<div class="cards-grid">`+list.map(it=>{
+    const m=modeOf(it);
+    const line=state.cart.find(l=>l.code===it.code&&l.mode===m);
+    const p=priceLine(it,m);
+    const mb=it.mode==='both'?`<span class="badge rent">구입·대여</span>`:(it.mode==='rent'?`<span class="badge rent">대여</span>`:`<span class="badge">구매</span>`);
+    return `<div class="item" data-code="${it.code}">
+      <div class="ico">${it.icon||'📦'}</div>
+      <div class="body">
+        <div class="nm">${esc(it.name)} ${mb}</div>
+        <div class="ds">${esc(it.desc)}</div>
+        <div class="pr">${p.main}<span class="muted">${p.sub}</span></div>
+      </div>
+      ${line?`<div class="qty"><button data-act="minus" data-code="${it.code}" aria-label="빼기">−</button><span>${line.mode==='rent'?(line.months||1)+'개월':'1'}</span><button data-act="plus" data-code="${it.code}" aria-label="더하기">+</button></div>`
+            :`<button class="add" data-act="add" data-code="${it.code}">담기</button>`}
+    </div>`;
+  }).join('')+`</div>`;
+  $('#qHint').innerHTML=q?`‘<b>${esc(q)}</b>’ 검색 결과 <b>${list.length}</b>개`:`전체 <b>${list.length}</b>개 품목`;
+
+  $$('#itemList [data-act]').forEach(b=>b.addEventListener('click',()=>{
+    const code=b.dataset.code, it=itemBy(code);
+    const m=modeOf(it);
+    const idx=state.cart.findIndex(l=>l.code===code&&l.mode===m);
+    if(b.dataset.act==='add'){ if(idx<0) state.cart.push({code,mode:m,months:1}); }
+    else if(b.dataset.act==='plus'){ if(idx>=0) state.cart[idx].months=(state.cart[idx].months||1)+1; }
+    else if(b.dataset.act==='minus'){ if(idx>=0){ state.cart[idx].months=(state.cart[idx].months||1)-1; if(state.cart[idx].months<=0) state.cart.splice(idx,1);} }
+    saveCart(); renderItems(); renderLimit(); updateBadges();
+  }));
+}
+function renderLimit(){
+  const total=cartTotal();
+  const pct=Math.min(100,(total/LIMIT)*100);
+  const bar=$('#limitBar');
+  bar.querySelector('i').style.width=pct+'%';
+  bar.classList.toggle('over',total>LIMIT);
+  $('#limitTxt').textContent=won(total)+' / '+won(LIMIT);
+  $('#sumVal').textContent=won(total);
+  $('#selfPay').textContent=won(total*state.rate);
+  $('#govPay').textContent=won(total*(1-state.rate));
+  const left=LIMIT-total;
+  $('#leftVal').textContent=left>=0?won(left):'-'+won(-left);
+  $('#overWarn').hidden=total<=LIMIT;
+  const rentMonthly=state.cart.filter(l=>l.mode==='rent').reduce((s,l)=>{const it=itemBy(l.code);return s+((it&&it.rent)||0);},0);
+  const rl=$('#rentLine');
+  if(rl){
+    rl.hidden=rentMonthly<=0;
+    if(rentMonthly>0){
+      $('#rentMonth').textContent=won(rentMonthly);
+      $('#rentSelf').textContent=won(rentMonthly*state.rate);
+    }
+  }
+  $('#rateSel').value=String(state.rate);
+  renderRateChips();
+}
+$('#rateSel').addEventListener('change',e=>{state.rate=Number(e.target.value);lsSet(LS_RATE,state.rate);renderLimit();syncOnline();});
+$('#goStep2').addEventListener('click',()=>showStep(2));
+function updateBadges(){
+  const n=state.cart.length;
+  const d1=$('#dot1'); d1.textContent=n>0?String(n):'0'; d1.classList.toggle('show',n>0);
+  const d3=$('#dot3'); d3.textContent='✓'; d3.classList.toggle('show',!!state.pick);
+  if(typeof syncOnline==='function') syncOnline();
+}
+
+/* ---------- step2 ---------- */
+let map=null, layerGroup=null, userMarker=null;
+function areas(){ return Array.from(new Set(BUSINESSES.map(b=>b.area))); }
+function renderAreaSelect(){
+  const sel=$('#areaSel');
+  sel.innerHTML=`<option value="">지역 선택 (${areas().length}개 지역)</option>`+
+    areas().map(a=>`<option value="${esc(a)}">${esc(a)} (${BUSINESSES.filter(b=>b.area===a).length}곳)</option>`).join('');
+  sel.value=state.area||'';
+}
+$('#areaSel').addEventListener('change',e=>{
+  state.area=e.target.value;
+  if(!state.area){state.origin=null;}
+  else{
+    const list=BUSINESSES.filter(b=>b.area===state.area);
+    const lat=list.reduce((s,b)=>s+b.lat,0)/list.length, lng=list.reduce((s,b)=>s+b.lng,0)/list.length;
+    state.origin={lat,lng,label:state.area+' 기준',acc:null};
+  }
+  renderStep2();
+});
+$('#btnGps').addEventListener('click',()=>{
+  const st=$('#locState');
+  if(!navigator.geolocation){ st.innerHTML='이 브라우저에서는 위치 기능을 쓸 수 없습니다. 아래에서 지역을 골라 주세요.'; return; }
+  st.innerHTML='📍 현재 위치를 확인하는 중입니다…';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    state.origin={lat:pos.coords.latitude,lng:pos.coords.longitude,label:'현재 위치',acc:pos.coords.accuracy};
+    state.area=''; $('#areaSel').value='';
+    renderStep2();
+  },err=>{
+    st.innerHTML='📍 위치 권한을 받지 못했습니다. 아래에서 <b>지역</b>을 골라 가까운 순서로 볼 수 있어요.';
+    renderStep2();
+  },{enableHighAccuracy:true,timeout:9000,maximumAge:60000});
+});
+function sortedBiz(){
+  const list=BUSINESSES.slice();
+  if(state.origin){
+    list.forEach(b=>b._d=haversine(state.origin,b));
+    list.sort((a,b)=>a._d-b._d);
+  }else{
+    list.forEach(b=>b._d=null);
+    list.sort((a,b)=>a.area.localeCompare(b.area,'ko')||a.name.localeCompare(b.name,'ko'));
+  }
+  return list;
+}
+function bizPass(b){
+  const g=state.grade;
+  if(g && (g==='none' ? !!b.grade : b.grade!==g)) return false;
+  const q=(state.bq||'').trim().toLowerCase();
+  if(q && (b.name+' '+b.area+' '+(b.addr||'')).toLowerCase().indexOf(q)<0) return false;
+  return true;
+}
+const bqInput=$('#bq');
+bqInput.addEventListener('input',()=>{
+  state.bq=bqInput.value;
+  $('#bqClear').classList.toggle('show',!!bqInput.value);
+  renderStep2();
+});
+$('#bqClear').addEventListener('click',()=>{ bqInput.value=''; state.bq=''; $('#bqClear').classList.remove('show'); renderStep2(); bqInput.focus(); });
+$$('#gradeChips .chip').forEach(b=>b.addEventListener('click',()=>{
+  state.grade=b.dataset.grade;
+  $$('#gradeChips .chip').forEach(x=>x.classList.toggle('on',x===b));
+  renderStep2();
+}));
+function bizCard(b,opts){
+  opts=opts||{};
+  const g=b.grade
+    ? `<button class="gbtn ${b.grade}" data-gvinfo="${esc(b.id)}" title="평가등급 근거 보기">${b.grade}등급 ⓘ</button>`
+    : `<button class="gbtn" data-gvinfo="${esc(b.id)}" title="평가등급 안내">등급 없음 ⓘ</button>`;
+  const note=b.note?`<span class="g">${esc(b.note)}</span>`:'';
+  const ad=opts.sponsor?`<span class="ad">유료광고</span>`:'';
+  const dist=b._d!=null?`<span class="dist">${fmtDist(b._d)}</span>`:'';
+  return `<div class="biz${opts.sponsor?' sponsor':''}" data-id="${esc(b.id)}">
+    <div class="top">
+      ${opts.rank?`<span class="rank">${opts.rank}</span>`:''}
+      <span class="nm">${esc(b.name)}</span>${dist}
+    </div>
+    <div class="meta">${g}${note}${ad}</div>
+    <div class="addr">${esc(b.addr)}</div>
+    ${reviewHtml(b)}
+    <div class="acts">
+      <a class="call${opts.sponsor?' gold':''}" href="${telHref(b.tel)}" data-call="${esc(b.id)}">${ICALL} ${esc(b.tel)}</a>
+      <button data-pick="${esc(b.id)}">이 업체 선택</button>
+    </div>
+    <div class="acts2">
+      <button class="kk" data-kk="${esc(b.id)}" type="button">💬 카톡 상담</button>
+      <button class="sm" data-sms="${esc(b.id)}" type="button">✉️ 문자 문의</button>
+    </div>
+  </div>`;
+}
+function renderStep2(){
+  renderAreaSelect();
+  const au=auction();
+  const list=sortedBiz().filter(bizPass);
+  const st=$('#locState');
+  if(state.origin){
+    st.innerHTML=`📍 <b>${esc(state.origin.label)}</b>에서 가까운 순서입니다.${state.origin.acc?` <span style="color:#9A948A">(오차 약 ${Math.round(state.origin.acc)}m)</span>`:''}`;
+  }else{
+    st.innerHTML='📍 <b>내 위치</b>를 누르면 가장 가까운 업체부터 정렬됩니다.<br>아래에서 <b>지역</b>을 골라도 거리순으로 볼 수 있어요.';
+  }
+  if(!$('#step2').hidden){ setTimeout(()=>drawMap(au.top),60); }
+
+  const adList=au.top.filter(t=>bizPass(t.biz));
+  const adIds=new Set(adList.map(t=>t.biz.id));
+  $('#adPanel').hidden = adList.length===0;
+  $('#adCountPill').textContent = adList.length+'곳';
+  $('#adList').innerHTML = adList.map((t,i)=>{
+    if(state.origin) t.biz._d=t.d; else t.biz._d=null;
+    return bizCard(t.biz,{sponsor:true,rank:i+1});
+  }).join('');
+
+  const rest=list.filter(b=>!adIds.has(b.id));
+  $('#normalHead').hidden=false;
+  $('#normalCount').textContent=rest.length+'곳';
+  $('#bizList').innerHTML=rest.map(b=>bizCard(b,{})).join('')
+    ||`<div class="empty">${state.bq?`‘<b>${esc(state.bq)}</b>’ 검색 결과가 없습니다.`:(state.grade?'이 등급에 해당하는 업체가 없습니다.':'조건에 맞는 업체가 없습니다.')}<br>검색어를 지우거나 등급 필터를 <b>전체</b>로 바꿔 보세요.</div>`;
+  bindBizCards();
+  updateBadges();
+}
+function bindBizCards(){
+  $$('[data-pick]').forEach(el=>el.addEventListener('click',ev=>{ev.stopPropagation();setPick(el.dataset.pick);}));
+  $$('[data-call]').forEach(el=>el.addEventListener('click',()=>countCall(el.dataset.call)));
+  $$('[data-kk]').forEach(el=>el.addEventListener('click',ev=>{ev.stopPropagation();sendInquiry(el.dataset.kk,'kakao');}));
+  $$('[data-sms]').forEach(el=>el.addEventListener('click',ev=>{ev.stopPropagation();sendInquiry(el.dataset.sms,'sms');}));
+  $$('[data-gvinfo]').forEach(el=>el.addEventListener('click',ev=>{ev.stopPropagation();openGrade(el.dataset.gvinfo);}));
+  $$('.biz').forEach(el=>el.addEventListener('click',ev=>{if(ev.target.closest('a,button'))return;setPick(el.dataset.id);}));
+}
+function setPick(id){ state.pick=id; lsSet(LS_PICK,id); updateBadges(); showStep(3); }
+
+/* 통화 카운트 — tel: 링크를 누를 때마다 업체별 1건 적립(관리자 수수료 청구의 근거) */
+function countCall(id){
+  const c=lsGet(LS_CALLS,{});
+  const rec=c[id]||{count:0,last:null};
+  rec.count+=1; rec.last=new Date().toISOString();
+  c[id]=rec; lsSet(LS_CALLS,c);
+  toast('전화 연결 · 통화 1건이 기록되었습니다');
+}
+
+/* ---------- 카톡·문자 문의 (3종 공통 발송 모듈) ---------- */
+function composeInquiry(b,extra){
+  const L=['[레스트리] 복지용구 상담 문의','· 사업소: '+b.name];
+  if(state.cart.length){
+    const names=state.cart.slice(0,4).map(l=>{const it=itemBy(l.code);return it?(it.name+(l.mode==='rent'?'(대여 '+(l.months||1)+'개월)':' 구입')):'';}).filter(Boolean);
+    const total=cartTotal();
+    L.push('· 품목: '+names.join(', ')+(state.cart.length>4?' 외 '+(state.cart.length-4)+'건':''));
+    L.push('· 급여가 합계: '+won(total));
+    L.push('· 본인부담('+Math.round(state.rate*100)+'%): '+won(total*state.rate));
+    L.push('· 한도 잔액: '+won(Math.max(0,LIMIT-total)));
+  }else{
+    L.push('· 문의: 취급 품목·재고와 방문 상담 가능 여부');
+  }
+  if(extra) L.push('· 요청: '+extra);
+  L.push('');
+  L.push('재고와 설치(방문) 가능일을 알려 주세요.');
+  L.push('- 복지용구 연결앱에서 보냄');
+  return L.join('\n');
+}
+function sendInquiry(id,channel,extra){
+  const b=bizById(id); if(!b) return;
+  const RS=window.RestreeSend;
+  if(!RS){ toast('발송 모듈을 불러오지 못했습니다. 화면을 새로 고침해 주세요.'); return; }
+  const body=composeInquiry(b,extra);
+  RS.log({channel:channel,to:b.tel,name:b.name,kind:'상담 문의',body:body});
+  if(channel==='sms'){
+    RS.openUrl(RS.smsHref(b.tel,body));
+    toast('문자앱을 열었습니다 · 상담 문의 '+RS.byteLen(body)+'byte');
+  }else{
+    const url=RS.kakaoHref();
+    if(url) RS.openUrl(url);
+    RS.copy(body).then(ok=>{
+      toast(url?'카카오 채널을 열었습니다 · 상담 문구를 붙여넣어 보내세요'
+        :(ok?'상담 문구를 복사했습니다 · 카카오톡에서 사업소를 찾아 붙여넣으세요'
+            :'카카오톡에서 사업소를 찾아 상담 내용을 보내 주세요'));
+    });
+  }
+}
+
+/* ---------- 평가등급 근거 · 공단 평가기준 안내 ---------- */
+const $modal=$('#modal');
+function openModal(title,html){
+  $('#mTitle').textContent=title;
+  $('#mBody').innerHTML=html;
+  $modal.hidden=false;
+  document.body.style.overflow='hidden';
+  $modal.querySelector('.mp').scrollTop=0;
+}
+function closeModal(){
+  $modal.hidden=true;
+  document.body.style.overflow='';
+}
+$('#mClose').addEventListener('click',closeModal);
+$modal.addEventListener('click',e=>{ if(e.target===$modal) closeModal(); });
+function gradeTable(){
+  return '<div style="overflow-x:auto"><table class="gtab gtab-grade"><thead><tr><th>등급</th><th>점수 기준</th><th>뜻</th></tr></thead><tbody>'+
+    EVAL.grades.map(g=>'<tr><td><b>'+g.g+'</b></td><td class="num">'+g.cut+'</td><td>'+g.label+'</td></tr>').join('')+
+    '</tbody></table></div>';
+}
+function indicatorRows(){
+  return '<div style="overflow-x:auto"><table class="gtab"><thead><tr><th>지표</th><th>배점</th><th>보는 것</th></tr></thead><tbody>'+
+    EVAL.indicators.map(i=>'<tr><td>'+i.no+'. '+esc(i.name)+'</td><td class="num">'+i.score+'</td><td style="font-size:11px;color:#7A7168">'+esc(i.summary)+'</td></tr>').join('')+
+    '</tbody></table></div>';
+}
+function srcBox(){
+  return '<div class="srcbox">'+esc(EVAL.manual.org)+' 「'+esc(EVAL.manual.title)+'」('+esc(EVAL.manual.published)+')<br>'+
+    esc(EVAL.manual.source)+'<br>'+esc(EVAL.manual.gradeSource)+'</div>';
+}
+function openGrade(id){
+  const b=bizById(id);
+  if(!b) return;
+  const g=b.grade;
+  const cls=g||'N';
+  const html=
+    '<div class="gbig"><span class="gb '+cls+'">'+(g||'-')+'</span>'+
+    '<div><span class="nm">'+esc(b.name)+'</span><small>'+esc(b.area)+(b.note?' · '+esc(b.note):'')+' · 공단 공표 평가결과</small></div></div>'+
+    '<p style="margin:0 0 6px">표시된 등급은 국민건강보험공단이 노인장기요양보험 누리집의 <b>장기요양기관 찾기</b>에 공표한 이 사업소의 <b>최근 평가 결과</b>입니다. 평가는 3년 주기로 하며 사업소마다 평가 연도가 다릅니다.</p>'+
+    (g?'':'<p style="margin:0 0 6px;color:#8A6413;background:#FFF8E6;border:1px solid #EBD59A;border-radius:10px;padding:8px 10px;font-size:12px">아직 공표된 등급이 없습니다(신설·평가 제외 등). 등급이 없다고 해서 급여 이용에 제한이 생기는 것은 아닙니다.</p>')+
+    '<h4>등급 기준</h4>'+gradeTable()+
+    '<p style="font-size:11px;color:#7A7168;margin:6px 0 0">'+esc(EVAL.gradeNote)+'</p>'+
+    '<h4>2026년 평가에서 보는 항목 (10개 · 100점)</h4>'+indicatorRows()+
+    '<h4>전화할 때 확인해 보세요</h4><ul>'+EVAL.askWhenCalling.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+
+    '<h4>등급은 이렇게 쓰입니다</h4><p style="margin:0;font-size:12px">'+esc(EVAL.gradeUse)+'</p>'+
+    srcBox();
+  openModal((g?g+'등급 근거':'평가등급 안내')+' · '+b.name, html);
+}
+function openEvalGuide(){
+  const html=
+    '<p style="margin:0 0 8px">공단은 3년마다 복지용구사업소를 평가해 등급을 공표합니다. 아래는 <b>2026년 평가 매뉴얼</b>이 정한 10개 지표입니다. 이 앱은 업체 카드에 공표 등급을 그대로 표시하고, 근거를 함께 보여 드립니다.</p>'+
+    '<h4>평가 지표 10개 · 100점</h4>'+indicatorRows()+
+    '<h4>등급 기준</h4>'+gradeTable()+
+    '<p style="font-size:11px;color:#7A7168;margin:6px 0 0">'+esc(EVAL.gradeNote)+'</p>'+
+    '<h4>등급을 볼 때 알아둘 점</h4><ul>'+
+    '<li>등급은 <b>서비스 질</b>을 보는 자료입니다. 등급이 낮아도 급여를 받는 데 제한은 없습니다.</li>'+
+    '<li>평가 연도가 사업소마다 다르니 카드의 <b>평가 시기</b>를 함께 보세요.</li>'+
+    '<li><b>유료광고</b> 업체라고 해서 등급·후기가 다르게 보이지 않습니다.</li>'+
+    '<li>대여 품목은 <b>소독·수리·정기방문점검</b> 기록이 평가의 큰 비중을 차지합니다. 전화할 때 확인해 보세요.</li></ul>'+
+    '<h4>전화할 때 확인해 보세요</h4><ul>'+EVAL.askWhenCalling.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+
+    srcBox();
+  openModal('공단 복지용구 평가기준', html);
+}
+$('#btnEvalGuide').addEventListener('click',openEvalGuide);
+
+function drawMap(top){
+  const el=$('#map');
+  const center=state.origin?[state.origin.lat,state.origin.lng]:[37.1996,126.8312];
+  if(!map){
+    map=L.map(el,{scrollWheelZoom:false,zoomControl:true}).setView(center,state.origin?13:11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+    layerGroup=L.layerGroup().addTo(map);
+    setTimeout(()=>map.invalidateSize(),120);
+  }
+  map.setView(center,state.origin?13:11);
+  layerGroup.clearLayers();
+  const visible=BUSINESSES.map(b=>({b,d:state.origin?haversine(state.origin,b):null}))
+    .sort((x,y)=>(x.d==null?1:y.d==null?-1:x.d-y.d));
+  const near=visible.slice(0,25);
+  const adIds=new Set((top||[]).map(t=>t.biz.id));
+  near.forEach(({b,d})=>{
+    const isAd=adIds.has(b.id);
+    const icon=L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,22],
+      html:`<div style="width:22px;height:22px;border-radius:50% 50% 50% 2px;transform:rotate(45deg);background:${isAd?'#B1882C':'#234625'};box-shadow:0 1px 4px rgba(0,0,0,.3);display:grid;place-items:center">
+        <span style="transform:rotate(-45deg);color:#fff;font-size:10px;font-weight:800">${isAd?'★':''}</span></div>`});
+    const m=L.marker([b.lat,b.lng],{icon,title:b.name}).addTo(layerGroup);
+    m.bindPopup(`<div style="font-family:inherit"><b>${esc(b.name)}</b>${isAd?' <span style="color:#B1882C;font-weight:800">유료광고</span>':''}<br>${esc(b.addr)}<br>${esc(b.tel)}${d!=null?'<br>약 '+fmtDist(d):''}</div>`);
+  });
+  if(state.origin){
+    if(userMarker) userMarker.remove();
+    userMarker=L.circleMarker([state.origin.lat,state.origin.lng],{radius:7,color:'#fff',weight:3,fillColor:'#2C6FBB',fillOpacity:1}).addTo(map);
+    userMarker.bindTooltip('현재 위치');
+  }
+  try{
+    map.invalidateSize();
+    const pts=near.slice(0,12).map(({b})=>[b.lat,b.lng]);
+    if(state.origin) pts.push([state.origin.lat,state.origin.lng]);
+    if(pts.length>1) map.fitBounds(L.latLngBounds(pts),{padding:[28,28],maxZoom:14});
+  }catch(e){}
+}
+
+/* ---------- step3 ---------- */
+function renderStep3(){
+  const box=$('#step3Body');
+  const b=state.pick?bizById(state.pick):null;
+  const total=cartTotal();
+  const self=total*state.rate;
+  const rows=state.cart.map(l=>{
+    const it=itemBy(l.code); if(!it) return '';
+    const amt=lineAmount(l);
+    const m=l.mode==='rent'?`월 ${won(it.rent)} × ${l.months||1}개월`:`구입 ${won(it.buy)}`;
+    return `<div class="line"><div class="n">${esc(it.name)}<small>${m}</small></div><b>${won(amt)}</b></div>`;
+  }).join('');
+  const itemsBlock=state.cart.length?`<div class="sum">
+      <h3>선택한 품목 ${state.cart.length}건</h3>
+      ${rows}
+      <div class="line tot"><div class="n">급여가 합계</div><b>${won(total)}</b></div>
+      <div class="line"><div class="n">본인부담 (${Math.round(state.rate*100)}%)</div><b>${won(self)}</b></div>
+      <div class="line"><div class="n">한도 잔액</div><b>${total>LIMIT?'-'+won(total-LIMIT):won(LIMIT-total)}</b></div>
+    </div>`
+    :`<div class="empty" style="margin-bottom:14px">아직 담은 품목이 없습니다.<br>1번 화면에서 품목을 담으면 이 업체에 그대로 전달할 수 있어요.</div>`;
+
+  if(!b){
+    box.innerHTML=`<div class="empty" style="margin-bottom:14px">거래할 업체를 아직 고르지 않았습니다.<br><b>2. 업체 찾기</b>에서 전화·거리로 비교해 선택해 주세요.</div>
+      <button class="btn" id="toStep2">2. 가까운 업체 보기 →</button>
+      <a class="btn" id="onlineGo3" href="./레스트리_복지용구_온라인몰_결합.html" target="_blank" rel="noopener" style="background:#1B6B60;border-color:#1B6B60;margin-top:8px">🛵 매장 없이 온라인으로 주문하기</a>`;
+    $('#toStep2').addEventListener('click',()=>showStep(2));
+    syncOnline();
+    return;
+  }
+  const g=b.grade?`<button class="gbtn ${b.grade}" data-gvinfo="${esc(b.id)}" title="평가등급 근거 보기">${b.grade}등급 ⓘ</button>`:'';
+  const note=b.note?`<span class="g">${esc(b.note)}</span>`:'';
+  const au=auction();
+  const isAd=au.top.some(t=>t.biz.id===b.id);
+  box.innerHTML=`
+    <div class="selbiz">
+      <div class="nm">${esc(b.name)} ${g}${note}${isAd?'<span class="ad">유료광고</span>':''}</div>
+      <div class="addr">${esc(b.addr)}</div>
+      <div class="tel">${esc(b.tel)}</div>
+      ${reviewHtml(b)}
+      <a class="btn gold" href="${telHref(b.tel)}" data-call="${esc(b.id)}" style="margin-top:12px">${ICALL} 이 업체에 전화하기</a>
+      <div class="acts2">
+        <button class="kk" id="selKk" type="button">💬 카톡 상담</button>
+        <button class="sm" id="selSms" type="button">✉️ 문자 문의</button>
+      </div>
+      <p class="note" style="text-align:center;margin:6px 0 0">담은 품목과 본인부담금이 문의 문구에 그대로 들어갑니다.</p>
+      <button class="btn ghost sm" id="changeBiz" style="margin-top:8px">업체 다시 고르기</button>
+    </div>
+    ${itemsBlock}
+    <a class="btn" id="onlineGo3" href="./레스트리_복지용구_온라인몰_결합.html" target="_blank" rel="noopener" style="background:#1B6B60;border-color:#1B6B60;margin-bottom:14px">🛵 이 품목들을 온라인으로 주문하기</a>
+    <p class="note" style="margin:-6px 0 12px;text-align:center">전국 배송·방문 설치를 원하시면 온라인몰에서 판매처를 비교해 바로 주문할 수 있습니다.</p>
+    <div class="form" id="leadForm">
+      <h3>상담·거래 신청 남기기 (선택)</h3>
+      <div class="field"><label for="fName">어르신 성함 또는 신청인</label><input id="fName" type="text" maxlength="20" placeholder="예) 김○○"></div>
+      <div class="field"><label for="fTel">연락처</label><input id="fTel" type="tel" inputmode="tel" maxlength="15" placeholder="010-0000-0000"></div>
+      <div class="field"><label for="fTime">통화 희망 시간</label>
+        <select id="fTime"><option>오전 (9~12시)</option><option>오후 (12~18시)</option><option>저녁 (18~20시)</option><option>아무 때나</option></select>
+      </div>
+      <div class="field"><label for="fMemo">요청사항</label><textarea id="fMemo" maxlength="300" rows="3" placeholder="예) 2층이고 계단이 있어요. 설치 가능한지 궁금합니다."></textarea></div>
+      <button class="btn" id="btnLead">신청 남기기</button>
+      <p class="note">신청 내용은 이 기기에 저장되며 업체로 자동 전송되지 않습니다. 남긴 뒤 <b>카톡·문자</b>로 보내거나 <b>전화</b>로 확인해 주세요.</p>
+    </div>
+    <div id="doneBox"></div>
+    <p class="note">※ 복지용구는 공단 지정 사업소에서만 급여가 됩니다. 방문 전 <b>취급 품목·재고·설치 가능일</b>을 전화로 확인하세요.<br>※ 상위 추천 업체는 유료광고이며, 후기·등급은 광고 여부와 무관하게 동일 기준으로 표시됩니다.</p>
+  `;
+  $('#changeBiz').addEventListener('click',()=>showStep(2));
+  const selKk=$('#selKk'), selSms=$('#selSms');
+  if(selKk) selKk.addEventListener('click',()=>sendInquiry(b.id,'kakao'));
+  if(selSms) selSms.addEventListener('click',()=>sendInquiry(b.id,'sms'));
+  const gbEl=box.querySelector('[data-gvinfo]');
+  if(gbEl) gbEl.addEventListener('click',()=>openGrade(b.id));
+  const callEl=box.querySelector('[data-call]');
+  if(callEl) callEl.addEventListener('click',()=>countCall(b.id));
+  $('#btnLead').addEventListener('click',()=>{
+    const name=$('#fName').value.trim(), tel=$('#fTel').value.trim();
+    if(!name){$('#fName').focus();$('#fName').style.borderColor='#C62828';return;}
+    if(!/^[0-9+\-\s]{8,15}$/.test(tel)){$('#fTel').style.borderColor='#C62828';$('#fTel').focus();return;}
+    const lead={at:new Date().toISOString(),bizId:b.id,bizName:b.name,bizTel:b.tel,name,tel,
+      time:$('#fTime').value,memo:$('#fMemo').value.trim(),
+      items:state.cart.map(l=>{const it=itemBy(l.code);return{name:it.name,mode:l.mode,months:l.months||1,amount:lineAmount(l)};}),
+      total,selfPay:Math.round(self),rate:state.rate};
+    const reqText='통화 희망 '+lead.time+(lead.memo?' · '+lead.memo:'');
+    const all=lsGet(LS_LEADS,[]); all.unshift(lead); lsSet(LS_LEADS,all);
+    $('#leadForm').style.display='none';
+    $('#doneBox').innerHTML=`<div class="done"><div class="ok">✅</div><h3>신청 내용을 저장했습니다</h3>
+      <p><b>${esc(b.name)}</b>에 남길 내용이 정리되었습니다.<br>아래 버튼으로 바로 전화하거나, 정리된 내용을 카톡·문자로 보내세요.</p>
+      <a class="btn gold" href="${telHref(b.tel)}" data-call="${esc(b.id)}">${ICALL} ${esc(b.tel)} 전화하기</a>
+      <div class="acts2" style="margin-top:8px">
+        <button class="kk" id="doneKk" type="button">💬 카톡으로 보내기</button>
+        <button class="sm" id="doneSms" type="button">✉️ 문자로 보내기</button>
+      </div></div>`;
+    const c=$('#doneBox [data-call]');
+    if(c) c.addEventListener('click',()=>countCall(b.id));
+    $('#doneKk').addEventListener('click',()=>sendInquiry(b.id,'kakao',reqText));
+    $('#doneSms').addEventListener('click',()=>sendInquiry(b.id,'sms',reqText));
+    updateBadges();
+  });
+  updateBadges();
+}
+
+/* ---------- init ---------- */
+renderChips(); renderModes(); renderItems(); renderLimit(); renderStep2(); updateBadges();
+$('#brandHome').addEventListener('click',e=>{ e.preventDefault(); showStep(1); });
+const hp=$('#headPill'); if(hp) hp.textContent='경기 남부 '+BUSINESSES.length+'곳';
+window.addEventListener('hashchange',()=>{ if(location.hash==='#step2') showStep(2); });
+if(location.hash==='#step2') showStep(2);
+/* 온라인몰로 담은 품목·본인부담률 넘기기 */
+function onlineHref(){
+  const c=state.cart.map(l=>l.code+':'+(l.mode==='rent'?'r':'b')+':'+(l.months||1)).join(',');
+  const q='?from=offline&rate='+state.rate+(c?'&cart='+encodeURIComponent(c):'');
+  return './레스트리_복지용구_온라인몰_결합.html'+q;
+}
+function syncOnline(){
+  const a=$('#onlineGo'), b=$('#onlineGo3'), h=$('#onlineHead');
+  const href=onlineHref();
+  [a,b,h].forEach(el=>{ if(el) el.href=href; });
+  if($('#ocItems')){
+    if(!state.cart.length){ $('#ocItems').textContent='품목을 담으면 그대로 온라인 주문서로 넘어갑니다.'; }
+    else{
+      const names=state.cart.map(l=>{const it=itemBy(l.code);return it?it.name:'';}).filter(Boolean);
+      const total=cartTotal();
+      $('#ocItems').textContent='담은 품목 '+state.cart.length+'건 · '+won(total)+' → 온라인에서 '+won(total*state.rate)+' 본인부담';
+      $('#ocItems').title=names.join(', ');
+    }
+  }
+}
+syncOnline();
+/* 온라인몰에서 매장을 골라 넘어온 경우 */
+try{
+  const qb=new URLSearchParams(location.search).get('biz');
+  if(qb&&bizById(qb)){ state.pick=qb; lsSet(LS_PICK,qb); updateBadges(); showStep(3); }
+}catch(e){}
+})();
+</script>
+</body>
+</html>

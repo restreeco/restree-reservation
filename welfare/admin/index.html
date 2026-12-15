@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<!--
+  레스트리 복지용구 관리자 v2.0 — 입찰·수수료 정산 + 공단 복지용구 평가 자가점검
+  © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·판매 및 불법 유출 금지.
+  적용 기준: 국민건강보험공단 2026년 장기요양기관 재가급여(복지용구) 평가 매뉴얼(2025.12)
+  빌드: work/welfare/build.py (템플릿 → downloads/레스트리_복지용구_관리자_수익화.html)
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>복지용구 연결 · 수익화·평가 관리자 v2.0 | 레스트리</title>
+<meta name="description" content="레스트리 복지용구 연결앱·온라인몰의 광고 입찰, 통화·중개 수수료 정산, 공단 복지용구 평가 자가점검을 한 화면에서 관리합니다.">
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--cream:#FAF9F5;--card:#fff;--ink:#2F2405;--ink2:#4B4038;--muted:#7A7168;
+  --olive:#234625;--olive-mid:#4F6B3C;--olive-line:#CFDCB6;--olive-bg:#F4F5EE;
+  --gold:#B1882C;--gold-bg:#FFF8E6;--gold-line:#EBD59A;--red:#C62828;--line:#E9E6DA;
+  --ship:#1B6B60;--ship-bg:#EAF5F2;--ship-line:#C4E2DA}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-size:14.5px;line-height:1.55;
+  font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif;
+  -webkit-text-size-adjust:100%;word-break:keep-all}
+a{color:inherit}
+button,input,select,textarea{font-family:inherit}
+.shell{display:flex;min-height:100vh;align-items:stretch}
+/* ---------- sidebar ---------- */
+aside{width:242px;flex:0 0 242px;background:linear-gradient(180deg,#1E3D20,#2B5230 60%,#234625);color:#fff;
+  padding:16px 14px 20px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;height:100vh;overflow:auto}
+aside .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff}
+aside .brand .lg{width:34px;height:34px;border-radius:11px;background:#fff;color:var(--olive);display:grid;place-items:center;font-weight:800;flex:0 0 auto}
+aside .brand b{font-size:15px;letter-spacing:-.3px;display:block}
+aside .brand span{font-size:10.5px;opacity:.72;display:block;margin-top:1px}
+aside .find{position:relative}
+aside .find input{width:100%;font-size:12.5px;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff}
+aside .find input::placeholder{color:rgba(255,255,255,.62)}
+aside .find .out{position:absolute;left:0;right:0;top:38px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 30px rgba(0,0,0,.22);max-height:330px;overflow:auto;z-index:60;display:none}
+aside .find .out.show{display:block}
+aside .find .out .it{padding:9px 10px;border-bottom:1px solid #F3F1E8;font-size:12px;cursor:pointer}
+aside .find .out .it:last-child{border-bottom:0}
+aside .find .out .it:hover{background:var(--olive-bg)}
+aside .find .out .it b{display:block;font-size:12.5px}
+aside .find .out .it small{color:var(--muted);font-size:10.5px}
+aside nav{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+aside nav button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;font-size:13px;font-weight:700;color:rgba(255,255,255,.82);
+  background:none;border:0;border-radius:10px;padding:10px 11px;cursor:pointer;letter-spacing:-.2px}
+aside nav button .em{font-size:15px;width:18px;text-align:center}
+aside nav button:hover{background:rgba(255,255,255,.1);color:#fff}
+aside nav button.on{background:#fff;color:var(--olive)}
+aside nav .sec{font-size:10px;letter-spacing:.4px;color:rgba(255,255,255,.5);margin:10px 0 2px 6px;text-transform:uppercase}
+aside .foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+aside .foot a,aside .foot button{display:flex;align-items:center;gap:7px;font-size:11.5px;text-decoration:none;color:rgba(255,255,255,.86);
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:8px 10px;cursor:pointer;font-weight:700}
+/* ---------- content ---------- */
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(250,249,245,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:11px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:16px;margin:0;letter-spacing:-.4px;font-weight:800}
+.topbar .sub{font-size:11px;color:var(--muted);margin-top:1px}
+.topbar .right{margin-left:auto;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.topbar a.link{font-size:11.5px;text-decoration:none;color:var(--olive);border:1px solid var(--olive-line);background:#fff;padding:7px 11px;border-radius:9px;font-weight:700;white-space:nowrap}
+.topbar button.out{background:#fff;border:1px solid #E0DCCD;color:var(--ink2);font-size:11.5px;padding:7px 11px;border-radius:9px;cursor:pointer;font-weight:700}
+.topsearch{position:relative;min-width:196px;flex:0 0 auto}
+.topsearch input{width:100%;font-size:12.5px;padding:8px 11px;border-radius:10px;border:1px solid #DCD8C8;background:#fff}
+.topsearch .out{position:absolute;left:0;right:0;top:39px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 30px rgba(0,0,0,.14);max-height:340px;overflow:auto;z-index:60;display:none}
+.topsearch .out.show{display:block}
+.topsearch .out .it{padding:9px 10px;border-bottom:1px solid #F3F1E8;font-size:12px;cursor:pointer}
+.topsearch .out .it:last-child{border-bottom:0}
+.topsearch .out .it:hover{background:var(--olive-bg)}
+.topsearch .out .it b{display:block;font-size:12.5px}
+.topsearch .out .it small{color:var(--muted);font-size:10.5px}
+main{max-width:1220px;width:100%;margin:0 auto;padding:18px 20px 40px;flex:1}
+.view{display:none}
+.view.on{display:block}
+.page-h{margin:0 0 14px}
+.page-h h2{font-size:18px;margin:0 0 4px;letter-spacing:-.5px}
+.page-h p{margin:0;font-size:12px;color:var(--muted);line-height:1.6}
+/* ---------- cards / kpi ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px 15px;box-shadow:0 2px 10px rgba(47,36,5,.05)}
+.kpi small{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.kpi b{font-size:21px;letter-spacing:-.7px;color:var(--olive);font-variant-numeric:tabular-nums}
+.kpi b.gold{color:var(--gold)}
+.kpi span{display:block;font-size:10.5px;color:#9A948A;margin-top:3px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px rgba(47,36,5,.05);margin-bottom:15px;overflow:hidden}
+.panel>h2{font-size:13.5px;margin:0;padding:12px 15px;background:var(--olive-bg);font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel>h2 .tag{font-size:10px;font-weight:800;background:#fff;border:1px solid var(--olive-line);color:var(--olive-mid);padding:2px 7px;border-radius:6px}
+.panel .body{padding:15px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:15px;align-items:start}
+.grid2.wide{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1000px){.grid2,.grid2.wide{grid-template-columns:1fr}}
+.hint{background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:11px;padding:10px 12px;font-size:11.5px;color:#7A5C10;line-height:1.65;margin-bottom:12px}
+.hint.info{background:var(--olive-bg);border-color:var(--olive-line);color:var(--olive-mid)}
+.note{font-size:11px;color:var(--muted);line-height:1.65;margin:9px 0 0}
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px}
+th,td{text-align:left;padding:8px 7px;border-bottom:1px solid #F1EFE6;vertical-align:middle}
+th{font-size:10.5px;color:var(--muted);font-weight:800;background:#FBFAF5;white-space:nowrap}
+td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+tr.win{background:#FFFDF3}
+tr.win td:first-child{font-weight:800}
+/* ---------- inputs ---------- */
+input,select,textarea{width:100%;font-size:12.5px;padding:8px 9px;border:1px solid #DCD8C8;border-radius:9px;background:#fff;color:var(--ink)}
+input[type=number]{text-align:right}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+button.b{font-size:13px;font-weight:800;padding:10px 14px;border-radius:11px;border:1.5px solid var(--olive);background:var(--olive);color:#fff;cursor:pointer;letter-spacing:-.2px}
+button.b.ghost{background:#fff;color:var(--olive)}
+button.b.gold{background:var(--gold);border-color:var(--gold)}
+button.b.sm{padding:6px 10px;font-size:11.5px;border-radius:8px}
+button.b.danger{background:#fff;border-color:#E3B9B9;color:var(--red)}
+/* ---------- bid rows ---------- */
+.bid{border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin-bottom:9px;background:#FCFBF7}
+.bid:hover{border-color:#D9D3C2}
+.bid .r1{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.bid .r1 .no{width:22px;height:22px;border-radius:7px;background:var(--olive-bg);border:1px solid var(--olive-line);color:var(--olive-mid);display:grid;place-items:center;font-size:11px;font-weight:800;flex:0 0 auto}
+.bid .r1 select{flex:1;font-weight:700}
+.bid .r2{display:grid;grid-template-columns:1fr .8fr .8fr 1fr auto;gap:7px;align-items:end}
+.bid .r2 label{display:block;font-size:10.5px;font-weight:700;color:var(--muted)}
+.bid .r2 label input,.bid .r2 label select{margin-top:3px}
+@media(max-width:620px){.bid .r2{grid-template-columns:1fr 1fr}}
+.rank-preview{border:1px solid var(--gold-line);background:linear-gradient(180deg,#FFFDF6,#fff);border-radius:14px;padding:12px;margin-top:12px}
+.rank-preview .t{font-size:11.5px;font-weight:800;color:#7A5C10;margin-bottom:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rp{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed #F0E7CE;font-size:12.5px}
+.rp:last-child{border-bottom:0}
+.rp .n{width:22px;height:22px;border-radius:7px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800;flex:0 0 auto}
+.rp .nm{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp .ad{font-size:9.5px;font-weight:800;color:#7A5C10;background:var(--gold-bg);border:1px solid var(--gold-line);padding:1px 5px;border-radius:5px;flex:0 0 auto}
+.rp .amt{margin-left:auto;font-weight:800;color:#8A6413;flex:0 0 auto}
+.rp .st{font-size:10.5px;color:var(--muted);flex:0 0 auto}
+.rp.off{opacity:.5}
+/* ---------- charts ---------- */
+.chart{background:#FCFBF7;border:1px solid #EFEDE4;border-radius:13px;padding:12px}
+.chart .ch{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11.5px;font-weight:800;margin-bottom:8px}
+.chart .ch .pill{font-size:9.5px;font-weight:800;background:var(--gold-bg);border:1px solid var(--gold-line);color:#7A5C10;border-radius:5px;padding:1px 6px}
+.chart svg{display:block;width:100%;height:auto}
+.bars .row{display:flex;align-items:center;gap:8px;font-size:11.5px;margin-bottom:7px}
+.bars .nm{flex:0 0 30%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.bars .track{flex:1;min-width:50px;height:9px;background:#EFEDE4;border-radius:9px;overflow:hidden;display:flex}
+.bars .track i{display:block;height:100%}
+.bars .track i.rev{background:var(--olive-mid)}
+.bars .track i.cost{background:var(--gold)}
+.bars .v{flex:0 0 62px;text-align:right;font-weight:800;color:var(--olive)}
+.legend{display:flex;gap:10px;font-size:10.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* ---------- eval module ---------- */
+.evalsum{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:linear-gradient(180deg,#F6F8F0,#fff);
+  border:1.5px solid var(--olive-line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.evalsum .score{text-align:center;min-width:118px}
+.evalsum .score b{font-size:32px;letter-spacing:-1.5px;color:var(--olive);font-variant-numeric:tabular-nums;line-height:1}
+.evalsum .score small{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px}
+.evalsum .score em{display:inline-block;margin-top:6px;font-style:normal;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:#FCEBEB;color:#9B2C2C;border:1px solid #F0C9C9}
+.evalsum .score em.good{background:#E9F3E4;color:#2F6B2B;border-color:#CBE3BF}
+.evalsum .score em.mid{background:#FBF6E4;color:#8A6413;border-color:#EDE0B8}
+.evalsum .meta{min-width:0}
+.evalsum .meta .bar{height:11px;background:#EDEBE2;border-radius:99px;overflow:hidden;margin:6px 0 8px}
+.evalsum .meta .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--olive-mid),var(--olive));border-radius:99px;transition:width .3s}
+.evalsum .meta .ln{display:flex;gap:9px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.evalsum .meta .ln b{color:var(--ink2)}
+@media(max-width:520px){.evalsum{grid-template-columns:1fr}}
+.evi{border:1px solid var(--line);border-radius:13px;margin-bottom:9px;background:#fff;overflow:hidden}
+.evi .h{display:flex;align-items:center;gap:9px;padding:11px 12px;cursor:pointer;background:#FCFBF7}
+.evi .h .no{width:24px;height:24px;border-radius:8px;background:var(--olive-bg);border:1px solid var(--olive-line);color:var(--olive-mid);display:grid;place-items:center;font-size:11px;font-weight:800;flex:0 0 auto}
+.evi .h b{font-size:13px;letter-spacing:-.2px}
+.evi .h .area{font-size:10px;font-weight:800;color:var(--olive-mid);background:var(--olive-bg);border:1px solid var(--olive-line);border-radius:5px;padding:1px 6px}
+.evi .h .got{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--olive-mid)}
+.evi .h .got.full{color:#2F6B2B}
+.evi .h .pt{font-size:10.5px;color:var(--muted)}
+.evi .b{display:none;padding:10px 12px 13px;border-top:1px solid #F1EFE6}
+.evi.open .b{display:block}
+.evi .b .sm{font-size:11px;color:var(--muted);margin:0 0 8px}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:8px 9px;border:1px solid #EFEDE4;border-radius:10px;margin-bottom:6px;background:#FCFBF7;cursor:pointer;font-size:12px;line-height:1.5}
+.chk:hover{border-color:var(--olive-line)}
+.chk input{width:17px;height:17px;flex:0 0 auto;margin:2px 0 0;accent-color:#234625}
+.chk .tx{flex:1;min-width:0}
+.chk em{display:block;font-style:normal;font-size:10.5px;color:var(--muted);margin-top:2px}
+.chk.on{background:#F2F8EE;border-color:#CFE3C4}
+.chk.on .tx{font-weight:700}
+.evi .src{font-size:10.5px;color:#9A948A;margin-top:7px}
+.evi .fm{font-size:10.5px;color:var(--ink2);background:var(--olive-bg);border-radius:8px;padding:7px 9px;margin-top:7px;line-height:1.55}
+.evi .fm b{color:var(--olive-mid)}
+/* forms checklist */
+.frow{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border:1px solid #EFEDE4;border-radius:10px;margin-bottom:6px;background:#FCFBF7;font-size:12px;cursor:pointer}
+.frow input{width:17px;height:17px;flex:0 0 auto;margin:2px 0 0;accent-color:#234625}
+.frow.on{background:#F2F8EE;border-color:#CFE3C4}
+.frow b{display:block;font-size:12.5px}
+.frow small{display:block;color:var(--muted);font-size:10.5px;margin-top:1px;line-height:1.5}
+.frow .cy{margin-left:auto;flex:0 0 auto;font-size:10px;color:var(--olive-mid);background:#fff;border:1px solid var(--olive-line);border-radius:6px;padding:2px 7px;white-space:nowrap}
+/* complaint log */
+.cmp{border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-bottom:7px;background:#FCFBF7;font-size:11.5px;line-height:1.55}
+.cmp .h{display:flex;gap:7px;flex-wrap:wrap;align-items:baseline}
+.cmp .h b{font-size:12px}
+.cmp .h .st{margin-left:auto;font-size:10px;font-weight:800;padding:1px 7px;border-radius:6px;background:var(--ship-bg);color:var(--ship);border:1px solid var(--ship-line)}
+.cmp .h .st.late{background:#FDF0F0;color:#9B2C2C;border-color:#F3CFCF}
+.cmp .meta{color:var(--muted);font-size:10.5px;margin-top:2px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.grid4 label{display:block;font-size:10.5px;font-weight:700;color:var(--muted)}
+.grid4 label input,.grid4 label select,.grid4 label textarea{margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;background:var(--olive-bg);border:1px solid var(--olive-line);color:var(--olive-mid);border-radius:999px;padding:2px 9px;font-weight:700}
+.pill.gold{background:var(--gold-bg);border-color:var(--gold-line);color:#8A6413}
+.pill.ship{background:var(--ship-bg);border-color:var(--ship-line);color:var(--ship)}
+/* ---------- 카톡·문자 발송 ---------- */
+.sdstat{display:flex;gap:10px;align-items:flex-start;background:var(--olive-bg);border:1px solid var(--olive-line);border-radius:13px;padding:11px 12px;margin-bottom:12px}
+.sdstat .em{font-size:20px;line-height:1.2}
+.sdstat b{display:block;font-size:12.5px}
+.sdstat small{display:block;font-size:11px;color:var(--olive-mid);line-height:1.6;margin-top:2px}
+.sdstat.warn{background:var(--gold-bg);border-color:var(--gold-line)}
+.sdstat.warn b{color:#7A5C10}
+.sdstat.warn small{color:#8A6413}
+.sdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.sdgrid label{display:block;font-size:10.5px;font-weight:700;color:var(--muted)}
+.sdgrid label input,.sdgrid label select{margin-top:3px}
+.sdgrid .wide{grid-column:1 / -1}
+.sdtest{margin-top:11px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#FCFBF7;font-size:11.5px;line-height:1.7;display:none}
+.sdtest.show{display:block}
+.sdtest .h{font-weight:800;font-size:12px;margin-bottom:5px}
+.sdtest .it{display:flex;gap:7px;align-items:flex-start;padding:2px 0}
+.sdtest .it .m{flex:0 0 auto;font-weight:800}
+.sdtest .it.ok .m{color:#2F6B2B}
+.sdtest .it.no .m{color:#9B2C2C}
+.sdtest .it small{color:var(--muted);font-size:10.5px}
+.bubble{background:#FFF8E6;border:1px solid #EBD59A;border-radius:14px 14px 14px 3px;padding:11px 12px;font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:keep-all;color:#3E3413;min-height:96px}
+.bubble .bh{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#8A6413;font-weight:800;margin-bottom:6px;white-space:normal}
+.bubble .bf{margin-top:8px;font-size:10px;color:#9A7B33;border-top:1px dashed #E7D7A8;padding-top:6px;white-space:normal}
+.bubwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.bubmeta{display:flex;gap:6px;flex-wrap:wrap;font-size:10.5px;color:var(--muted)}
+.bubmeta .pill{font-size:10px}
+.sdlog{overflow-x:auto}
+.sdlog table{min-width:600px}
+.sdlog .bd{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#6B6459}
+.st-s{font-size:10px;font-weight:800;padding:1px 7px;border-radius:6px;background:var(--ship-bg);color:var(--ship);border:1px solid var(--ship-line);white-space:nowrap}
+.st-s.ok{background:#E9F3E4;color:#2F6B2B;border-color:#CBE3BF}
+.st-s.no{background:#FDF0F0;color:#9B2C2C;border-color:#F3CFCF}
+.st-s.mid{background:var(--gold-bg);color:#8A6413;border-color:var(--gold-line)}
+.sendbtn{font-family:inherit;font-size:10.5px;font-weight:800;border:1px solid #E4D2A2;background:#FFF8E6;color:#7A5C10;border-radius:7px;padding:4px 8px;cursor:pointer;white-space:nowrap}
+.sendbtn:hover{border-color:var(--gold)}
+.tkind{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.tkind button{font-family:inherit;font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid #E3DFD1;background:#fff;color:var(--ink2);cursor:pointer;min-height:32px}
+.tkind button.on{background:var(--olive);color:#fff;border-color:var(--olive)}
+/* grade badges */
+.gd{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:7px;font-size:11px;font-weight:800;padding:0 6px;border:1px solid}
+.gd.A{background:#E9F3E4;border-color:#CBE3BF;color:#2F6B2B}
+.gd.B{background:#EEF2E3;border-color:#D8E2C4;color:#4C6A2E}
+.gd.C{background:#FBF6E4;border-color:#EDE0B8;color:#8A6413}
+.gd.D{background:#FDF0E5;border-color:#F0D6BE;color:#96531D}
+.gd.E{background:#FCEBEB;border-color:#F0C9C9;color:#9B2C2C}
+.gd.N{background:#F4F4F0;border-color:#E4E2D8;color:#8E8A80}
+/* toast, gate */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(18px);background:#2F2405;color:#fff;font-size:12.5px;font-weight:700;
+  padding:11px 17px;border-radius:11px;opacity:0;transition:.25s;pointer-events:none;z-index:120;max-width:90vw;text-align:center;line-height:1.45}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#gate{position:fixed;inset:0;background:linear-gradient(160deg,#234625,#4F6B3C);display:grid;place-items:center;z-index:200;padding:20px}
+#gate .box{background:#fff;border-radius:20px;padding:26px 22px;width:100%;max-width:350px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+#gate h2{margin:0 0 6px;font-size:18px;letter-spacing:-.4px}
+#gate p{margin:0 0 16px;font-size:12.5px;color:var(--muted);line-height:1.55}
+#gate input{text-align:center;font-size:22px;letter-spacing:8px;padding:12px;margin-bottom:10px}
+#gate .err{color:var(--red);font-size:12px;min-height:18px;margin-bottom:4px}
+/* legal foot */
+.legal-foot{max-width:1220px;margin:0 auto;padding:4px 20px 30px;color:#9A948A;font-size:10.5px;line-height:1.75;text-align:center}
+.legal-foot b{color:#7A7168}
+/* mobile */
+@media(max-width:900px){
+  .shell{display:block}
+  aside{position:static;width:auto;height:auto;padding:12px 14px 14px;border-radius:0 0 18px 18px}
+  aside nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:none}
+  aside nav::-webkit-scrollbar{display:none}
+  aside nav button{white-space:nowrap;background:rgba(255,255,255,.1);padding:8px 11px}
+  aside nav button.on{background:#fff}
+  aside nav .sec{display:none}
+  aside .foot{flex-direction:row;flex-wrap:wrap;margin-top:4px}
+  .topsearch{order:3;flex:1 1 100%;min-width:0}
+  .topbar{padding:10px 14px}
+  main{padding:14px 14px 30px}
+  .legal-foot{padding:0 14px 24px}
+}
+@media(max-width:400px){
+  body{font-size:14px}
+  .topbar h1{font-size:15px}
+  .topbar .sub{display:none}
+  .kpi b{font-size:19px}
+  aside .brand b{font-size:14px}
+}
+@media print{
+  aside,.topbar,.btns,.toast,#gate,.legal-foot,.legal-foot .noprint{display:none!important}
+  .shell{display:block}
+  .panel,.evi,.evalsum{break-inside:avoid;box-shadow:none}
+  .evi .b{display:block!important}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <div style="font-size:30px">🔐</div>
+    <h2>수익화·평가 관리자</h2>
+    <p>복지용구 연결앱·온라인몰의 <b>광고·수수료 정산</b>과<br><b>공단 복지용구 평가 자가점검</b>을 관리합니다.</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off">
+    <div class="err" id="pinErr"></div>
+    <button class="b" style="width:100%" id="pinBtn">들어가기</button>
+    <p class="note" style="margin-top:12px">기본 비밀번호 <b>0000</b> · 설정에서 바꿀 수 있습니다.</p>
+  </div>
+</div>
+
+<div class="shell">
+  <aside>
+    <a class="brand" href="#" id="brandHome">
+      <span class="lg">R</span>
+      <span><b>복지용구 관리자</b><span>v2.0 · 수익화 + 평가</span></span>
+    </a>
+    <div class="find">
+      <input id="navSearch" type="search" placeholder="업체·지역·지표 검색" autocomplete="off" aria-label="업체·지역·지표 검색">
+      <div class="out" id="searchOut"></div>
+    </div>
+    <nav id="nav">
+      <button class="on" data-view="dash"><span class="em">📊</span>대시보드</button>
+      <button data-view="bid"><span class="em">🔨</span>광고 입찰</button>
+      <button data-view="online"><span class="em">🛵</span>온라인몰 광고</button>
+      <button data-view="settle"><span class="em">🧾</span>정산·내보내기</button>
+      <div class="sec">공단 평가</div>
+      <button data-view="eval"><span class="em">✅</span>평가 자가점검</button>
+      <button data-view="forms"><span class="em">📁</span>필수서식·기록</button>
+      <button data-view="care"><span class="em">📞</span>요구·불만 처리</button>
+      <div class="sec">안내 발송</div>
+      <button data-view="send"><span class="em">💬</span>카톡·문자 발송</button>
+    </nav>
+    <div class="foot">
+      <a id="openApp" href="./레스트리_복지용구_연결앱_프로토타입.html#step2" target="_blank" rel="noopener">소비자 앱 열기 ↗</a>
+      <a id="openMall" href="./레스트리_복지용구_온라인몰_결합.html" target="_blank" rel="noopener">온라인몰 열기 ↗</a>
+      <button id="btnLock">잠금</button>
+    </div>
+  </aside>
+
+  <div class="content">
+    <div class="topbar">
+      <div>
+        <h1 id="viewTitle">대시보드</h1>
+        <div class="sub" id="viewSub">광고 수익 · 통화/중개 수수료 · 공단 평가 준비 현황</div>
+      </div>
+      <div class="right">
+        <div class="topsearch">
+          <input id="topSearch" type="search" placeholder="업체·지역·지표 검색" autocomplete="off" aria-label="상단 검색">
+          <div class="out" id="topSearchOut"></div>
+        </div>
+        <span class="pill" id="topPill">2026년 평가 매뉴얼 적용</span>
+        <button class="out" id="btnPrint">인쇄·PDF</button>
+      </div>
+    </div>
+
+    <main>
+      <!-- ============ DASHBOARD ============ -->
+      <section class="view on" id="v-dash">
+        <div class="page-h">
+          <p>오프라인 입찰 광고 + 통화 수수료 + 온라인 광고 + 중개 수수료를 한 화면에서 봅니다. 숫자는 이 브라우저에 쌓인 기록 기준입니다.</p>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><small>월 광고 수익 (앱 낙찰 3곳)</small><b class="gold" id="kRev">0원</b><span id="kRevSub">입찰 0곳</span></div>
+          <div class="kpi"><small>통화 수수료 청구액</small><b id="kCallRev">0원</b><span id="kCallSub">단가 3,000원 × 0건</span></div>
+          <div class="kpi"><small>이번 달 통화 연결</small><b id="kCalls">0</b><span>전체 업체 합계</span></div>
+          <div class="kpi"><small>온라인 광고 수익 (낙찰 3곳)</small><b class="gold" id="kOnAd">0원</b><span id="kOnAdSub">입찰 0곳</span></div>
+          <div class="kpi"><small>온라인 주문 중개 수수료</small><b id="kOnFee">0원</b><span id="kOnFeeSub">주문 0건</span></div>
+          <div class="kpi"><small>월 총 매출</small><b class="gold" id="kTotal">0원</b><span>광고 + 수수료</span></div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h2>📈 전화 클릭 추이 <span class="tag">최근 7일</span></h2>
+            <div class="body">
+              <div class="chart">
+                <div class="ch">일별 전화 연결 <span class="pill" id="trendTag" hidden>예시 데이터</span></div>
+                <div id="chTrend"></div>
+                <div class="legend"><span><i style="background:#4F6B3C"></i>전화 연결(건)</span><span><i style="background:#B1882C"></i>유료광고 업체</span></div>
+              </div>
+              <p class="note">소비자 앱에서 전화 버튼을 누른 기록을 날짜별로 집계합니다. 기록이 없으면 화면 확인용 예시 값을 보여 줍니다.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>💰 업체별 광고 ROI <span class="tag">수익 vs 광고비</span></h2>
+            <div class="body">
+              <div class="bars" id="chRoi"></div>
+              <div class="legend"><span><i style="background:#4F6B3C"></i>수익(통화+주문)</span><span><i style="background:#B1882C"></i>광고비</span></div>
+              <p class="note">ROI = (통화 수수료 + 중개 수수료 − 광고비) ÷ 광고비. 광고비는 앱·온라인 슬롯의 월 단가를 합산합니다.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>🏅 업체별 성과 <span class="tag">클릭·수수료·평가등급</span></h2>
+          <div class="body">
+            <div class="tablewrap">
+              <table>
+                <thead><tr><th>업체</th><th>지역</th><th>평가등급</th><th style="text-align:right">통화</th><th style="text-align:right">광고비(월)</th><th style="text-align:right">수수료</th><th style="text-align:right">ROI</th></tr></thead>
+                <tbody id="cmpRows"></tbody>
+              </table>
+            </div>
+            <p class="note">평가등급은 공단 기관 찾기에 공표된 최근 결과입니다. 광고 노출은 입찰가만으로 정해지고 등급은 노출 순위에 영향을 주지 않습니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ BID ============ -->
+      <section class="view" id="v-bid">
+        <div class="page-h">
+          <p>소비자 앱 '가까운 업체' 화면 맨 위 3곳을 입찰가로 정합니다. 동액이면 거리 가까운 순입니다.</p>
+        </div>
+        <div class="grid2">
+          <div class="panel">
+            <h2>🔨 광고 입찰 관리 <span class="tag">경매 · 상위 3곳 노출</span></h2>
+            <div class="body">
+              <div class="hint">업체별 <b>입찰 광고비</b>를 입력하면 높은 금액 순서로 상위 3곳이 앱 맨 위에 노출됩니다. <b>노출 반경</b>을 넣으면 그 거리 밖 이용자에게는 광고가 나가지 않습니다(0=제한없음). 소비자 앱에는 <b>유료광고</b> 배지가 붙고 후기·등급은 일반 업체와 같은 기준으로 표시됩니다.</div>
+              <div id="bidRows"></div>
+              <div class="btns">
+                <button class="b ghost sm" id="btnAddBid">+ 입찰 업체 추가</button>
+                <button class="b sm" id="btnSaveBids">입찰 저장 · 앱에 반영</button>
+                <button class="b danger sm" id="btnClearBids">전체 초기화</button>
+              </div>
+              <div class="rank-preview">
+                <div class="t">📱 소비자 앱 노출 미리보기 <span class="pill gold">유료광고</span></div>
+                <div id="rankPreview"></div>
+                <div class="note">입찰에 참여하지 않은 업체는 광고 영역에 나오지 않고 거리순 전체 업체 목록에만 표시됩니다.</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="panel">
+              <h2>📊 낙찰 현황</h2>
+              <div class="body">
+                <div class="tablewrap">
+                  <table><thead><tr><th>순위</th><th>업체</th><th style="text-align:right">입찰가</th><th>상태</th><th>안내</th></tr></thead>
+                  <tbody id="winTable"></tbody></table>
+                </div>
+                <p class="note">4위 이하 입찰은 보관만 되고 앱에는 노출되지 않습니다. 상위 업체가 중지되면 다음 순위가 자동으로 올라옵니다.</p>
+              </div>
+            </div>
+            <div class="panel">
+              <h2>📞 통화 수수료 <span class="tag">통화건당 단가 × 통화횟수</span></h2>
+              <div class="body">
+                <div class="hint info">소비자 앱에서 업체 전화(<b>tel:</b>) 버튼을 누를 때마다 1건이 적립됩니다. 단가를 정하면 업체별 청구액이 자동 합산됩니다.</div>
+                <div style="display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin-bottom:11px">
+                  <div style="flex:1;min-width:160px"><label style="font-size:10.5px;font-weight:700;color:#4B4038">통화건당 수수료 단가(원)</label><input id="feeUnit" type="number" min="0" step="100" value="3000"></div>
+                  <button class="b sm" id="btnSaveFee">단가 저장</button>
+                  <button class="b ghost sm" id="btnResetCalls">통화 기록 지우기</button>
+                </div>
+                <div class="tablewrap">
+                  <table><thead><tr><th>업체</th><th style="text-align:right">통화</th><th style="text-align:right">단가</th><th style="text-align:right">청구액</th><th>광고</th></tr></thead>
+                  <tbody id="feeRows"></tbody>
+                  <tfoot><tr><td colspan="3" style="font-weight:800">청구 합계</td><td class="num" id="feeSum">0원</td><td></td></tr></tfoot></table>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <h2>⭐ 후기 표시 원칙</h2>
+              <div class="body" id="reviewPolicy">
+                <div class="rev"><div class="box ext"><b>🌐 외부 후기(참고)</b>네이버·구글 등 외부 평점과 건수를 출처와 함께 보여줍니다.</div>
+                <div class="box int"><b>🏠 레스트리 후기</b>앱에서 거래한 이용자의 후기만 모읍니다. 광고 업체도 동일 기준입니다.</div></div>
+                <p class="note">유료광고 업체라도 후기 영역은 숨기거나 올리지 않습니다. 광고 표시는 <b>‘유료광고’ 배지</b> 하나로만 구분합니다.</p>
+              </div>
+            </div>
+            <div class="panel">
+              <h2>🔗 설정 공유</h2>
+              <div class="body">
+                <p class="note" style="margin-top:0">관리자와 소비자 앱을 <b>같은 폴더(같은 주소)</b>에서 열면 입찰·수수료 설정이 자동 공유됩니다. 파일을 따로 배포할 때는 아래 코드를 앱 주소 뒤에 <b>?cfg=</b>로 붙입니다.</p>
+                <textarea id="cfgCode" readonly rows="3" onclick="this.select()" style="font-size:10.5px;word-break:break-all"></textarea>
+                <div class="btns"><button class="b ghost sm" id="btnCopy">코드 복사</button><button class="b ghost sm" id="btnApply">코드 적용</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ONLINE ============ -->
+      <section class="view" id="v-online">
+        <div class="page-h">
+          <p>판매처 입찰 광고와 주문 중개 수수료를 관리합니다. 상위 3곳만 온라인몰에 유료광고로 노출됩니다.</p>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="panel">
+              <h2>🛵 온라인 판매처 광고 <span class="tag">전국배송 · 상위 3곳</span></h2>
+              <div class="body">
+                <div class="hint">판매처 비교 화면에서 <b>입찰 광고비가 높은 3곳</b>이 유료광고 배지와 순위를 달고 맨 위에 노출됩니다. 4위 이하는 보관만 됩니다.</div>
+                <div id="onRows"></div>
+                <div class="btns">
+                  <button class="b sm" id="btnSaveOn">온라인 광고 저장 · 반영</button>
+                  <button class="b ghost sm" id="btnAddOn">+ 슬롯 추가</button>
+                  <button class="b ghost sm" id="btnPreviewOn">온라인몰에서 확인</button>
+                  <button class="b danger sm" id="btnClearOn">전체 해제</button>
+                </div>
+                <div class="rank-preview">
+                  <div class="t">📱 온라인몰 노출 순위 <span class="pill gold">유료광고</span> <span class="pill" id="onRevPill">월 0원</span></div>
+                  <div id="onRank"></div>
+                  <p class="note">후기·배송비·출고일은 광고 여부와 무관하게 같은 기준으로 표시됩니다.</p>
+                </div>
+                <details style="margin-top:10px">
+                  <summary style="cursor:pointer;font-size:11.5px;font-weight:800;color:#4F6B3C">온라인 광고 설정 코드(다른 기기 공유)</summary>
+                  <textarea id="onCfgCode" readonly rows="3" onclick="this.select()" style="font-size:10px;word-break:break-all;margin-top:7px"></textarea>
+                  <div class="btns"><button class="b ghost sm" id="btnCopyOnCfg">코드 복사</button></div>
+                  <p class="note">온라인몰 주소 뒤에 <b>?ocfg=설정코드</b>를 붙이면 같은 광고 설정이 적용됩니다.</p>
+                </details>
+              </div>
+            </div>
+            <div class="panel">
+              <h2>🧾 온라인 주문·상담 <span class="tag">중개 수수료</span></h2>
+              <div class="body">
+                <div class="hint info">상품금액 × 수수료율로 중개 수수료를 계산합니다(배송비 제외, 상담 신청은 수수료 없음).</div>
+                <div style="display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin-bottom:11px">
+                  <div style="flex:1;min-width:140px"><label style="font-size:10.5px;font-weight:700;color:#4B4038">중개 수수료율(%)</label><input id="onFeeRate" type="number" min="0" max="30" step="0.1" value="3.5"></div>
+                  <button class="b sm" id="btnSaveOnFee">수수료율 저장</button>
+                  <button class="b ghost sm" id="btnResetOrders">주문 기록 지우기</button>
+                </div>
+                <div class="tablewrap">
+                  <table><thead><tr><th>주문번호</th><th>일시</th><th>구분</th><th>수령인</th><th>판매처</th><th style="text-align:right">상품금액</th><th style="text-align:right">수수료</th></tr></thead>
+                  <tbody id="onOrderRows"></tbody>
+                  <tfoot><tr><td colspan="5" style="font-weight:800">합계</td><td class="num" id="onOrderGoods">0원</td><td class="num" id="onOrderFee">0원</td></tr></tfoot></table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>📌 온라인 노출 기준</h2>
+            <div class="body">
+              <p class="note" style="margin-top:0">온라인몰은 <b>광고(입찰가 순)</b>와 <b>비광고(가격·평점 순)</b>를 같은 카드 양식으로 보여 주고, 광고 카드에만 배지를 붙입니다. 광고비를 내지 않아도 판매처가 노출될 수 있게 정렬 기준을 분리했습니다.</p>
+              <div class="tablewrap">
+                <table><thead><tr><th>구분</th><th>정렬</th><th>표시</th></tr></thead><tbody>
+                  <tr><td><b>유료광고</b></td><td>입찰가 높은 순 → 최대 3곳</td><td>순위 배지 + 유료광고</td></tr>
+                  <tr><td>일반 판매처</td><td>가격 → 평점 순</td><td>유료광고 없음</td></tr>
+                  <tr><td>후기</td><td>외부(참고) / 레스트리 후기 분리</td><td>광고 여부와 무관</td></tr>
+                </tbody></table>
+              </div>
+              <p class="note">이 기준은 공단 복지용구 평가의 <b>제품관리 및 안내·계약·설치 및 제품설명</b> 항목이 요구하는 “정확한 정보 제공” 원칙에 맞춰 정리했습니다.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SETTLE ============ -->
+      <section class="view" id="v-settle">
+        <div class="page-h">
+          <p>광고비·통화 수수료·중개 수수료를 한 표로 정산하고 CSV·엑셀(xls)로 내려받습니다. 내려받는 파일의 글꼴은 맑은 고딕으로 지정됩니다.</p>
+        </div>
+        <div class="panel">
+          <h2>🧾 정산 명세 <span class="tag" id="setPeriod">이번 달</span></h2>
+          <div class="body">
+            <div class="tablewrap">
+              <table>
+                <thead><tr><th>구분</th><th>대상</th><th>산출 근거</th><th style="text-align:right">수량</th><th style="text-align:right">단가</th><th style="text-align:right">금액</th><th>안내</th></tr></thead>
+                <tbody id="setRows"></tbody>
+                <tfoot><tr><td colspan="6" style="font-weight:800">합계</td><td class="num" id="setSum">0원</td></tr></tfoot>
+              </table>
+            </div>
+            <div class="btns">
+              <button class="b" id="btnCsv">CSV 내려받기</button>
+              <button class="b gold" id="btnXls">엑셀(xls) 내려받기</button>
+              <button class="b ghost" id="btnSettlePrint">정산서 인쇄</button>
+            </div>
+            <p class="note">※ 이 브라우저에 쌓인 기록 기준입니다. 실제 서비스에서는 서버 정산으로 대체되며, 세금계산서 발행은 관리자가 직접 확인합니다.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>📄 내보내기 안내</h2>
+          <div class="body">
+            <div class="grid2 wide">
+              <div>
+                <p class="note" style="margin-top:0"><b>CSV</b>는 UTF-8(BOM)로 저장해 엑셀에서 한글이 깨지지 않습니다. <b>엑셀(xls)</b>은 맑은 고딕 서식이 지정된 표로 저장되어 바로 인쇄할 수 있습니다.</p>
+              </div>
+              <div>
+                <p class="note" style="margin-top:0">파일 이름에는 기준일이 들어갑니다(예: <b>레스트리_정산_2026-12-15.csv</b>). 개인정보(수급자 이름·연락처)는 정산 파일에 넣지 않습니다.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ EVAL ============ -->
+      <section class="view" id="v-eval">
+        <div class="page-h">
+          <p id="evalSrc">국민건강보험공단 「2026년 장기요양기관 재가급여(복지용구) 평가 매뉴얼」(2025. 12.) 기준 · 10개 지표 100점</p>
+        </div>
+
+        <div class="evalsum">
+          <div class="score">
+            <small>자가점검 점수</small>
+            <b id="evScore">0</b>
+            <div style="font-size:11px;color:#7A7168">/ 100점</div>
+            <em id="evGrade">미흡</em>
+          </div>
+          <div class="meta">
+            <div class="bar"><i id="evBar"></i></div>
+            <div class="ln">
+              <span>충족 항목 <b id="evDone">0 / 0</b></span>
+              <span>배점 가중 <b id="evWeight">0%</b></span>
+              <span id="evGradeNote">2026년부터 복지용구는 우수(80↑)·보통(60↑)·미흡 3단계</span>
+            </div>
+            <div class="btns">
+              <button class="b sm" id="btnEvSave">점검 저장</button>
+              <button class="b ghost sm" id="btnEvCsv">CSV</button>
+              <button class="b ghost sm" id="btnEvXls">엑셀(xls)</button>
+              <button class="b danger sm" id="btnEvReset">초기화</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>✅ 평가지표 10개 <span class="tag">항목을 눌러 세부기준 확인</span>
+            <button class="b ghost sm" id="btnEvToggle" type="button" style="margin-left:auto">모두 펼치기</button></h2>
+          <div class="body">
+            <div class="hint">평가기준을 <b>충족</b>하면 배점이 더해집니다. 일부만 충족하는 항목(제품 20종·17종 등)은 실제 점수를 따로 확인해 반영하세요. 저장하면 이 브라우저에 남습니다.</div>
+            <div id="evList"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>🧪 소독·위생 자가점검 <span class="tag">대여 8품목</span></h2>
+          <div class="body">
+            <div id="disList"></div>
+            <p class="note" id="disNote"></p>
+            <div class="btns">
+              <button class="b sm" id="btnSgVisit" type="button">💬 정기방문점검 안내 보내기</button>
+              <button class="b gold sm" id="btnSgDis" type="button">💬 소독 안내 보내기</button>
+            </div>
+            <p class="note">대여 수급자에게 이번 달 점검·소독 일정을 카톡·문자로 보냅니다. 누르면 발송 화면에 문구와 서명이 채워집니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FORMS ============ -->
+      <section class="view" id="v-forms">
+        <div class="page-h">
+          <p>평가에서 확인하는 대장·서식입니다. 보유 여부를 체크하면 진행률이 계산됩니다.</p>
+        </div>
+        <div class="panel">
+          <h2>📁 필수서식 체크리스트 <span class="tag" id="formCount">0 / 12</span></h2>
+          <div class="body">
+            <div class="bar" style="height:10px;background:#EDEBE2;border-radius:99px;overflow:hidden;margin-bottom:12px">
+              <i id="formBar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#4F6B3C,#234625);border-radius:99px;transition:width .3s"></i>
+            </div>
+            <div id="formRows"></div>
+            <div class="btns">
+              <button class="b sm" id="btnFormSave">체크 저장</button>
+              <button class="b ghost sm" id="btnFormCsv">CSV</button>
+              <button class="b ghost sm" id="btnFormPrint">체크리스트 인쇄</button>
+            </div>
+            <p class="note">서식 예시·별지 번호는 매뉴얼과 「복지용구 급여대상 품목 선정 및 급여비용 산정 등에 관한 세부사항」을 따릅니다.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>📦 23종 취급 품목 확인</h2>
+          <div class="body">
+            <div class="hint info">지표 1(제품관리 및 안내)은 <b>23종 취급</b>과 <b>전시·안내책자</b>를 봅니다. 보유 품목을 체크하면 23종 대비 충족률이 계산됩니다(20종 이상 5점, 17종 이상 3점).</div>
+            <div id="itemChecks" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+            <div id="itemCount" class="note"></div>
+            <div class="btns"><button class="b sm" id="btnItemSave">품목 저장</button><button class="b ghost sm" id="btnItemCsv">CSV</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CARE ============ -->
+      <section class="view" id="v-care">
+        <div class="page-h">
+          <p>고장·수리·교체 요구와 불편사항을 접수하고 처리 결과를 남깁니다. 지표 10(수급자 요구 대응)과 지표 3(수리·보수)의 근거가 됩니다.</p>
+        </div>
+        <div class="grid2">
+          <div class="panel">
+            <h2>📝 접수하기</h2>
+            <div class="body">
+              <div class="grid4">
+                <label>접수일<input id="cDate" type="date"></label>
+                <label>수급자(보호자)<input id="cName" type="text" maxlength="20" placeholder="예) 김○○"></label>
+                <label>연락처(카톡·문자)<input id="cTel" type="tel" inputmode="tel" maxlength="15" placeholder="010-0000-0000"></label>
+                <label>품목<input id="cItem" type="text" maxlength="20" placeholder="예) 전동침대"></label>
+                <label>요구 구분<select id="cType"><option>수리</option><option>교체</option><option>사용법 문의</option><option>불편·불만</option><option>회수 요청</option></select></label>
+              </div>
+              <div class="grid4" style="margin-top:8px">
+                <label>처리일<input id="cDone" type="date"></label>
+                <label>처리 결과<select id="cResult"><option>방문 수리</option><option>부품 교체</option><option>제품 교체</option><option>유선 안내</option><option>회수</option><option>처리 중</option></select></label>
+                <label>담당자<input id="cStaff" type="text" maxlength="12" placeholder="담당자명"></label>
+                <label>메모<input id="cMemo" type="text" maxlength="80" placeholder="예) 사이드레일 나사 조임"></label>
+              </div>
+              <div class="btns"><button class="b sm" id="btnCmpAdd">접수 저장</button><button class="b ghost sm" id="btnCmpCsv">CSV</button><button class="b ghost sm" id="btnCmpPrint">인쇄</button></div>
+              <p class="note">수리·교체는 접수일과 처리일 사이 기간이 지표 3의 ‘처리기한’ 근거가 됩니다. 3일 넘게 걸린 건은 붉게 표시합니다.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>📋 접수·처리 기록 <span class="tag" id="cmpCount">0건</span></h2>
+            <div class="body" id="cmpList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SEND (카톡·문자) ============ -->
+      <section class="view" id="v-send">
+        <div class="page-h">
+          <p>수급자·보호자·사업소에 <b>카카오톡(알림톡)</b>이나 <b>문자(SMS·LMS)</b>를 보냅니다. 연동 방식은 <b>연동 대기(이 기기 문자앱·카톡)</b>부터 <b>알리고·솔라피·자체 Webhook</b>까지 고를 수 있습니다.</p>
+        </div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h2>🔗 카톡·문자 발송 연동 <span class="tag" id="sendModeTag">연동 대기</span></h2>
+            <div class="body">
+              <div class="sdstat" id="sendStat">
+                <span class="em">💬</span>
+                <div><b id="sendStatTitle">연동 대기 — 단말 SMS·카톡</b><small id="sendStatNote">이 기기에서 문자앱·카카오톡으로 보냅니다. 서버·계약 없이 사용할 수 있습니다.</small></div>
+              </div>
+              <div class="sdgrid">
+                <label class="wide">연동 방식<select id="sendMode"></select></label>
+                <label>발신번호<input id="sendFrom" type="tel" inputmode="tel" maxlength="15" placeholder="031-000-0000"></label>
+                <label>발신 표시 이름<input id="sendSender" type="text" maxlength="20" placeholder="레스트리"></label>
+                <label>카카오 채널 ID<input id="sendKakao" type="text" maxlength="80" placeholder="_restree"></label>
+                <label>API 사용자 ID<input id="sendApiUser" type="text" maxlength="40" placeholder="알리고·솔라피 계정"></label>
+                <label class="wide">API Key<input id="sendApiKey" type="password" maxlength="90" autocomplete="new-password" placeholder="중계 서버 보관 권장"></label>
+                <label class="wide">Webhook URL<input id="sendWebhook" type="url" maxlength="300" placeholder="https://ourserver.example/send"></label>
+              </div>
+              <div class="btns">
+                <button class="b sm" id="btnSendSave">설정 저장</button>
+                <button class="b gold sm" id="btnSendTest">연동 테스트</button>
+                <button class="b ghost sm" id="btnSendReset">기본값으로</button>
+              </div>
+              <div class="sdtest" id="sendTestOut"></div>
+              <p class="note">API Key는 이 브라우저에만 저장되고, 실제 문자·알림톡 발송은 중계 서버(Webhook)가 처리합니다. 연동 대기에서는 서버 없이 이 기기의 문자앱·카카오톡으로 보냅니다.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>✍️ 발송 작성 <span class="tag" id="sgKindTag">정기방문점검</span></h2>
+            <div class="body">
+              <div class="tkind" id="sgKinds"></div>
+              <div class="sdgrid">
+                <label>받는 사람<input id="sgName" type="text" maxlength="20" placeholder="예) 김○○"></label>
+                <label>연락처<input id="sgTo" type="tel" inputmode="tel" maxlength="15" placeholder="010-0000-0000"></label>
+                <label class="wide">발송 문구<textarea id="sgBody" rows="9" maxlength="2000"></textarea></label>
+              </div>
+              <div class="btns">
+                <button class="b sm" id="btnSgKakao">💬 카톡 발송</button>
+                <button class="b gold sm" id="btnSgSms">✉️ 문자 발송</button>
+                <button class="b ghost sm" id="btnSgCopy">문구 복사</button>
+                <button class="b ghost sm" id="btnSgClear">비우기</button>
+              </div>
+              <div class="bubwrap" style="margin-top:12px">
+                <div class="bubble"><div class="bh">💬 카카오톡 알림톡 미리보기</div><div id="sgPreview">문구를 입력하면 여기에 보입니다.</div><div class="bf" id="sgFoot"></div></div>
+                <div class="bubmeta"><span class="pill" id="sgBytes">0 byte</span><span class="pill" id="sgType">SMS</span><span class="pill gold" id="sgModePill">연동 대기</span></div>
+              </div>
+              <p class="note">광고성 정보는 수신 동의를 받은 경우에만 보낼 수 있고, 밤 9시부터 오전 8시까지는 보내지 않습니다. 점검·정산 같은 거래 안내도 받는 분이 원하지 않으면 보내지 마세요.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>🧾 발송 이력 <span class="tag" id="sendLogCount">0건</span>
+            <button class="b ghost sm" id="btnSendCsv" type="button" style="margin-left:auto">CSV</button>
+            <button class="b danger sm" id="btnSendClearLog" type="button">이력 지우기</button></h2>
+          <div class="body sdlog">
+            <div class="tablewrap">
+              <table>
+                <thead><tr><th>일시</th><th>채널</th><th>받는 사람</th><th>구분</th><th>상태</th><th>내용</th></tr></thead>
+                <tbody id="sendLogRows"></tbody>
+              </table>
+            </div>
+            <p class="note">이 브라우저에서 보냈거나 보낼 준비를 한 기록입니다. 연결앱·온라인몰에서 고객이 사업소로 보낸 상담 문자도 같은 목록에 쌓입니다.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="legal-foot">
+      <b>© 2026 김종문 (Restree). All rights reserved.</b><br>
+      이 화면의 무단 복제·배포·판매 및 불법 유출을 금합니다.<br>
+      적용 기준: 국민건강보험공단 「2026년 장기요양기관 재가급여(복지용구) 평가 매뉴얼」(2025. 12.) · 장기요양기관 평가방법 등에 관한 고시 · 복지용구 급여범위 및 급여기준 등에 관한 고시<br>
+      업체 정보: 국민건강보험공단 노인장기요양보험 장기요양기관 찾기(2026년 12월 조회) · 광고 단가·수수료율은 관리자가 정하는 값입니다.
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   레스트리 복지용구 3종 공통 카톡·문자 발송 모듈  window.RestreeSend  v1.0
+   © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·판매 금지.
+
+   build.py 가 이 파일을 템플릿의 자리표시자 자리에 그대로 넣는다.
+   (연결앱 · 온라인몰 · 관리자 3종이 같은 설정·같은 발송 이력을 쓴다.)
+
+   연동 방식
+     standby : 연동 대기 — 이 기기의 문자앱(sms:)·카카오톡을 열어 보낸다. 서버 불필요.
+     aligo   : 알리고 규격 요청 생성 → 중계 Webhook(또는 서버)으로 전달
+     solapi  : 솔라피(v4 messages) 규격 요청 생성 → 중계 Webhook으로 전달
+     webhook : 자체 Webhook(우리 서버·Apps Script)으로 JSON POST
+
+   ※ API Key 는 브라우저에 저장만 하고, 실제 발송은 서버(중계)에서 처리한다.
+     (정적 HTML 에서 제공자 API 를 직접 부르면 키가 노출되고 CORS 로 막힌다)
+   ===================================================================== */
+window.RestreeSend = (function () {
+  'use strict';
+
+  var LS_CFG = 'restree_welfare_send_v1';
+  var LS_LOG = 'restree_welfare_send_log_v1';
+  var MAX_LOG = 200;
+
+  var MODES = [
+    { k: 'standby', label: '연동 대기 (단말 SMS·카톡 복사)', desc: '계약 없이 바로 사용. 이 기기의 문자앱·카카오톡을 열어 보냅니다.' },
+    { k: 'aligo', label: '알리고', desc: '알리고 발송 규격으로 요청을 만들어 중계 Webhook으로 넘깁니다.' },
+    { k: 'solapi', label: '솔라피', desc: '솔라피(v4 messages) 규격으로 요청을 만들어 중계 Webhook으로 넘깁니다.' },
+    { k: 'webhook', label: '자체 Webhook', desc: '우리 서버·Apps Script로 JSON을 POST하고 서버가 문자·알림톡을 발송합니다.' }
+  ];
+
+  var DEFAULT_CFG = {
+    mode: 'standby', from: '', senderName: '레스트리',
+    kakaoChannel: '', kakaoOn: true, smsOn: true,
+    apiUser: '', apiKey: '', webhook: '', updated: ''
+  };
+
+  function lsGet(k, d) {
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; }
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+
+  function getCfg() {
+    var c = lsGet(LS_CFG, null);
+    var out = {};
+    for (var k in DEFAULT_CFG) out[k] = DEFAULT_CFG[k];
+    if (c && typeof c === 'object') for (var j in c) if (c[j] !== undefined && c[j] !== null) out[j] = c[j];
+    if (!MODES.some(function (m) { return m.k === out.mode; })) out.mode = 'standby';
+    return out;
+  }
+  function setCfg(patch) {
+    var c = getCfg();
+    for (var k in patch) if (patch[k] !== undefined) c[k] = patch[k];
+    c.updated = new Date().toISOString();
+    lsSet(LS_CFG, c);
+    return c;
+  }
+  function modeLabel(k) {
+    var m = MODES.filter(function (x) { return x.k === k; })[0];
+    return m ? m.label : k;
+  }
+
+  function normTel(t) { return String(t == null ? '' : t).replace(/[^0-9]/g, ''); }
+  function telOk(t) { var n = normTel(t); return /^0\d{8,10}$/.test(n); }
+  function telFmt(t) {
+    var n = normTel(t);
+    if (n.length === 11) return n.slice(0, 3) + '-' + n.slice(3, 7) + '-' + n.slice(7);
+    if (n.length === 10) return n.slice(0, 3) + '-' + n.slice(3, 6) + '-' + n.slice(6);
+    if (n.length === 9) return n.slice(0, 2) + '-' + n.slice(2, 5) + '-' + n.slice(5);
+    return String(t || '');
+  }
+
+  /* ---- 카카오 채널 주소 ---------------------------------------------- */
+  function kakaoHref() {
+    var c = String(getCfg().kakaoChannel || '').trim();
+    if (!c) return '';
+    if (/^https?:\/\//i.test(c)) return c;
+    var id = c.replace(/^pf\.kakao\.com\//i, '').replace(/\/+$/, '');
+    if (id.charAt(0) !== '_') id = '_' + id;
+    return 'https://pf.kakao.com/' + id + '/chat';
+  }
+
+  /* ---- 문자(sms:) 주소 — 안드로이드는 ?body= ------------------------ */
+  function smsHref(to, body) {
+    var n = normTel(to);
+    var base = 'sms:' + n;
+    if (body) base += (n ? '?body=' : '?body=') + encodeURIComponent(body);
+    return base;
+  }
+
+  /* ---- 문구 만들기 --------------------------------------------------- */
+  function compose(o) {
+    o = o || {};
+    var L = [];
+    if (o.title) L.push(o.title);
+    (o.lines || []).forEach(function (s) { if (s) L.push(s); });
+    if (o.ask) { L.push(''); L.push(o.ask); }
+    var sign = [];
+    if (o.sender) sign.push(o.sender);
+    if (o.tel) sign.push('T.' + telFmt(o.tel));
+    if (sign.length) { L.push(''); L.push('- ' + sign.join(' / ')); }
+    return L.join('\n');
+  }
+  /* 메시지 길이 안내 (SMS 90byte / LMS 2000byte 기준, 한글 2byte) */
+  function byteLen(s) {
+    var n = 0;
+    String(s || '').split('').forEach(function (ch) {
+      n += ch.charCodeAt(0) > 127 ? 2 : 1;
+    });
+    return n;
+  }
+  function kindOfBody(s) {
+    var b = byteLen(s);
+    return b <= 90 ? 'SMS' : (b <= 2000 ? 'LMS' : '장문(MMS)');
+  }
+
+  /* ---- 발송 요청(payload) — 제공자 규격 ------------------------------ */
+  function buildPayload(cfg, p) {
+    var tel = normTel(p.to);
+    var base = {
+      type: 'restree.welfare.send', version: '1.0', at: new Date().toISOString(),
+      channel: p.channel, to: tel, name: p.name || '', kind: p.kind || '',
+      subject: p.subject || '', text: String(p.body || ''),
+      sender: { name: cfg.senderName || '레스트리', number: normTel(cfg.from) },
+      kakao: { pfId: String(cfg.kakaoChannel || ''), enabled: !!cfg.kakaoOn }
+    };
+    if (cfg.mode === 'aligo') {
+      base.provider = 'aligo';
+      base.request = {
+        provider: 'aligo', endpoint: 'https://apis.aligo.in/send/', method: 'POST',
+        content_type: 'application/x-www-form-urlencoded',
+        note: 'key 값은 중계 서버 환경변수에서 채웁니다. (브라우저에 두지 않음)',
+        fields: {
+          user_id: cfg.apiUser || '', sender: normTel(cfg.from), receiver: tel,
+          msg: String(p.body || ''), msg_type: kindOfBody(p.body),
+          title: p.subject || '' , testmode_yn: 'N'
+        }
+      };
+    } else if (cfg.mode === 'solapi') {
+      base.provider = 'solapi';
+      base.request = {
+        provider: 'solapi', endpoint: 'https://api.solapi.com/messages/v4/send', method: 'POST',
+        note: 'Authorization(HMAC-SHA256) 서명은 중계 서버에서 만듭니다.',
+        body: {
+          messages: [{
+            to: tel, from: normTel(cfg.from), text: String(p.body || ''),
+            subject: p.subject || undefined,
+            kakaoOptions: p.channel === 'kakao' ? { pfId: String(cfg.kakaoChannel || ''), disableSms: false } : undefined
+          }]
+        }
+      };
+    } else {
+      base.provider = 'webhook';
+    }
+    return base;
+  }
+
+  /* ---- 로그 ---------------------------------------------------------- */
+  function history() {
+    var a = lsGet(LS_LOG, []);
+    return Array.isArray(a) ? a.filter(function (x) { return x && x.at; }) : [];
+  }
+  function log(rec) {
+    var a = history();
+    a.unshift({
+      at: rec.at || new Date().toISOString(),
+      channel: rec.channel || 'sms',
+      to: normTel(rec.to), name: rec.name || '',
+      kind: rec.kind || '안내', subject: rec.subject || '',
+      body: String(rec.body || ''),
+      status: rec.status || '단말 발송',
+      mode: rec.mode || getCfg().mode,
+      detail: rec.detail || '',
+      from: rec.from || ''
+    });
+    lsSet(LS_LOG, a.slice(0, MAX_LOG));
+  }
+  function clearLog() { lsSet(LS_LOG, []); }
+  function logCsv() {
+    var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var head = ['일시', '채널', '받는 사람', '연락처', '구분', '상태', '연동 방식', '내용'];
+    var rows = history().map(function (r) {
+      var t = '';
+      try { t = new Date(r.at).toLocaleString('ko-KR'); } catch (e) { t = r.at; }
+      return [t, r.channel === 'kakao' ? '카톡' : '문자', r.name, telFmt(r.to), r.kind, r.status, modeLabel(r.mode), String(r.body || '').replace(/\n/g, ' ')];
+    });
+    return '\ufeff' + [head.map(q).join(',')].concat(rows.map(function (r) { return r.map(q).join(','); })).join('\r\n');
+  }
+
+  /* ---- 복사 ---------------------------------------------------------- */
+  function copy(text) {
+    return new Promise(function (resolve) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { resolve(fallback()); });
+          return;
+        }
+      } catch (e) { /* 아래 fallback */ }
+      resolve(fallback());
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+          document.body.appendChild(ta);
+          ta.select(); ta.setSelectionRange(0, ta.value.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) { return false; }
+      }
+    });
+  }
+
+  /* ---- 열기(문자앱·카카오 채널) -------------------------------------- */
+  function openUrl(url) {
+    try {
+      var a = document.createElement('a');
+      a.href = url; a.style.display = 'none';
+      if (/^https?:/i.test(url)) { a.target = '_blank'; a.rel = 'noopener'; }
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 800);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---- 전송 --------------------------------------------------------- */
+  async function post(url, obj) {
+    var res = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(obj)
+    });
+    var text = '';
+    try { text = await res.text(); } catch (e) { }
+    return { ok: res.ok, status: res.status, text: text.slice(0, 300) };
+  }
+
+  /**
+   * p = {channel:'sms'|'kakao', to, name, kind, subject, body}
+   * 반환 {ok, status, detail, url, copied, payload}
+   *  - standby : 문자앱/카카오 열기 + 복사 → status '단말 발송'
+   *  - 기타     : 중계 Webhook 으로 요청 → '전송 성공' / '전송 실패' / '요청 준비'
+   */
+  async function send(p) {
+    var cfg = getCfg();
+    var body = String(p.body || '');
+    var tel = normTel(p.to);
+    var kind = p.kind || '안내';
+    var subject = p.subject || '';
+
+    if (!body.trim()) return { ok: false, status: '실패', detail: '보낼 내용이 비어 있습니다' };
+    if (!telOk(tel)) return { ok: false, status: '실패', detail: '연락처를 확인해 주세요 (예: 010-0000-0000)' };
+    if (p.channel === 'sms' && !cfg.smsOn) return { ok: false, status: '실패', detail: '설정에서 문자 발송을 꺼 두었습니다' };
+    if (p.channel === 'kakao' && !cfg.kakaoOn) return { ok: false, status: '실패', detail: '설정에서 카톡 발송을 꺼 두었습니다' };
+
+    /* 1) 연동 대기 — 이 기기에서 바로 */
+    if (cfg.mode === 'standby') {
+      var url = p.channel === 'kakao' ? (kakaoHref() || '') : smsHref(tel, body);
+      var copied = false;
+      if (p.channel === 'kakao') {
+        copied = await copy(body);
+        if (url) openUrl(url);
+      } else if (url) {
+        openUrl(url);
+        copied = await copy(body);   /* 문자앱이 안 열리는 기기를 위해 문구도 복사 */
+      }
+      log({ channel: p.channel, to: tel, name: p.name, kind: kind, subject: subject, body: body,
+        status: '단말 발송', mode: cfg.mode,
+        detail: p.channel === 'kakao' ? (url ? '카카오 채널 열기' : '문구 복사') : '문자앱 열기' });
+      return { ok: true, status: '단말 발송', url: url, copied: copied,
+        detail: p.channel === 'kakao' ? (url ? '카카오 채널을 열었습니다' : '문구를 복사했습니다') : '문자앱을 열었습니다' };
+    }
+
+    /* 2) 제공자 규격 요청 → 중계 */
+    var payload = buildPayload(cfg, { channel: p.channel, to: tel, name: p.name, kind: kind, subject: subject, body: body });
+    var hook = String(cfg.webhook || '').trim();
+    if (!hook) {
+      log({ channel: p.channel, to: tel, name: p.name, kind: kind, subject: subject, body: body,
+        status: '요청 준비', mode: cfg.mode, detail: '중계 Webhook 미설정 — 요청(JSON)만 생성' });
+      return { ok: false, status: '요청 준비', detail: '중계 Webhook 주소가 없어 발송 요청만 만들었습니다', payload: payload };
+    }
+    try {
+      var r = await post(hook, payload);
+      var st = r.ok ? '전송 성공' : '전송 실패';
+      log({ channel: p.channel, to: tel, name: p.name, kind: kind, subject: subject, body: body,
+        status: st, mode: cfg.mode, detail: 'HTTP ' + r.status + (r.text ? ' · ' + r.text.slice(0, 80) : '') });
+      return { ok: r.ok, status: st, detail: 'HTTP ' + r.status, payload: payload };
+    } catch (e) {
+      log({ channel: p.channel, to: tel, name: p.name, kind: kind, subject: subject, body: body,
+        status: '전송 실패', mode: cfg.mode, detail: String(e && e.message || e).slice(0, 120) });
+      return { ok: false, status: '전송 실패', detail: '중계 서버에 연결하지 못했습니다 (' + String(e && e.message || e).slice(0, 60) + ')', payload: payload };
+    }
+  }
+
+  /* ---- 연동 테스트 --------------------------------------------------- */
+  async function test(cfgOverride) {
+    var cfg = cfgOverride ? Object.assign(getCfg(), cfgOverride) : getCfg();
+    var items = [];
+    function add(label, ok, detail) { items.push({ label: label, ok: !!ok, detail: detail || '' }); }
+
+    add('연동 방식', true, modeLabel(cfg.mode));
+    add('발신번호', telOk(cfg.from), cfg.from ? telFmt(cfg.from) : '미입력 — 사업소 대표번호를 넣어 주세요');
+    add('발신 표시 이름', !!String(cfg.senderName || '').trim(), cfg.senderName || '미입력');
+
+    var needKakao = cfg.mode !== 'standby' && cfg.kakaoOn;
+    if (needKakao) {
+      var ch = String(cfg.kakaoChannel || '').trim();
+      var chOk = /^https:\/\/pf\.kakao\.com\/.+/.test(ch) || /^_?[A-Za-z0-9]{4,}$/.test(ch);
+      add('카카오 채널 ID', chOk, ch || '미입력 — 예) _restree 또는 https://pf.kakao.com/_restree');
+    } else {
+      add('카카오 채널 ID', true, String(cfg.kakaoChannel || '').trim() ? '입력됨(선택)' : '선택 사항 — 비워 두어도 됩니다');
+    }
+
+    if (cfg.mode === 'aligo' || cfg.mode === 'solapi') {
+      add('API 사용자 ID', !!String(cfg.apiUser || '').trim(), cfg.apiUser || '미입력 — 중계 서버에서도 같은 계정을 씁니다');
+      add('API Key', String(cfg.apiKey || '').trim().length >= 8, cfg.apiKey ? '등록됨(••••)' : '미입력 — 중계 서버에 보관 권장');
+    }
+
+    var hook = String(cfg.webhook || '').trim();
+    if (cfg.mode === 'webhook' || cfg.mode === 'aligo' || cfg.mode === 'solapi') {
+      var urlOk = /^https?:\/\/[^\s]+$/.test(hook);
+      add('Webhook URL', urlOk, hook || '미입력 — 발송 요청을 받을 서버 주소');
+      if (urlOk) {
+        try {
+          var r = await post(hook, {
+            type: 'restree.welfare.test', at: new Date().toISOString(),
+            sender: { name: cfg.senderName, number: normTel(cfg.from) },
+            message: '레스트리 복지용구 관리자 연동 테스트'
+          });
+          add('중계 서버 응답', r.ok, 'HTTP ' + r.status + (r.text ? ' · ' + r.text.slice(0, 60) : ''));
+        } catch (e) {
+          add('중계 서버 응답', false, '연결 실패 — ' + String(e && e.message || e).slice(0, 80));
+        }
+      }
+    } else {
+      add('단말 발송 준비', true, '문자앱(sms:)·카카오톡 열기 사용 — 서버 불필요');
+    }
+    var okAll = items.every(function (i) { return i.ok; });
+    return { ok: okAll, items: items, at: new Date().toISOString(), mode: cfg.mode };
+  }
+
+  /* ---- 상태 요약 ----------------------------------------------------- */
+  function status() {
+    var c = getCfg();
+    var hook = String(c.webhook || '').trim();
+    var ready = c.mode === 'standby' ? true : (!!hook && telOk(c.from));
+    return {
+      mode: c.mode, label: modeLabel(c.mode), ready: ready,
+      from: c.from, kakao: c.kakaoChannel, webhook: hook,
+      note: c.mode === 'standby'
+        ? '이 기기에서 문자앱·카카오톡으로 보냅니다. 서버·계약 없이 사용할 수 있습니다.'
+        : (hook ? '발송 요청을 Webhook으로 보냅니다. 실제 발송은 중계 서버가 처리합니다.'
+                : '중계 Webhook 주소를 넣어야 실제 발송이 됩니다. 지금은 요청만 만들어 집니다.')
+    };
+  }
+
+  return {
+    MODES: MODES, getCfg: getCfg, setCfg: setCfg, modeLabel: modeLabel, status: status,
+    normTel: normTel, telOk: telOk, telFmt: telFmt,
+    smsHref: smsHref, kakaoHref: kakaoHref, compose: compose, byteLen: byteLen, kindOfBody: kindOfBody,
+    buildPayload: buildPayload, send: send, test: test, copy: copy, openUrl: openUrl,
+    history: history, log: log, clearLog: clearLog, logCsv: logCsv
+  };
+})();
+
+</script>
+<script>
+const BUSINESSES = [{"id":"24159000484","name":"베스트메딕스 복지용구점","addr":"경기도 화성시 만세구 남양읍 현대기아로324번길 35 2층 (남양읍)","tel":"070-8181-0226","lat":37.1771223861956,"lng":126.847328873848,"area":"화성시 만세구","grade":"D","note":"2024수시평가"},{"id":"24159000539","name":"성심케어","addr":"경기도 화성시 만세구 마도면 송정서길 210-7 (마도면)","tel":"031-355-5297","lat":37.231000633745,"lng":126.789516499605,"area":"화성시 만세구","grade":"E","note":"2025수시평가"},{"id":"24159000742","name":"향남의료기","addr":"경기도 화성시 만세구 향남읍 발안로 9 1동1층6호 (향남읍)","tel":"031-354-5353","lat":37.1312264784371,"lng":126.911361077171,"area":"화성시 만세구","grade":"","note":"신설기관"},{"id":"24159000816","name":"빌리프케어","addr":"경기도 화성시 만세구 마도면 화성로790번길 26 (마도면)","tel":"031-355-2685","lat":37.2061729506863,"lng":126.77789684794,"area":"화성시 만세구","grade":"","note":"신설기관"},{"id":"24159000501","name":"라인메디케어","addr":"경기도 화성시 효행구 봉담읍 오래3길 14 1층101호 (봉담읍)","tel":"010-9457-0075","lat":37.1985535584289,"lng":127.054256552492,"area":"화성시 효행구","grade":"C","note":"2024 정기평가"},{"id":"34159000371","name":"저스트케어","addr":"경기도 화성시 효행구 봉담읍 태봉길 41-11 가동 (봉담읍)","tel":"070-8114-2787","lat":37.1859747692851,"lng":126.942497400507,"area":"화성시 효행구","grade":"D","note":"2024 정기평가"},{"id":"24159000828","name":"케어플랜복지용구사업소","addr":"경기도 화성시 효행구 봉담읍 샘마을1길 26 201호 (봉담읍)","tel":"010-2318-5270","lat":37.2181431719367,"lng":126.950602514846,"area":"화성시 효행구","grade":"","note":"신설기관"},{"id":"24159000859","name":"사랑방이음터 복지용구사업소","addr":"경기도 화성시 효행구 정남면 보통내길 88-34 (정남면)","tel":"031-353-9263","lat":37.1851995784735,"lng":126.974266663191,"area":"화성시 효행구","grade":"","note":"신설기관"},{"id":"24159000721","name":"삼성의료기","addr":"경기도 화성시 효행구 기배로 138-1 (기안동)","tel":"031-221-1870","lat":37.226288460451,"lng":126.989236054579,"area":"화성시 효행구","grade":"","note":"신설기관"},{"id":"34159000277","name":"(주)나사","addr":"경기도 화성시 병점구 병점로 37-6 1층127호 (진안동, 메트로프라자)","tel":"031-225-7658","lat":37.2109434596203,"lng":127.038357608936,"area":"화성시 병점구","grade":"B","note":"2024 정기평가"},{"id":"34159000300","name":"가온메디케어","addr":"경기도 화성시 병점구 화산중앙로64번길 18 (송산동, 2층)","tel":"070-8264-1756","lat":37.2097048287312,"lng":127.013427681444,"area":"화성시 병점구","grade":"D","note":"2023 정기평가"},{"id":"34159000167","name":"오엠씨노인복지센터","addr":"경기도 화성시 병점구 병점2로 13 3층 (병점동)","tel":"031-232-3159","lat":37.2056389701604,"lng":127.038371483594,"area":"화성시 병점구","grade":"E","note":"2024수시평가"},{"id":"24159000602","name":"인메디케어","addr":"경기도 화성시 병점구 안녕남로142번길 51 (안녕동)","tel":"031-222-7681","lat":37.193555205433,"lng":127.002387438285,"area":"화성시 병점구","grade":"","note":"신설기관"},{"id":"34159000426","name":"이원건강의료기 화성점","addr":"경기도 화성시 병점구 병점동로 78 1층108호 (병점동, 유진클라우스)","tel":"031-223-3322","lat":37.2112139670853,"lng":127.041528031745,"area":"화성시 병점구","grade":"","note":"평가비대상"},{"id":"34159000254","name":"성심티엠","addr":"경기도 화성시 동탄구 동탄중앙로 381-7 103호 (석우동, 동탄성심프라자)","tel":"031-613-1678","lat":37.2158710447652,"lng":127.079188447297,"area":"화성시 동탄구","grade":"D","note":"2024수시평가"},{"id":"24159000563","name":"유더리코","addr":"경기도 화성시 동탄구 동탄기흥로277번길 12 2층211호 (여울동, 동탄2엘에이치씨26단지)","tel":"031-373-4409","lat":37.1855166405054,"lng":127.091513974656,"area":"화성시 동탄구","grade":"E","note":"2025수시평가"},{"id":"24159000789","name":"위드케어 복지용구센터","addr":"경기도 화성시 동탄구 동탄순환대로24길 101 상가2동103호 (영천동, 동탄2엘에이치4단지)","tel":"031-8043-1503","lat":37.2050737300322,"lng":127.119514618406,"area":"화성시 동탄구","grade":"","note":"신설기관"},{"id":"24159000825","name":"케이엘트레이딩","addr":"경기도 화성시 동탄구 금곡로257번길 66 (금곡동)","tel":"070-4200-5953","lat":37.1837476646926,"lng":127.076699974409,"area":"화성시 동탄구","grade":"","note":"신설기관"},{"id":"24159000658","name":"동탄의료기 복지용구","addr":"경기도 화성시 동탄구 동탄공원로 21-41 B103호 (능동)","tel":"031-8043-7306","lat":37.2013891545973,"lng":127.054286967945,"area":"화성시 동탄구","grade":"","note":"신설기관"},{"id":"24159000725","name":"한림보청기의료기","addr":"경기도 화성시 동탄구 큰재봉길 23-11 107호 (석우동)","tel":"031-8003-8496","lat":37.2175028269828,"lng":127.079349688703,"area":"화성시 동탄구","grade":"","note":"신설기관"},{"id":"34137000063","name":"참조은 애(愛)의료기","addr":"경기도 오산시 밀머리로1번길 14 102호 (원동)","tel":"031-8043-3214","lat":37.1415020719912,"lng":127.075099783012,"area":"오산시","grade":"A","note":"2024 정기평가"},{"id":"24137000168","name":"NJC","addr":"경기도 오산시 대호로 146 A동102호 (궐동)","tel":"031-222-6844","lat":37.1633074261955,"lng":127.054310835277,"area":"오산시","grade":"","note":"신설기관"},{"id":"24137000186","name":"스마일라이프","addr":"경기도 오산시 수청로8번길 25 1층5호 (수청동, 스마일라이프)","tel":"010-5044-7573","lat":37.1718420029432,"lng":127.060023445041,"area":"오산시","grade":"","note":"신설기관"},{"id":"34111000448","name":"행복한복지용구","addr":"경기도 수원시 장안구 수성로275번길 115 2층 (정자동)","tel":"031-255-5597","lat":37.2948163956556,"lng":126.99894131777,"area":"수원시 장안구","grade":"A","note":"2023 정기평가"},{"id":"34111000415","name":"케어인서비스복지용구","addr":"경기도 수원시 장안구 장안로115번길 16 1층 (정자동)","tel":"031-244-6707","lat":37.2938280519373,"lng":126.999704177356,"area":"수원시 장안구","grade":"B","note":"2024 정기평가"},{"id":"34111000117","name":"장안요양센터","addr":"경기도 수원시 장안구 파장로82번길 16 3층 (파장동, 동영빌딩)","tel":"031-253-7526","lat":37.3071336071679,"lng":126.992575382143,"area":"수원시 장안구","grade":"B","note":"2024 정기평가"},{"id":"24111001202","name":"한중실버케어","addr":"경기도 수원시 장안구 파장로68번길 30 3층 (파장동)","tel":"031-269-8818","lat":37.3072378752034,"lng":126.992871698261,"area":"수원시 장안구","grade":"","note":"신설기관"},{"id":"24111001140","name":"백세누리복지용구","addr":"경기도 수원시 장안구 경수대로 1082-7 118호 (파장동)","tel":"031-269-3339","lat":37.3098803315291,"lng":126.994353922132,"area":"수원시 장안구","grade":"","note":"신설기관"},{"id":"24111000825","name":"주식회사 케어프렌드","addr":"경기도 수원시 권선구 구운중로32번길 19 1층 (구운동)","tel":"031-812-0084","lat":37.2773043259727,"lng":126.97543991109,"area":"수원시 권선구","grade":"B","note":"2024 정기평가"},{"id":"34111000290","name":"원케어메디칼","addr":"경기도 수원시 권선구 곡선로50번길 37-10 101호 (곡반정동)","tel":"031-234-3345","lat":37.2368654858529,"lng":127.029398836731,"area":"수원시 권선구","grade":"B","note":"2023 정기평가"},{"id":"34111000702","name":"실로암방문요양지원센터","addr":"경기도 수원시 권선구 세권로 114-1 2층 (세류동)","tel":"031-222-1153","lat":37.2573729245458,"lng":127.016826256429,"area":"수원시 권선구","grade":"B","note":"2023 정기평가"},{"id":"34111000124","name":"국제의료기","addr":"경기도 수원시 권선구 권선로 652 1층 (권선동)","tel":"031-233-0379","lat":37.2601276531827,"lng":127.022440935946,"area":"수원시 권선구","grade":"C","note":"2023 정기평가"},{"id":"34111000459","name":"케이메디","addr":"경기도 수원시 권선구 세권로108번길 1 101호 (세류동)","tel":"031-309-2525","lat":37.2575602420769,"lng":127.016248012816,"area":"수원시 권선구","grade":"C","note":"2024 정기평가"},{"id":"34111000544","name":"한결섬김 방문요양센터","addr":"경기도 수원시 권선구 금곡로73번길 71 제주상가동203,204호 (금곡동, 금곡엘지아파트)","tel":"031-293-2507","lat":37.2749274907352,"lng":126.934669539499,"area":"수원시 권선구","grade":"C","note":"2023 정기평가"},{"id":"34111000184","name":"새사랑요양센터","addr":"경기도 수원시 권선구 서수원로183번길 3 105호 (오목천동, 성화빌딩)","tel":"031-216-2172","lat":37.2404290822989,"lng":126.963934775282,"area":"수원시 권선구","grade":"E","note":"2024수시평가"},{"id":"24111000869","name":"마실주야간보호센터","addr":"경기도 수원시 권선구 매곡로 6-12 (호매실동)","tel":"031-1577-5756","lat":37.2667718063107,"lng":126.951101209503,"area":"수원시 권선구","grade":"","note":"신설기관"},{"id":"24111001091","name":"효천사랑재가복지센터","addr":"경기도 수원시 권선구 매송고색로 716 3층 (고색동)","tel":"031-295-5544","lat":37.2511152125745,"lng":126.982798436439,"area":"수원시 권선구","grade":"","note":"신설기관"},{"id":"24111001153","name":"협동조합 따숨복지","addr":"경기도 수원시 권선구 금곡로140번길 95-152 101호 (호매실동)","tel":"031-292-2604","lat":37.2687694797856,"lng":126.944120232041,"area":"수원시 권선구","grade":"","note":"신설기관"},{"id":"24111001073","name":"풍성의료기","addr":"경기도 수원시 권선구 정조로 569 1층 (세류동)","tel":"031-235-0888","lat":37.2599071830042,"lng":127.012596075528,"area":"수원시 권선구","grade":"","note":"신설기관"},{"id":"24111000879","name":"서광노인가정방문요양센터","addr":"경기도 수원시 권선구 상탑로 117 (서둔동)","tel":"031-291-1550","lat":37.2710642904695,"lng":126.98404696152,"area":"수원시 권선구","grade":"","note":"평가비대상"},{"id":"34111000472","name":"수원의료기다님길복지용구","addr":"경기도 수원시 팔달구 중부대로 21 1층 (영동)","tel":"031-241-2408","lat":37.2720482027467,"lng":126.975471496702,"area":"수원시 팔달구","grade":"A","note":"2023 정기평가"},{"id":"34111000750","name":"신기의료기(수원점)","addr":"경기도 수원시 팔달구 화산로 16 1층102호 (화서동)","tel":"031-278-7633","lat":37.2861229906789,"lng":126.986028626228,"area":"수원시 팔달구","grade":"B","note":"2023 정기평가"},{"id":"34111000258","name":"행복한시니어 방문요양센터","addr":"경기도 수원시 팔달구 세지로 281 2층 (지동)","tel":"031-258-4631","lat":37.2785994924425,"lng":127.029985387737,"area":"수원시 팔달구","grade":"C","note":"2023 정기평가"},{"id":"24111000892","name":"희망의료기","addr":"경기도 수원시 팔달구 중부대로 100 103호 (인계동, 풍림빌딩)","tel":"031-233-7337","lat":37.2769375834208,"lng":127.027515054417,"area":"수원시 팔달구","grade":"E","note":"2024수시평가"},{"id":"34111000078","name":"의료기백화점","addr":"경기도 수원시 팔달구 중부대로 100 103호 (인계동, 풍림빌딩 신관)","tel":"031-224-1930","lat":37.2769375834208,"lng":127.027515054417,"area":"수원시 팔달구","grade":"E","note":"2024수시평가"},{"id":"34111000668","name":"연수의료기","addr":"경기도 수원시 팔달구 중부대로 98 (인계동)","tel":"031-238-8244","lat":37.2768841008034,"lng":127.027346015233,"area":"수원시 팔달구","grade":"E","note":"2024수시평가"},{"id":"24111001019","name":"주식회사 사라 수원화서지점","addr":"경기도 수원시 팔달구 팔달로 177 1층 (화서동)","tel":"010-3821-8040","lat":37.2839122988717,"lng":127.006644930838,"area":"수원시 팔달구","grade":"","note":"신설기관"},{"id":"34111000533","name":"무지개메디칼복지용구","addr":"경기도 수원시 영통구 매원로12번길 28 1층 (매탄동)","tel":"031-214-1016","lat":37.2654695976983,"lng":127.046724698966,"area":"수원시 영통구","grade":"A","note":"2024 정기평가"},{"id":"24111000777","name":"가족사랑드림 복지용구","addr":"경기도 수원시 영통구 매탄로 202 1층 (매탄동)","tel":"070-7578-4564","lat":37.2681699370654,"lng":127.046933248964,"area":"수원시 영통구","grade":"B","note":"2024 정기평가"}];
+const EVAL = {"manual":{"org":"국민건강보험공단","title":"2026년 장기요양기관 재가급여(복지용구) 평가 매뉴얼","published":"2025. 12.","appliedFrom":"2026년 정기평가(2026.2.1~12.31)부터 적용","basis":"노인장기요양보험법 제54조·시행규칙 제38조, 장기요양기관 평가방법 등에 관한 고시","source":"longtermcare.or.kr › 알림·자료실 › 장기요양 기관평가 › 평가 매뉴얼 및 Q&A (공단 배포 PDF 64쪽)","gradeSource":"공단 2026년 재가급여 장기요양기관 정기평가 계획(공고 요양심사실-2025-제3호)"},"total":100,"grades":[{"g":"A","label":"최우수","cut":"90점 이상","cls":"a"},{"g":"B","label":"우수","cut":"80점 이상","cls":"b"},{"g":"C","label":"양호","cut":"70점 이상","cls":"c"},{"g":"D","label":"보통","cut":"60점 이상","cls":"d"},{"g":"E","label":"미흡","cut":"60점 미만","cls":"e"}],"gradeNote":"복지용구사업소는 2026년 정기평가부터 우수(80점 이상)·보통(60점 이상)·미흡(60점 미만) 3단계로 평가·공표합니다. 그 이전 평가는 A~E 5단계로 공표되어 기관 찾기에 그대로 표시됩니다.","gradeUse":"평가등급은 3년마다 정기평가로 정해지고, 공단 가산금 지급(평가방법 고시 제9조: 복지용구는 대여품목 공단부담금의 1%·0.5%)과 지정갱신 심사에 활용됩니다. 등급이 낮아도 급여 이용에는 제한이 없습니다.","indicators":[{"no":1,"area":"기관 운영","name":"제품관리 및 안내","score":15,"page":21,"summary":"23종 제품 취급, 제품관리대장, 전시·안내책자","checks":[{"t":"23종의 판매·대여 제품을 취급한다(2026.1월부터 23종 기준, 20종 이상이면 일부 인정)","pt":5,"how":"현장·전산"},{"t":"제품관리대장을 작성한다 — 일자·수급자명·품목명·제품명·제품코드·구분(판매·대여·회수)·대여기간·배송구분","pt":5,"how":"기록"},{"t":"23종 제품을 전시하고 안내책자를 비치한다(20종 이상 5점·17종 이상 3점)","pt":5,"how":"현장·전산"}],"forms":["제품관리대장"]},{"no":2,"area":"기관 운영","name":"소독관리","score":5,"page":33,"summary":"소독매뉴얼·소독제 관리·소독 전후 분리보관·대여품 소독","checks":[{"t":"복지용구 소독매뉴얼을 비치하고 있다(품목별·재료별 소독, 세척용구 관리 포함)","pt":1,"how":"현장"},{"t":"소독제를 적절하게 보관·사용한다(유효기간 경과 소독제는 불인정)","pt":2,"how":"현장"},{"t":"소독된 제품을 소독 전 물품과 구분해 별도 보관한다(비닐시트 등 밀폐 포장)","pt":1,"how":"현장"},{"t":"모든 대여제품에 소독을 실시한다(소독일지·소독필증·차량소독일지로 확인)","pt":1,"how":"기록"}],"forms":["소독일지(별지 1호)","소독필증(별지 3호)","차량소독일지(별지 4호)","소독제 관리기록(월 1회 이상)"]},{"no":3,"area":"기관 운영","name":"제품수리·보수 관리","score":16,"page":36,"summary":"수리·보수 지침과 관리대장","checks":[{"t":"제품수리·보수 관리지침을 비치하고 내용이 충실하다 — 사후관리(A/S) 방법, 처리기한","pt":8,"how":"현장·기록"},{"t":"제품수리·보수 관리대장을 작성한다 — 접수일자·수급자명·품목명·제품명·제품코드·수리보수사항·처리일자·처리내용","pt":8,"how":"기록"}],"forms":["제품수리·보수 관리지침","제품수리·보수 관리대장"]},{"no":4,"area":"서비스 제공","name":"계약","score":10,"page":40,"summary":"계약 중요사항 설명, 사용법 설명·설명서 제공","checks":[{"t":"급여계약 시 중요사항을 충분히 설명했다 — 본인부담금, 연 한도액(160만원), 입원·시설입소 시 이용 불가, 타급여 중복 이용 불가","pt":5,"how":"면담·유선"},{"t":"제품 사용방법을 설명하고 사용설명서를 제공했다 — 사용법, 주의사항, 수리·교체(A/S) 방법","pt":5,"how":"면담·유선"}],"forms":["급여계약서","제품 사용설명서"]},{"no":5,"area":"서비스 제공","name":"정기방문점검","score":20,"page":43,"summary":"매월 1회 점검·분기 1회 방문, 연장대여 동의서","checks":[{"t":"모든 대여 수급자에게 매월 1회 이상 방문 또는 유선 상담, 분기 1회 이상 방문을 실시한다 — 확인일자·방법·수급자(보호자) 서명·담당자명·상담대상·관계·특이사항","pt":15,"how":"기록"},{"t":"연장 대여기간 이용 동의서를 작성한다 — 제품명·제품코드·대여기간·확인내용·작성일자·동의자 서명·작동상태 점검표","pt":5,"how":"기록·전산"}],"forms":["정기방문(상담) 기록","연장대여 동의서(별지 제26호 서식)","장기요양급여제공기록지(별지 제16호의2)"]},{"no":6,"area":"서비스 제공","name":"정보제공","score":9,"page":49,"summary":"노인장기요양보험 홈페이지 기관정보 게시·수정","checks":[{"t":"노인장기요양보험 홈페이지(longtermcare.or.kr)에 기관 정보를 게시하고, 변경 시 지체 없이 수정한다 — 주소·전화·인력·시설·급여종류·이용계약 사항·사진·교통·주차","pt":9,"how":"전산"}],"forms":["공단 홈페이지 기관정보 게시(계약사항 포함)"]},{"no":7,"area":"서비스 제공","name":"설치 및 제품설명","score":10,"page":57,"summary":"설치 후 사용법 설명, 설치(설명)대장","checks":[{"t":"계약한 제품을 설치한 후 사용법을 설명하고 제품 설치(설명)대장을 작성한다 — 수급자명·설치일자·설치자·설치장소·배송구분·제품명·방법·설명여부·확인자","pt":10,"how":"기록"}],"forms":["제품 설치(설명)대장"]},{"no":8,"area":"서비스 제공","name":"노인인권보호","score":5,"page":58,"summary":"전 직원 노인인권·학대예방 교육 연 1회","checks":[{"t":"모든 직원에게 노인인권교육을 연 1회 이상 실시한다 — 교육일시·강사명·교육내용·교육방법·참석자 서명","pt":5,"how":"기록"}],"forms":["노인인권·학대예방 교육 기록"]},{"no":9,"area":"서비스 만족도","name":"활용도","score":5,"page":61,"summary":"수급자 신체활동·일상생활 도움 정도","checks":[{"t":"복지용구가 신체활동에 도움이 된다(수급자·보호자 면담)","pt":2.5,"how":"면담·유선"},{"t":"복지용구가 일상생활에 도움이 된다(수급자·보호자 면담)","pt":2.5,"how":"면담·유선"}],"forms":["사용 만족 확인(급여제공기록지 특이사항)"]},{"no":10,"area":"서비스 만족도","name":"수급자 요구 대응","score":5,"page":63,"summary":"고장·수리 요구에 신속 대응","checks":[{"t":"대여 제품의 고장 등 수리요구가 있을 때 신속하게 대응한다(접수→처리 결과 기록, 수급자 면담·유선 확인)","pt":5,"how":"면담·유선"}],"forms":["수리·교체 요구 접수·처리 기록"]}],"forms":[{"name":"운영규정","why":"이용계약·비용변경·서비스 내용·제품 안내·제품 유통·제품 소독 6개 항목","cycle":"상시 비치","gijun":"매뉴얼 p.13"},{"name":"제품관리대장","why":"일자·수급자명·품목명·제품명·제품코드·구분(판매/대여/회수)·대여기간·배송구분","cycle":"판매·대여·회수 때마다","gijun":"지표 1② p.15"},{"name":"소독일지·소독필증·차량소독일지","why":"대여 8품목 소독 실시 확인(자체소독 2매, 위탁 3매 발급)","cycle":"소독 때마다(3년 보관)","gijun":"지표 2④ p.34"},{"name":"소독제 관리기록","why":"소독제 종류·희석·유효기간·재고 점검","cycle":"월 1회 이상","gijun":"지표 2② p.33"},{"name":"제품수리·보수 관리지침·대장","why":"A/S 방법·처리기한, 접수일자·처리일자·처리내용","cycle":"요구·처리 때마다","gijun":"지표 3 p.36"},{"name":"급여계약서·사용설명서","why":"본인부담금·연 한도액·중복이용 불가 안내, 사용법·주의사항·A/S 안내","cycle":"계약·제공 때마다","gijun":"지표 4 p.40"},{"name":"정기방문(상담) 기록","why":"확인일자·방법·수급자 서명·담당자·상담대상·관계·특이사항","cycle":"매월 1회 이상 + 분기 1회 방문","gijun":"지표 5① p.43"},{"name":"연장대여 동의서(별지 제26호)","why":"사용가능 햇수 종료 제품의 연장 대여 동의","cycle":"연장 대여 시","gijun":"지표 5② p.48"},{"name":"장기요양급여제공기록지(별지 제16호의2)","why":"기능·안전성·위생상태·수급자 상태 점검 기록, 1부 수급자 제공","cycle":"구입 제공 시 / 대여 최초·회수·매월(최소 3개월 1회 방문)","gijun":"지표 5 p.44"},{"name":"공단 홈페이지 기관정보","why":"주소·전화·인력·시설·급여종류·이용계약 사항·사진·교통·주차","cycle":"변경 시 지체 없이","gijun":"지표 6 p.49"},{"name":"제품 설치(설명)대장","why":"설치일자·설치자·장소·배송구분·제품명·설명여부·확인자","cycle":"설치 때마다","gijun":"지표 7 p.57"},{"name":"노인인권·학대예방 교육 기록","why":"교육일시·강사·내용·방법·참석자 서명","cycle":"연 1회 이상","gijun":"지표 8 p.58"}],"disinfect":{"items":["수동휠체어","전동침대","수동침대","욕창예방매트리스","이동욕조","목욕리프트","경사로(실외용)","배회감지기"],"standard":"표면오염도 400RLU/100㎠ 이하, 일반세균 10CFU/25㎠ 이하, 황색포도상구균 미검출(연 1회 합동점검)","source":"2025년 노인보건복지 사업안내 복지용구 소독 매뉴얼 · 매뉴얼 p.34"},"items23":["이동변기","목욕의자","성인용 보행기","안전손잡이","미끄럼방지용품","간이변기","지팡이","욕창예방방석","자세변환용구","요실금팬티","수동휠체어","전동침대","수동침대","이동욕조","목욕리프트","배회감지기","경사로(실내용·실외용)","욕창예방매트리스","구강세척기(마우스피스형)","기저귀센서","배회감지기(태그형)","고관절보호대","이승보조기기"],"askWhenCalling":["대여 제품이면 소독필증을 받을 수 있나요? (소독일지·필증 발급)","월 1회 방문 또는 유선 점검, 분기 1회 방문 점검을 해 주시나요?","고장·수리 요구 시 며칠 안에 처리되나요? (수리·보수 대장 기록)","설치 후 사용법 설명과 사용설명서를 주시나요?","급여제공기록지(별지 제16호의2)를 매월 받을 수 있나요?","계약할 때 본인부담금·연 한도 160만원·중복이용 불가를 설명해 주시나요?"]};
+const ITEMS23 = EVAL.items23;
+</script>
+<script>
+(function(){
+"use strict";
+const LS_BID='restree_welfare_bids_v1';
+const LS_CALLS='restree_welfare_calls_v1';
+const LS_CALLLOG='restree_welfare_call_log_v1';
+const LS_ON_BIDS='restree_welfare_online_bids_v1';
+const LS_ORDERS='restree_welfare_orders_v1';
+const LS_PIN='restree_welfare_admin_pin';
+const SS_UNLOCK='restree_welfare_admin_unlocked';
+const LS_EVAL='restree_welfare_eval_v1';
+const LS_FORMS='restree_welfare_forms_v1';
+const LS_CMP='restree_welfare_complaints_v1';
+const LS_ITEMS='restree_welfare_owned_items_v1';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const won=n=>Number(Math.round(n||0)).toLocaleString('ko-KR')+'원';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('저장 실패: 브라우저 저장 공간을 확인하세요');}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+const todayStr=()=>new Date().toISOString().slice(0,10);
+const fmtDate=d=>{const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());};
+
+/* ---------------- gate ---------------- */
+function pin(){return lsGet(LS_PIN,'0000');}
+function unlock(){ $('#gate').style.display='none'; init(); }
+$('#pinBtn').addEventListener('click',tryPin);
+$('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')tryPin();});
+function tryPin(){
+  if($('#pin').value===pin()){ sessionStorage.setItem(SS_UNLOCK,'1'); unlock(); }
+  else { $('#pinErr').textContent='비밀번호가 맞지 않습니다.'; $('#pin').value=''; $('#pin').focus(); }
+}
+$('#btnLock').addEventListener('click',()=>{sessionStorage.removeItem(SS_UNLOCK);location.reload();});
+
+/* ---------------- view nav ---------------- */
+const VIEW_META={
+  dash:['대시보드','광고 수익 · 통화/중개 수수료 · 공단 평가 준비 현황'],
+  bid:['오프라인 광고 입찰','입찰가 상위 3곳 노출 · 통화 수수료 단가'],
+  online:['온라인몰 광고','판매처 입찰 광고 · 주문 중개 수수료'],
+  settle:['정산·내보내기','광고비 + 수수료 정산, CSV·엑셀 내려받기'],
+  eval:['공단 평가 자가점검','2026년 복지용구 평가 매뉴얼 10개 지표 100점'],
+  forms:['필수서식·기록','대장·서식 보유 확인, 23종 취급 품목'],
+  care:['수급자 요구·불만 처리','수리·교체 요구 접수와 처리 결과 기록'],
+  send:['카톡·문자 발송','알림톡·문자 연동 설정, 발송 작성, 발송 이력']
+};
+function goView(v){
+  if(!VIEW_META[v]) v='dash';
+  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  $('#viewTitle').textContent=VIEW_META[v][0];
+  $('#viewSub').textContent=VIEW_META[v][1];
+  window.scrollTo({top:0,behavior:'smooth'});
+  try{history.replaceState(null,'','#'+v);}catch(e){}
+}
+$$('#nav button').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.view)));
+$('#brandHome').addEventListener('click',e=>{e.preventDefault();goView('dash');});
+$('#btnPrint').addEventListener('click',()=>window.print());
+
+/* ---------------- sidebar search ---------------- */
+const SEARCH_IDX=[];
+BUSINESSES.forEach(b=>SEARCH_IDX.push({
+  kind:'업체', key:b.name+' '+b.area+' '+b.addr, id:b.id,
+  title:b.name, sub:b.area+' · '+(b.grade?b.grade+'등급':'등급 없음')+' · '+b.tel
+}));
+EVAL.indicators.forEach(i=>SEARCH_IDX.push({
+  kind:'지표', key:i.name+' '+i.summary+' '+i.area, view:'eval',
+  title:i.no+'. '+i.name+' ('+i.score+'점)', sub:i.area+' · '+i.summary
+}));
+EVAL.forms.forEach(f=>SEARCH_IDX.push({kind:'서식', key:f.name+' '+f.why, view:'forms', title:f.name, sub:f.why}));
+const navSearch=$('#navSearch'), searchOut=$('#searchOut');
+const topSearch=$('#topSearch'), topOut=$('#topSearchOut');
+function searchHits(q){
+  const k=q.trim().toLowerCase();
+  if(!k) return [];
+  return SEARCH_IDX.filter(x=>x.key.toLowerCase().includes(k)).slice(0,9);
+}
+function pickHit(h){
+  if(h.kind==='업체'){
+    goView('bid');
+    const exists=cfg.bids.find(b=>b.bizId===h.id);
+    if(!exists){ cfg.bids.push({bizId:h.id,amount:100000,status:'bid',end:'',memo:''}); renderAll(false); toast(h.title+'을(를) 입찰 목록에 추가했습니다'); }
+    else toast(h.title+'은(는) 이미 입찰 목록에 있습니다');
+  } else goView(h.view);
+}
+function bindSearch(input, out){
+  function render(){
+    const hits=searchHits(input.value);
+    if(!input.value.trim()){ out.classList.remove('show'); out.innerHTML=''; return; }
+    if(!hits.length){
+      out.innerHTML='<div class="it"><b>검색 결과 없음</b><small>업체명·지역·지표명으로 다시 찾아보세요</small></div>';
+      out.classList.add('show'); return;
+    }
+    out.innerHTML=hits.map((h,k)=>'<div class="it" data-hit="'+k+'"><b>'+esc(h.title)+' <span style="font-size:9.5px;color:#7A7168">'+h.kind+'</span></b><small>'+esc(h.sub)+'</small></div>').join('');
+    out.classList.add('show');
+    $$('#'+out.id+' [data-hit]').forEach(el=>el.addEventListener('click',()=>{
+      const h=hits[Number(el.dataset.hit)];
+      out.classList.remove('show'); input.value='';
+      pickHit(h);
+    }));
+  }
+  input.addEventListener('input',render);
+  input.addEventListener('focus',render);
+}
+bindSearch(navSearch,searchOut);
+bindSearch(topSearch,topOut);
+document.addEventListener('click',e=>{ if(!e.target.closest('.find')&&!e.target.closest('.topsearch')){ searchOut.classList.remove('show'); topOut.classList.remove('show'); } });
+
+/* ---------------- data ---------------- */
+const bizById=id=>BUSINESSES.find(b=>b.id===id);
+let cfg=lsGet(LS_BID,null);
+if(!cfg||!Array.isArray(cfg.bids)){
+  cfg={unit:3000,bids:[
+    {bizId:'24159000789',amount:500000,status:'bid',end:'',memo:'동탄'},
+    {bizId:'34159000254',amount:300000,status:'bid',end:'',memo:'동탄'},
+    {bizId:'24159000563',amount:200000,status:'bid',end:'',memo:'동탄2'}
+  ]};
+}
+if(!cfg.unit) cfg.unit=3000;
+
+function bizOptions(sel){
+  const areas=Array.from(new Set(BUSINESSES.map(b=>b.area)));
+  let html='<option value="">— 업체 선택 —</option>';
+  areas.forEach(a=>{
+    html+='<optgroup label="'+esc(a)+'">';
+    BUSINESSES.filter(b=>b.area===a).forEach(b=>{
+      html+='<option value="'+esc(b.id)+'"'+(b.id===sel?' selected':'')+'>'+esc(b.name)+' ('+esc(b.tel)+')</option>';
+    });
+    html+='</optgroup>';
+  });
+  return html;
+}
+function live(b){return b.status==='bid'&&Number(b.amount)>0&&(!b.end||b.end>=todayStr());}
+function ranked(){
+  return cfg.bids.filter(b=>b.bizId&&bizById(b.bizId))
+    .map(b=>Object.assign({},b,{amount:Number(b.amount)||0}))
+    .sort((x,y)=>(live(y)-live(x))||(y.amount-x.amount)||bizById(x.bizId).name.localeCompare(bizById(y.bizId).name,'ko'));
+}
+function winners(){ return ranked().filter(live).slice(0,3); }
+
+function renderBids(){
+  const rankOf={};
+  ranked().forEach((b,i)=>{ rankOf[b.bizId]=i+1; });
+  $('#bidRows').innerHTML=cfg.bids.map((b,i)=>{
+    const rk=b.bizId?rankOf[b.bizId]:null;
+    return '<div class="bid" data-i="'+i+'">'+
+      '<div class="r1"><span class="no">'+(b.bizId?(rk||'-'):'＋')+'</span>'+
+      '<select data-k="bizId">'+bizOptions(b.bizId)+'</select></div>'+
+      '<div class="r2">'+
+      '<label>입찰 광고비(월)<input type="number" min="0" step="10000" data-k="amount" value="'+(b.amount||0)+'"></label>'+
+      '<label>노출 반경(km)<input type="number" min="0" step="1" data-k="radiusKm" value="'+(b.radiusKm||0)+'" placeholder="0=제한없음"></label>'+
+      '<label>상태<select data-k="status"><option value="bid"'+(b.status==='bid'?' selected':'')+'>입찰중</option><option value="pause"'+(b.status==='pause'?' selected':'')+'>중지</option></select></label>'+
+      '<label>계약 종료일<input type="date" data-k="end" value="'+(b.end||'')+'"></label>'+
+      '<button class="b danger sm" data-del="'+i+'">삭제</button></div></div>';
+  }).join('')||'<div style="color:#9A948A;text-align:center;padding:16px;font-size:12.5px">입찰 업체가 없습니다. 아래 <b>+ 입찰 업체 추가</b>를 누르세요.</div>';
+  $$('#bidRows [data-k]').forEach(el=>{
+    el.addEventListener('change',()=>{
+      const i=Number(el.closest('.bid').dataset.i), k=el.dataset.k;
+      cfg.bids[i][k]= el.type==='number'?Number(el.value||0):el.value;
+      renderAll(false); renderSettle();
+    });
+  });
+  $$('#bidRows [data-del]').forEach(el=>el.addEventListener('click',()=>{
+    cfg.bids.splice(Number(el.dataset.del),1); renderAll(false); renderSettle();
+  }));
+}
+function renderRank(){
+  const rk=ranked();
+  const win=new Set(winners().map(w=>w.bizId));
+  $('#rankPreview').innerHTML=rk.slice(0,6).map((b,i)=>{
+    const biz=bizById(b.bizId);
+    const isWin=win.has(b.bizId);
+    return '<div class="rp'+(isWin?'':' off')+'">'+
+      '<span class="n">'+(i+1)+'</span><span class="nm">'+esc(biz.name)+'</span>'+
+      (isWin?'<span class="ad">유료광고</span>':'<span class="st">미노출</span>')+
+      '<span class="amt">'+(b.amount?won(b.amount):'-')+(b.radiusKm?' <small style="font-weight:600;color:#9A7B33">· '+b.radiusKm+'km</small>':'')+'</span></div>';
+  }).join('')||'<div class="note">입찰한 업체가 없습니다.</div>';
+}
+function renderWinners(){
+  const w=winners();
+  $('#winTable').innerHTML=w.length?w.map((b,i)=>{
+    const biz=bizById(b.bizId);
+    return '<tr class="win"><td><b>'+(i+1)+'위</b></td><td>'+esc(biz.name)+'</td><td class="num">'+won(b.amount)+'</td><td><span class="pill">노출중</span></td>'+
+      '<td><button class="sendbtn" data-send-bid="'+esc(b.bizId)+'" data-amount="'+(Number(b.amount)||0)+'" data-rank="'+(i+1)+'">카톡·문자</button></td></tr>';
+  }).join(''):'<tr><td colspan="5" style="color:#9A948A;padding:14px;text-align:center">낙찰 업체가 없습니다.</td></tr>';
+  $$('#winTable [data-send-bid]').forEach(el=>el.addEventListener('click',()=>{
+    const biz=bizById(el.dataset.sendBid);
+    if(!biz) return;
+    openSend({kind:'bid',biz:biz,rank:Number(el.dataset.rank)||1,amount:Number(el.dataset.amount)||0});
+  }));
+}
+
+/* ---------------- 온라인 판매처 ---------------- */
+const ONLINE_SELLERS=[
+  {id:'S1',name:'온케어몰'},{id:'S2',name:'실버마트'},{id:'S3',name:'늘봄케어'},
+  {id:'S4',name:'하나로의료기'},{id:'S5',name:'365복지몰'},{id:'S6',name:'케어박스'}
+];
+const DEFAULT_ON={sellers:[
+  {sellerId:'S1',amount:500000,status:'bid',end:''},
+  {sellerId:'S4',amount:300000,status:'bid',end:''},
+  {sellerId:'S3',amount:200000,status:'bid',end:''}
+],commission:3.5};
+let ocfg=(function(){
+  const v=lsGet(LS_ON_BIDS,null);
+  if(!v||!Array.isArray(v.sellers)) return JSON.parse(JSON.stringify(DEFAULT_ON));
+  if(typeof v.commission!=='number') v.commission=3.5;
+  return v;
+})();
+function onSellerName(id){const s=ONLINE_SELLERS.find(x=>x.id===id);return s?s.name:id;}
+function onLive(s){return s&&s.sellerId&&s.status==='bid'&&Number(s.amount)>0&&(!s.end||s.end>=todayStr());}
+function onWinners(){
+  return ocfg.sellers.filter(onLive).map(s=>Object.assign({},s,{amount:Number(s.amount)||0}))
+    .sort((a,b)=>b.amount-a.amount).slice(0,3);
+}
+function onOrders(){
+  const a=lsGet(LS_ORDERS,[]);
+  return Array.isArray(a)?a.filter(o=>o&&o.no):[];
+}
+function renderOn(){
+  if(!$('#onRows')) return;
+  const w=onWinners();
+  const rank={}; w.forEach((s,i)=>{rank[s.sellerId]=i+1;});
+  $('#onRows').innerHTML=ocfg.sellers.map((s,i)=>{
+    const rk=s.sellerId?(rank[s.sellerId]||'-'):'＋';
+    const opts='<option value="">— 판매처 선택 —</option>'+ONLINE_SELLERS.map(x=>'<option value="'+x.id+'"'+(x.id===s.sellerId?' selected':'')+'>'+esc(x.name)+'</option>').join('');
+    return '<div class="bid" data-oi="'+i+'">'+
+      '<div class="r1"><span class="no">'+rk+'</span><select data-ok="sellerId">'+opts+'</select></div>'+
+      '<div class="r2" style="grid-template-columns:1fr .8fr 1fr auto">'+
+      '<label>월 광고비(원)<input type="number" min="0" step="10000" data-ok="amount" value="'+(s.amount||0)+'"></label>'+
+      '<label>상태<select data-ok="status"><option value="bid"'+(s.status==='bid'?' selected':'')+'>입찰중</option><option value="pause"'+(s.status==='pause'?' selected':'')+'>중지</option></select></label>'+
+      '<label>계약 종료일<input type="date" data-ok="end" value="'+(s.end||'')+'"></label>'+
+      '<button class="b danger sm" data-odel="'+i+'">삭제</button></div></div>';
+  }).join('')||'<div style="color:#9A948A;text-align:center;padding:14px;font-size:12.5px">등록된 온라인 광고가 없습니다.</div>';
+  $$('#onRows [data-ok]').forEach(el=>el.addEventListener('change',()=>{
+    const i=Number(el.closest('.bid').dataset.oi), k=el.dataset.ok;
+    ocfg.sellers[i][k]= el.type==='number'?Number(el.value||0):el.value;
+    renderOn(); renderKpi(); renderSettle();
+  }));
+  $$('#onRows [data-odel]').forEach(el=>el.addEventListener('click',()=>{
+    ocfg.sellers.splice(Number(el.dataset.odel),1); renderOn(); renderKpi(); renderSettle();
+  }));
+  const all=ocfg.sellers.slice().filter(s=>s.sellerId)
+    .sort((a,b)=>(onLive(b)-onLive(a))||(Number(b.amount)-Number(a.amount)));
+  $('#onRank').innerHTML=all.length?all.slice(0,6).map((s,i)=>{
+    const lv=onLive(s);
+    return '<div class="rp'+(lv?'':' off')+'">'+
+      '<span class="n">'+(lv?i+1:'-')+'</span><span class="nm">'+esc(onSellerName(s.sellerId))+'</span>'+
+      (lv?'<span class="ad">유료광고</span>':'<span class="st">미노출</span>')+
+      '<span class="amt">'+(s.amount?won(s.amount):'-')+'</span></div>';
+  }).join(''):'<div class="note">등록된 판매처가 없습니다.</div>';
+  $('#onRevPill').textContent='월 '+won(w.reduce((a,b)=>a+Number(b.amount||0),0));
+
+  const os=onOrders().slice(0,12);
+  $('#onOrderFee').textContent=won(onOrders().reduce((a,o)=>a+(o.type==='order'?Math.round((o.goods||0)*Number(ocfg.commission||0)/100):0),0));
+  $('#onOrderGoods').textContent=won(onOrders().reduce((a,o)=>a+(o.goods||0),0));
+  $('#onOrderRows').innerHTML=os.length?os.map(o=>{
+    const t=o.type!=='order';
+    const when=(o.at||'').slice(0,16).replace('T',' ');
+    const fee=t?0:Math.round((o.goods||0)*Number(ocfg.commission||0)/100);
+    return '<tr><td style="font-variant-numeric:tabular-nums">'+esc(o.no)+'</td><td>'+esc(when)+'</td>'+
+      '<td>'+(t?'<span class="pill">상담</span>':'<span class="pill ship">주문</span>')+'</td>'+
+      '<td>'+esc(o.receiver||o.name||'-')+'</td><td>'+esc(o.shops||(t?'-':''))+'</td>'+
+      '<td class="num">'+won(o.goods||0)+'</td><td class="num">'+(t?'-':won(fee))+'</td></tr>';
+  }).join(''):'<tr><td colspan="7" style="color:#9A948A;text-align:center;padding:14px">온라인몰에서 접수된 주문이 없습니다.</td></tr>';
+  $('#onFeeRate').value=String(Number(ocfg.commission||0));
+  $('#onCfgCode').value=btoa(unescape(encodeURIComponent(JSON.stringify(ocfg)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+
+/* ---------------- KPI / charts ---------------- */
+function callStats(){
+  const c=lsGet(LS_CALLS,{});
+  const total=Object.values(c).reduce((s,r)=>s+((r&&r.count)||0),0);
+  return {map:c,total};
+}
+function callLog(){
+  const a=lsGet(LS_CALLLOG,[]);
+  return Array.isArray(a)?a.filter(x=>x&&x.id&&x.at):[];
+}
+function sampleTrend(){
+  // 기록이 없을 때 화면 확인용 예시(결정적 값) — 라벨에 '예시 데이터' 표시
+  const base=[4,7,5,9,6,11,8];
+  return base.map((v,i)=>({day:'예시 '+(i+1),total:v*3,ad:Math.round(v*1.6)}));
+}
+function trendSeries(){
+  const log=callLog();
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    days.push({key:fmtDate(d),label:(d.getMonth()+1)+'/'+d.getDate(),total:0,ad:0});
+  }
+  if(log.length){
+    const adIds=new Set(winners().map(w=>w.bizId));
+    log.forEach(e=>{
+      const day=String(e.at).slice(0,10);
+      const row=days.find(d=>d.key===day);
+      if(row){ row.total+=1; if(adIds.has(e.id)) row.ad+=1; }
+    });
+    return {rows:days,sample:false};
+  }
+  const s=sampleTrend();
+  return {rows:days.map((d,i)=>({key:d.key,label:d.label,total:s[i].total,ad:s[i].ad})),sample:true};
+}
+function renderTrend(){
+  const {rows,sample}=trendSeries();
+  const W=520,H=170,padL=26,padB=22,padT=10;
+  const max=Math.max(1,Math.max.apply(null,rows.map(r=>r.total)));
+  const bw=(W-padL-8)/rows.length;
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="최근 7일 전화 연결 추이">';
+  svg+='<rect width="'+W+'" height="'+H+'" fill="none"/>';
+  for(let g=0;g<=2;g++){
+    const y=padT+(H-padT-padB)*(g/2);
+    svg+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-6)+'" y2="'+y+'" stroke="#E7E4D8" stroke-width="1"/>';
+    svg+='<text x="4" y="'+(y+3)+'" font-size="9" fill="#9A948A">'+Math.round(max*(1-g/2))+'</text>';
+  }
+  rows.forEach((r,i)=>{
+    const h=(H-padT-padB)*(r.total/max);
+    const x=padL+i*bw+bw*0.22, w=bw*0.56;
+    const y=H-padB-h;
+    svg+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,h).toFixed(1)+'" rx="4" fill="#4F6B3C" opacity=".92"><title>'+r.label+' · '+r.total+'건</title></rect>';
+    if(r.ad>0){
+      const ha=(H-padT-padB)*(r.ad/max);
+      svg+='<rect x="'+x.toFixed(1)+'" y="'+(H-padB-ha).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,ha).toFixed(1)+'" rx="4" fill="#B1882C" opacity=".55"><title>유료광고 '+r.ad+'건</title></rect>';
+    }
+    svg+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(H-7)+'" font-size="9" fill="#7A7168" text-anchor="middle">'+r.label+'</text>';
+    if(r.total>0) svg+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" font-size="9" font-weight="700" fill="#234625" text-anchor="middle">'+r.total+'</text>';
+  });
+  svg+='</svg>';
+  $('#chTrend').innerHTML=svg;
+  $('#trendTag').hidden=!sample;
+}
+function bizRevenue(id){
+  const calls=callStats().map;
+  const n=(calls[id]&&calls[id].count)||0;
+  const callRev=n*Number(cfg.unit||0);
+  const adAmt=(cfg.bids.filter(b=>b.bizId===id&&live(b)).reduce((s,b)=>s+Number(b.amount||0),0)||0);
+  const orders=onOrders().filter(o=>o.type==='order'&&String(o.shops||'').includes(bizById(id)?bizById(id).name:'§'));
+  const orderFee=orders.reduce((s,o)=>s+Math.round((o.goods||0)*Number(ocfg.commission||0)/100),0);
+  return {n, callRev, adAmt, orderFee, rev:callRev+orderFee};
+}
+function renderRoi(){
+  const rows=BUSINESSES.map(b=>({b,r:bizRevenue(b.id)}))
+    .filter(x=>x.r.n>0||x.r.adAmt>0)
+    .sort((x,y)=>(y.r.rev+y.r.adAmt)-(x.r.rev+x.r.adAmt)).slice(0,7);
+  const max=Math.max(1,Math.max.apply(null,rows.map(x=>Math.max(x.r.rev,x.r.adAmt))));
+  $('#chRoi').innerHTML=rows.length?rows.map(x=>{
+    const revPct=Math.round(x.r.rev/max*100), costPct=Math.round(x.r.adAmt/max*100);
+    const roi=x.r.adAmt?((x.r.rev||x.r.n)?Math.round((x.r.rev-x.r.adAmt)/x.r.adAmt*100):null):null;
+    const label=roi===null?(x.r.adAmt?'집계 전':'-'):((roi>0?'+':'')+roi+'%');
+    return '<div class="row"><span class="nm">'+esc(x.b.name)+'</span>'+
+      '<span class="track"><i class="rev" style="width:'+revPct+'%"></i><i class="cost" style="width:'+costPct+'%"></i></span>'+
+      '<span class="v">'+label+'</span></div>';
+  }).join(''):'<div class="note">아직 광고·클릭 기록이 없습니다. 소비자 앱에서 전화 버튼을 누르면 쌓입니다.</div>';
+}
+function renderCompare(){
+  const rows=BUSINESSES.map(b=>({b,r:bizRevenue(b.id)}))
+    .filter(x=>x.r.n>0||x.r.adAmt>0||x.b.grade)
+    .sort((x,y)=>(y.r.n-x.r.n)||(y.r.adAmt-x.r.adAmt)).slice(0,12);
+  $('#cmpRows').innerHTML=rows.length?rows.map(x=>{
+    const roi=x.r.adAmt?((x.r.rev||x.r.n)?Math.round((x.r.rev-x.r.adAmt)/x.r.adAmt*100)+'%':'집계 전'):'-';
+    return '<tr><td>'+esc(x.b.name)+'</td><td>'+esc(x.b.area)+'</td>'+
+      '<td>'+(x.b.grade?'<span class="gd '+x.b.grade+'">'+x.b.grade+'</span>':'<span class="gd N">-</span>')+' '+(x.b.note?'<span style="font-size:10px;color:#9A948A">'+esc(x.b.note)+'</span>':'')+'</td>'+
+      '<td class="num">'+x.r.n+'</td><td class="num">'+(x.r.adAmt?won(x.r.adAmt):'-')+'</td>'+
+      '<td class="num">'+(x.r.rev?won(x.r.rev):'-')+'</td><td class="num">'+roi+'</td></tr>';
+  }).join(''):'<tr><td colspan="7" style="color:#9A948A;text-align:center;padding:14px">기록이 없습니다.</td></tr>';
+}
+function renderKpi(){
+  const w=winners();
+  const rev=w.reduce((s,b)=>s+b.amount,0);
+  const {total:totalCalls}=callStats();
+  const fee=totalCalls*Number(cfg.unit||0);
+  const onW=onWinners();
+  const onAd=onW.reduce((s,x)=>s+Number(x.amount||0),0);
+  const os=onOrders();
+  const onFee=os.reduce((s,o)=>s+(o.type==='order'?Math.round((o.goods||0)*Number(ocfg.commission||0)/100):0),0);
+  $('#kRev').textContent=won(rev);
+  $('#kRevSub').textContent='낙찰 '+w.length+'곳 / 입찰 '+cfg.bids.filter(b=>b.bizId).length+'곳';
+  $('#kCallRev').textContent=won(fee);
+  $('#kCallSub').textContent='단가 '+won(cfg.unit)+' × '+totalCalls+'건';
+  $('#kCalls').textContent=totalCalls;
+  $('#kOnAd').textContent=won(onAd);
+  $('#kOnAdSub').textContent='낙찰 '+onW.length+'곳 / 슬롯 '+ocfg.sellers.filter(s=>s.sellerId).length+'곳';
+  $('#kOnFee').textContent=won(onFee);
+  $('#kOnFeeSub').textContent='주문 '+os.filter(o=>o.type==='order').length+'건 · 상담 '+os.filter(o=>o.type!=='order').length+'건';
+  $('#kTotal').textContent=won(rev+fee+onAd+onFee);
+  $('#feeUnit').value=String(cfg.unit||0);
+}
+function renderFees(){
+  const {map:calls}=callStats();
+  const win=new Set(winners().map(w=>w.bizId));
+  const rows=Object.entries(calls).filter(([id])=>bizById(id))
+    .map(([id,r])=>({id,biz:bizById(id),n:(r&&r.count)||0}))
+    .filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+  const unit=Number(cfg.unit||0);
+  $('#feeRows').innerHTML=rows.length?rows.map(r=>
+    '<tr><td>'+esc(r.biz.name)+'</td><td class="num">'+r.n+'</td><td class="num">'+won(unit)+'</td>'+
+    '<td class="num" style="color:#234625">'+won(unit*r.n)+'</td><td>'+(win.has(r.id)?'<span class="pill gold">AD</span>':'-')+'</td></tr>'
+  ).join(''):'<tr><td colspan="5" style="color:#9A948A;text-align:center;padding:16px">아직 통화 기록이 없습니다. 소비자 앱에서 전화 버튼을 누르면 쌓입니다.</td></tr>';
+  $('#feeSum').textContent=won(rows.reduce((s,r)=>s+unit*r.n,0));
+}
+function renderCfg(){
+  $('#cfgCode').value=btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function renderAll(save){
+  if(save!==false) lsSet(LS_BID,cfg);
+  renderBids(); renderRank(); renderWinners(); renderKpi(); renderFees(); renderCfg(); renderOn();
+  renderTrend(); renderRoi(); renderCompare(); renderSettle();
+}
+
+/* ---------------- 정산 ---------------- */
+function settleRows(){
+  const rows=[];  const unit=Number(cfg.unit||0);
+  const {map:calls}=callStats();
+  winners().forEach(w=>{
+    const b=bizById(w.bizId);
+    rows.push({type:'앱 광고',target:b.name,bizId:w.bizId,base:'입찰가(월)',qty:1,unit:w.amount,amount:w.amount});
+  });
+  Object.entries(calls).filter(([id])=>bizById(id)).forEach(([id,r])=>{
+    const n=(r&&r.count)||0; if(!n) return;
+    rows.push({type:'통화 수수료',target:bizById(id).name,bizId:id,base:'통화 1건 × '+n+'회',qty:n,unit:unit,amount:unit*n});
+  });
+  onWinners().forEach(s=>{
+    rows.push({type:'온라인 광고',target:onSellerName(s.sellerId),base:'입찰가(월)',qty:1,unit:s.amount,amount:Number(s.amount)||0});
+  });
+  onOrders().filter(o=>o.type==='order').forEach(o=>{
+    const fee=Math.round((o.goods||0)*Number(ocfg.commission||0)/100);
+    rows.push({type:'중개 수수료',target:o.shops||'온라인몰',base:o.no+' 상품 '+won(o.goods||0)+' × '+ocfg.commission+'%',qty:1,unit:fee,amount:fee});
+  });
+  return rows;
+}
+function renderSettle(){
+  const rows=settleRows();
+  $('#setRows').innerHTML=rows.length?rows.map(r=>
+    '<tr><td>'+esc(r.type)+'</td><td>'+esc(r.target)+'</td><td style="font-size:11px;color:#7A7168">'+esc(r.base)+'</td>'+
+    '<td class="num">'+r.qty+'</td><td class="num">'+won(r.unit)+'</td><td class="num">'+won(r.amount)+'</td>'+
+    '<td>'+(r.bizId?'<button class="sendbtn" data-send-set="'+esc(r.bizId)+'" data-amount="'+r.amount+'" data-kind="'+esc(r.type)+'">카톡·문자</button>':'-')+'</td></tr>'
+  ).join(''):'<tr><td colspan="7" style="color:#9A948A;text-align:center;padding:16px">정산할 내역이 없습니다.</td></tr>';
+  $('#setSum').textContent=won(rows.reduce((s,r)=>s+r.amount,0));
+  $('#setPeriod').textContent=fmtDate(new Date()).slice(0,7)+' 기준';
+  $$('#setRows [data-send-set]').forEach(el=>el.addEventListener('click',()=>{
+    const biz=bizById(el.dataset.sendSet);
+    if(!biz) return;
+    openSend({kind:'settle',biz:biz,amount:Number(el.dataset.amount)||0,items:el.dataset.kind});
+  }));
+}
+
+/* ---------------- 내보내기 ---------------- */
+function download(name,mime,text){
+  const blob=new Blob([text],{type:mime});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1200);
+}
+function csvText(headers,rows){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  return '\ufeff'+[headers.map(q).join(',')].concat(rows.map(r=>r.map(q).join(','))).join('\r\n');
+}
+function xlsText(title,headers,rows){
+  const th=headers.map(h=>'<th>'+esc(h)+'</th>').join('');
+  const tr=rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('');
+  return '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">'+
+    '<style>table{border-collapse:collapse}th,td{border:1px solid #CFCAB8;padding:5px 7px;'+
+    "font-family:'맑은 고딕','Malgun Gothic',sans-serif;font-size:11pt}th{background:#F4F5EE;font-weight:700}</style></head><body>"+
+    '<h3 style="font-size:13pt">'+esc(title)+'</h3><table>'+th+tr+'</table>'+
+    '<p style="font-size:9pt;color:#777">© 2026 김종문 (Restree) · '+esc(EVAL.manual.org)+' '+esc(EVAL.manual.title)+'</p></body></html>';
+}
+function dlSettle(kind){
+  const rows=settleRows().map(r=>[r.type,r.target,r.base,r.qty,r.unit,r.amount]);
+  const head=['구분','대상','산출 근거','수량','단가','금액'];
+  const stamp=fmtDate(new Date());
+  if(kind==='csv') download('레스트리_정산_'+stamp+'.csv','text/csv;charset=utf-8',csvText(head,rows));
+  else download('레스트리_정산_'+stamp+'.xls','application/vnd.ms-excel;charset=utf-8',xlsText('레스트리 복지용구 정산서 ('+stamp+')',head,rows));
+  toast(kind==='csv'?'CSV 파일을 내려받았습니다':'엑셀(xls) 파일을 내려받았습니다');
+}
+$('#btnCsv').addEventListener('click',()=>dlSettle('csv'));
+$('#btnXls').addEventListener('click',()=>dlSettle('xls'));
+$('#btnSettlePrint').addEventListener('click',()=>window.print());
+
+/* ---------------- 평가 자가점검 ---------------- */
+let evState=lsGet(LS_EVAL,{});      // {"1-0":true,...}
+function evTotalMax(){return EVAL.indicators.reduce((s,i)=>s+i.score,0);}
+function evScoreNow(){
+  let got=0,done=0,all=0;
+  const byInd={};
+  EVAL.indicators.forEach(i=>{
+    byInd[i.no]=0;
+    i.checks.forEach((c,ci)=>{
+      all++;
+      if(evState[i.no+'-'+ci]){ byInd[i.no]+=c.pt; got+=c.pt; done++; }
+    });
+  });
+  return {got:Math.round(got*10)/10,done,all,byInd,max:evTotalMax()};
+}
+function gradeOf(score){
+  // 2026년 복지용구 3단계 기준
+  if(score>=80) return {label:'우수',cls:'good'};
+  if(score>=60) return {label:'보통',cls:'mid'};
+  return {label:'미흡',cls:''};
+}
+function renderEvalSummary(){
+  const s=evScoreNow();
+  $('#evScore').textContent=(Math.round(s.got*10)/10).toLocaleString('ko-KR');
+  $('#evBar').style.width=Math.min(100,s.got/s.max*100)+'%';
+  $('#evDone').textContent=s.done+' / '+s.all;
+  $('#evWeight').textContent=Math.round(s.got/s.max*100)+'%';
+  const g=gradeOf(s.got);
+  const ge=$('#evGrade'); ge.textContent=g.label; ge.className=g.cls;
+  EVAL.indicators.forEach(i=>{
+    const box=document.querySelector('#evList .evi[data-no="'+i.no+'"]');
+    if(!box) return;
+    const got=s.byInd[i.no]||0;
+    const gotEl=box.querySelector('.got');
+    if(gotEl){
+      gotEl.textContent=(Math.round(got*10)/10)+'/'+i.score;
+      gotEl.classList.toggle('full',got>=i.score);
+    }
+  });
+}
+function renderEval(){
+  $('#evList').innerHTML=EVAL.indicators.map(i=>{
+    return '<div class="evi" data-no="'+i.no+'">'+
+      '<div class="h"><span class="no">'+i.no+'</span><b>'+esc(i.name)+'</b><span class="area">'+esc(i.area)+'</span>'+
+      '<span class="pt">'+i.score+'점</span><span class="got">0/'+i.score+'</span></div>'+
+      '<div class="b"><p class="sm">'+esc(i.summary)+'</p>'+
+      i.checks.map((c,ci)=>{
+        const on=!!evState[i.no+'-'+ci];
+        return '<label class="chk'+(on?' on':'')+'"><input type="checkbox" data-i="'+i.no+'" data-c="'+ci+'"'+(on?' checked':'')+'>'+
+          '<span class="tx">'+esc(c.t)+'<em>'+c.pt+'점 · '+esc(c.how)+'</em></span></label>';
+      }).join('')+
+      '<div class="fm"><b>필수서식</b> '+esc(i.forms.join(' · '))+'</div>'+
+      '<div class="src">근거: '+esc(EVAL.manual.title)+' p.'+i.page+'</div></div></div>';
+  }).join('');
+  $$('#evList .evi .h').forEach(h=>h.addEventListener('click',()=>h.closest('.evi').classList.toggle('open')));
+  $$('#evList input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{
+    const k=cb.dataset.i+'-'+cb.dataset.c;
+    if(cb.checked) evState[k]=true; else delete evState[k];
+    lsSet(LS_EVAL,evState);
+    const row=cb.closest('.chk');
+    if(row) row.classList.toggle('on',cb.checked);
+    renderEvalSummary();
+  }));
+  renderEvalSummary();
+  renderDisinfect();
+}
+function renderDisinfect(){
+  const saved=lsGet(LS_DIS,{});
+  $('#disList').innerHTML=EVAL.disinfect.items.map((it,i)=>{
+    const on=!!saved[i];
+    return '<label class="chk'+(on?' on':'')+'" style="display:inline-flex;margin:0 6px 6px 0;padding:7px 10px">'+
+      '<input type="checkbox" data-dis="'+i+'"'+(on?' checked':'')+'><span class="tx">'+esc(it)+'</span></label>';
+  }).join('');
+  $('#disNote').textContent='소독 기준: '+EVAL.disinfect.standard+' · '+EVAL.disinfect.source;
+  $$('#disList [data-dis]').forEach(cb=>cb.addEventListener('change',()=>{
+    const s=lsGet(LS_DIS,{}); s[cb.dataset.dis]=cb.checked; lsSet(LS_DIS,s); renderDisinfect();
+  }));
+}
+let LS_DIS='restree_welfare_disinfect_v1';
+$('#btnEvSave').addEventListener('click',()=>{ lsSet(LS_EVAL,evState); toast('자가점검을 저장했습니다'); });
+$('#btnEvToggle').addEventListener('click',()=>{
+  const boxes=$$('#evList .evi');
+  const anyClosed=boxes.some(b=>!b.classList.contains('open'));
+  boxes.forEach(b=>b.classList.toggle('open',anyClosed));
+  $('#btnEvToggle').textContent=anyClosed?'모두 접기':'모두 펼치기';
+});
+$('#btnEvReset').addEventListener('click',()=>{ if(!confirm('자가점검 체크를 모두 지울까요?'))return; evState={}; lsSet(LS_EVAL,evState); renderEval(); toast('초기화했습니다'); });
+function evalRows(){
+  const s=evScoreNow();
+  const rows=EVAL.indicators.map(i=>{
+    const got=s.byInd[i.no]||0;
+    const unmet=i.checks.filter((c,ci)=>!evState[i.no+'-'+ci]).map(c=>c.t).join(' / ');
+    return [i.no,i.area,i.name,i.score,Math.round(got*10)/10,unmet||'모두 충족',i.forms.join(', ')];
+  });
+  rows.push(['합계','',gradeOf(s.got).label,s.max,s.got,'','']);
+  return rows;
+}
+$('#btnEvCsv').addEventListener('click',()=>{
+  const head=['지표번호','영역','지표명','배점','자가점수','미충족 항목','필수서식'];
+  download('레스트리_평가자가점검_'+fmtDate(new Date())+'.csv','text/csv;charset=utf-8',csvText(head,evalRows()));
+  toast('자가점검 CSV를 내려받았습니다');
+});
+$('#btnEvXls').addEventListener('click',()=>{
+  const head=['지표번호','영역','지표명','배점','자가점수','미충족 항목','필수서식'];
+  download('레스트리_평가자가점검_'+fmtDate(new Date())+'.xls','application/vnd.ms-excel;charset=utf-8',
+    xlsText('공단 복지용구 평가 자가점검 ('+fmtDate(new Date())+')',head,evalRows()));
+  toast('자가점검 엑셀(xls)을 내려받았습니다');
+});
+
+/* ---------------- 필수서식 ---------------- */
+let formState=lsGet(LS_FORMS,{});
+function renderForms(){
+  const total=EVAL.forms.length;
+  const done=EVAL.forms.filter((f,i)=>formState[i]).length;
+  $('#formCount').textContent=done+' / '+total;
+  $('#formBar').style.width=Math.round(done/total*100)+'%';
+  $('#formRows').innerHTML=EVAL.forms.map((f,i)=>{
+    const on=!!formState[i];
+    return '<label class="frow'+(on?' on':'')+'"><input type="checkbox" data-f="'+i+'"'+(on?' checked':'')+'>'+
+      '<span style="flex:1;min-width:0"><b>'+esc(f.name)+'</b><small>'+esc(f.why)+' · 근거 '+esc(f.gijun)+'</small></span>'+
+      '<span class="cy">'+esc(f.cycle)+'</span></label>';
+  }).join('');
+  $$('#formRows [data-f]').forEach(cb=>cb.addEventListener('change',()=>{
+    if(cb.checked) formState[cb.dataset.f]=true; else delete formState[cb.dataset.f];
+    lsSet(LS_FORMS,formState); renderForms();
+  }));
+  // 23종 품목
+  const owned=lsGet(LS_ITEMS,{});
+  $('#itemChecks').innerHTML=ITEMS23.map((it,i)=>{
+    const on=!!owned[i];
+    return '<label class="chk'+(on?' on':'')+'" style="display:inline-flex;margin:0;padding:6px 10px;font-size:11.5px">'+
+      '<input type="checkbox" data-it="'+i+'"'+(on?' checked':'')+'><span class="tx">'+esc(it)+'</span></label>';
+  }).join('');
+  const n=ITEMS23.filter((_,i)=>owned[i]).length;
+  $('#itemCount').textContent='보유 '+n+'종 / 23종 · 지표 1 기준 '+(n>=20?'5점(20종 이상)':n>=17?'3점(17종 이상)':'0점(17종 미만)');
+  $$('#itemChecks [data-it]').forEach(cb=>cb.addEventListener('change',()=>{
+    const o=lsGet(LS_ITEMS,{}); o[cb.dataset.it]=cb.checked; lsSet(LS_ITEMS,o); renderForms();
+  }));
+}
+$('#btnFormSave').addEventListener('click',()=>{ lsSet(LS_FORMS,formState); toast('서식 체크를 저장했습니다'); });
+$('#btnItemSave').addEventListener('click',()=>toast('품목 체크를 저장했습니다'));
+$('#btnFormCsv').addEventListener('click',()=>{
+  const head=['서식·기록','확인 내용','주기','근거','보유'];
+  const rows=EVAL.forms.map((f,i)=>[f.name,f.why,f.cycle,f.gijun,formState[i]?'보유':'미보유']);
+  download('레스트리_필수서식_'+fmtDate(new Date())+'.csv','text/csv;charset=utf-8',csvText(head,rows));
+  toast('필수서식 CSV를 내려받았습니다');
+});
+$('#btnItemCsv').addEventListener('click',()=>{
+  const owned=lsGet(LS_ITEMS,{});
+  const head=['품목','보유'];
+  const rows=ITEMS23.map((it,i)=>[it,owned[i]?'보유':'미보유']);
+  download('레스트리_취급품목23_'+fmtDate(new Date())+'.csv','text/csv;charset=utf-8',csvText(head,rows));
+  toast('품목 CSV를 내려받았습니다');
+});
+$('#btnFormPrint').addEventListener('click',()=>window.print());
+
+/* ---------------- 수급자 요구·불만 ---------------- */
+function cmpList(){const a=lsGet(LS_CMP,[]);return Array.isArray(a)?a:[];}
+function daysBetween(a,b){
+  if(!a||!b) return null;
+  const d1=new Date(a), d2=new Date(b);
+  if(isNaN(d1)||isNaN(d2)) return null;
+  return Math.round((d2-d1)/86400000);
+}
+function renderCmp(){
+  const rows=cmpList();
+  $('#cmpCount').textContent=rows.length+'건';
+  $('#cmpList').innerHTML=rows.length?rows.map((r,i)=>{
+    const dd=daysBetween(r.date,r.done);
+    const late=dd!=null&&dd>3;
+    return '<div class="cmp"><div class="h"><b>'+esc(r.name||'수급자')+'</b><span class="pill">'+esc(r.type)+'</span>'+
+      '<span class="st'+(late?' late':'')+'">'+(r.done?'처리 '+dd+'일':'처리 중')+'</span></div>'+
+      '<div class="meta">'+esc(r.date||'')+' 접수 · '+esc(r.item||'품목 미기재')+' · '+esc(r.result||'')+(r.staff?' · 담당 '+esc(r.staff):'')+(r.tel?' · '+esc(r.tel):'')+'</div>'+
+      (r.memo?'<div style="margin-top:2px">'+esc(r.memo)+'</div>':'')+
+      '<div style="display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:5px">'+
+      (r.tel?'<button class="sendbtn" data-send-care="'+i+'">💬 카톡·문자 발송</button>':'<span style="font-size:10px;color:#9A948A;margin-right:auto">연락처를 넣으면 발송할 수 있습니다</span>')+
+      '<button class="b danger sm" data-cdel="'+i+'">삭제</button></div></div>';
+  }).join(''):'<div class="note">아직 접수 기록이 없습니다. 왼쪽에서 접수 내용을 저장하세요.</div>';
+  $$('#cmpList [data-cdel]').forEach(b=>b.addEventListener('click',()=>{
+    const a=cmpList(); a.splice(Number(b.dataset.cdel),1); lsSet(LS_CMP,a); renderCmp();
+  }));
+  $$('#cmpList [data-send-care]').forEach(b=>b.addEventListener('click',()=>{
+    const r=cmpList()[Number(b.dataset.sendCare)];
+    if(r) openSend({kind:'care',name:r.name,to:r.tel,item:r.item,result:r.result,date:r.date,staff:r.staff});
+  }));
+}
+$('#btnCmpAdd').addEventListener('click',()=>{
+  const name=$('#cName').value.trim();
+  if(!name){ $('#cName').focus(); toast('수급자(보호자) 이름을 입력하세요'); return; }
+  const row={date:$('#cDate').value||fmtDate(new Date()),name,item:$('#cItem').value.trim(),
+    tel:$('#cTel').value.trim(),
+    type:$('#cType').value,done:$('#cDone').value,result:$('#cResult').value,
+    staff:$('#cStaff').value.trim(),memo:$('#cMemo').value.trim()};
+  const a=cmpList(); a.unshift(row); lsSet(LS_CMP,a); renderCmp();
+  ['#cName','#cItem','#cMemo','#cTel'].forEach(s=>{ $(s).value=''; });
+  toast('접수 내용을 저장했습니다');
+});
+$('#btnCmpCsv').addEventListener('click',()=>{
+  const head=['접수일','수급자','연락처','품목','구분','처리일','처리 결과','담당자','메모','처리일수'];
+  const rows=cmpList().map(r=>[r.date,r.name,r.tel||'',r.item,r.type,r.done||'',r.result,r.staff,r.memo,(daysBetween(r.date,r.done)??'')]);
+  download('레스트리_수급자요구_'+fmtDate(new Date())+'.csv','text/csv;charset=utf-8',csvText(head,rows));
+  toast('요구·불만 처리 CSV를 내려받았습니다');
+});
+$('#btnCmpPrint').addEventListener('click',()=>window.print());
+
+/* ---------------- actions ---------------- */
+$('#btnAddBid').addEventListener('click',()=>{ cfg.bids.push({bizId:'',amount:100000,status:'bid',end:'',memo:''}); renderAll(false); });
+$('#btnSaveBids').addEventListener('click',()=>{ lsSet(LS_BID,cfg); toast('입찰을 저장했습니다 · 소비자 앱에 바로 반영됩니다'); renderAll(); });
+$('#btnClearBids').addEventListener('click',()=>{
+  if(!confirm('입찰을 모두 비울까요? 소비자 앱의 유료광고 영역이 사라집니다.')) return;
+  cfg.bids=[]; lsSet(LS_BID,cfg); renderAll(); toast('입찰을 모두 비웠습니다');
+});
+$('#btnSaveFee').addEventListener('click',()=>{ cfg.unit=Number($('#feeUnit').value||0); lsSet(LS_BID,cfg); renderAll(); toast('통화 수수료 단가를 저장했습니다'); });
+$('#feeUnit').addEventListener('change',()=>{ cfg.unit=Number($('#feeUnit').value||0); renderAll(false); });
+$('#btnResetCalls').addEventListener('click',()=>{
+  if(!confirm('통화 기록을 지울까요?'))return;
+  lsSet(LS_CALLS,{}); lsSet(LS_CALLLOG,[]); renderAll(); toast('통화 기록을 지웠습니다');
+});
+$('#btnSaveOn').addEventListener('click',()=>{ lsSet(LS_ON_BIDS,ocfg); renderAll(); toast('온라인 광고를 저장했습니다 · 온라인몰에 반영됩니다'); });
+$('#btnAddOn').addEventListener('click',()=>{ ocfg.sellers.push({sellerId:'',amount:100000,status:'bid',end:''}); renderOn(); renderKpi(); });
+$('#btnClearOn').addEventListener('click',()=>{ if(!confirm('온라인 판매처 광고를 모두 해제할까요? 온라인몰의 유료광고 영역이 사라집니다.'))return; ocfg.sellers=[]; lsSet(LS_ON_BIDS,ocfg); renderAll(); toast('온라인 광고를 모두 해제했습니다'); });
+$('#btnPreviewOn').addEventListener('click',()=>{ lsSet(LS_ON_BIDS,ocfg); window.open('./레스트리_복지용구_온라인몰_결합.html','_blank','noopener'); });
+$('#btnSaveOnFee').addEventListener('click',()=>{ ocfg.commission=Number($('#onFeeRate').value||0); lsSet(LS_ON_BIDS,ocfg); renderAll(); toast('온라인 중개 수수료율을 저장했습니다'); });
+$('#onFeeRate').addEventListener('change',()=>{ ocfg.commission=Number($('#onFeeRate').value||0); renderKpi(); renderOn(); renderSettle(); });
+$('#btnResetOrders').addEventListener('click',()=>{ if(!confirm('온라인 주문·상담 기록을 지울까요?'))return; lsSet(LS_ORDERS,[]); renderAll(); toast('주문 기록을 지웠습니다'); });
+$('#btnCopyOnCfg').addEventListener('click',async()=>{
+  try{ await navigator.clipboard.writeText($('#onCfgCode').value); toast('온라인 설정 코드를 복사했습니다'); }
+  catch(e){ $('#onCfgCode').select(); toast('코드가 선택되었습니다 · Ctrl+C로 복사하세요'); }
+});
+$('#btnCopy').addEventListener('click',async()=>{
+  try{ await navigator.clipboard.writeText($('#cfgCode').value); toast('설정 코드를 복사했습니다'); }
+  catch(e){ $('#cfgCode').select(); toast('코드가 선택되었습니다 · Ctrl+C로 복사하세요'); }
+});
+$('#btnApply').addEventListener('click',()=>{
+  const v=prompt('설정 코드를 붙여넣으세요',''); if(!v) return;
+  try{
+    const o=JSON.parse(decodeURIComponent(escape(atob(v.replace(/-/g,'+').replace(/_/g,'/')))));
+    if(!o||!Array.isArray(o.bids)) throw new Error('형식');
+    cfg=o; if(!cfg.unit) cfg.unit=3000; lsSet(LS_BID,cfg); renderAll(); toast('설정을 적용했습니다');
+  }catch(e){ toast('설정 코드를 읽을 수 없습니다'); }
+});
+
+/* ---------------- 카톡·문자 발송 ---------------- */
+const RS=window.RestreeSend;
+const SEND_KINDS=[
+  {k:'visit',label:'정기방문점검'},
+  {k:'dis',label:'소독 안내'},
+  {k:'bid',label:'입찰·광고'},
+  {k:'settle',label:'정산 안내'},
+  {k:'care',label:'요구·불만 결과'},
+  {k:'order',label:'주문·배송'},
+  {k:'free',label:'직접 작성'}
+];
+let sgKind='visit', sgCtx={};
+function sendSign(){
+  if(!RS) return '';
+  const c=RS.getCfg();
+  const bits=[c.senderName||'레스트리'];
+  if(c.from) bits.push('T.'+RS.telFmt(c.from));
+  return '- '+bits.join(' / ');
+}
+function sendTpl(kind,c){
+  c=c||{};
+  const bizName=c.biz?c.biz.name:'';
+  const month=(new Date().getMonth()+1)+'월';
+  const nm=c.name||'수급자';
+  switch(kind){
+    case 'visit': return [
+      '[레스트리] '+month+' 정기방문점검 안내',
+      nm+'님, 이번 달 대여 제품 점검 일정을 안내드립니다.',
+      '· 점검 내용: 작동·안전 확인, 소독 함께 실시',
+      '· 방문 예정: '+(c.date||'이번 달 중'),
+      '방문 희망일과 시간을 회신해 주시면 맞춰 드리겠습니다.'
+    ].join('\n');
+    case 'dis': return [
+      '[레스트리] 소독 완료·예정 안내',
+      nm+'님, 대여 중인 제품 소독을 진행합니다.',
+      '· 일시: '+(c.date||'이번 방문 시'),
+      '· 기준: 표면오염도 400RLU/100㎠ 이하, 황색포도상구균 미검출',
+      '불편한 점이 있으면 언제든 연락 주세요.'
+    ].join('\n');
+    case 'bid': return [
+      '[레스트리] 광고 입찰 결과 안내',
+      bizName+' 담당자님, 이번 달 노출 순위 '+(c.rank||1)+'위로 낙찰되었습니다.',
+      '· 월 광고비: '+won(c.amount||0),
+      '· 노출 위치: 연결앱 ‘추천 업체’ 상단',
+      '정산 내역은 관리자 화면에서 확인하실 수 있습니다.'
+    ].join('\n');
+    case 'settle': return [
+      '[레스트리] '+month+' 정산 안내',
+      bizName+' 담당자님, 이번 달 청구 금액은 '+won(c.amount||0)+'입니다.',
+      '· 내역: '+(c.items||'광고·수수료'),
+      '· 입금 기한: 말일까지',
+      '세금계산서 발행이 필요하시면 회신해 주세요.'
+    ].join('\n');
+    case 'care': return [
+      '[레스트리] 요구·불만 처리 결과',
+      nm+'님, '+(c.date||'')+' 접수하신 '+(c.item||'요청')+' 건을 안내드립니다.',
+      '· 처리 결과: '+(c.result||'처리 완료'),
+      '· 담당: '+(c.staff||'담당자'),
+      '추가로 불편한 점이 있으면 연락 주세요.'
+    ].join('\n');
+    case 'order': return [
+      '[레스트리] 주문 접수 안내',
+      nm+'님, 주문이 접수되었습니다.',
+      '· 주문번호: '+(c.orderNo||''),
+      '· 결제 예정: '+won(c.amount||0),
+      '판매처 확인 후 출고·설치 일정을 다시 안내드립니다.'
+    ].join('\n');
+    default: return '';
+  }
+}
+function renderSendKinds(){
+  $('#sgKinds').innerHTML=SEND_KINDS.map(k=>'<button type="button" data-k="'+k.k+'"'+(k.k===sgKind?' class="on"':'')+'>'+esc(k.label)+'</button>').join('');
+  $$('#sgKinds [data-k]').forEach(b=>b.addEventListener('click',()=>{
+    sgKind=b.dataset.k; renderSendKinds(); applyKind(); updateSgMeta();
+  }));
+}
+function applyKind(){
+  const body=sendTpl(sgKind,sgCtx);
+  $('#sgBody').value=body?(body+'\n\n'+sendSign()).trim():'';
+}
+function updateSgMeta(){
+  const b=$('#sgBody').value;
+  const bytes=RS?RS.byteLen(b):b.length;
+  $('#sgBytes').textContent=bytes.toLocaleString('ko-KR')+' byte';
+  $('#sgType').textContent=RS?RS.kindOfBody(b):'-';
+  $('#sgPreview').textContent=b||'문구를 입력하면 여기에 보입니다.';
+  $('#sgKindTag').textContent=(SEND_KINDS.filter(k=>k.k===sgKind)[0]||{}).label||'안내';
+  const h=new Date().getHours();
+  const night=(h>=21||h<8);
+  $('#sgFoot').textContent=(night?'⚠️ 지금은 밤 9시~오전 8시입니다. 광고성 안내는 이 시간에 보내지 않습니다. ':'')+
+    (b?'· '+$('#sgType').textContent+' 기준으로 발송됩니다.':'');
+}
+function renderSendSettings(){
+  if(!RS) return;
+  const c=RS.getCfg();
+  $('#sendMode').innerHTML=RS.MODES.map(m=>'<option value="'+m.k+'"'+(m.k===c.mode?' selected':'')+'>'+esc(m.label)+'</option>').join('');
+  $('#sendFrom').value=c.from||'';
+  $('#sendSender').value=c.senderName||'';
+  $('#sendKakao').value=c.kakaoChannel||'';
+  $('#sendApiUser').value=c.apiUser||'';
+  $('#sendApiKey').value=c.apiKey||'';
+  $('#sendWebhook').value=c.webhook||'';
+  const st=RS.status();
+  $('#sendModeTag').textContent=st.label;
+  $('#sendStatTitle').textContent=st.label+(st.ready?' · 사용 가능':' · 설정 확인 필요');
+  $('#sendStatNote').textContent=st.note;
+  $('#sendStat').classList.toggle('warn',!st.ready);
+  $('#sgModePill').textContent=st.label;
+  const m=(RS.MODES.filter(x=>x.k===c.mode)[0]||{});
+  $('#sendStatNote').textContent=m.desc||st.note;
+}
+function saveSendSettings(){
+  if(!RS) return;
+  RS.setCfg({
+    mode:$('#sendMode').value,
+    from:$('#sendFrom').value.trim(),
+    senderName:$('#sendSender').value.trim()||'레스트리',
+    kakaoChannel:$('#sendKakao').value.trim(),
+    apiUser:$('#sendApiUser').value.trim(),
+    apiKey:$('#sendApiKey').value.trim(),
+    webhook:$('#sendWebhook').value.trim()
+  });
+  renderSendSettings(); updateSgMeta();
+  toast('발송 연동 설정을 저장했습니다');
+}
+async function runSendTest(){
+  if(!RS) return;
+  const out=$('#sendTestOut');
+  out.classList.add('show');
+  out.innerHTML='<div class="h">연동 테스트 중…</div><div class="it"><span class="m">·</span><div>설정과 중계 서버 응답을 확인하고 있습니다.</div></div>';
+  const r=await RS.test();
+  out.innerHTML='<div class="h">'+(r.ok?'✅ 연동 테스트 통과':'⚠️ 확인이 필요한 항목이 있습니다')+' · '+esc(RS.modeLabel(r.mode))+'</div>'+
+    r.items.map(i=>'<div class="it '+(i.ok?'ok':'no')+'"><span class="m">'+(i.ok?'✓':'!')+'</span><div>'+esc(i.label)+(i.detail?' <small>'+esc(i.detail)+'</small>':'')+'</div></div>').join('');
+  toast(r.ok?'연동 테스트를 통과했습니다':'연동 테스트에서 확인할 항목이 있습니다');
+}
+function renderSendLog(){
+  if(!RS) return;
+  const rows=RS.history();
+  $('#sendLogCount').textContent=rows.length+'건';
+  $('#sendLogRows').innerHTML=rows.length?rows.map(r=>{
+    let t=r.at;
+    try{ t=new Date(r.at).toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){}
+    const cls=r.status==='전송 성공'?'ok':(r.status==='전송 실패'?'no':(r.status==='요청 준비'?'mid':''));
+    const flat=String(r.body||'').replace(/\n/g,' ');
+    return '<tr><td style="white-space:nowrap">'+esc(t)+'</td>'+
+      '<td>'+(r.channel==='kakao'?'💬 카톡':'✉️ 문자')+'</td>'+
+      '<td>'+esc(r.name||'-')+'<br><span style="font-size:10px;color:#9A948A">'+esc(RS.telFmt(r.to))+'</span></td>'+
+      '<td>'+esc(r.kind||'안내')+'</td>'+
+      '<td><span class="st-s '+cls+'">'+esc(r.status)+'</span></td>'+
+      '<td class="bd" title="'+esc(flat)+'">'+esc(flat)+'</td></tr>';
+  }).join(''):'<tr><td colspan="6" style="color:#9A948A;text-align:center;padding:15px">발송 이력이 없습니다. 위 작성란에서 첫 안내를 보내 보세요.</td></tr>';
+}
+function openSend(opt){
+  opt=opt||{};
+  sgKind=opt.kind||'visit';
+  sgCtx=opt;
+  $('#sgName').value=opt.name||(opt.biz?opt.biz.name:'')||'';
+  $('#sgTo').value=opt.to||(opt.biz?opt.biz.tel:'')||'';
+  renderSendKinds(); applyKind(); updateSgMeta();
+  renderSendLog();
+  goView('send');
+  setTimeout(()=>{ $('#sgBody').focus({preventScroll:true}); },260);
+}
+async function doSend(channel){
+  if(!RS) return;
+  const to=$('#sgTo').value.trim(), body=$('#sgBody').value.trim(), name=$('#sgName').value.trim();
+  if(!body){ toast('보낼 문구가 비어 있습니다'); $('#sgBody').focus(); return; }
+  if(!RS.telOk(to)){ toast('연락처를 확인해 주세요 (예: 010-0000-0000)'); $('#sgTo').focus(); return; }
+  const kind=(SEND_KINDS.filter(k=>k.k===sgKind)[0]||{}).label||'안내';
+  const r=await RS.send({channel:channel,to:to,name:name,kind:kind,subject:kind,body:body});
+  renderSendLog(); renderSendSettings(); updateSgMeta();
+  if(r.ok) toast((channel==='kakao'?'카톡':'문자')+' · '+r.status+(r.detail?' · '+r.detail:''));
+  else toast(r.status+(r.detail?' · '+r.detail:''));
+}
+if(RS){
+  $('#btnSendSave').addEventListener('click',saveSendSettings);
+  $('#btnSendTest').addEventListener('click',runSendTest);
+  $('#btnSendReset').addEventListener('click',()=>{
+    if(!confirm('발송 연동 설정을 기본값(연동 대기)으로 되돌릴까요?')) return;
+    RS.setCfg({mode:'standby',from:'',senderName:'레스트리',kakaoChannel:'',apiUser:'',apiKey:'',webhook:'',smsOn:true,kakaoOn:true});
+    renderSendSettings(); applyKind(); updateSgMeta(); toast('기본값으로 되돌렸습니다');
+  });
+  $('#sendMode').addEventListener('change',()=>{ saveSendSettings(); });
+  $('#btnSgKakao').addEventListener('click',()=>doSend('kakao'));
+  $('#btnSgSms').addEventListener('click',()=>doSend('sms'));
+  $('#btnSgCopy').addEventListener('click',async()=>{
+    const ok=await RS.copy($('#sgBody').value);
+    toast(ok?'발송 문구를 복사했습니다':'복사하지 못했습니다 · 문구를 직접 선택해 주세요');
+  });
+  $('#btnSgClear').addEventListener('click',()=>{ sgCtx={}; sgKind='free'; renderSendKinds(); $('#sgBody').value=''; $('#sgName').value=''; $('#sgTo').value=''; updateSgMeta(); });
+  $('#sgBody').addEventListener('input',updateSgMeta);
+  $('#btnSendCsv').addEventListener('click',()=>{
+    download('레스트리_발송이력_'+fmtDate(new Date())+'.csv','text/csv;charset=utf-8',RS.logCsv());
+    toast('발송 이력을 CSV로 내려받았습니다');
+  });
+  $('#btnSendClearLog').addEventListener('click',()=>{
+    if(!confirm('발송 이력을 모두 지울까요?')) return;
+    RS.clearLog(); renderSendLog(); toast('발송 이력을 지웠습니다');
+  });
+  $('#btnSgVisit').addEventListener('click',()=>openSend({kind:'visit'}));
+  $('#btnSgDis').addEventListener('click',()=>openSend({kind:'dis'}));
+}
+
+/* ---------------- init ---------------- */
+function init(){
+  renderAll();
+  renderEval(); renderForms(); renderCmp();
+  renderSendKinds(); renderSendSettings(); applyKind(); updateSgMeta(); renderSendLog();
+  $('#topPill').textContent=EVAL.manual.org+' 2026 복지용구 평가 매뉴얼';
+  $('#evalSrc').textContent=EVAL.manual.org+' 「'+EVAL.manual.title+'」('+EVAL.manual.published+') 기준 · 10개 지표 100점 · '+EVAL.manual.appliedFrom;
+  const v=(location.hash||'').replace('#','');
+  if(VIEW_META[v]) goView(v);
+}
+if(sessionStorage.getItem(SS_UNLOCK)==='1') unlock(); else $('#pin').focus();
+})();
+</script>
+</body>
+</html>

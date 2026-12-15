@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<!--
+  =====================================================================
+  레스트리 주야간보호 평가·법정 서식모음 v2.0
+  © 2026 김종문 (Restree). All rights reserved.
+  본 시스템의 저작권은 제작자 김종문(Restree)에게 있으며, 허가 없는 무단 사용·복제·재배포 및
+  불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.
+  평가 기준: 국민건강보험공단 「2026년 재가급여 평가매뉴얼(주야간보호)」(2025.12., 154쪽)
+  수가 기준: 보건복지부고시 제2026-189호
+  =====================================================================
+-->
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주야간보호 평가·법정 서식모음 v2.0</title>
+<style>
+html,body{margin:0;background:#E8EAE3;font-family:"Malgun Gothic","맑은 고딕",sans-serif;font-size:15px}
+body *{font-family:"Malgun Gothic","맑은 고딕",sans-serif}
+.bar{position:sticky;top:0;background:#234625;color:#F5F3E7;padding:12px 18px;display:flex;gap:12px;align-items:center;font-size:13.5px;z-index:5;flex-wrap:wrap}
+.bar b{font-size:15px} .bar span{color:#C9D6B6;font-size:12px}
+.bar button{margin-left:auto;border:0;background:#F4F1E2;color:#234625;font-weight:800;border-radius:9px;padding:9px 15px;font-family:inherit;cursor:pointer;font-size:13.5px}
+.wrap{padding:12px 0 30px;max-width:100%;overflow-x:auto}
+.toc{max-width:min(210mm,100%);margin:0 auto 14px;background:#fff;border-radius:12px;padding:18px 22px;font-size:13px}
+.toc h1{font-size:18px;margin:0 0 6px}
+.toc p{margin:0 0 10px;font-size:12px;color:#555;line-height:1.6}
+.toc ol{margin:0;padding-left:20px;columns:2;column-gap:30px}
+.toc li{margin:4px 0;break-inside:avoid}
+.toc a{color:#234625;text-decoration:none;font-weight:600}
+.legal-foot{max-width:min(210mm,100%);margin:6px auto 20px;background:#F3F2EC;border:1px solid #E1E6DA;border-radius:12px;padding:14px 18px;text-align:center;color:#5F6A58;font-size:11.5px;line-height:1.7}
+.legal-foot b{font-size:12.5px;color:#3E4A3A;display:block;margin-bottom:3px}
+.legal-foot p{margin:0;font-size:10.8px;color:#7A8574}
+.sheet{max-width:100%;overflow-x:auto;padding-bottom:2px}
+.doc{margin:0 auto 14px}
+
+.doc{width:210mm;min-height:297mm;background:#fff;color:#111;padding:13mm 12mm 11mm;font-family:"Malgun Gothic","맑은 고딕",sans-serif;font-size:9.4pt;line-height:1.45;box-sizing:border-box;margin:0 auto}
+.doc *{font-family:"Malgun Gothic","맑은 고딕",sans-serif}
+.doc h2{font-size:15pt;text-align:center;letter-spacing:1px;margin:0 0 1.5mm;font-weight:800}
+.doc .sub{text-align:center;font-size:8.2pt;color:#333;margin-bottom:2.5mm}
+.doc .meta{display:flex;justify-content:space-between;gap:4mm;font-size:8.4pt;border-top:1.4px solid #111;border-bottom:.7px solid #111;padding:1.5mm 1mm;margin-bottom:2.5mm}
+.doc h3{font-size:9.8pt;margin:3.4mm 0 1.2mm;padding-left:2mm;border-left:3px solid #234625}
+.doc table{width:100%;border-collapse:collapse;font-size:8.4pt}
+.doc th,.doc td{border:.5px solid #555;padding:1.3mm 1.4mm;vertical-align:top}
+.doc th{background:#F1F4EA;font-weight:700;text-align:center}
+.doc td.lbl{background:#F7F8F4;font-weight:600;width:21mm;text-align:center}
+.doc td.c{text-align:center}
+.doc .blank{height:8mm}
+.doc .chk{display:inline-block;width:3.2mm;height:3.2mm;border:.6px solid #333;margin-right:1mm;vertical-align:-.4mm}
+.doc .foot{margin-top:4mm;border-top:.7px solid #111;padding-top:1.8mm;font-size:7.8pt;display:flex;justify-content:space-between;color:#333}
+.doc .sign{margin-top:5mm;text-align:center;font-size:9pt;letter-spacing:.3px;line-height:1.9}
+.doc .small{font-size:7.4pt;color:#444;line-height:1.4}
+.doc .num{text-align:right;font-variant-numeric:tabular-nums}
+.doc .grid31{font-size:6.4pt}
+.doc .grid31 th,.doc .grid31 td{padding:.7mm .3mm;text-align:center}
+.doc .grid31 th.lbl{width:26mm;text-align:left;padding-left:1.4mm}
+.doc .grid31 td.lbl{width:26mm;text-align:left;font-weight:600;background:#F7F8F4;padding-left:1.4mm}
+.doc .seal{display:inline-block;width:12mm;height:12mm;border:1px dashed #999;border-radius:50%;color:#bbb;font-size:6.5pt;text-align:center;line-height:12mm;vertical-align:middle}
+
+@media print{ .bar,.toc,.legal-foot{display:none !important} html,body{background:#fff} .wrap{padding:0;overflow:visible} .sheet{overflow:visible} .doc{margin:0;box-shadow:none} }
+</style></head>
+<body>
+<div class="bar"><b>📁 주야간보호 평가·법정 서식모음 v2.0</b><span>19종 + 기록지 뒤쪽 · A4 인쇄/PDF</span><button onclick="window.print()">전체 인쇄</button></div>
+<div class="wrap">
+  <div class="toc"><h1>평가·법정 서식 19종</h1>
+  <p>근거: 국민건강보험공단 「2026년 재가급여 평가매뉴얼(주야간보호)」(2025. 12.) · 노인장기요양보험법 시행규칙 별지 서식 · 보건복지부고시 제2026-189호<br>
+  글꼴 맑은 고딕 · A4 210×297mm · 각 문서는 인쇄 시 페이지가 나뉩니다.</p>
+  <ol id="tocList"></ol></div>
+  <div id="host"></div>
+</div>
+<footer class="legal-foot"><b>© 2026 김종문 (Restree). All rights reserved.</b>
+<p>본 시스템의 저작권은 제작자 김종문(Restree)에게 있으며, 허가 없는 무단 사용·복제·재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.</p></footer>
+<script>
+/* =====================================================================
+   레스트리 주야간보호 – 공통 데이터 (데모) v2.0
+   근거 1) 평가 : 국민건강보험공단 「2026년 재가급여 평가매뉴얼(주야간보호)」
+                  (2025. 12. 발간 · 154쪽) — 공단 게시 2025.12.19, 게시물 boardId=25
+                  평가지표 36개 / 100점 · 4개 영역 · 지표적용기간 2024.1월~평가일(일부 지표 별도)
+                  지표·배점·평가기준·적용기간·확인방법을 매뉴얼 원문(p.16~19, p.23~154)에서 그대로 옮김
+   근거 2) 수가 : 보건복지부고시 제2026-189호(2026.10.1 시행)
+                  - 제31조 주·야간보호 급여비용 / 제32조 산정방법 / 제33조 가산
+                  - 제74조 치매전담실 급여비용 / 제11조의2 인건비 지출비율(주·야간보호 48.6%)
+                  - 제13조 재가급여 월 한도액
+   본인부담률: 재가 15% / 40% 감경 9% / 60% 감경 6% / 기초생활(의료급여 1호) 0%
+   ※ 이름·주소·좌표·기관기호는 화면 시연용 가상 데이터입니다.
+   ===================================================================== */
+const MANUAL = {
+  org: '국민건강보험공단',
+  title: '2026년 재가급여 평가매뉴얼(주야간보호)',
+  short: '2026년 주야간보호 평가매뉴얼',
+  published: '2025. 12.',
+  posted: '2025.12.19',
+  pages: 154,
+  indicatorPages: 'p.16~19',
+  url: 'https://www.longtermcare.or.kr/npbs/cms/board/board/Board.jsp?communityKey=B0153&boardId=25&act=VIEW',
+  apply: '2024.1월 ~ 2026년 평가일 (지표별 별도 적용기간 있음)',
+  counts: { total: 36, score: 100, areas: 4 }
+};
+const AREAS = [
+  { key:'기관운영',   from:1,  to:14, count:14, score:27, short:'기관' },
+  { key:'수급자존중', from:15, to:19, count:5,  score:18, short:'수급자' },
+  { key:'서비스제공', from:20, to:28, count:9,  score:33, short:'서비스' },
+  { key:'서비스결과', from:29, to:36, count:8,  score:22, short:'결과' }
+];
+
+const CENTER = {
+  name: '레스트리 주야간보호센터',
+  short: '레스트리 주야간보호',
+  tel: '031-352-1210',
+  addr: '경기 화성시 향남읍 문언동길 1',
+  lat: 37.13450, lng: 126.92250,
+  capacity: 30,
+  hours: '08:00 ~ 19:00 (표준급여 08~22시)'
+};
+
+/* 2026년 주·야간보호 1일 급여비용 (고시 제31조①, 라-1~라-5) */
+const SUGA = {
+  '라-1': { label: '3시간 이상~6시간 미만',  '1등급':41820, '2등급':38720, '3등급':35740, '4등급':34120, '5등급':32490, '인지지원':32490 },
+  '라-2': { label: '6시간 이상~8시간 미만',  '1등급':56060, '2등급':51930, '3등급':47940, '4등급':46300, '5등급':44650, '인지지원':44650 },
+  '라-3': { label: '8시간 이상~10시간 미만', '1등급':69730, '2등급':64590, '3등급':59640, '4등급':58010, '5등급':56360, '인지지원':56360 },
+  '라-4': { label: '10시간 이상~13시간 이하','1등급':76820, '2등급':71160, '3등급':65750, '4등급':64090, '5등급':62460, '인지지원':56360 },
+  '라-5': { label: '13시간 초과',            '1등급':82370, '2등급':76310, '3등급':70500, '4등급':68860, '5등급':67240, '인지지원':56360 }
+};
+/* 치매전담실 (제74조, 사-1~사-5) — 1등급 없음 */
+const SUGA_DEM = {
+  '사-1': { label: '3시간 이상~6시간 미만',  '2등급':48700, '3등급':44960, '4등급':42910, '5등급':40850, '인지지원':40860 },
+  '사-2': { label: '6시간 이상~8시간 미만',  '2등급':65320, '3등급':60290, '4등급':58260, '5등급':56170, '인지지원':56170 },
+  '사-3': { label: '8시간 이상~10시간 미만', '2등급':81270, '3등급':75010, '4등급':72980, '5등급':70890, '인지지원':70890 },
+  '사-4': { label: '10시간 이상~13시간 이하','2등급':89530, '3등급':82700, '4등급':80600, '5등급':78550, '인지지원':70890 },
+  '사-5': { label: '13시간 초과',            '2등급':95980, '3등급':88700, '4등급':86620, '5등급':84570, '인지지원':70890 }
+};
+const BANDS = [
+  { key:'라-1', min:3, max:6,  short:'3~6h' },
+  { key:'라-2', min:6, max:8,  short:'6~8h' },
+  { key:'라-3', min:8, max:10, short:'8~10h' },
+  { key:'라-4', min:10,max:13, short:'10~13h' },
+  { key:'라-5', min:13,max:99, short:'13h+' }
+];
+/* 2026년 재가급여 월 한도액 (고시 제13조, 복지용구 제외) */
+const LIMIT = { '1등급':2512900, '2등급':2331200, '3등급':1528200, '4등급':1409700, '5등급':1208900, '인지지원':676320 };
+/* 본인부담 */
+const COPAY = {
+  '일반':     { rate:0.15, label:'일반 15%' },
+  '감경40':   { rate:0.09, label:'40% 감경 9%' },
+  '감경60':   { rate:0.06, label:'60% 감경 6%' },
+  '수급자':   { rate:0.00, label:'기초생활 0%' }
+};
+/* 인건비 지출비율 고시 (제11조의2) */
+const LABOR_RATIO = { '노인요양시설':62.6, '노인요양공동생활가정':65.2, '주야간보호':48.6, '단기보호':58.9, '방문요양':87.0, '방문목욕':49.7, '방문간호':60.2 };
+const JOB_CLASS = {
+  '사회복지사':{ direct:true,  law:true  },
+  '요양보호사':{ direct:true,  law:true  },
+  '간호조무사':{ direct:true,  law:true  },
+  '간호사':    { direct:true,  law:true  },
+  '물리치료사':{ direct:true,  law:true  },
+  '작업치료사':{ direct:true,  law:true  },
+  '조리원':    { direct:false, law:false },
+  '사무원':    { direct:false, law:false },
+  '운전원':    { direct:false, law:false },
+  '시설장':    { direct:true,  law:true  }
+};
+/* 근무표·배차 직종 필터 칩 */
+const JOB_CHIPS = ['전체','시설장','사회복지사','간호조무사','요양보호사','물리치료사','조리원','사무원','운전원'];
+
+/* ---------------- 수급자 24명 (1호차 10명 + 2호차 14명) ---------------- */
+const NAMES = ['김순자','이만복','박정례','최영수','정복순','한말순','오금녀','서동철','임복자','강순임',
+               '윤재석','황분이','송기철','안말자','유재순','문옥분','장영자','노재현','심복녀','조말순',
+               '백기순','권영숙','남기복','하순덕'];
+const GRADES = ['3등급','2등급','4등급','1등급','5등급','3등급','인지지원','2등급','3등급','4등급',
+                '3등급','5등급','2등급','3등급','4등급','인지지원','3등급','1등급','4등급','3등급',
+                '3등급','2등급','4등급','3등급'];
+const COP_KEYS = ['일반','일반','일반','감경40','일반','일반','감경60','일반','수급자','일반',
+                  '일반','일반','감경40','일반','감경60','일반','일반','감경40','일반','일반',
+                  '일반','감경40','일반','일반'];
+const HOURS = [['09:00','18:00',9],['09:00','18:00',9],['10:00','18:00',8],['08:30','18:30',10],['09:30','17:30',8],
+               ['09:00','18:00',9],['10:00','17:00',7],['09:00','18:00',9],['09:30','18:30',9],['08:30','17:30',9],
+               ['09:00','18:00',9],['10:00','18:00',8],['09:00','18:00',9],['09:30','18:30',9],['09:00','17:00',8],
+               ['10:00','18:00',8],['09:00','18:00',9],['08:30','18:30',10],['09:30','18:30',9],['09:00','18:00',9],
+               ['09:00','18:00',9],['09:30','18:30',9],['10:00','18:00',8],['09:00','18:00',9]];
+const ROADS = ['문언동길 12','문언동길 27','발안로 118','발안로 205','향남로 33','향남로 97','삼천리길 8','삼천리길 41',
+               '상신로 72','하길로 15','장짐길 26','장짐길 88','백토길 5','백토길 63','갈천로 19','갈천로 44',
+               '수직길 31','수직길 76','송산길 9','송산길 52','행정로 21','행정로 84','문학길 17','문학길 60'];
+const LATLNG = [[37.1289,126.9152],[37.1312,126.9178],[37.1402,126.9095],[37.1378,126.9126],[37.1298,126.9251],
+                [37.1260,126.9298],[37.1155,126.9264],[37.1128,126.9210],[37.1352,126.9342],[37.1410,126.9301],
+                [37.1233,126.9052],[37.1190,126.9018],[37.1082,126.9348],[37.1055,126.9310],[37.1455,126.9188],
+                [37.1488,126.9150],[37.1512,126.9340],[37.1460,126.9388],[37.1176,126.9440],[37.1140,126.9402],
+                [37.1305,126.8905],[37.1268,126.8870],[37.1560,126.9215],[37.1590,126.9250]];
+const GUARDIANS = ['김영희 (딸)','이수진 (며느리)','박미경 (딸)','최정호 (아들)','정은숙 (딸)','한지영 (손녀)','오세훈 (아들)','서미란 (딸)','임재영 (아들)','강혜정 (딸)'];
+const PHONE_PREFIX = '010-2';
+const CONDITIONS = ['고혈압·관절염','뇌졸중 후유증','경도인지장애','당뇨·고혈압','파킨슨병','치매(중등도)','인지저하','척추관협착증','심부전','우울감'];
+
+const FAMILIES = NAMES.map((name, i) => {
+  const g = GRADES[i], h = HOURS[i], cop = COP_KEYS[i];
+  const room = (i < 10 ? '1' : '2') + '-' + String((i % 10) + 1).padStart(2, '0');
+  return {
+    id: 'S' + String(i + 1).padStart(2, '0'),
+    name, grade: g,
+    gradeKey: g,
+    start: h[0], end: h[1], hours: h[2],
+    copay: cop, copayRate: COPAY[cop].rate,
+    addr: '경기 화성시 향남읍 ' + ROADS[i],
+    lat: LATLNG[i][0], lng: LATLNG[i][1],
+    guardian: GUARDIANS[i % GUARDIANS.length],
+    phone: PHONE_PREFIX + (100 + i * 7) + '-' + (2000 + i * 13),
+    vehicle: i < 10 ? '1호차' : '2호차',
+    room,
+    birth: '19' + (38 + (i * 3) % 22) + '. ' + String(1 + (i * 5) % 12).padStart(2, '0') + '. ' + String(2 + (i * 7) % 26).padStart(2, '0') + '.',
+    cert: '2' + String(2024 + (i % 2)) + '-' + String(1000 + i * 37),
+    certFrom: '2026. 01. 01.', certTo: '2026. 12. 31.',
+    dementia: (i === 6 || i === 15),
+    note: CONDITIONS[i % 10] + (i % 7 === 0 ? ', 보행기 사용' : i % 5 === 0 ? ', 낙상 이력' : '')
+  };
+});
+
+/* 월 한도액을 넘지 않도록 가구별 실제 이용일(평일 기준)을 산정 */
+FAMILIES.forEach(f=>{
+  const b = f.hours >= 13 ? '라-5' : f.hours >= 10 ? '라-4' : f.hours >= 8 ? '라-3' : f.hours >= 6 ? '라-2' : '라-1';
+  const t = f.dementia ? SUGA_DEM[b.replace('라','사')] : SUGA[b];
+  const fee = t[f.gradeKey] || 1;
+  f.band = b;
+  f.days = Math.max(8, Math.min(22, Math.floor(LIMIT[f.grade] * 0.98 / fee)));
+});
+
+/* ---------------- 직원 ---------------- */
+const STAFF = [
+  { id:'E01', name:'김종문', job:'시설장',     emp:'정규',  base:2800000, allow:200000, hire:'2019-03-02', leave:12, tel:'010-3705-1560' },
+  { id:'E02', name:'박서연', job:'사회복지사', emp:'정규',  base:2100000, allow:100000, hire:'2021-06-14', leave:9,  tel:'010-2231-4410' },
+  { id:'E03', name:'이하늘', job:'간호조무사', emp:'정규',  base:2100000, allow:100000, hire:'2022-02-07', leave:8,  tel:'010-2244-5520' },
+  { id:'E04', name:'김도현', job:'물리치료사', emp:'단시간', base:800000,  allow:0,      hire:'2024-05-20', leave:4,  tel:'010-2257-6630' },
+  { id:'E05', name:'한영희', job:'요양보호사', emp:'정규',  base:1900000, allow:100000, hire:'2020-09-01', leave:11, tel:'010-2270-7740' },
+  { id:'E06', name:'정미란', job:'요양보호사', emp:'정규',  base:1900000, allow:100000, hire:'2021-11-15', leave:10, tel:'010-2283-8850' },
+  { id:'E07', name:'오수경', job:'요양보호사', emp:'정규',  base:1900000, allow:100000, hire:'2023-03-06', leave:7,  tel:'010-2296-9960' },
+  { id:'E08', name:'서동철', job:'요양보호사', emp:'정규',  base:1900000, allow:100000, hire:'2023-08-21', leave:6,  tel:'010-2310-1070' },
+  { id:'E09', name:'최영숙', job:'조리원',     emp:'정규',  base:1850000, allow:50000,  hire:'2022-04-04', leave:9,  tel:'010-2323-2180' },
+  { id:'E10', name:'강대수', job:'운전원',     emp:'정규',  base:2000000, allow:100000, hire:'2021-01-11', leave:10, tel:'010-2200-7788' },
+  { id:'E11', name:'윤소라', job:'사무원',     emp:'정규',  base:2000000, allow:80000,  hire:'2023-10-02', leave:8,  tel:'010-2336-3290' }
+];
+/* 송영 차량 */
+const VEHICLES = [
+  { key:'1호차', plate:'12가 3456', driver:'강대수', mate:'한영희', seats:10, insurance:'2026. 03. 01. ~ 2027. 02. 28.' },
+  { key:'2호차', plate:'34나 7890', driver:'강대수', mate:'정미란', seats:14, insurance:'2026. 05. 01. ~ 2027. 04. 30.' }
+];
+
+/* =====================================================================
+   2026년 주야간보호 평가지표 36개 (공단 매뉴얼 원문)
+   no · area · name · score(배점) · page(매뉴얼 쪽) · period(지표적용기간)
+   crit: 평가기준 [{a:확인대상, t:기준, m:확인방법, p:배점}]
+   forms: 내장 양식, tab: 바로가기 화면, drive: 기존 보유 서식
+   ===================================================================== */
+const INDICATORS = [
+  /* ── 기관운영 14개 · 27점 ── */
+  { no:1, area:'기관운영', name:'운영규정', score:1, page:23, period:'2020.1월~평가일', content:'기관운영에 필요한 운영규정을 충실하게 마련하여 비치합니다.', tab:'eval',
+    crit:[{a:'기관', t:'운영규정을 직원이 열람 가능한 장소에 비치하고 내용이 충실하다 (운영규정 11개 항목)', m:'현장, 기록, 전산', p:1}],
+    forms:['F18'], drive:['운영규정|1wvPRgn-cnt6BDB-r-F9CqyBdZqYQRETy'] },
+  { no:2, area:'기관운영', name:'사업계획', score:1, page:26, period:'2024.1월~평가일', content:'체계적인 기관운영을 위해 연도별 사업계획을 수립합니다.', tab:'eval',
+    crit:[{a:'기관', t:'연도별 사업계획이 수립되어 있다 (기관운영·서비스제공·직원관리 3개 분야 + 사업예산)', m:'기록', p:1}], forms:['F18'], drive:[] },
+  { no:3, area:'기관운영', name:'인력기준', score:1, page:29, period:'2023.1월~2025.12월', content:'인력기준을 준수하며 법적 기준보다 추가 배치하여 운영합니다.', tab:'staff',
+    crit:[{a:'기관', t:'인력기준을 준수한다', m:'전산, 현장', p:0.5},
+          {a:'기관', t:'인력을 법적기준보다 추가 배치하여 운영한다', m:'전산', p:0.5}], forms:['F08'], drive:[] },
+  { no:4, area:'기관운영', name:'경력직', score:1, page:36, period:'2023.1월~2025.12월', content:'기관에 2년 이상 근무한 직원의 비율이 높습니다.', tab:'staff',
+    crit:[{a:'기관', t:'2년 이상 운영기관은 연속 24개월 이상 근무 직원 비율 50% 이상 (30~50%는 0.75점)', m:'전산', p:1}], forms:['F08'], drive:[] },
+  { no:5, area:'기관운영', name:'보수교육 ★', score:1, page:38, period:'2025.1월~2025.12월', content:'요양보호사가 보수교육에 참여합니다.', tab:'staff',
+    crit:[{a:'기관', t:'요양보호사 보수교육 대상자가 보수교육에 참여한다 (95% 이상 1점 · 75% 이상 0.75점)', m:'기록, 전산', p:1}], forms:['F08'], drive:[] },
+  { no:6, area:'기관운영', name:'직원교육', score:2, page:41, period:'2024.1월~평가일', content:'직원이 담당업무를 알고 운영규정과 급여제공지침 등을 숙지하도록 노력합니다.', tab:'staff',
+    crit:[{a:'기관', t:'급여제공지침 등 12개 항목을 마련하여 비치하고 있다', m:'현장, 기록, 전산', p:0.5},
+          {a:'기관', t:'모든 직원에게 연 1회 이상 운영규정 교육을 실시한다', m:'기록', p:1},
+          {a:'직원', t:'모든 직원은 연 1회 이상 급여제공지침 교육을 받고 주요내용을 알고 있다', m:'면담', p:0.5}], forms:['F08'], drive:['종사자교육시간관리대장|1LQ2J-m27VL-5mIV8eGr5XxpcFJcM57Gc'] },
+  { no:7, area:'기관운영', name:'직원인권보호', score:2, page:44, period:'2026.1월~평가일', content:'안정적인 급여제공을 위해 직원의 인권을 보호하려고 노력합니다.', tab:'staff',
+    crit:[{a:'기관', t:'직원의 인권보호를 위한 기관의 노력을 확인한다', m:'현장, 기록', p:0.4},
+          {a:'기관', t:'모든 수급자(보호자)에게 연 1회 이상 폭언·폭행·성희롱 예방 및 상호 존중을 안내한다', m:'기록', p:0.8},
+          {a:'직원', t:'직원은 「직원」 인권침해대응지침 내용을 알고 있다', m:'면담', p:0.8}], forms:['F08'], drive:[] },
+  { no:8, area:'기관운영', name:'직원권익향상', score:4, page:47, period:'2024.1월~평가일', content:'직원의 권익향상을 위해 노력합니다.', tab:'labor',
+    crit:[{a:'기관', t:'5대 보험에 가입되어 있으며 보험료를 완납한다', m:'기록, 전산', p:0.5},
+          {a:'기관', t:'직전 정기평가 가산금의 80% 이상을 직원 처우개선에 사용한다', m:'기록', p:0.5},
+          {a:'기관', t:'직원에게 분기별 1회 이상 복지(포상 등)를 제공한다', m:'기록', p:1},
+          {a:'직원', t:'직원은 고충처리절차를 알고 적절한 조치를 받는다', m:'면담', p:1},
+          {a:'기관', t:'퇴직금 제도를 운영한다', m:'기록', p:1}], forms:['F08'], drive:[] },
+  { no:9, area:'기관운영', name:'안전하고 쾌적한 환경조성', score:2, page:60, period:'평가일', content:'수급자가 안전하고 쾌적한 생활을 할 수 있도록 시설환경을 관리합니다.', tab:'eval',
+    crit:[{a:'기관', t:'안전한 실내 환경을 조성한다 (출입구·계단 잠금장치, 유리문 충돌방지 표시)', m:'현장', p:0.5},
+          {a:'기관·직원', t:'환기수칙에 따라 환기하고 실내환기 일일 점검표를 비치한다', m:'현장, 면담', p:0.5},
+          {a:'기관·수급자', t:'수급자는 쾌적한 환경에서 생활한다', m:'현장, 면담', p:0.5},
+          {a:'기관', t:'개인정보 관련 자료 보관함에 잠금장치가 되어 있다', m:'현장', p:0.5}], forms:['F18'], drive:[] },
+  { no:10, area:'기관운영', name:'낙상예방 환경조성', score:4, page:67, period:'평가일', content:'수급자의 낙상을 방지하기 위하여 시설환경을 안전하게 관리합니다.', tab:'eval',
+    crit:[{a:'기관', t:'기관 내부에 안전손잡이를 설치한다 (복도 양쪽·목욕실·세면대·변기 주위 등)', m:'현장', p:0.5},
+          {a:'기관', t:'낙상 위험이 높은 공간에 미끄럼방지 처리와 낙상주의 안내표지를 부착한다', m:'현장', p:0.5},
+          {a:'기관', t:'수급자가 주로 이용하는 공간의 턱과 적재물을 제거한다', m:'현장', p:0.5},
+          {a:'직원', t:'낙상 고위험 대상 기준 및 낙상예방 방법을 알고 있다', m:'면담', p:0.5},
+          {a:'수급자', t:'안전한 이동을 위해 직원이 도움을 주고 보조도구 사용방법을 안내한다', m:'면담', p:0.5},
+          {a:'직원', t:'직원은 낙상예방을 위한 수급자 이동방법(의자↔휠체어, 바닥↔휠체어)을 숙지한다', m:'시연', p:1.5}], forms:['F06','F18'], drive:[] },
+  { no:11, area:'기관운영', name:'재난상황대응', score:2, page:77, period:'2024.1월~평가일', content:'화재, 지진 등 재난 상황에 대비할 수 있도록 훈련을 실시합니다.', tab:'eval',
+    crit:[{a:'기관', t:'재난상황 대응 매뉴얼이 있고 수급자·직원 대상 반기별 1회 이상 대응훈련을 실시한다', m:'기록', p:1},
+          {a:'직원', t:'재난상황 대응방법 및 소화기 작동방법을 알고 있다', m:'면담, 시연', p:1}], forms:['F12','F18'], drive:['재난상황교육 공고문|1-krUz1RprzvLCGrYoCkRt7QlKPASMEOz'] },
+  { no:12, area:'기관운영', name:'응급상황대응', score:3, page:80, period:'2024.1월~평가일', content:'응급상황에 대처할 수 있는 체계를 갖추며 수급자 응급상황 발생 시 대응할 수 있습니다.', tab:'eval',
+    crit:[{a:'기관', t:'응급상황 매뉴얼 및 비상연락체계가 있다', m:'기록', p:1},
+          {a:'기관', t:'기관 내부에 응급상황 알림장치가 설치되어 정상 작동한다 (생활실·화장실 칸마다·목욕실)', m:'현장', p:1},
+          {a:'직원', t:'직원은 수급자에게 발생할 수 있는 응급상황의 종류를 알고 있다', m:'면담', p:0.5},
+          {a:'직원', t:'응급상황 대응방법을 알고 발생 시 적절하게 대처할 수 있다', m:'면담', p:0.5}], forms:['F09'], drive:['응급상황 기록지|1D0XrmgGDIpaoZ0PBs7CdoAXu9Lo5m0gJ'] },
+  { no:13, area:'기관운영', name:'시설안전', score:2, page:83, period:'2024.1월~평가일', content:'소방시설을 갖추고 정기적으로 점검하고 있습니다.', tab:'eval',
+    crit:[{a:'기관', t:'소화설비·경보설비를 갖추어 매월 점검하고 화재위험 요인을 제거한다', m:'기록, 현장', p:1},
+          {a:'기관', t:'화재상황 등에 대비한 피난안내도가 부착되어 있다', m:'현장', p:1}], forms:['F18'], drive:[] },
+  { no:14, area:'기관운영', name:'질향상 노력', score:1, page:87, period:'2024.1월~평가일', content:'서비스 질 향상을 위해 노력합니다.', tab:'labor',
+    crit:[{a:'기관', t:'기관은 연간 인건비 지출비율을 준수하고 있다', m:'전산', p:0.4},
+          {a:'기관', t:'장기요양 제도발전 및 서비스 품질향상을 위한 다양한 사업에 참여한다', m:'전산', p:0.4},
+          {a:'기관', t:'경영실태조사에 참여하여 관련 자료를 제출한다', m:'전산', p:0.2}], forms:['F08'], drive:[] },
+
+  /* ── 수급자존중 5개 · 18점 ── */
+  { no:15, area:'수급자존중', name:'건강검진', score:3, page:89, period:'2024.1월~평가일', content:'직원은 정기적으로 건강검진을 실시합니다.', tab:'staff',
+    crit:[{a:'기관', t:'모든 직원은 결핵검진을 포함한 건강검진을 매년 실시한다 (5개 영역 충족)', m:'기록, 전산', p:3}], forms:['F08'], drive:[] },
+  { no:16, area:'수급자존중', name:'감염관리', score:4, page:91, period:'2020.1월~평가일', content:'수급자와 직원의 안전을 위해 감염관리 활동을 실시하며 감염병 발생 시 필요한 조치를 합니다.', tab:'eval',
+    crit:[{a:'기관', t:'간호에 필요한 비품을 소독하고 청결하게 관리한다', m:'기록, 현장', p:1},
+          {a:'기관', t:'분기별 1회 이상 실내·외 전문소독을 실시한다 (전문업체만 인정)', m:'기록', p:1},
+          {a:'기관·직원', t:'감염병 유행·발생 대비 대응체계를 수립하고 발생 시 적절히 조치한다', m:'기록, 면담', p:1},
+          {a:'기관', t:'식품·식당·조리실 등을 위생적으로 관리하고 있다', m:'기록, 현장', p:1}], forms:['F18'], drive:['소독대장(간호비품·주방·집기)|1m6mh_hOq1b72vrqRxoS5qLHVO8l7SOMc'] },
+  { no:17, area:'수급자존중', name:'소통노력', score:4, page:98, period:'2024.1월~평가일', content:'수급자(보호자)와 소통하기 위해 노력합니다.', tab:'eval',
+    crit:[{a:'기관', t:'모든 수급자(보호자)와 상담을 분기별 1회 이상 실시한다', m:'기록', p:1},
+          {a:'기관', t:'수급자(보호자)의 상담결과를 연 1회 이상 급여에 반영하여 제공한다', m:'기록', p:1},
+          {a:'기관', t:'월간 프로그램 계획표·식단표·기관 소식을 월 1회 이상 온라인 또는 오프라인으로 제공한다', m:'기록', p:2}], forms:['F10','F07'], drive:['수급자 상담일지|1lvBEMsvw259TchdsV1R4EO_VTsCbuiqF'] },
+  { no:18, area:'수급자존중', name:'정보제공', score:1, page:101, period:'평가일', content:'수급자에게 급여이용과 관련된 정보를 제공합니다.', tab:'eval',
+    crit:[{a:'기관', t:'노인장기요양보험 홈페이지에 기관 정보를 게시하고 변경 시 수정한다 (시군구 신고항목 + 홈페이지 등록항목 전부)', m:'전산', p:1}], forms:[], drive:[] },
+  { no:19, area:'수급자존중', name:'노인인권보호', score:6, page:104, period:'2024.1월~평가일', content:'노인인권보호를 위해 노력합니다.', tab:'eval',
+    crit:[{a:'기관', t:'모든 직원에게 노인인권교육을 반기별 1회 이상 실시한다', m:'기록', p:2},
+          {a:'직원', t:'모든 직원은 노인인권교육의 주요내용을 알고 있다', m:'면담', p:1},
+          {a:'기관', t:'노인 인권 및 학대예방을 위한 활동을 실시한다 (노인학대신고 안내문 게시)', m:'현장', p:1},
+          {a:'기관', t:'모든 수급자(보호자)에게 8가지 지침(욕창·낙상·탈수·배변·관절구축·치매·감염·인권)을 연 1회 이상 설명한다', m:'기록', p:1},
+          {a:'수급자', t:'모든 수급자는 급여 이용 과정에서 직원으로부터 존중받는다', m:'면담', p:1}], forms:['F08','F11'], drive:['수급자 인권·학대예방 교육 기록지|1YRBl930u0y__YV4MuvYtJCYX1q1RsOgG','노인인권보호지침|1DmLKdwdnfJBmCGM5h_dV2KjeYphx5S1n'] },
+
+  /* ── 서비스제공 9개 · 33점 ── */
+  { no:20, area:'서비스제공', name:'욕구사정', score:2, page:113, period:'2024.1월~평가일', content:'수급자의 욕구사정을 정기적으로 실시합니다.', tab:'eval',
+    crit:[{a:'기관', t:'모든 수급자의 종합적인 욕구사정을 연 1회 이상 정기적으로 실시한다 (10개 항목)', m:'기록', p:2}], forms:['F01'], drive:['욕구사정 기록지|1Lj-i-7mCyziZ1F-kX9O3QwDr9axYhFJ5'] },
+  { no:21, area:'서비스제공', name:'위험도평가', score:6, page:116, period:'2024.1월~평가일', content:'수급자의 낙상 및 욕창 위험도, 인지기능 상태를 정기적으로 평가합니다.', tab:'eval',
+    crit:[{a:'기관', t:'모든 수급자의 낙상위험도 평가를 반기별 1회 이상 실시한다', m:'기록', p:2},
+          {a:'기관', t:'모든 수급자의 욕창위험도 평가를 반기별 1회 이상 실시한다', m:'기록', p:2},
+          {a:'기관', t:'모든 수급자의 인지기능 평가를 반기별 1회 이상 실시한다', m:'기록', p:2}], forms:['F06'], drive:['욕창위험도 평가표(브래든)|1Dj1YCQjfV1V7qlVRRVGf3c_bYLC4_oQQ'] },
+  { no:22, area:'서비스제공', name:'급여제공계획 수립 및 제공', score:4, page:118, period:'2024.1월~평가일', content:'수급자의 개별욕구를 반영하여 급여제공계획을 세우고 계획에 따라 급여를 제공합니다.', tab:'forms',
+    crit:[{a:'기관', t:'욕구사정·낙상·욕창·인지평가 및 개별욕구를 반영한 급여제공계획을 연 1회 이상 수립한다', m:'기록, 전산', p:1},
+          {a:'기관', t:'모든 급여제공계획을 설명하고 확인서명을 받아 급여제공 시작일까지 공단에 통보한다', m:'기록, 전산', p:1},
+          {a:'기관', t:'급여제공계획에 따라 급여를 제공하고 기록한다', m:'기록, 전산', p:1},
+          {a:'기관', t:'기능상태 변화 시 변경 사유를 기록하고 변경된 계획에 따라 제공한다', m:'기록, 전산', p:1}], forms:['F01'], drive:['개인별 급여제공계획서|1kF6hbc6j1FoZ3xwZNBttHY_rg_oT3Zch'] },
+  { no:23, area:'서비스제공', name:'투약 및 약품관리', score:2, page:124, period:'2024.1월~평가일', content:'의약품을 안전하게 관리하고 정확하게 투약합니다.', tab:'daily',
+    crit:[{a:'기관', t:'약품보관함에 잠금장치가 되어 있다', m:'현장', p:0.5},
+          {a:'기관', t:'일반 의약품의 사용기한 및 보관상태를 분기별 1회 이상 점검한다', m:'기록, 현장', p:1},
+          {a:'직원', t:'수급자별 적정한 투약을 제공한다', m:'면담', p:0.5}], forms:['F05'], drive:['투약 일지|1dcxt0SWQ5jWN85OQb2CnnHJHqyIun6qS'] },
+  { no:24, area:'서비스제공', name:'신체기능 프로그램', score:4, page:127, period:'2024.1월~평가일', content:'정기적으로 신체기능 프로그램을 제공합니다.', tab:'daily',
+    crit:[{a:'기관', t:'신체기능 프로그램 연간계획을 수립한다', m:'기록', p:1.5},
+          {a:'기관', t:'신체기능 프로그램 계획에 따라 주 3회 이상 실시한다', m:'기록', p:1.5},
+          {a:'기관', t:'수급자(보호자) 의견을 반기별 1회 이상 수렴하고 연 1회 이상 반영한다', m:'기록', p:1}], forms:['F07'], drive:['프로그램 실시 일지|1lfShnQtL2MgDs0UgpfLqm_SadcSEWYiZ'] },
+  { no:25, area:'서비스제공', name:'인지기능 프로그램', score:4, page:129, period:'2024.1월~평가일', content:'정기적으로 인지기능 프로그램을 제공합니다.', tab:'daily',
+    crit:[{a:'기관', t:'인지기능 프로그램 연간계획을 수립한다', m:'기록', p:1.5},
+          {a:'기관', t:'인지기능 프로그램 계획에 따라 주 3회 이상 실시한다', m:'기록', p:1.5},
+          {a:'기관', t:'수급자(보호자) 의견을 반기별 1회 이상 수렴하고 연 1회 이상 반영한다', m:'기록', p:1}], forms:['F07'], drive:['프로그램 실시 일지|1lfShnQtL2MgDs0UgpfLqm_SadcSEWYiZ'] },
+  { no:26, area:'서비스제공', name:'사회적응 프로그램', score:4, page:131, period:'2024.1월~평가일', content:'정기적으로 사회적응 프로그램을 제공합니다.', tab:'daily',
+    crit:[{a:'기관', t:'사회적응 프로그램 연간계획을 수립한다', m:'기록', p:1.5},
+          {a:'기관', t:'사회적응 프로그램 계획에 따라 월 1회 이상 실시한다', m:'기록', p:1.5},
+          {a:'기관', t:'수급자(보호자) 의견을 반기별 1회 이상 수렴하고 연 1회 이상 반영한다', m:'기록', p:1}], forms:['F07'], drive:['프로그램 실시 일지|1lfShnQtL2MgDs0UgpfLqm_SadcSEWYiZ'] },
+  { no:27, area:'서비스제공', name:'기능회복훈련 ★', score:3, page:133, period:'2026.1월~평가일', content:'수급자의 일상생활 유지를 위해 개인의 신체 상태를 반영한 기능회복훈련 계획을 수립하고 훈련을 실시합니다.', tab:'forms',
+    crit:[{a:'기관', t:'모든 수급자의 잔존능력유지를 위해 개인별 맞춤형 기능회복훈련 계획을 연 1회 이상 수립한다', m:'기록', p:2},
+          {a:'직원', t:'수급자의 건강상태에 맞는 기능회복훈련 내용을 알고 있다', m:'면담', p:1}], forms:['F01'], drive:['기능회복훈련(물리·작업치료) 일지|1wglnbPbd6pHLgk-udOfFTpi0jmqHTazg'] },
+  { no:28, area:'서비스제공', name:'이동서비스수칙', score:4, page:135, period:'2024.1월~평가일', content:'이동서비스 수칙을 마련하여 수급자(보호자)에게 알립니다.', tab:'ride',
+    crit:[{a:'기관', t:'이동서비스 수칙이 있다 (운전자 자격요건·동승자 역할·차량안전수칙·사고 시 조치)', m:'기록', p:1},
+          {a:'기관', t:'차량운행표를 수급자(보호자)에게 제공한다', m:'기록', p:1},
+          {a:'기관', t:'자동차종합보험 증서의 가입기간이 유효하다', m:'기록', p:1},
+          {a:'직원', t:'이동서비스 수칙을 준수하며 안전한 서비스 제공을 위해 노력한다', m:'면담', p:1}], forms:['F12','F03'], drive:[] },
+
+  /* ── 서비스결과 8개 · 22점 ── */
+  { no:29, area:'서비스결과', name:'사례관리', score:4, page:138, period:'2024.1월~평가일', content:'사례관리 회의를 정기적으로 실시합니다.', tab:'eval',
+    crit:[{a:'기관', t:'사례관리 회의를 반기별 1회 이상 실시한다 (총 3인 이상·각 직종별 1인, 참가 직원별 의견·서명)', m:'기록', p:2},
+          {a:'기관', t:'회의 다음날부터 30일 이내 급여 등에 반영하고 평가를 실시한다', m:'기록', p:2}], forms:['F17'], drive:['한기봉님 사례회의|1zGdixMcMFuFySQ1SFv2GW_xpK9aoT7Yq'] },
+  { no:30, area:'서비스결과', name:'외부기관연계', score:1, page:140, period:'2024.1월~평가일', content:'응급 및 의료적인 조치가 필요한 경우 의료기관에 연계합니다.', tab:'eval',
+    crit:[{a:'기관', t:'의료기관에서 진료받은 내용을 기록한다', m:'기록', p:0.5},
+          {a:'기관', t:'계약 종료일까지 수급자(보호자)에게 연계기록지를 작성·제공한다', m:'기록', p:0.5}], forms:['F02'], drive:['연계기록지제공대장|1PNM_tRBcHDmHwCRxrNegkt5vaOtBRtgo'] },
+  { no:31, area:'서비스결과', name:'등급현황', score:1, page:144, period:'2023.1월~2025.12월', content:'기관의 급여를 제공받은 수급자의 등급이 유지·호전되었습니다.', tab:'eval',
+    crit:[{a:'기관', t:'등급 유지·호전율 75% 이상 (50~75%는 0.75점) · 갱신판정 수급자 없으면 해당없음', m:'전산', p:1}], forms:[], drive:[] },
+  { no:32, area:'서비스결과', name:'백신접종률 ★', score:1, page:145, period:'2026년 평가종료월 다음 해부터', content:'수급자의 환절기 건강관리를 위해 예방접종을 실시합니다.', tab:'eval',
+    crit:[{a:'기관', t:'인플루엔자 예방접종률 100% (90~100% 0.75점 · 80~90% 0.5점)', m:'기록', p:1}], forms:['F08'], drive:[] },
+  { no:33, area:'서비스결과', name:'식사(간식) 제공결과', score:4, page:146, period:'2026.1월~평가일', content:'수급자에게 건강하고 맛있는 식사를 제공하기 위해 노력합니다.', tab:'daily',
+    crit:[{a:'기관', t:'욕구사정을 통해 신규 수급자의 기피식품을 파악하고 대체식품을 제공한다', m:'기록', p:1},
+          {a:'기관', t:'모든 수급자를 대상으로 식사 만족도를 반기별 1회 이상 파악한다', m:'기록', p:1},
+          {a:'기관', t:'식사만족도 결과를 반영한 식사를 월 1회 이상 제공한다', m:'기록', p:1},
+          {a:'수급자', t:'수급자의 식사(간식) 만족도를 높이기 위해 노력한다', m:'면담', p:0.5},
+          {a:'기관', t:'영양사가 작성한 1식 4찬 이상의 식단표를 게시한다', m:'기록, 현장', p:0.5}], forms:['F19'], drive:['주간 식단표|1REC-SvHuRgrDRGem0ZdY66i0H7rxj19e','급식 일지|10nOdqYYXYiIBHAI0FWx7nkuv6X4829FX'] },
+  { no:34, area:'서비스결과', name:'급여제공 결과평가', score:7, page:149, period:'2024.1월~평가일', content:'수급자별 급여제공계획에 따른 급여제공결과를 정기적으로 평가하여 기록합니다.', tab:'eval',
+    crit:[{a:'기관', t:'수급자별 급여제공계획에 따른 결과를 반기별 1회 이상 정기적으로 평가한다', m:'기록, 전산', p:2},
+          {a:'기관', t:'결과평가를 반영한 급여제공계획을 30일 이내에 재작성한다', m:'기록, 전산', p:1},
+          {a:'기관', t:'장기요양급여제공기록지를 월 1회 이상 수급자(보호자)에게 제공한다', m:'기록, 전산', p:2},
+          {a:'기관', t:'급여제공직원은 수급자 상태변화를 주 1회 이상 충실하게 기록한다 (75% 이상 1.75점)', m:'기록', p:2}], forms:['F02','F05','F13'], drive:['수급자 관찰일지|1nAr9OlGpnp-7uIAgAkFAlhuvJmqIrO3g'] },
+  { no:35, area:'서비스결과', name:'제도안내 ★', score:1, page:152, period:'평가일', content:'수급자의 존엄한 삶을 위한 자기 선택권을 존중하기 위해 노력하고 있습니다.', tab:'forms',
+    crit:[{a:'직원', t:'보호자(수급자)를 대상으로 연명의료결정 제도에 대해 안내한다', m:'면담', p:1}], forms:['F11'], drive:['연명의료결정제도안내(보호자)|1ixG8r0NmB-37l0KLFl5Ya-hfKbAZu--X'] },
+  { no:36, area:'서비스결과', name:'급여 만족도 ★', score:3, page:153, period:'평가일', content:'수급자는 본인이 제공받고 있는 급여에 만족합니다.', tab:'eval',
+    crit:[{a:'수급자', t:'기관에서 제공하는 식사에 대해 만족한다', m:'면담', p:1},
+          {a:'수급자', t:'기관에서 제공하는 프로그램에 대해 만족한다', m:'면담', p:1},
+          {a:'수급자', t:'기관에서 제공하는 이동서비스에 대해 만족한다', m:'면담', p:1}], forms:['F10'], drive:['자체 만족도 조사지|1LA0rQIM-CjBG1QYJJ7VQzyU9P-1uJ4g2'] }
+];
+
+/* ---------------- 내장 양식 18종 ---------------- */
+const FORMS = [
+  { key:'F01', name:'개인별 급여제공계획서', ind:'22·27·20', pages:2, kind:'법정', law:'시행규칙 별지 제11호의4서식', note:'욕구사정·낙상·욕창·인지평가와 기능회복훈련 계획을 반영. 보호자 확인서명 후 급여개시일까지 공단 통보.' },
+  { key:'F02', name:'급여제공 결과평가서', ind:'34·30', pages:1, kind:'자체', law:'고시 제7조·매뉴얼 지표 34', note:'반기 1회 평가 → 30일 내 급여제공계획 재작성. 총평·종합소견·작성자명 필수.' },
+  { key:'F03', name:'송영 운행일지·승하차 확인대장', ind:'28', pages:1, kind:'자체', law:'매뉴얼 지표 28', note:'5단 안전 프로토콜 1~5단계와 잔류 인원 0 확인 기록.' },
+  { key:'F04', name:'미이용(결석) 신고·처리 기록지', ind:'34·33', pages:1, kind:'고시', law:'고시 제32조③', note:'월 5일 범위, 이용예정 급여비용의 50% 산정. 보호자 사전 안내 확인.' },
+  { key:'F05', name:'상태변화 기록지(주 1회)', ind:'34④·23·33', pages:1, kind:'자체', law:'매뉴얼 지표 34④', note:'식사·수면·배설·통증·투약·기분 6항목을 주 1회 이상 기록.' },
+  { key:'F06', name:'낙상·욕창·인지 위험도 평가표', ind:'21·10', pages:1, kind:'자체', law:'매뉴얼 지표 21', note:'낙상(Morse)·욕창(Braden)·인지기능 반기 1회. 고위험군 표시 후 환경 개선 기록.' },
+  { key:'F07', name:'프로그램 실시 일지', ind:'24·25·26·17', pages:1, kind:'자체', law:'매뉴얼 지표 24~26', note:'신체·인지 주 3회 이상, 사회적응 월 1회 이상. 참석자·진행자·일시 기록.' },
+  { key:'F08', name:'직원 인사·교육·인건비 지출내역서', ind:'3·4·5·6·7·8·14·15·32', pages:1, kind:'고시', law:'고시 제11조의2·제11조의3', note:'인건비 지출비율 산정 대상(직접직종) 표시. 매월 청구 시 공단 제출.' },
+  { key:'F09', name:'응급상황 기록지', ind:'12', pages:1, kind:'자체', law:'매뉴얼 지표 12', note:'발생 일시·상황·조치·보고 체계·보호자 통보 시각.' },
+  { key:'F10', name:'서비스 만족도 조사지', ind:'36·17', pages:1, kind:'자체', law:'매뉴얼 지표 36', note:'식사·프로그램·이동서비스 3문항 + 자유의견. 조사자·일시 기록.' },
+  { key:'F11', name:'연명의료결정 제도 안내 확인서', ind:'35·19', pages:1, kind:'자체', law:'매뉴얼 지표 35', note:'보호자 설명 후 서명. 안내자료와 별도로 확인서 보관.' },
+  { key:'F12', name:'이동서비스 수칙·차량운행표', ind:'28·11', pages:1, kind:'자체', law:'매뉴얼 지표 28', note:'차량별 운행표를 보호자에게 제공. 자동차종합보험 증서 유효기간 확인.' },
+  { key:'F13', name:'주·야간보호 급여제공기록지', ind:'34③·33·24', pages:2, kind:'법정', law:'시행규칙 별지 제15호서식(항목 기준)', note:'별지 제15호서식 항목(신체활동지원·간호 및 처치·기능회복훈련)을 1~31일 격자로 집계. 앞·뒤 2쪽, 월 1회 보호자 제공.' },
+  { key:'F14', name:'장기요양급여비용 명세서', ind:'청구', pages:1, kind:'법정', law:'시행규칙 별지 제24호서식', note:'본인부담·공단부담·급여계·비급여·수납금액과 결제수단 기재.' },
+  { key:'F15', name:'본인부담금 수납 영수증', ind:'청구', pages:1, kind:'법정', law:'시행규칙 별지 제24호서식 겸용', note:'현금영수증 승인번호·신분확인번호·기관장 직인 포함.' },
+  { key:'F16', name:'본인부담금 수납대장', ind:'청구', pages:1, kind:'법정', law:'시행규칙 별지 제34호서식', note:'월별 수급자별 수납일·금액·결제수단·잔액 관리.' },
+  { key:'F17', name:'사례관리 회의록', ind:'29', pages:1, kind:'자체', law:'매뉴얼 지표 29', note:'총 3인 이상(각 직종별 1인) 참석·직원별 의견·사례관리 계획·30일 내 반영 평가.' },
+  { key:'F18', name:'시설·안전·위생 점검일지', ind:'1·2·9·10·11·13·16', pages:1, kind:'자체', law:'매뉴얼 지표 9·10·13·16', note:'실내환기 일일점검·소화설비 월점검·소독·위생 점검을 한 장에 기록.' },
+  { key:'F19', name:'식사 만족도·식단표', ind:'33', pages:1, kind:'자체', law:'매뉴얼 지표 33', note:'영양사 작성 1식 4찬 이상 식단표 게시 + 반기 만족도 조사 결과.' }
+];
+
+/* 일일기록·프로그램·근무표 공통 정의 */
+const MEAL_CYCLE = ['', '완식', '3/4', '1/2', '1/4', '미식'];
+const POS_CYCLE  = ['', '좌', '앙', '우'];
+const BATH_OPTS  = ['샤워', '침상목욕', '부분목욕', '족욕'];
+const ORAL_OPTS  = ['양치 보조', '구강세정', '틀니 세척', '가글'];
+const PROGRAMS   = [
+  { key:'신체', name:'관절가동·탄력밴드 운동', time:'10:30', min:60 },
+  { key:'인지', name:'회상 활동 — 옛 사진 이야기', time:'14:00', min:60 },
+  { key:'사회', name:'원예 — 겨울 화분 심기', time:'15:00', min:50 },
+  { key:'인지', name:'인지 자극 — 퍼즐·숫자놀이', time:'11:00', min:40 },
+  { key:'신체', name:'기립·보행 훈련(스탠딩)', time:'13:30', min:40 },
+  { key:'사회', name:'노래·음악 활동', time:'16:00', min:40 }
+];
+const SHIFT_PRESETS = [
+  { key:'상근', label:'상근 A', s:'09:00', e:'18:00', brk:60 },
+  { key:'주간', label:'주간 D', s:'09:00', e:'18:00', brk:60 },
+  { key:'오후', label:'오후 E', s:'13:00', e:'22:00', brk:60 },
+  { key:'야간', label:'야간 N', s:'21:00', e:'09:00', brk:60, next:true },
+  { key:'단축', label:'단축 S', s:'09:00', e:'15:00', brk:30 }
+];
+const LEAVE_KINDS = ['연차','반차','공가','교육','단축근무','휴무'];
+const KR_HOLIDAYS = { '2026-12-25':'성탄절' };
+const ABSENCE_REASONS = ['병원 진료','가족 행사','몸이 불편함','보호자 요청','기타'];
+
+</script>
+<script>
+/* =====================================================================
+   주야간보호 평가·법정 서식 19종 – A4 인쇄용 HTML 생성기 v2.0
+   · 글꼴 1순위: Malgun Gothic(맑은 고딕)
+   · A4 규격: 210mm × 297mm, @page A4 / 여백 0
+   · ERP [양식 보기/인쇄] 모달과 '평가서류_양식모음'에서 공용 사용
+   ===================================================================== */
+const DOC_CSS = `
+.doc{width:210mm;min-height:297mm;background:#fff;color:#111;padding:13mm 12mm 11mm;font-family:"Malgun Gothic","맑은 고딕",sans-serif;font-size:9.4pt;line-height:1.45;box-sizing:border-box;margin:0 auto}
+.doc *{font-family:"Malgun Gothic","맑은 고딕",sans-serif}
+.doc h2{font-size:15pt;text-align:center;letter-spacing:1px;margin:0 0 1.5mm;font-weight:800}
+.doc .sub{text-align:center;font-size:8.2pt;color:#333;margin-bottom:2.5mm}
+.doc .meta{display:flex;justify-content:space-between;gap:4mm;font-size:8.4pt;border-top:1.4px solid #111;border-bottom:.7px solid #111;padding:1.5mm 1mm;margin-bottom:2.5mm}
+.doc h3{font-size:9.8pt;margin:3.4mm 0 1.2mm;padding-left:2mm;border-left:3px solid #234625}
+.doc table{width:100%;border-collapse:collapse;font-size:8.4pt}
+.doc th,.doc td{border:.5px solid #555;padding:1.3mm 1.4mm;vertical-align:top}
+.doc th{background:#F1F4EA;font-weight:700;text-align:center}
+.doc td.lbl{background:#F7F8F4;font-weight:600;width:21mm;text-align:center}
+.doc td.c{text-align:center}
+.doc .blank{height:8mm}
+.doc .chk{display:inline-block;width:3.2mm;height:3.2mm;border:.6px solid #333;margin-right:1mm;vertical-align:-.4mm}
+.doc .foot{margin-top:4mm;border-top:.7px solid #111;padding-top:1.8mm;font-size:7.8pt;display:flex;justify-content:space-between;color:#333}
+.doc .sign{margin-top:5mm;text-align:center;font-size:9pt;letter-spacing:.3px;line-height:1.9}
+.doc .small{font-size:7.4pt;color:#444;line-height:1.4}
+.doc .num{text-align:right;font-variant-numeric:tabular-nums}
+.doc .grid31{font-size:6.4pt}
+.doc .grid31 th,.doc .grid31 td{padding:.7mm .3mm;text-align:center}
+.doc .grid31 th.lbl{width:26mm;text-align:left;padding-left:1.4mm}
+.doc .grid31 td.lbl{width:26mm;text-align:left;font-weight:600;background:#F7F8F4;padding-left:1.4mm}
+.doc .seal{display:inline-block;width:12mm;height:12mm;border:1px dashed #999;border-radius:50%;color:#bbb;font-size:6.5pt;text-align:center;line-height:12mm;vertical-align:middle}
+`;
+const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[c]));
+const won = n => Number(n || 0).toLocaleString('ko-KR');
+const pad2 = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}. ${pad2(d.getMonth()+1)}. ${pad2(d.getDate())}.`; };
+const MONTH_LABEL = '2026. 12.';
+
+/* 문서 머리 */
+function docHead(title, sub, opts) {
+  opts = opts || {};
+  return `<div class="meta">
+      <span>기관명: ${esc(CENTER.name)} (기관기호 00000000000)</span>
+      <span>문서번호: RC-DJ-${opts.no || '00'}-1226</span>
+      <span>작성일: ${esc(opts.date || todayStr())}</span>
+    </div>
+    <h2>${esc(title)}</h2>
+    <div class="sub">${esc(sub || '노인장기요양보험법 시행규칙 및 장기요양급여 제공기준 고시에 따른 서식')}</div>`;
+}
+function docFoot(extra) {
+  return `<div class="foot"><span>${esc(CENTER.name)} · ${esc(CENTER.addr)} · TEL ${esc(CENTER.tel)}</span><span>${esc(extra || '레스트리 주야간보호 간소화 ERP v2.0')}</span></div>`;
+}
+const famRow = (f) => `<tr><td class="lbl">수급자</td><td>${esc(f.name)}</td><td class="lbl">생년월일</td><td>${esc(f.birth || '')}</td><td class="lbl">등급</td><td>${esc(f.grade)}</td><td class="lbl">인정번호</td><td>${esc(f.cert || '')}</td></tr>
+<tr><td class="lbl">이용시간</td><td>${esc(f.start)}~${esc(f.end)} (${f.hours}시간)</td><td class="lbl">급여종류</td><td>주·야간보호${f.dementia ? ' (치매전담실)' : ''}</td><td class="lbl">보호자</td><td colspan="3">${esc(f.guardian)} · ${esc(f.phone)}</td></tr>`;
+
+/* 1~31일 격자 */
+function dayGrid31(rows, markFn) {
+  const head = '<tr><th class="lbl">구분</th>' + Array.from({length:31}, (_,i)=>`<th>${i+1}</th>`).join('') + '</tr>';
+  const body = rows.map((r, ri)=>`<tr><td class="lbl">${esc(r)}</td>` +
+    Array.from({length:31}, (_,i)=>`<td>${markFn(ri, i+1) || ''}</td>`).join('') + '</tr>').join('');
+  return `<table class="grid31">${head}${body}</table>`;
+}
+
+/* 일일기록 연동(있으면 실제 입력값, 없으면 시연 시드) */
+function dailyOf(f) {
+  try { if (typeof DAILY_API !== 'undefined' && DAILY_API) return DAILY_API.get(f.id); } catch(e) {}
+  const seed = {};
+  for (let d = 1; d <= 5; d++) {
+    seed[d] = { meal:{조:'완식', 중:'3/4', 석:'1/2', 간식:'완식'}, pos:['좌','앙'], bath: d === 2 ? '샤워' : '', oral:'양치 보조', prog: d % 2 ? '인지' : '신체', ride: d === 3 ? '' : '탑승' };
+  }
+  return seed;
+}
+const ORD = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫'];
+
+const FORMS_BUILD = {
+  F01: (f) => {
+    const fee = (typeof feeOf === 'function') ? feeOf(f) : 59640;
+    return `${docHead('개인별 급여제공계획서', '주·야간보호 · 시행규칙 별지 제11호의4서식 / 평가지표 20·22·27', { no:'01' })}
+    <table>
+      <tr><td class="lbl">접수번호</td><td>2026-DJ-${f.id}</td><td class="lbl">수급자</td><td>${esc(f.name)}</td><td class="lbl">인정번호</td><td>${esc(f.cert || '')}</td></tr>
+      <tr><td class="lbl">동의자</td><td>${esc(f.guardian)}</td><td class="lbl">관계</td><td>${esc((f.guardian.match(/\\((.*?)\\)/)||[,''])[1])}</td><td class="lbl">연락처</td><td>${esc(f.phone)}</td></tr>
+      <tr><td class="lbl">급여종류</td><td>주·야간보호${f.dementia ? ' (치매전담실)' : ''}</td><td class="lbl">계약일</td><td>2026. 01. 02.</td><td class="lbl">계약기간</td><td>2026. 01. 01. ~ 2026. 12. 31.</td></tr>
+      <tr><td class="lbl">적용기간</td><td>2026. 01. 01. ~ 2026. 12. 31.</td><td class="lbl">작성일</td><td>${todayStr()}</td><td class="lbl">공단 통보일</td><td>2026. 12. 08.</td></tr>
+    </table>
+    <h3>1. 욕구사정 결과 (10개 항목)</h3>
+    <table>
+      <tr><th style="width:24mm">영역</th><th>사정 내용</th><th style="width:22mm">판정</th></tr>
+      <tr><td class="lbl">신체상태</td><td>${esc(f.note)} · ${/보행기|편마비/.test(f.note) ? '보행 보조기 사용, 실내 단거리 가능' : '독립 보행 가능'}, 식사 부분 도움</td><td>중등도</td></tr>
+      <tr><td class="lbl">질병상태</td><td>${esc(f.note)} / 복약 중(혈압·관절)</td><td>관찰</td></tr>
+      <tr><td class="lbl">인지상태</td><td>${f.grade === '인지지원' ? '경도 인지저하, 반복 질문' : '지남력 유지, 우울감 호소'}</td><td>경도</td></tr>
+      <tr><td class="lbl">의사소통</td><td>청취 양호, 발음 다소 불명료</td><td>양호</td></tr>
+      <tr><td class="lbl">구강상태</td><td>상악 부분 틀니, 잇몸 건조</td><td>관찰</td></tr>
+      <tr><td class="lbl">영양·배설</td><td>저작 곤란(다짐식), 배변 2일 1회</td><td>관찰</td></tr>
+      <tr><td class="lbl">가족·환경</td><td>${esc(f.guardian)} 주 수발, 주간 맞벌이로 돌봄 공백</td><td>중등도</td></tr>
+      <tr><td class="lbl">주관적 욕구</td><td>“사람들과 어울리는 활동을 하고 싶다”</td><td>—</td></tr>
+      <tr><td class="lbl">자원이용 욕구</td><td>보건소 구강관리, 지역 경로당 연계</td><td>—</td></tr>
+      <tr><td class="lbl">총평</td><td>인지 자극과 사회적 교류를 중심으로 신체기능 유지·낙상 예방을 병행한다.</td><td>—</td></tr>
+    </table>
+    <h3>2. 급여제공계획 내용</h3>
+    <table>
+      <tr><th style="width:20mm">목표</th><td colspan="6">남은 능력을 유지·향상하여 자택에서의 일상생활을 지속하고, 낙상·욕창을 예방하며 사회적 교류를 유지한다.</td></tr>
+      <tr><th style="width:20mm">필요영역</th><th style="width:26mm">세부목표</th><th style="width:30mm">장기요양 필요내용</th><th>세부 제공내용 (기능회복훈련 포함)</th><th style="width:14mm">횟수</th><th style="width:14mm">시간</th><th style="width:18mm">작성자</th></tr>
+      <tr><td class="c">일상생활동작</td><td>식사·배설 자립 유지</td><td>식사 보조, 배설 관찰</td><td>식사 형태(다짐식) 조정, 식후 구강관리 보조, 배변 유도</td><td>매일</td><td>60분</td><td>한영희</td></tr>
+      <tr><td class="c">기능회복훈련</td><td>보행·기립 능력 유지</td><td>신체기능훈련 · 기본동작훈련</td><td>관절가동·탄력밴드 운동 주 3회, 기본동작훈련(체위변경·일어서기·휠체어 이동) 주 2회</td><td>주 3회</td><td>60분</td><td>김도현</td></tr>
+      <tr><td class="c">인지관리</td><td>지남력·회상 유지</td><td>인지활동형 프로그램</td><td>회상 활동(옛 사진·고향 이야기), 퍼즐·숫자놀이 — 5등급·인지지원 매회</td><td>주 3회</td><td>60분</td><td>박서연</td></tr>
+      <tr><td class="c">사회적응</td><td>사회적 교류 확대</td><td>지역사회 연계 프로그램</td><td>원예·노래 활동, 지역사회 나들이(월 1회)</td><td>월 1회</td><td>50분</td><td>박서연</td></tr>
+      <tr><td class="c">건강·간호</td><td>투약·활력 관리</td><td>투약 확인, 혈압 측정</td><td>점심약 복용 확인, 혈압·체온 주 2회, 피부 관찰</td><td>상시</td><td>20분</td><td>이하늘</td></tr>
+      <tr><td class="c">이동서비스</td><td>안전한 등·하원</td><td>송영(이동서비스)</td><td>${esc(f.vehicle)} 자택 앞 승하차, 보호자 대면 인계</td><td>매일</td><td>40분</td><td>강대수</td></tr>
+    </table>
+    <h3>3. 종합의견</h3>
+    <table>
+      <tr><td class="lbl" style="width:30mm">주요 기능상태</td><td>${esc(f.grade)} · 1일 ${f.hours}시간 이용 · 낙상 중위험(Morse 45), 욕창 저위험(Braden 18)</td></tr>
+      <tr><td class="lbl">서비스 제공방향</td><td>기능회복훈련과 인지 프로그램을 축으로, 낙상 예방 환경과 식사 형태 조정을 병행</td></tr>
+      <tr><td class="lbl">이용계획서와 다른 내용</td><td>이용계획서상 주 5일 이용 → 주 5일 유지, 기능회복훈련 세부 내용 추가</td></tr>
+      <tr><td class="lbl">특이사항</td><td>보호자 요청으로 하원 시 자택 문 앞 인계(사진 확인) 병행</td></tr>
+      <tr><td class="lbl">총괄 확인자</td><td>김종문 (시설장)</td></tr>
+    </table>
+    <p class="small">※ 위 급여제공계획을 2026. 12. 05. 수급자·보호자에게 설명하고 확인서명을 받았으며, 급여제공 시작일까지 공단에 통보합니다. 월 1일 급여비용 ${won(fee)}원(라-3 기준) · 본인부담 ${esc(COPAY[f.copay].label)}.</p>
+    <div class="sign">수급자(보호자) 성명 ${esc(f.guardian)} &nbsp; (서명) &nbsp;&nbsp;&nbsp; 시설장 김종문 &nbsp; (직인)</div>
+    ${docFoot('별지 제11호의4서식 / 평가지표 20·22·27 연계')}`;
+  },
+
+  F02: (f) => `${docHead('급여제공 결과평가서', '평가지표 34 (7점) — 반기 1회 평가 후 30일 내 계획 재작성', { no:'02' })}
+    <table>${famRow(f)}
+      <tr><td class="lbl">평가기간</td><td colspan="3">2026. 06. 01. ~ 2026. 11. 30.</td><td class="lbl">작성자</td><td colspan="3">박서연 (사회복지사)</td></tr></table>
+    <h3>1. 계획 대비 제공 결과</h3>
+    <table>
+      <tr><th style="width:30mm">목표</th><th>제공 실적</th><th style="width:20mm">달성도</th><th>변화 소견</th></tr>
+      <tr><td class="lbl">신체기능 유지</td><td>기능회복훈련 24회 / 신체프로그램 주 3회</td><td class="c">달성</td><td>보행 시 부축 의존도 유지, 낙상 0건</td></tr>
+      <tr><td class="lbl">인지 자극</td><td>인지프로그램 46회, 회상활동 참여</td><td class="c">달성</td><td>이름 회상 호전, 저녁 배회 감소</td></tr>
+      <tr><td class="lbl">사회적응</td><td>지역사회 나들이 5회, 원예 4회</td><td class="c">달성</td><td>프로그램 참여 태도 적극적</td></tr>
+      <tr><td class="lbl">건강관리</td><td>투약 100% 확인, 혈압 주 2회</td><td class="c">달성</td><td>수축기 130대 안정, 부종 경미</td></tr>
+    </table>
+    <h3>2. 종합소견</h3>
+    <table><tr><td class="blank" style="height:24mm">전반적으로 계획된 급여가 적절히 제공되었으며, 낙상 위험은 중위험으로 유지되어 화장실 이동 시 부축과 미끄럼방지 매트를 지속 적용함. 하반기에는 식사 저작 곤란에 대한 연하 관찰을 강화하고, 인지프로그램을 주 3회 이상 유지할 계획임.</td></tr></table>
+    <h3>3. 향후 계획 반영 (30일 이내 재작성)</h3>
+    <table>
+      <tr><th style="width:34mm">변경 항목</th><th>변경 내용</th><th style="width:24mm">반영일</th></tr>
+      <tr><td class="lbl">급여제공계획</td><td>연하 관찰 항목 추가, 식사 형태(다짐식) 변경</td><td>2026. 12. 28.</td></tr>
+      <tr><td class="lbl">위험도평가</td><td>낙상 재평가(2027. 01.), 욕창 Braden 재평가</td><td>2027. 01. 05.</td></tr>
+      <tr><td class="lbl">연계기록지</td><td>퇴소·전원 시 연계기록지 제공 대장 기록</td><td>상시</td></tr>
+    </table>
+    <div class="sign">작성자: 박서연 (서명) &nbsp;&nbsp;&nbsp; 시설장 확인: 김종문 (서명)</div>
+    ${docFoot('평가지표 34 — 평가·재작성·상태변화 주 1회 기록을 함께 보관')}`,
+
+  F03: (f) => `${docHead('송영(이동서비스) 운행일지 · 승하차 확인대장', '평가지표 28 · 5단 안전 프로토콜 기록', { no:'03' })}
+    <table><tr><td class="lbl">운행일</td><td>2026. 12. 05. (금)</td><td class="lbl">차량</td><td>${esc(f.vehicle)} 12가 3456</td><td class="lbl">기사</td><td>강대수</td></tr>
+      <tr><td class="lbl">동승자</td><td>한영희 (요양보호사)</td><td class="lbl">출발</td><td>08:05</td><td class="lbl">복귀</td><td>18:42</td></tr></table>
+    <h3>1. 등원 승차 확인</h3>
+    <table>
+      <tr><th style="width:10mm">순번</th><th>수급자</th><th>주소</th><th style="width:16mm">예정</th><th style="width:16mm">탑승</th><th style="width:20mm">안전벨트</th><th style="width:24mm">보호자 알림</th></tr>
+      ${FAMILIES.filter(x=>x.vehicle===f.vehicle).slice(0,6).map((x,i)=>`<tr><td class="c">${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.addr.replace('경기 화성시 향남읍 ',''))}</td><td class="c">09:${12+i*4}</td><td class="c">${i===4?'<b>결석</b>':'09:'+(12+i*4)}</td><td class="c">${i===4?'—':'확인'}</td><td class="c">${i===4?'결석 접수':'발송 완료'}</td></tr>`).join('')}
+      <tr><td colspan="7" class="small">※ 보호자가 앱에서 결석을 신고한 수급자는 승차 목록에서 자동 제외되고, 경로·경유지 재계산 결과를 운행일지에 함께 남긴다.</td></tr>
+    </table>
+    <h3>2. 하원 인계 확인</h3>
+    <table>
+      <tr><th style="width:10mm">순번</th><th>수급자</th><th style="width:18mm">하차</th><th style="width:28mm">인계 방법</th><th style="width:24mm">인수자</th><th>비고</th></tr>
+      <tr><td class="c">1</td><td>${esc(f.name)}</td><td class="c">17:02</td><td class="c">보호자 대면</td><td class="c">${esc(f.guardian)}</td><td>현관 앞 인계, 특이사항 없음</td></tr>
+      <tr><td class="c">2</td><td>이만복</td><td class="c">17:08</td><td class="c">자택 문 앞(사진)</td><td class="c">이수진</td><td>비식별 사진 1장</td></tr>
+      <tr><td class="c">3</td><td>박정례</td><td class="c">17:15</td><td class="c">대리수령인(PIN)</td><td class="c">박미경</td><td>사전 지정</td></tr>
+    </table>
+    <h3>3. 5단 안전 프로토콜 확인</h3>
+    <table>
+      <tr><th style="width:14mm">단계</th><th>확인 항목</th><th style="width:24mm">확인</th><th style="width:24mm">시각</th></tr>
+      <tr><td class="c">1단계</td><td>배차 확정(차량·기사·동승·순번·예상시각) 및 보호자 1회 발송</td><td class="c"><span class="chk"></span></td><td class="c">전일 18:00</td></tr>
+      <tr><td class="c">2단계</td><td>승차 확인(1탭 기록, 미탑승 사유 선택)</td><td class="c"><span class="chk"></span></td><td class="c">09:12~09:36</td></tr>
+      <tr><td class="c">3단계</td><td>하차·인계 확인(인계 완료 전 다음 순번 잠금)</td><td class="c"><span class="chk"></span></td><td class="c">17:02~17:31</td></tr>
+      <tr><td class="c">4단계</td><td>차량 잔류 인원 0 확인(탑승 − 하차 = 0)</td><td class="c">탑승 9 / 하차 9</td><td class="c">18:35</td></tr>
+      <tr><td class="c">5단계</td><td>마감 리포트 자동 생성, 미완료 건 관리자 보고</td><td class="c"><span class="chk"></span></td><td class="c">19:00</td></tr>
+    </table>
+    <div class="sign">기사: 강대수 (서명) &nbsp;&nbsp;&nbsp; 동승: 한영희 (서명) &nbsp;&nbsp;&nbsp; 관리자 확인: 김종문</div>
+    ${docFoot('평가지표 28 — 차량운행표는 보호자에게 제공, 자동차종합보험 증서 유효기간 확인')}`,
+
+  F04: (f) => {
+    const base = (typeof feeOf === 'function') ? feeOf(f) : 59640;
+    return `${docHead('미이용(결석) 신고·처리 기록지', '고시 제32조③ 미이용일 급여비용 산정 기준', { no:'04' })}
+    <table>${famRow(f)}
+      <tr><td class="lbl">신고일시</td><td>2026. 12. 04. 21:40</td><td class="lbl">신고자</td><td colspan="5">${esc(f.guardian)} (보호자 앱)</td></tr></table>
+    <h3>1. 미이용 내역</h3>
+    <table>
+      <tr><th style="width:24mm">이용일</th><th style="width:44mm">사유 구분</th><th>상세 사유</th><th style="width:30mm">송영 처리</th></tr>
+      <tr><td class="c">2026. 12. 05.</td><td><span class="chk"></span> 질병 <span class="chk"></span> 병원 <span class="chk"></span> 가족행사 <span class="chk"></span> 기타</td><td>보호자 요청 — 가족 행사 참석</td><td class="c">배차 목록 자동 제외</td></tr>
+    </table>
+    <h3>2. 급여비용 처리</h3>
+    <table>
+      <tr><th>구분</th><th>산정 기준</th><th style="width:34mm">금액(원)</th></tr>
+      <tr><td class="lbl">1일 급여비용</td><td>${esc(f.grade)} · ${esc(f.hours)}시간 → ${esc(f.band)}</td><td class="num">${won(base)}</td></tr>
+      <tr><td class="lbl">미이용일 산정액</td><td>이용예정 급여비용의 50% (라-3의 50% 한도) · 월 5일 범위</td><td class="num">${won(Math.round(base * 0.5))}</td></tr>
+      <tr><td class="lbl">본인부담</td><td>${esc(COPAY[f.copay].label)}</td><td class="num">${won(Math.round(base * 0.5 * f.copayRate))}</td></tr>
+    </table>
+    <p class="small">※ 미이용일 급여비용은 월 15일 이상 이용 계약 + 급여개시 전월 말일까지 급여계약통보된 경우에 한해 산정하며, 공휴일·토요일을 제외한 평일 기준 월 5일 범위에서 산정한다.</p>
+    <div class="sign">보호자 확인: ${esc(f.guardian)} (서명) &nbsp;&nbsp;&nbsp; 담당자: 박서연 &nbsp;&nbsp;&nbsp; 시설장: 김종문</div>
+    ${docFoot('고시 제32조③ · 평가지표 34 연계')}`;
+  },
+
+  F05: (f) => `${docHead('상태변화 기록지 (주 1회 이상)', '평가지표 34④ — 급여제공직원이 주 1회 이상 충실하게 기록', { no:'05' })}
+    <table>${famRow(f)}<tr><td class="lbl">기록 주간</td><td>2026. 12. 01. ~ 12. 05.</td><td class="lbl">작성자</td><td colspan="5">한영희 (요양보호사)</td></tr></table>
+    <table style="margin-top:3mm">
+      <tr><th style="width:14mm">일자</th><th style="width:16mm">식사</th><th>수면</th><th>배설</th><th>통증</th><th>투약</th><th>기분·행동</th><th style="width:20mm">확인</th></tr>
+      ${[['12.01','2/3','7시간','보통 1회','없음','아침약 복용','차분함'],['12.02','2/3','6시간','변비 경향','무릎 3점','아침·점심약','우울감 호소'],['12.03','3/3','7시간','정상','없음','아침약 복용','프로그램 적극 참여'],['12.04','2/3','8시간','정상','없음','아침약 복용','가족 방문 후 밝음'],['12.05','2/3','7시간','정상','없음','아침약 복용','평온']].map(r=>`<tr>${r.map(c=>`<td class="c">${c}</td>`).join('')}<td class="c">간호</td></tr>`).join('')}
+    </table>
+    <h3>특이사항 및 조치</h3>
+    <table><tr><td class="blank" style="height:20mm">12.02 무릎 통증 호소(3점) → 온찜질 20분 적용, 보호자에게 유선 안내. 12.03 이후 통증 소실. 12.04 가족 방문 프로그램 참여 후 정서 안정.</td></tr></table>
+    ${docFoot('주 1회 이상 기록 · 급여제공 결과평가(지표 34)의 근거자료')}`,
+
+  F06: (f) => `${docHead('낙상·욕창·인지 위험도 평가표', '평가지표 21 (6점) — 낙상·욕창·인지기능 반기별 1회 이상', { no:'06' })}
+    <table>${famRow(f)}<tr><td class="lbl">평가일</td><td>2026. 12. 05.</td><td class="lbl">평가자</td><td colspan="5">이하늘 (간호조무사)</td></tr></table>
+    <h3>1. 낙상 위험도 (Morse Fall Scale)</h3>
+    <table>
+      <tr><th>항목</th><th style="width:26mm">배점</th><th>판정</th></tr>
+      <tr><td>낙상 이력</td><td class="c">0 / 15 / 25</td><td>${/낙상/.test(f.note) ? '25점 — 최근 3개월 내 낙상' : '0점 — 없음'}</td></tr>
+      <tr><td>이차 진단</td><td class="c">0 / 15</td><td>15점 — 2개 이상 질환</td></tr>
+      <tr><td>보행 보조기</td><td class="c">0 / 15 / 30</td><td>${/보행기|보조|편마비/.test(f.note) ? '15점 — 보행기 사용' : '0점 — 없음'}</td></tr>
+      <tr><td>정맥주입·수액</td><td class="c">0 / 20</td><td>0점</td></tr>
+      <tr><td>보행 상태</td><td class="c">0 / 10 / 20</td><td>10점 — 약간 비틀거림</td></tr>
+      <tr><td>인지 상태</td><td class="c">0 / 15</td><td>${f.grade === '인지지원' ? '15점 — 인지저하' : '0점 — 지남력 있음'}</td></tr>
+      <tr><th colspan="2">합계 / 판정</th><th>${/낙상/.test(f.note) ? '65점 — 고위험' : '40점 — 중위험'}</th></tr>
+    </table>
+    <h3>2. 욕창 위험도 (Braden Scale)</h3>
+    <table>
+      <tr><th>감각인지</th><th>습기</th><th>활동</th><th>이동</th><th>영양</th><th>마찰·전단</th><th>합계</th><th>판정</th></tr>
+      <tr><td class="c">3</td><td class="c">3</td><td class="c">3</td><td class="c">3</td><td class="c">3</td><td class="c">3</td><td class="c"><b>18</b></td><td class="c">저위험</td></tr>
+    </table>
+    <h3>3. 인지기능 평가 (반기 1회)</h3>
+    <table>
+      <tr><th style="width:34mm">영역</th><th>평가 결과</th><th style="width:24mm">판정</th></tr>
+      <tr><td class="lbl">기억력</td><td>3개 단어 즉시 회상 2/3, 지연 회상 1/3</td><td class="c">경도 저하</td></tr>
+      <tr><td class="lbl">지남력</td><td>시간·장소 지남력 유지, 사람 지남력 일부 혼동</td><td class="c">경도</td></tr>
+      <tr><td class="lbl">판단·문제해결</td><td>일상적 판단 가능, 복잡한 과제 도움 필요</td><td class="c">중등도</td></tr>
+    </table>
+    <h3>4. 예방 조치</h3>
+    <table><tr><td class="blank" style="height:18mm">· 화장실 이동 시 부축 및 미끄럼방지 매트 상시 적용<br>· 침상 난간 상시 올림, 호출벨 손 닿는 위치에 고정<br>· 2시간마다 체위변경, 욕창방지 쿠션 사용<br>· 보호자에게 낙상 예방 8가지 지침 연 1회 설명 완료</td></tr></table>
+    ${docFoot('고위험군은 반기 1회 + 상태변화 시 재평가 · 환경 개선 기록 병행')}`,
+
+  F07: (f) => `${docHead('프로그램 실시 일지', '평가지표 24·25·26 — 신체·인지 주 3회 이상 / 사회적응 월 1회 이상', { no:'07' })}
+    <table><tr><td class="lbl">실시일</td><td>2026. 12. 05. (금)</td><td class="lbl">장소</td><td>2층 프로그램실</td><td class="lbl">진행</td><td>박서연</td></tr></table>
+    <h3>1. 프로그램 내용</h3>
+    <table>
+      <tr><th style="width:26mm">구분</th><th>프로그램명</th><th style="width:18mm">시간</th><th style="width:22mm">참여 인원</th><th>비고</th></tr>
+      <tr><td class="lbl">신체기능</td><td>앉아서 하는 관절가동·탄력밴드 운동</td><td class="c">60분</td><td class="c">22명</td><td>기립 가능자 8명 스탠딩 운동 추가</td></tr>
+      <tr><td class="lbl">인지기능</td><td>회상 활동 — 옛 사진 보고 이야기 나누기</td><td class="c">60분</td><td class="c">24명</td><td>5등급·인지지원 매회 참여 확인</td></tr>
+      <tr><td class="lbl">사회적응</td><td>원예 — 겨울 화분 심기</td><td class="c">50분</td><td class="c">18명</td><td>월 1회 사회적응 프로그램</td></tr>
+    </table>
+    <h3>2. 참여 기록 (발췌)</h3>
+    <table>
+      <tr><th>수급자</th><th style="width:26mm">참여 여부</th><th>반응·특이사항</th></tr>
+      <tr><td>${esc(f.name)}</td><td class="c">참여</td><td>회상 활동에서 고향 이야기 적극적으로 함</td></tr>
+      <tr><td>김순자</td><td class="c">참여</td><td>원예 활동 손 떨림 있어 직원 보조</td></tr>
+      <tr><td>정복순</td><td class="c">부분 참여</td><td>컨디션 저하로 20분 참여 후 휴식</td></tr>
+    </table>
+    <h3>3. 수급자(보호자) 의견 수렴·반영</h3>
+    <table><tr><td class="blank" style="height:16mm">반기 1회 의견 수렴 결과 “오후 프로그램 시간이 길다”는 의견 → 12월부터 40분으로 조정, 중간 휴식 5분 추가(연 1회 이상 반영).</td></tr></table>
+    ${docFoot('월간 프로그램 계획표는 월 1회 이상 보호자에게 제공(지표 17③)')}`,
+
+  F08: (f) => `${docHead('직원 인사·교육·인건비 지출내역서', '고시 제11조의2·제11조의3 / 평가지표 3·4·5·6·7·8·14·15', { no:'08' })}
+    <table><tr><td class="lbl">귀속월</td><td>2026년 12월</td><td class="lbl">기관</td><td>${esc(CENTER.name)}</td><td class="lbl">작성</td><td>윤소라</td></tr></table>
+    <h3>1. 인건비 지출 내역 (장기요양요원)</h3>
+    <table>
+      <tr><th>직종</th><th>성명</th><th style="width:20mm">기본급</th><th style="width:18mm">수당</th><th style="width:22mm">사회보험(기관)</th><th style="width:20mm">퇴직적립</th><th style="width:22mm">합계</th><th style="width:14mm">구분</th></tr>
+      ${STAFF.filter(s => ['시설장','사회복지사','간호조무사','물리치료사','요양보호사'].includes(s.job)).map(s => {
+        const ins = Math.round((s.base + s.allow) * 0.108), ret = Math.round((s.base + s.allow) * 0.0833), tot = s.base + s.allow + ins + ret;
+        return `<tr><td class="c">${s.job}</td><td class="c">${s.name}</td><td class="num">${won(s.base)}</td><td class="num">${won(s.allow)}</td><td class="num">${won(ins)}</td><td class="num">${won(ret)}</td><td class="num"><b>${won(tot)}</b></td><td class="c">직접</td></tr>`;
+      }).join('')}
+    </table>
+    <h3>2. 인건비 지출비율 산정</h3>
+    <table>
+      <tr><th style="width:52mm">구분</th><th>금액(원)</th><th>비고</th></tr>
+      <tr><td class="lbl">장기요양급여비용</td><td class="num">31,497,360</td><td>공단부담 + 본인부담 합계(12월)</td></tr>
+      <tr><td class="lbl">인건비(직접직종)</td><td class="num">17,120,480</td><td>기본급·수당·사회보험·퇴직적립 포함</td></tr>
+      <tr><td class="lbl">인건비 지출비율</td><td class="num"><b>54.35%</b></td><td>기준 48.6% 이상 — 충족</td></tr>
+    </table>
+    <p class="small">※ 인건비는 기본급여·수당 등 일체의 임금, 장기근속 장려금, 보수교육 비용, 선임 요양보호사 수당, 사회보험 기관부담금 및 퇴직적립금을 포함한다(고시 제11조의2③). 조리원·사무원·운전원 등 간접직종은 산정 대상이 아니다.</p>
+    <h3>3. 교육·건강검진·보수교육 이행 확인</h3>
+    <table><tr><th style="width:38mm">항목</th><th>이행 내용</th><th style="width:22mm">일자</th></tr>
+      <tr><td class="lbl">운영규정 교육</td><td>전 직원 1회 이상 이수</td><td class="c">2026. 03. 12.</td></tr>
+      <tr><td class="lbl">급여제공지침 교육</td><td>12개 항목, 월별 순환 교육</td><td class="c">매월</td></tr>
+      <tr><td class="lbl">노인인권·학대예방</td><td>반기 1회 이상</td><td class="c">2026. 03. / 09.</td></tr>
+      <tr><td class="lbl">건강검진(결핵 포함)</td><td>전 직원 매년 · 5개 영역 충족</td><td class="c">2026. 05.</td></tr>
+      <tr><td class="lbl">요양보호사 보수교육</td><td>대상자 4명 중 4명 이수(100%)</td><td class="c">2026. 10.</td></tr>
+    </table>
+    ${docFoot('매월 급여비용 청구 시 전월 인건비 지출내역을 공단에 제출(고시 제11조의3)')}`,
+
+  F09: (f) => `${docHead('응급상황 기록지', '평가지표 12', { no:'09' })}
+    <table>${famRow(f)}<tr><td class="lbl">발생일시</td><td>2026. 11. 18. 14:20</td><td class="lbl">장소</td><td colspan="5">2층 프로그램실 · 목격자 한영희</td></tr></table>
+    <h3>1. 상황</h3>
+    <table><tr><td class="blank" style="height:16mm">프로그램 참여 중 갑작스러운 어지럼 호소, 혈압 90/60 측정. 의식 명료, 호흡 정상.</td></tr></table>
+    <h3>2. 조치</h3>
+    <table>
+      <tr><th style="width:22mm">시각</th><th>조치 내용</th><th style="width:24mm">담당</th></tr>
+      <tr><td class="c">14:22</td><td>안전한 자세로 눕히고 다리 거상, 활력징후 재측정</td><td class="c">이하늘</td></tr>
+      <tr><td class="c">14:30</td><td>보호자 유선 통보(${esc(f.guardian)}), 상태 안내</td><td class="c">박서연</td></tr>
+      <tr><td class="c">14:45</td><td>혈압 110/70 회복, 수분 섭취 후 안정</td><td class="c">이하늘</td></tr>
+      <tr><td class="c">15:10</td><td>보호자 재통보, 병원 이송 없이 관찰 지속 결정</td><td class="c">박서연</td></tr>
+    </table>
+    <p class="small">※ 응급상황 매뉴얼 및 비상연락체계에 따라 조치하였으며, 기관 내 응급 알림장치(생활실·화장실·목욕실) 작동 확인 완료.</p>
+    <div class="sign">작성자: 이하늘 (서명) &nbsp;&nbsp;&nbsp; 시설장 확인: 김종문</div>
+    ${docFoot('응급상황 매뉴얼·비상연락체계 비치 / 반기 1회 대응훈련')}`,
+
+  F10: (f) => `${docHead('서비스 만족도 조사지', '평가지표 36 (급여 만족도) · 지표 17 소통노력', { no:'10' })}
+    <table>${famRow(f)}<tr><td class="lbl">조사일시</td><td>2026. 12. 03. 15:10</td><td class="lbl">조사자</td><td colspan="5">윤소라 · 응답자 ${esc(f.guardian)}</td></tr></table>
+    <h3>1. 문항 (5점 척도)</h3>
+    <table>
+      <tr><th style="width:44mm">문항</th><th style="width:34mm">점수</th><th>의견</th></tr>
+      <tr><td>식사(간식)에 만족하십니까?</td><td class="c">⑤ 5 / 4 / 3 / 2 / 1</td><td>간식 다양화 요청</td></tr>
+      <tr><td>프로그램에 만족하십니까?</td><td class="c">5 / ④ 4 / 3 / 2 / 1</td><td>인지 프로그램 만족</td></tr>
+      <tr><td>이동서비스에 만족하십니까?</td><td class="c">⑤ 5 / 4 / 3 / 2 / 1</td><td>승하차 알림이 좋음</td></tr>
+      <tr><td>직원의 응대에 만족하십니까?</td><td class="c">⑤ 5 / 4 / 3 / 2 / 1</td><td>—</td></tr>
+    </table>
+    <h3>2. 개선 반영</h3>
+    <table><tr><td class="blank" style="height:16mm">간식 다양화 요청 → 12월 간식표에 과일·요거트 주 2회 반영(2026. 12. 08. 시행). 만족도 결과는 월 1회 프로그램·식단 회의에 보고.</td></tr></table>
+    ${docFoot('유선 조사 시 통화 일시·응답자·조사자 기록 필수')}`,
+
+  F11: (f) => `${docHead('연명의료결정 제도 안내 확인서', '평가지표 35 (제도안내) · 지표 19 노인인권보호', { no:'11' })}
+    <table>${famRow(f)}</table>
+    <h3>안내 내용</h3>
+    <table><tr><td class="blank" style="height:30mm">1. 연명의료결정 제도의 목적과 법적 근거(호스피스·완화의료 및 임종과정에 있는 환자의 연명의료결정에 관한 법률)<br>
+      2. 연명의료중단등결정의 대상이 되는 임종과정 판단 절차<br>
+      3. 사전연명의료의향서 작성 방법 및 등록기관 안내(국립연명의료관리기관 lst.go.kr)<br>
+      4. 작성·철회는 언제든지 가능하며, 작성하지 않아도 불이익이 없다는 점<br>
+      5. 담당자 연락처 및 문의 방법</td></tr></table>
+    <p class="small">위 내용을 ${todayStr()} 보호자에게 설명하였으며, 질의응답을 완료하였습니다.</p>
+    <div class="sign">설명자: 박서연 (서명) &nbsp;&nbsp;&nbsp; 보호자: ${esc(f.guardian)} (서명) &nbsp;&nbsp;&nbsp; 일시: ${todayStr()}</div>
+    ${docFoot('안내자료(보건복지부 붙임)와 함께 보관 · 지표 35')}`,
+
+  F12: (f) => `${docHead('이동서비스 수칙 · 차량운행표', '평가지표 28 (4점) — 수칙·운행표·보험 유효기간', { no:'12' })}
+    <table><tr><td class="lbl">차량</td><td>${esc(f.vehicle)} 12가 3456 (승합 9인승)</td><td class="lbl">기사</td><td>강대수</td><td class="lbl">보험</td><td>2026. 03. 01. ~ 2027. 02. 28.</td></tr></table>
+    <h3>1. 이동서비스 수칙</h3>
+    <table><tr><td class="blank" style="height:24mm">① 탑승 전 안전벨트 착용을 확인하고 출발한다.<br>
+      ② 승·하차 시 기사가 직접 문을 열고 발판을 확인한다.<br>
+      ③ 하차 완료 전에는 다음 순번으로 이동하지 않는다.<br>
+      ④ 자택 인계는 보호자 대면, 문 앞 인계(사진), 사전 지정 대리수령인(PIN) 중 하나로 확인한다.<br>
+      ⑤ 운행 종료 시 차량 잔류 인원 0을 확인하고 관리자에게 보고한다.<br>
+      ⑥ 지연·결석·미탑승은 즉시 보호자와 관리자에게 알린다.</td></tr></table>
+    <h3>2. 차량운행표 (평일)</h3>
+    <table>
+      <tr><th style="width:22mm">구분</th><th>시간</th><th>내용</th></tr>
+      <tr><td class="lbl">등원 1회차</td><td class="c">08:05 ~ 09:40</td><td>1호차 10가구 순번 승차 → 센터 도착·출석</td></tr>
+      <tr><td class="lbl">등원 2회차</td><td class="c">09:20 ~ 10:20</td><td>2호차 14가구 순번 승차</td></tr>
+      <tr><td class="lbl">하원 1회차</td><td class="c">16:40 ~ 17:40</td><td>1호차 인계 순번 하차</td></tr>
+      <tr><td class="lbl">하원 2회차</td><td class="c">17:30 ~ 18:40</td><td>2호차 인계 순번 하차 → 잔류 0 확인</td></tr>
+    </table>
+    <p class="small">※ 위 운행표는 보호자에게 앱 공지 및 출력물로 제공하며, 변경 시 사전 안내한다. 차량 내 안전수칙 게시 및 자동차종합보험 증서를 비치한다.</p>
+    ${docFoot('평가지표 28 — 이동서비스 수칙·차량운행표·보험 증서 유효기간 확인')}`,
+
+  /* ───────── 법정 별지 보강 4종 ───────── */
+  F13: (f) => {
+    const d = dailyOf(f);
+    const cnt = day => { const r = d[day]; return r && r.meal ? Object.values(r.meal).filter(Boolean).length : 0; };
+    const rows = [
+      '세면', '구강관리', '머리감기', '몸단장', '옷 갈아입히기', '목욕(방법·시간)',
+      '식사(종류·섭취량)', '화장실 이용(소변/대변)', '이동도움·기능유지·증진', '특이사항',
+      '혈압·체온 측정', '욕창관리', '투약관리',
+      '신체·인지기능 향상프로그램', '기능회복훈련(신체·기본·일상)', '물리(작업)치료'
+    ];
+    const mark = (ri, day) => {
+      const r = d[day] || {};
+      switch (ri) {
+        case 0: return day % 7 === 0 ? '' : '○';
+        case 1: return r.oral ? '○' : '';
+        case 2: return day % 3 === 0 ? '○' : '';
+        case 3: return day % 7 === 0 ? '' : '○';
+        case 4: return day % 7 === 0 ? '' : '○';
+        case 5: return r.bath ? (r.bath === '샤워' ? '샤워' : r.bath) : '';
+        case 6: return cnt(day) ? ['보통', '2/3', '1/2'][cnt(day) % 3] : '';
+        case 7: return (r.pee || r.poo) ? `${r.pee || 0}/${r.poo || 0}` : '';
+        case 8: return r.ride ? '○' : '';
+        case 9: return day === 2 ? '무릎 통증' : (day === 3 ? '병원 외출' : '');
+        case 10: return day % 7 === 0 ? '' : '○';
+        case 11: return (r.pos || []).length ? String((r.pos || []).length) : '';
+        case 12: return '○';
+        case 13: return r.prog ? r.prog : '';
+        case 14: return r.prog === '신체' ? '○' : '';
+        case 15: return day % 5 === 0 ? '○' : '';
+        default: return '';
+      }
+    };
+    return `${docHead('주·야간보호 급여제공기록지', '시행규칙 별지 제15호서식 항목 기준 · 월간(1~31일) 집계형 / 평가지표 34③', { no:'13' })}
+    <table>${famRow(f)}
+      <tr><td class="lbl">기록월</td><td>${MONTH_LABEL}</td><td class="lbl">수급자 상태</td><td colspan="5">자립 · 기저귀(야간) · 고혈압·관절염 · 욕창 부위 없음</td></tr></table>
+    <h3>1. 월간 급여제공 기록 (1~31일)</h3>
+    ${dayGrid31(rows, mark)}
+    <p class="small">※ ○ 제공, 숫자는 횟수·회차입니다. 원 서식(별지 제15호서식)은 3일 단위로 나누어 작성하며, 이 화면은 일일기록(ERP)의 입력값을 월 단위로 집계해 <b>월 1회 수급자(보호자) 제공</b>과 평가 증빙에 바로 쓰도록 구성했습니다.</p>
+    <h3>2. 외출·외박·병원 외출 및 복귀</h3>
+    <table>
+      <tr><th style="width:14mm">일자</th><th style="width:24mm">구분</th><th style="width:22mm">외출시각</th><th style="width:22mm">복귀시각</th><th>사유·동행</th></tr>
+      <tr><td class="c">12.03</td><td class="c">병원 외출</td><td class="c">13:20</td><td class="c">16:40</td><td>정형외과 진료 · 직원 동행(이하늘)</td></tr>
+      <tr><td class="c">12.06</td><td class="c">외박</td><td class="c">—</td><td class="c">12.07 09:10</td><td>가족 행사 · 보호자 인계</td></tr>
+    </table>
+    ${docFoot('별지 제15호서식 항목 기준 — 월 1회 이상 수급자(보호자)에게 제공')}`;
+  },
+
+  F13B: (f) => {
+    const d = dailyOf(f);
+    const days = Object.keys(d).map(Number).sort((a,b)=>a-b).slice(0,3);
+    return `${docHead('주·야간보호 급여제공기록지 (뒤쪽)', '별지 제15호서식 뒤쪽 — 세부내용 및 유의사항', { no:'13B' })}
+    <div class="meta"><span>수급자: ${esc(f.name)} (${esc(f.grade)})</span><span>기록월: ${MONTH_LABEL}</span><span>작성자: 한영희</span></div>
+    <h3>1. 일자별 세부내용</h3>
+    <table>
+      <tr><th style="width:14mm">일자</th><th style="width:16mm">식사량</th><th style="width:18mm">배설</th><th style="width:15mm">체위</th><th style="width:18mm">목욕</th><th>특이사항·조치</th></tr>
+      ${days.map(day=>{
+        const r = d[day] || {};
+        const m = r.meal ? [r.meal['조'], r.meal['중'], r.meal['석']].filter(Boolean).join('/') : '—';
+        return `<tr><td class="c">12.${pad2(day)}</td><td class="c">${esc(m||'—')}</td><td class="c">소변 ${2+day%2}회</td><td class="c">${esc((r.pos||[]).join('·')||'—')}</td><td class="c">${esc(r.bath||'—')}</td><td>${day===2?'무릎 통증 3점 → 온찜질 20분, 보호자 유선 안내':day===3?'병원 외출 후 16:40 복귀, 컨디션 양호':'특이사항 없음'}</td></tr>`;
+      }).join('')}
+    </table>
+    <h3>2. 유의사항</h3>
+    <table><tr><td class="blank" style="height:28mm">① 급여제공 시 수급자의 상태 변화를 관찰하여 기록한다.<br>② 투약은 처방전과 대조하여 확인하고, 거부 시 사유를 기록한다.<br>③ 낙상·욕창 고위험군은 매 근무조마다 피부 상태를 확인한다.<br>④ 식사량 변화가 3일 이상 지속되면 영양 상담을 요청한다.<br>⑤ 응급상황 발생 시 응급상황 기록지(지표 12)를 별도 작성한다.</td></tr></table>
+    ${docFoot('별지 제15호서식 뒤쪽 / 평가지표 34③')}`;
+  },
+
+  F14: (f) => {
+    const fee = (typeof feeOf === 'function') ? feeOf(f) : 59640;
+    const days = 22, total = fee * days;
+    const copay = Math.round(total * f.copayRate), ins = total - copay;
+    return `${doctHead24('장기요양급여비용 명세서', '노인장기요양보험법 시행규칙 별지 제24호서식', f)}
+    <table>
+      <tr><th style="width:8mm">①</th><td class="lbl">본인부담금</td><td class="num">${won(copay)}</td><th style="width:8mm">②</th><td class="lbl">공단부담금</td><td class="num">${won(ins)}</td></tr>
+      <tr><th>③</th><td class="lbl">급여계(①+②)</td><td class="num"><b>${won(total)}</b></td><th>④</th><td class="lbl">식사재료비</td><td class="num">0</td></tr>
+      <tr><th>⑤</th><td class="lbl">추가비용</td><td class="num">0</td><th>⑥</th><td class="lbl">이·미용비</td><td class="num">0</td></tr>
+      <tr><th>⑦</th><td class="lbl">상급침실 기타</td><td class="num">0</td><th>⑧</th><td class="lbl">비급여계(④~⑦)</td><td class="num">0</td></tr>
+      <tr><th>⑨</th><td class="lbl">총액(③+⑧)</td><td class="num"><b>${won(total)}</b></td><th>⑩</th><td class="lbl">본인부담총액</td><td class="num">${won(copay)}</td></tr>
+      <tr><th>⑪</th><td class="lbl">이미 납부한 금액</td><td class="num">0</td><th>⑫</th><td class="lbl">수납금액(⑩−⑪)</td><td class="num"><b>${won(copay)}</b></td></tr>
+    </table>
+    <h3>2. 수급자·급여 내역</h3>
+    <table>
+      <tr><td class="lbl">수급자</td><td>${esc(f.name)}</td><td class="lbl">생년월일</td><td>${esc(f.birth)}</td><td class="lbl">인정번호</td><td>${esc(f.cert)}</td></tr>
+      <tr><td class="lbl">급여종류</td><td>주·야간보호${f.dementia?' (치매전담실)':''}</td><td class="lbl">등급</td><td>${esc(f.grade)}</td><td class="lbl">이용일수</td><td>${days}일</td></tr>
+      <tr><td class="lbl">1일 급여비용</td><td>${won(fee)}원 (${esc(f.band)})</td><td class="lbl">청구월</td><td>${MONTH_LABEL}</td><td class="lbl">본인부담률</td><td>${esc(COPAY[f.copay].label)}</td></tr>
+    </table>
+    <h3>3. 결제수단</h3>
+    <table>
+      <tr><th>카드</th><th>현금영수증</th><th>현금</th><th>합계</th></tr>
+      <tr><td class="c"><span class="chk"></span> ${won(copay)}</td><td class="c"><span class="chk"></span></td><td class="c"><span class="chk"></span></td><td class="c"><b>${won(copay)}</b></td></tr>
+    </table>
+    <table style="margin-top:2mm">
+      <tr><td class="lbl">신분확인번호</td><td>${esc(f.cert)}-****</td><td class="lbl">현금영수증 승인번호</td><td>20261205-${esc(f.id)}-0001</td></tr>
+      <tr><td class="lbl">신용카드</td><td colspan="3">카드종류 ____________ 카드번호 ____-____-____-____ 할부개월 ____ 승인번호 ____________</td></tr>
+      <tr><td class="lbl">비고</td><td colspan="3">월 한도액 사용률 ${Math.min(100, Math.round(total/LIMIT[f.grade]*100))}% · 초과분은 전액 본인부담</td></tr>
+    </table>
+    <p class="small">※ 본인부담금은 소득세법 제59조의4 및 조세특례제한법 제126조의2에 따라 의료비·현금영수증 소득공제 대상이 될 수 있습니다. 발행일 ${todayStr()} · 기관장 김종문 <span class="seal">직인</span></p>
+    ${docFoot('별지 제24호서식 — 매월 청구 시 명세서·영수증을 함께 발행')}`;
+  },
+
+  F15: (f) => {
+    const fee = (typeof feeOf === 'function') ? feeOf(f) : 59640;
+    const total = fee * 22, copay = Math.round(total * f.copayRate);
+    return `${docHead('본인부담금 수납 영수증', '노인장기요양보험법 시행규칙 별지 제24호서식 겸용(영수증면)', { no:'15' })}
+    <table>${famRow(f)}</table>
+    <table style="margin-top:2mm">
+      <tr><th style="width:34mm">납부자</th><td>${esc(f.guardian)}</td><th style="width:30mm">납부기간</th><td>${MONTH_LABEL}</td></tr>
+      <tr><th>급여비용 총액</th><td class="num">${won(total)}원</td><th>본인부담률</th><td>${esc(COPAY[f.copay].label)}</td></tr>
+      <tr><th>공단부담금</th><td class="num">${won(total-copay)}원</td><th>본인부담금</th><td class="num"><b>${won(copay)}원</b></td></tr>
+      <tr><th>수납금액</th><td class="num"><b>${won(copay)}원</b></td><th>수납일</th><td>${todayStr()}</td></tr>
+      <tr><th>결제수단</th><td colspan="3"><span class="chk"></span> 카드 &nbsp; <span class="chk"></span> 현금 &nbsp; <span class="chk"></span> 현금영수증 &nbsp; (승인번호 20261205-${esc(f.id)})</td></tr>
+    </table>
+    <p class="small" style="margin-top:3mm">위 금액을 정히 수납하였습니다.<br><br>${todayStr()} &nbsp;&nbsp; ${esc(CENTER.name)} &nbsp;&nbsp; 시설장 김종문 <span class="seal">직인</span></p>
+    ${docFoot('별지 제24호서식 영수증면 · 수납대장(별지 제34호)에 함께 기록')}`;
+  },
+
+  F16: (f) => `${docHead('본인부담금 수납대장', '노인장기요양보험법 시행규칙 별지 제34호서식', { no:'16' })}
+    <div class="meta"><span>귀속월: ${MONTH_LABEL}</span><span>기관: ${esc(CENTER.name)}</span><span>작성: 윤소라</span></div>
+    <table>
+      <tr><th style="width:10mm">연번</th><th>수급자</th><th style="width:14mm">등급</th><th style="width:22mm">급여비용</th><th style="width:20mm">본인부담</th><th style="width:18mm">수납일</th><th style="width:18mm">수납금액</th><th style="width:16mm">결제수단</th><th style="width:16mm">잔액</th></tr>
+      ${FAMILIES.map((x,i)=>{
+        const fee = (typeof feeOf === 'function') ? feeOf(x) : 59640;
+        const tot = fee * x.days, cp = Math.round(tot * x.copayRate);
+        return `<tr><td class="c">${i+1}</td><td>${esc(x.name)}</td><td class="c">${esc(x.grade)}</td><td class="num">${won(tot)}</td><td class="num">${won(cp)}</td><td class="c">12.${String(5+(i%3)*4).padStart(2,'0')}</td><td class="num">${won(cp)}</td><td class="c">${i%4===0?'현금':i%3===0?'현금영수증':'카드'}</td><td class="num">0</td></tr>`;
+      }).join('')}
+      <tr><th colspan="3">합계</th><th class="num">${won(FAMILIES.reduce((a,x)=>a+((typeof feeOf==='function'?feeOf(x):59640)*x.days),0))}</th><th class="num">${won(FAMILIES.reduce((a,x)=>a+Math.round((typeof feeOf==='function'?feeOf(x):59640)*x.days*x.copayRate),0))}</th><th colspan="2" class="num">${won(FAMILIES.reduce((a,x)=>a+Math.round((typeof feeOf==='function'?feeOf(x):59640)*x.days*x.copayRate),0))}</th><th></th><th class="num">0</th></tr>
+    </table>
+    <p class="small">※ 수납대장은 월별로 작성·보관하며, 현금 수납 시 현금영수증 발급 여부를 함께 기록한다. 미납·감면 사유는 비고에 남긴다.</p>
+    ${docFoot('별지 제34호서식 · 청구 서류와 함께 보관(3년)')}`,
+
+  F17: (f) => `${docHead('사례관리 회의록', '평가지표 29 (4점) — 반기 1회 이상, 3인 이상·각 직종 1인', { no:'17' })}
+    <table>
+      <tr><td class="lbl">회의일시</td><td>2026. 12. 04. 15:00</td><td class="lbl">장소</td><td>2층 회의실</td><td class="lbl">대상자</td><td>${esc(f.name)} (${esc(f.grade)})</td></tr>
+      <tr><td class="lbl">선정사유</td><td colspan="5">야간 배회 증가 및 낙상 위험 상승(Morse 45→65), 식사량 감소</td></tr>
+    </table>
+    <h3>1. 참석자 (3인 이상·각 직종 1인)</h3>
+    <table>
+      <tr><th style="width:22mm">직종</th><th style="width:26mm">성명</th><th>의견</th></tr>
+      <tr><td class="c">시설장</td><td class="c">김종문</td><td>야간 인력 배치를 1명 추가, 배회 감지 매트 도입 검토</td></tr>
+      <tr><td class="c">사회복지사</td><td class="c">박서연</td><td>낮 시간 인지 프로그램 참여를 주 3회로 확대, 보호자 상담 월 2회</td></tr>
+      <tr><td class="c">간호조무사</td><td class="c">이하늘</td><td>식사량 3일 연속 1/2 이하 → 다짐식·영양 보충음료 추가</td></tr>
+      <tr><td class="c">요양보호사</td><td class="c">한영희</td><td>화장실 이동 시 부축 인원 2명, 야간 순회 2시간 간격 유지</td></tr>
+    </table>
+    <h3>2. 사례관리 계획</h3>
+    <table><tr><td class="blank" style="height:18mm">① 낙상: 미끄럼방지 매트·호출벨 위치 조정, 이동 시 부축 2인, 야간 순회 2시간 간격<br>② 영양: 다짐식 전환 + 영양 보충음료 1일 1회, 3일 단위 식사량 모니터링<br>③ 인지: 회상 프로그램 주 3회, 배회 감지 매트 도입<br>④ 가족: 보호자 상담 월 2회, 귀가 시 낙상 예방 교육</td></tr></table>
+    <h3>3. 급여 반영 및 평가 (회의 다음날부터 30일 이내)</h3>
+    <table>
+      <tr><th style="width:26mm">반영일</th><th>반영 내용(급여제공계획 변경 등)</th><th style="width:26mm">평가일</th><th style="width:26mm">선정사유 해결</th></tr>
+      <tr><td class="c">2026. 12. 05.</td><td>급여제공계획 변경(식사 형태·프로그램 횟수), 야간 인력 배치표 수정</td><td class="c">2026. 12. 28.</td><td class="c">부분 해결</td></tr>
+    </table>
+    <div class="sign">작성자: 박서연 (서명) &nbsp;&nbsp;&nbsp; 시설장 확인: 김종문 (서명)</div>
+    ${docFoot('평가지표 29 — 직원별 의견 필수, 단순 보고회의는 불인정')}`,
+
+  F18: (f) => `${docHead('시설·안전·위생 점검일지', '평가지표 9·10·13·16 — 환기·소화설비·소독·위생', { no:'18' })}
+    <div class="meta"><span>점검월: ${MONTH_LABEL}</span><span>점검자: 이하늘 · 김종문</span><span>기관: ${esc(CENTER.name)}</span></div>
+    <h3>1. 실내환기 일일 점검표</h3>
+    <table>
+      <tr><th style="width:16mm">일자</th><th style="width:22mm">오전(10:00)</th><th style="width:22mm">오후(15:00)</th><th style="width:20mm">환기시간</th><th>특이사항</th></tr>
+      ${Array.from({length:10},(_,i)=>`<tr><td class="c">12.${pad2(i+1)}</td><td class="c"><span class="chk"></span></td><td class="c"><span class="chk"></span></td><td class="c">10분</td><td>${i===3?'미세먼지 나쁨 — 창문 환기 후 공기청정기 가동':''}</td></tr>`).join('')}
+    </table>
+    <h3>2. 소화설비·경보설비 월간 점검</h3>
+    <table>
+      <tr><th style="width:40mm">설비</th><th style="width:22mm">설치 수량</th><th style="width:22mm">점검 결과</th><th>조치</th></tr>
+      <tr><td class="lbl">소화기</td><td class="c">8개</td><td class="c">양호</td><td>1층 주방 1개 압력 저하 → 교체(12. 08.)</td></tr>
+      <tr><td class="lbl">(간이)스프링클러</td><td class="c">12개</td><td class="c">양호</td><td>—</td></tr>
+      <tr><td class="lbl">자동화재탐지설비</td><td class="c">1식</td><td class="c">양호</td><td>작동 시험 완료</td></tr>
+      <tr><td class="lbl">자동화재속보설비</td><td class="c">1식</td><td class="c">양호</td><td>—</td></tr>
+      <tr><td class="lbl">피난안내도</td><td class="c">각 층 2개</td><td class="c">부착</td><td>—</td></tr>
+    </table>
+    <h3>3. 소독·위생 점검</h3>
+    <table>
+      <tr><th style="width:30mm">구분</th><th style="width:22mm">주기</th><th style="width:22mm">실시일</th><th>내용·업체</th></tr>
+      <tr><td class="lbl">간호비품 소독</td><td class="c">사용 후</td><td class="c">매일</td><td>체온계·혈압계·흡인기 소독대장 기록</td></tr>
+      <tr><td class="lbl">실내·외 전문소독</td><td class="c">분기 1회</td><td class="c">12. 02.</td><td>세이프케어 소독 · 소독증명서 보관</td></tr>
+      <tr><td class="lbl">식품·조리실 위생</td><td class="c">매일</td><td class="c">매일</td><td>냉장·냉동고 온도, 조리실 소독, 종사자 위생복</td></tr>
+      <tr><td class="lbl">개인정보 보관함</td><td class="c">상시</td><td class="c">12. 05.</td><td>잠금장치 확인</td></tr>
+    </table>
+    <h3>4. 낙상예방 환경 점검</h3>
+    <table><tr><td class="blank" style="height:16mm">· 안전손잡이: 복도 양쪽·목욕실·화장실·세면대 설치 확인<br>· 미끄럼방지: 목욕실·화장실 매트 부착, 낙상주의 표지 6개소<br>· 턱·적재물 제거: 생활실·프로그램실·식당 통로 확보 확인</td></tr></table>
+    ${docFoot('평가지표 9·10·13·16 — 월 1회 이상 점검·기록')}`,
+
+  F19: (f) => `${docHead('식사 만족도 조사 · 주간 식단표', '평가지표 33 (4점) — 1식 4찬 이상 식단표 게시·반기 만족도', { no:'19' })}
+    <div class="meta"><span>대상: ${esc(f.name)} (${esc(f.grade)})</span><span>조사일: 2026. 12. 03.</span><span>작성: 최영숙·윤소라</span></div>
+    <h3>1. 주간 식단표 (영양사 작성)</h3>
+    <table>
+      <tr><th style="width:14mm">구분</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th><th>일</th></tr>
+      <tr><td class="lbl">조식</td><td>잡곡밥<br>미역국<br>계란찜<br>나물 2<br>김</td><td>쌀밥<br>콩나물국<br>두부조림<br>나물 2<br>우유</td><td>잡곡밥<br>북엇국<br>달걀말이<br>나물 2<br>김</td><td>쌀밥<br>시래기국<br>생선구이<br>나물 2<br>우유</td><td>잡곡밥<br>감자국<br>조기구이<br>나물 2<br>김</td><td>쌀밥<br>떡국<br>장조림<br>나물 2<br>과일</td><td>잡곡밥<br>된장국<br>두부구이<br>나물 2<br>우유</td></tr>
+      <tr><td class="lbl">중식</td><td>쌀밥<br>소고기무국<br>닭갈비<br>나물 2<br>배추김치</td><td>잡곡밥<br>된장찌개<br>고등어구이<br>나물 2<br>깍두기</td><td>쌀밥<br>삼계탕<br>잡채<br>나물 2<br>배추김치</td><td>잡곡밥<br>육개장<br>돈육불고기<br>나물 2<br>깍두기</td><td>쌀밥<br>순두부찌개<br>코다리조림<br>나물 2<br>배추김치</td><td>잡곡밥<br>갈비탕<br>잡채<br>나물 2<br>과일</td><td>쌀밥<br>미역국<br>불고기<br>나물 2<br>깍두기</td></tr>
+      <tr><td class="lbl">석식</td><td colspan="7">죽·유동식(개인별 기능 상태에 따라 다짐식·미음 대체) + 과일</td></tr>
+      <tr><td class="lbl">간식</td><td>요거트</td><td>과일</td><td>두유</td><td>고구마</td><td>과일</td><td>식혜</td><td>우유</td></tr>
+    </table>
+    <h3>2. 식사 만족도 조사 (반기 1회)</h3>
+    <table>
+      <tr><th style="width:34mm">문항</th><th style="width:20mm">만족</th><th style="width:20mm">보통</th><th style="width:20mm">불만</th><th>의견</th></tr>
+      <tr><td>식사 양이 적절한가</td><td class="c">✓</td><td class="c"></td><td class="c"></td><td>—</td></tr>
+      <tr><td>음식이 부드럽고 먹기 편한가</td><td class="c">✓</td><td class="c"></td><td class="c"></td><td>다짐식 만족</td></tr>
+      <tr><td>간식이 다양한가</td><td class="c"></td><td class="c">✓</td><td class="c"></td><td>과일·요거트 주 2회 요청 → 12월 반영</td></tr>
+      <tr><td>기피식품 대체 제공</td><td class="c">✓</td><td class="c"></td><td class="c"></td><td>오이 제외, 대체 나물 제공</td></tr>
+    </table>
+    <p class="small">※ 영양사가 작성한 1식 4찬 이상 식단표를 게시하고, 만족도 결과를 월 1회 이상 식사에 반영한다(지표 33③⑤).</p>
+    ${docFoot('평가지표 33 — 기피식품 파악·반기 만족도·월 1회 반영·4찬 이상 식단표')}`
+};
+
+/* 별지 제24호 머리(수급자·청구월 강조) */
+function doctHead24(title, sub, f) {
+  return `<div class="meta">
+      <span>기관명: ${esc(CENTER.name)} (기관기호 00000000000)</span>
+      <span>문서번호: RC-DJ-24-1226</span>
+      <span>작성일: ${todayStr()}</span>
+    </div>
+    <h2>${esc(title)}</h2>
+    <div class="sub">${esc(sub)}</div>
+    <table style="margin-bottom:2.5mm">
+      <tr><td class="lbl">수급자</td><td>${esc(f.name)}</td><td class="lbl">인정번호</td><td>${esc(f.cert)}</td><td class="lbl">청구월</td><td>${MONTH_LABEL}</td></tr>
+      <tr><td class="lbl">급여종류</td><td>주·야간보호${f.dementia?' (치매전담실)':''}</td><td class="lbl">등급</td><td>${esc(f.grade)}</td><td class="lbl">본인부담</td><td>${esc(COPAY[f.copay].label)}</td></tr>
+    </table>`;
+}
+
+function buildForm(key, family) {
+  const f = family || FAMILIES[0];
+  const fn = FORMS_BUILD[key];
+  return fn ? fn(f) : '<div class="doc">서식을 찾을 수 없습니다.</div>';
+}
+function buildAllForms() {
+  const keys = ['F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11','F12','F13','F13B','F14','F15','F16','F17','F18','F19'];
+  return keys.map(k => `<section class="sheet" id="sheet-${k}"><div class="doc">${buildForm(k)}</div></section>`).join('');
+}
+
+</script>
+<script>
+document.getElementById('host').innerHTML = buildAllForms();
+document.getElementById('tocList').innerHTML = FORMS.map(f=>`<li><a href="#sheet-${f.key}">${f.key.replace('F','')}. ${f.name}</a> <span style="color:#888;font-size:11.5px">— ${f.law||f.kind}</span></li>`).join('') + '<li><a href="#sheet-F13B">기록지 뒤쪽(세부내용)</a></li>';
+</script>
+</body></html>

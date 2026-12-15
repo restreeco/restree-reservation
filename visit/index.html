@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!--  =====================================================================
+  레스트리 방문재가 v2.0 — 시스템 진입 포털
+  © 2026 김종문 (Restree). All rights reserved.
+  본 파일은 레스트리 업무용 시스템의 진입 페이지만 담고 있으며,
+  하위 앱의 데이터는 모두 가상 시드(데모)입니다.
+  =====================================================================  -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>레스트리 방문재가 v2.0 | 시스템 포털</title>
+<meta name="theme-color" content="#0f2c4d">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif;background:#f4f6f9;color:#1c2533;min-height:100vh}
+header{background:linear-gradient(135deg,#0f2c4d 0%,#1b4f8a 60%,#2a76c4 100%);color:#fff;padding:34px 24px 30px}
+.hd{max-width:1080px;margin:0 auto}
+.brand{font-size:13px;letter-spacing:.14em;opacity:.82;font-weight:700}
+h1{font-size:27px;margin-top:8px;font-weight:800;letter-spacing:-.02em}
+.lead{margin-top:9px;font-size:14px;opacity:.9;line-height:1.6}
+.badge{display:inline-block;margin-top:14px;font-size:12px;font-weight:700;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.3);padding:5px 11px;border-radius:999px}
+main{max-width:1080px;margin:0 auto;padding:30px 24px 10px}
+h2{font-size:14px;color:#5a6a80;font-weight:800;letter-spacing:.04em;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+a.card{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #e0e6ef;border-radius:14px;
+  padding:20px 20px 18px;transition:.16s;box-shadow:0 1px 2px rgba(16,38,66,.05)}
+a.card:hover{transform:translateY(-2px);border-color:#2a76c4;box-shadow:0 8px 20px rgba(26,79,138,.14)}
+.ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:19px;margin-bottom:12px;background:#eaf2fb;color:#1b4f8a}
+a.card h3{font-size:16px;font-weight:800;letter-spacing:-.01em}
+a.card p{margin-top:6px;font-size:12.5px;color:#63738a;line-height:1.55}
+.go{margin-top:12px;font-size:12px;font-weight:800;color:#1b6fd1}
+.others{margin-top:30px;border-top:1px solid #e2e8f0;padding-top:18px}
+.others .row{display:flex;flex-wrap:wrap;gap:8px}
+.others a{font-size:12.5px;font-weight:700;text-decoration:none;color:#33475e;background:#fff;
+  border:1px solid #dde4ee;border-radius:999px;padding:7px 13px}
+.others a:hover{border-color:#2a76c4;color:#1b4f8a}
+footer{max-width:1080px;margin:0 auto;padding:26px 24px 40px;color:#8593a6;font-size:11.5px;line-height:1.7}
+@media(max-width:520px){h1{font-size:22px}header{padding:26px 18px 24px}main{padding:22px 18px 6px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="brand">RESTREE · 레스트리</div>
+    <h1>방문재가 v2.0 시스템</h1>
+    <div class="lead">간소화 ERP · 보호자앱 · 요양보호사앱</div>
+    <div class="badge">방문재가센터 데모 · 가상 시드 데이터</div>
+  </div>
+</header>
+<main>
+  <h2>앱 선택</h2>
+  <div class="grid">
+      <a class="card" href="erp/">
+        <div class="ico">🏛</div>
+        <h3>간소화 ERP</h3>
+        <p>대상자·급여계획·요양보호사·청구·평가지표 관리.</p>
+        <div class="go">열기 →</div>
+      </a>
+      <a class="card" href="guardian/">
+        <div class="ico">👨‍👩‍👧</div>
+        <h3>보호자앱</h3>
+        <p>방문 일정·제공 서비스·건강 상태 확인, 변경 요청.</p>
+        <div class="go">열기 →</div>
+      </a>
+      <a class="card" href="admin/">
+        <div class="ico">🧑‍⚕️</div>
+        <h3>관리자·요양보호사앱</h3>
+        <p>배정·일정·급여 기록, 서명·청구까지.</p>
+        <div class="go">열기 →</div>
+      </a>
+  </div>
+  <div class="others">
+    <h2>다른 시스템</h2>
+    <div class="row">
+        <a href="../djcare/">주야간보호 v2.0</a>
+        <a href="../bath/">방문목욕 v2.0</a>
+        <a href="../welfare/">복지용구 3종</a>
+        <a href="../eval2025/">요양원 평가중심 ERP</a>
+    </div>
+  </div>
+</main>
+<footer>
+  © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·유출 금지.<br>
+  본 화면은 시연·검토용 데모이며 입력한 내용은 서버로 전송되지 않습니다.
+</footer>
+</body>
+</html>

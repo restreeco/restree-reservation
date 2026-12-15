@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<!--
+  =====================================================================
+  레스트리 주야간보호 보호자 앱 v2.0
+  © 2026 김종문 (Restree). All rights reserved.
+  본 시스템의 저작권은 제작자 김종문(Restree)에게 있으며, 허가 없는 무단 사용·복제·재배포 및
+  불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.
+  평가 연계: 국민건강보험공단 「2026년 재가급여 평가매뉴얼(주야간보호)」 지표 17(소통)·28(이동서비스)·36(만족도)
+  =====================================================================
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#234625">
+<title>레스트리 주야간보호 · 보호자 앱 v2.0</title>
+<style>
+  :root{
+    --cream:#FAF9F5; --white:#fff; --forest:#234625; --forest-deep:#1A351C; --forest-mid:#2E5A2F;
+    --leaf:#658B38; --leaf-soft:#A9C07E; --leaf-tint:#EEF3E3; --leaf-mist:#E3EBD5;
+    --gold:#B1882C; --gold-tint:#FBF4E2; --ink:#1D2A20; --ink-2:#33402F; --muted:#6C7A6E; --muted-2:#8A9683;
+    --line:#E1E6DA; --line-2:#EEF1E8; --blue:#1F5E8C; --blue-tint:#E6EFF7; --amber:#8A5A0B; --amber-tint:#FBF1DC;
+    --red:#A3221B; --red-tint:#FBEAE8; --shadow:0 8px 26px rgba(26,53,28,.08); --shadow-2:0 12px 34px rgba(26,53,28,.16);
+    --r:18px; --fs:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#EDEEE7;color:var(--ink);font-family:"Malgun Gothic","맑은 고딕",sans-serif;font-size:var(--fs);line-height:1.55}
+  body{display:flex;justify-content:center;min-height:100vh}
+  .app{width:100%;max-width:430px;min-height:100vh;background:var(--cream);position:relative;display:flex;flex-direction:column;box-shadow:0 0 60px rgba(0,0,0,.10)}
+  /* header */
+  .top{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#FAF9F5 72%,rgba(250,249,245,.86));backdrop-filter:blur(8px);padding:14px 18px 10px;display:flex;align-items:center;gap:11px;border-bottom:1px solid transparent}
+  .top.scrolled{border-bottom-color:var(--line)}
+  .logo{width:38px;height:38px;border-radius:12px;background:var(--forest);color:#F4F1E4;display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:-.5px;box-shadow:0 4px 12px rgba(35,70,37,.28)}
+  .brandbtn{display:flex;gap:11px;align-items:center;background:none;border:1px solid transparent;padding:3px 5px 3px 3px;border-radius:12px;cursor:pointer;text-align:left;color:inherit;transition:.16s;min-width:0}
+  .brandbtn:hover{background:rgba(35,70,37,.06);border-color:var(--line)}
+  .brandbtn:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+  .brandbtn .hom{margin-left:2px;font-size:14px;color:var(--leaf);opacity:.8}
+  .brand b{display:block;font-size:15.5px;letter-spacing:-.3px;white-space:nowrap}
+  .brand small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .bell{margin-left:auto;position:relative;border:1px solid var(--line);background:var(--white);width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:16px;cursor:pointer}
+  .bell i{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:#D1432F;display:none}
+  .bell.has i{display:block}
+  main{flex:1;padding:0 16px 8px}
+  .view{display:none;animation:fade .25s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  /* hero */
+  .hero{background:linear-gradient(150deg,#234625 0%,#2E5A2F 62%,#3C6B34 100%);color:#F6F4E9;border-radius:22px;padding:18px 18px 16px;margin-top:6px;box-shadow:var(--shadow-2);position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;right:-46px;top:-52px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(169,192,126,.28),transparent 66%)}
+  .hero-top{display:flex;gap:7px;align-items:center;position:relative}
+  .pill{font-size:11px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);color:#F2EFE2;padding:4px 9px;border-radius:999px;letter-spacing:-.2px}
+  .pill.warn{background:#F6D98F;border-color:#F6D98F;color:#4A3405;font-weight:700}
+  .pill.ok{background:#CFE3B6;border-color:#CFE3B6;color:#22380F;font-weight:700}
+  .hero h1{margin:12px 0 4px;font-size:26px;line-height:1.28;letter-spacing:-1px;font-weight:800;position:relative}
+  .hero h1 em{font-style:normal;color:#E9D8A0;font-variant-numeric:tabular-nums}
+  .hero-sub{margin:0;font-size:12.5px;color:#D6DDC8}
+  .stepper{display:flex;align-items:flex-start;margin-top:16px;position:relative}
+  .step{flex:1;text-align:center;position:relative}
+  .step .dot{width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:rgba(255,255,255,.18);border:1.6px solid rgba(255,255,255,.34);display:grid;place-items:center;font-size:9px;color:#fff;transition:.3s}
+  .step.done .dot{background:#CFE3B6;border-color:#CFE3B6;color:#22380F}
+  .step.now .dot{background:#F6D98F;border-color:#F6D98F;color:#4A3405;box-shadow:0 0 0 4px rgba(246,217,143,.24)}
+  .step span{font-size:9.5px;color:#C9D2BA;letter-spacing:-.3px;display:block}
+  .step.done span,.step.now span{color:#F2EFE2;font-weight:600}
+  .step:not(:last-child):before{content:"";position:absolute;top:7px;left:50%;width:100%;height:1.6px;background:rgba(255,255,255,.20)}
+  .step.done:not(:last-child):before{background:#CFE3B6}
+  /* sections */
+  .sec{margin-top:18px}
+  .sec-h{display:flex;align-items:baseline;gap:8px;margin:0 2px 9px}
+  .sec-h h2{margin:0;font-size:15px;letter-spacing:-.4px}
+  .sec-h span{font-size:11.5px;color:var(--muted)}
+  .sec-h a{margin-left:auto;font-size:11.5px;color:var(--leaf);text-decoration:none;font-weight:700}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:15px;box-shadow:var(--shadow)}
+  .card + .card{margin-top:10px}
+  /* attendance */
+  .attend{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .btn-attend{border:1.4px solid var(--line);background:#fff;border-radius:16px;padding:15px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:.18s;font-family:inherit}
+  .btn-attend .ico{font-size:21px}
+  .btn-attend b{font-size:14.5px;letter-spacing:-.3px}
+  .btn-attend small{font-size:10.5px;color:var(--muted)}
+  .btn-attend.press{transform:scale(.975)}
+  .btn-attend[data-k="present"].on{border-color:var(--forest);background:var(--leaf-tint);box-shadow:inset 0 0 0 1px var(--forest)}
+  .btn-attend[data-k="absent"].on{border-color:#C4544A;background:var(--red-tint)}
+  .attend-note{margin:9px 2px 0;font-size:11px;color:var(--muted);line-height:1.55}
+  /* live */
+  .live{display:flex;gap:12px;align-items:center}
+  .live .mini{width:84px;height:78px;border-radius:14px;background:var(--leaf-tint);position:relative;overflow:hidden;flex:0 0 auto}
+  .live .mini svg{position:absolute;inset:0;width:100%;height:100%}
+  .live b{font-size:14.5px;display:block;letter-spacing:-.3px}
+  .live p{margin:3px 0 0;font-size:11.5px;color:var(--muted)}
+  .live .eta{margin-left:auto;text-align:right}
+  .live .eta strong{font-size:21px;color:var(--forest);font-variant-numeric:tabular-nums;letter-spacing:-.8px}
+  .live .eta small{display:block;font-size:10px;color:var(--muted)}
+  .bar{height:6px;border-radius:99px;background:var(--line-2);overflow:hidden;margin-top:11px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),var(--forest));border-radius:99px;transition:width .8s ease}
+  .legend{display:flex;justify-content:space-between;font-size:10px;color:var(--muted-2);margin-top:5px}
+  /* note list */
+  .note-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .note-row:last-child{border-bottom:0;padding-bottom:2px}
+  .note-row .em{width:30px;height:30px;border-radius:10px;background:var(--leaf-tint);display:grid;place-items:center;font-size:14px;flex:0 0 auto}
+  .note-row b{font-size:12.5px;display:block}
+  .note-row p{margin:1px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+  .note-row time{margin-left:auto;font-size:10.5px;color:var(--muted-2);white-space:nowrap}
+  /* pay */
+  .pay{display:flex;align-items:flex-end;gap:8px}
+  .pay strong{font-size:24px;letter-spacing:-1px;color:var(--forest);font-variant-numeric:tabular-nums}
+  .pay span{font-size:11.5px;color:var(--muted);padding-bottom:4px}
+  .kv{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px dashed var(--line-2)}
+  .kv:last-child{border-bottom:0}
+  .kv span{color:var(--muted)} .kv b{font-variant-numeric:tabular-nums}
+  /* tabs */
+  .tabbar{position:fixed;bottom:0;width:100%;max-width:430px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:40}
+  .tab{border:0;background:none;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted-2);font-size:10.5px;cursor:pointer;padding:4px 0;border-radius:12px;transition:.18s}
+  .tab .ic{font-size:18px;line-height:1}
+  .tab.on{color:var(--forest);font-weight:800;background:var(--leaf-tint)}
+  /* sheet */
+  .sheet-wrap{position:fixed;inset:0;z-index:60;background:rgba(20,28,18,.42);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:.22s}
+  .sheet-wrap.on{opacity:1;pointer-events:auto}
+  .sheet{width:100%;max-width:430px;background:var(--cream);border-radius:24px 24px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(24px);transition:.26s cubic-bezier(.2,.8,.3,1);max-height:88vh;overflow:auto}
+  .sheet-wrap.on .sheet{transform:none}
+  .grab{width:40px;height:4px;border-radius:99px;background:var(--line);margin:4px auto 14px}
+  .sheet h3{margin:0 0 3px;font-size:18px;letter-spacing:-.6px}
+  .sheet p.lead{margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .reason{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .reason button{border:1.3px solid var(--line);background:#fff;border-radius:13px;padding:12px 8px;font-family:inherit;font-size:13px;cursor:pointer;text-align:left;display:flex;gap:7px;align-items:center;transition:.15s}
+  .reason button.on{border-color:var(--forest);background:var(--leaf-tint);font-weight:700}
+  .btn-primary{width:100%;border:0;border-radius:15px;background:var(--forest);color:#F6F4E9;font-family:inherit;font-size:15px;font-weight:800;padding:15px;cursor:pointer;letter-spacing:-.3px;box-shadow:0 8px 20px rgba(35,70,37,.24)}
+  .chpick{display:flex;gap:7px}
+  .chpick button{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:center;border:1.3px solid var(--line);background:#fff;border-radius:13px;padding:11px 6px;font-family:inherit;font-size:12px;font-weight:700;color:var(--ink-2);cursor:pointer}
+  .chpick button span{font-size:17px}
+  .chpick button.on{border-color:var(--forest);background:var(--leaf-tint);color:#2B4419}
+  .chpick button:active{transform:scale(.98)}
+  .btn-primary:disabled{opacity:.45;box-shadow:none}
+  .btn-ghost{width:100%;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-family:inherit;font-size:13.5px;padding:13px;border-radius:14px;margin-top:8px;cursor:pointer}
+  /* toast */
+  #toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#1D2A20;color:#F6F4E9;font-size:12.5px;padding:11px 16px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.3s;z-index:80;max-width:88%;text-align:center;line-height:1.45}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  /* notice / map */
+  .mapbox{position:relative;border-radius:16px;overflow:hidden;background:#E8EDDF;height:190px;border:1px solid var(--line)}
+  .mapbox svg{display:block;width:100%;height:100%}
+  .mapbadge{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.94);border-radius:9px;padding:5px 9px;font-size:10.5px;font-weight:700;color:var(--forest);box-shadow:0 3px 10px rgba(0,0,0,.08)}
+  .mapbadge.live:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#D1432F;margin-right:5px;vertical-align:1px;animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{opacity:.25}}
+  .gps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .gps div{background:var(--leaf-tint);border-radius:12px;padding:8px 9px;min-width:0}
+  .gps small{display:block;font-size:9.5px;color:var(--muted)}
+  .gps b{font-size:11.5px;font-variant-numeric:tabular-nums;letter-spacing:-.3px;white-space:nowrap}
+  .timeline{margin-top:4px}
+  .tl{display:flex;gap:11px;position:relative;padding-bottom:14px}
+  .tl:before{content:"";position:absolute;left:6px;top:14px;bottom:0;width:2px;background:var(--line)}
+  .tl:last-child:before{display:none}
+  .tl .tl-dot{width:14px;height:14px;border-radius:50%;border:2.6px solid var(--line-strong,#CBD5C2);background:#fff;flex:0 0 auto;margin-top:2px;z-index:1}
+  .tl.done .tl-dot{border-color:var(--leaf);background:var(--leaf)}
+  .tl.now .tl-dot{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 4px rgba(177,136,44,.18)}
+  .tl b{font-size:12.5px;display:block}
+  .tl p{margin:1px 0 0;font-size:11px;color:var(--muted)}
+  .tl time{margin-left:auto;font-size:10.5px;color:var(--muted-2)}
+  .notif{display:flex;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+  .notif:last-child{border-bottom:0}
+  .notif .ch{flex:0 0 auto;font-size:9.5px;font-weight:800;border-radius:6px;padding:3px 6px;height:fit-content;letter-spacing:-.2px}
+  .ch.push{background:var(--blue-tint);color:var(--blue)}
+  .ch.alim{background:var(--gold-tint);color:var(--amber)}
+  .ch.sms{background:var(--red-tint);color:var(--red)}
+  .notif b{font-size:12.5px;display:block}
+  .notif p{margin:2px 0 0;font-size:11.5px;color:var(--muted);line-height:1.45}
+  .notif time{margin-left:auto;font-size:10px;color:var(--muted-2);white-space:nowrap}
+  .empty{text-align:center;color:var(--muted);font-size:12.5px;padding:26px 10px}
+  .foot-note{text-align:center;font-size:10px;color:var(--muted-2);line-height:1.6;margin:18px 0 8px}
+  .foot-note b{color:var(--muted)}
+  .legal-foot{margin-top:auto;flex:0 0 auto;background:#F3F2EC;border-top:1px solid var(--line);padding:14px 18px calc(96px + env(safe-area-inset-bottom));text-align:center;color:#5F6A58;font-size:11.5px;line-height:1.7}
+  .legal-foot b{font-size:12.5px;color:#3E4A3A;display:block;margin-bottom:3px}
+  .legal-foot p{margin:0;font-size:10.8px;color:#7A8574}
+  .legal-foot .ver{font-size:10.5px;color:#8A9683;margin-top:4px;display:block}
+  .quickchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .quickchips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 13px;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink-2);cursor:pointer}
+  .quickchips button:active{transform:scale(.97)}
+  .quickchips button.on{background:var(--forest);border-color:var(--forest);color:#F5F3E7}
+  .notefilter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+  .notefilter button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer}
+  .notefilter button.on{background:var(--leaf-tint);border-color:#B9D19A;color:#2B4419}
+  @media print{ .top,.tabbar,.legal-foot,.demo-badge,#toast{display:none !important} main{padding:0} }
+  .demo-badge{position:fixed;top:10px;right:10px;z-index:50;background:rgba(29,42,32,.72);color:#F3F0E3;font-size:9.5px;padding:4px 8px;border-radius:8px;letter-spacing:.3px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top" id="top">
+    <button class="brandbtn" id="orgBox" type="button" title="레스트리 주야간보호센터 — 첫 화면(홈)으로 이동">
+      <span class="logo" style="flex:0 0 auto">R</span>
+      <span class="brand">
+        <b id="centerName">레스트리 주야간보호센터</b>
+        <small id="whoLine">보호자 앱 · 김순자 어르신</small>
+      </span>
+      <span class="hom">⌂</span>
+    </button>
+    <button class="bell" id="bellBtn" aria-label="알림"><span>🔔</span><i></i></button>
+  </header>
+
+  <main>
+    <!-- 홈 -->
+    <section class="view on" id="view-home">
+      <div class="hero">
+        <div class="hero-top">
+          <span class="pill" id="datePill">2026. 12. 05. (금)</span>
+          <span class="pill ok" id="heroStatus">출석 예정</span>
+        </div>
+        <h1 id="heroTitle">오늘 어머니는<br><em>09:12</em>에 모시러 갑니다</h1>
+        <p class="hero-sub" id="heroSub">1호차 · 강대수 기사 · 자택 도착 예정 09:12</p>
+        <div class="stepper" id="stepper">
+          <div class="step done"><div class="dot">✓</div><span>배차 확정</span></div>
+          <div class="step now"><div class="dot">2</div><span>승차</span></div>
+          <div class="step"><div class="dot">3</div><span>센터 도착</span></div>
+          <div class="step"><div class="dot">4</div><span>하원</span></div>
+          <div class="step"><div class="dot">5</div><span>인계 완료</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h"><h2>오늘 출석 확인</h2><span>원터치로 알려주세요</span></div>
+        <div class="card">
+          <div class="attend">
+            <button class="btn-attend" data-k="present" id="btnPresent">
+              <span class="ico">🙆</span><b>출석합니다</b><small>차량이 모시러 갑니다</small>
+            </button>
+            <button class="btn-attend" data-k="absent" id="btnAbsent">
+              <span class="ico">🏠</span><b>결석합니다</b><small>오늘은 이용하지 않아요</small>
+            </button>
+          </div>
+          <p class="attend-note" id="attendNote">결석을 누르면 <b>송영 목록에서 즉시 제외</b>되고, 기사님 경로가 다시 계산됩니다. 미이용일 급여비용(50%·월 5일 범위)은 사전 안내된 기준으로 처리됩니다.</p>
+          <div class="quickchips" id="quickChips">
+            <button data-qc="present">🙆 출석 확인</button>
+            <button data-qc="note">📔 알림장 확인</button>
+            <button data-qc="ride">🚐 차량 위치</button>
+            <button data-qc="me">🧾 본인부담</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h"><h2>송영 진행 상황</h2><a href="#" data-go="ride">자세히</a></div>
+        <div class="card">
+          <div class="live">
+            <div class="mini">
+              <svg viewBox="0 0 84 78" aria-hidden="true">
+                <rect width="84" height="78" fill="#EEF3E3"/>
+                <path d="M4 60 H76 M18 4 V74 M52 4 V74" stroke="#DCE5CE" stroke-width="6"/>
+                <path d="M10 64 C26 58, 30 40, 44 34 S 62 22, 74 14" stroke="#A9C07E" stroke-width="3" fill="none" stroke-dasharray="5 4"/>
+                <circle cx="44" cy="34" r="7" fill="#234625"/>
+                <text x="44" y="37.5" font-size="7" fill="#fff" text-anchor="middle" font-family="sans-serif">1</text>
+              </svg>
+            </div>
+            <div>
+              <b id="liveTitle">1호차가 운행 중입니다</b>
+              <p id="liveSub">마지막 위치 수신 12초 전 · 문언동길 부근</p>
+            </div>
+            <div class="eta">
+              <strong id="liveEta">09:12</strong>
+              <small>도착 예정</small>
+            </div>
+          </div>
+          <div class="bar"><i id="liveBar" style="width:38%"></i></div>
+          <div class="legend"><span>센터 출발 08:05</span><span id="remainText">약 11분 남음</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h"><h2>오늘 알림장</h2><a href="#" data-go="note">전체 보기</a></div>
+        <div class="card" id="homeNote"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h"><h2>이번 달 본인부담금</h2><a href="#" data-go="me">계산 근거</a></div>
+        <div class="card">
+          <div class="pay"><strong id="payNow">0</strong><span>원 · 12월 예상</span></div>
+          <div style="margin-top:10px">
+            <div class="kv"><span>등급 · 이용시간</span><b id="payGrade">3등급 · 8~10시간</b></div>
+            <div class="kv"><span>1일 급여비용(라-3)</span><b id="payFee">—</b></div>
+            <div class="kv"><span>본인부담률</span><b id="payRate">일반 15%</b></div>
+            <div class="kv"><span>월 한도액 사용률</span><b id="payLimit">—</b></div>
+          </div>
+        </div>
+      </div>
+      
+    </section>
+
+    <!-- 알림장 -->
+    <section class="view" id="view-note">
+      <div class="sec" style="margin-top:12px">
+        <div class="sec-h"><h2>오늘의 알림장</h2><span>2026. 12. 05. (금)</span></div>
+        <div class="notefilter" id="noteFilter">
+          <button class="on" data-nf="전체">전체</button>
+          <button data-nf="식사">식사</button>
+          <button data-nf="프로그램">프로그램</button>
+          <button data-nf="건강">건강·투약</button>
+        </div>
+        <div class="card" id="noteFull"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-h"><h2>센터 공지</h2></div>
+        <div class="card">
+          <div class="note-row"><div class="em">📢</div><div><b>12월 프로그램·식단표 안내</b><p>월간 프로그램 계획표와 식단표를 앱 공지에 게시했습니다. 인지활동형 프로그램이 주 3회로 확대됩니다.</p></div><time>12.04</time></div>
+          <div class="note-row"><div class="em">💉</div><div><b>인플루엔자 예방접종 확인</b><p>어르신 접종 여부를 확인 중입니다. 미접종이면 12월 중 보건소 접종을 권장드립니다.</p></div><time>12.03</time></div>
+          <div class="note-row"><div class="em">🧾</div><div><b>12월 본인부담금 안내</b><p>12월 급여비용은 1월 5일까지 안내드리며, 자동이체일은 매월 10일입니다.</p></div><time>12.01</time></div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-h"><h2>보호자 확인</h2></div>
+        <div class="card">
+          <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);line-height:1.6">오늘 알림장을 확인하셨다면 확인 버튼을 눌러주세요. 확인 기록은 기관 평가(소통노력) 자료로 보관됩니다.</p>
+          <button class="btn-primary" id="btnNoteOk" style="padding:13px;font-size:14px">알림장 확인 완료</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 송영 -->
+    <section class="view" id="view-ride">
+      <div class="sec" style="margin-top:12px">
+        <div class="sec-h"><h2>실시간 차량 위치</h2><span id="mapUpdated">방금 수신</span></div>
+        <div class="card" style="padding:12px">
+          <div class="mapbox">
+            <svg id="mapSvg" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice">
+              <rect width="320" height="190" fill="#E9EEDF"/>
+              <g stroke="#D7E0C7" stroke-width="14" stroke-linecap="round">
+                <path d="M-10 58 H330"/><path d="M-10 132 H330"/><path d="M64 -10 V200"/><path d="M212 -10 V200"/>
+              </g>
+              <g stroke="#F4F6EC" stroke-width="2"><path d="M-10 58 H330"/><path d="M-10 132 H330"/></g>
+              <path id="routePath" d="M40 168 C70 150, 84 112, 120 104 S 176 92, 196 64 S 244 40, 268 26"
+                    fill="none" stroke="#658B38" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 6"/>
+              <g id="stops"></g>
+              <circle id="car" cx="40" cy="168" r="9" fill="#234625" stroke="#fff" stroke-width="3"/>
+              <circle id="carHalo" cx="40" cy="168" r="17" fill="rgba(35,70,37,.16)"/>
+              <text x="40" y="184" font-size="9" fill="#5B6654" text-anchor="middle" font-family="sans-serif">센터</text>
+            </svg>
+            <div class="mapbadge live">1호차 운행 중</div>
+          </div>
+          <div class="gps">
+            <div><small>기사 위치</small><b id="gpsCoord">37.1312, 126.9178</b></div>
+            <div><small>정확도</small><b>±8m</b></div>
+            <div><small>속도</small><b id="gpsSpeed">18km/h</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h"><h2>오늘 송영 일정</h2><span>1호차 · 강대수 기사</span></div>
+        <div class="card">
+          <div class="timeline" id="rideTimeline"></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h"><h2>어르신 폰 GPS</h2><span>선택 동의 시</span></div>
+        <div class="card">
+          <div style="display:flex;gap:11px;align-items:center">
+            <div style="width:42px;height:42px;border-radius:12px;background:var(--leaf-tint);display:grid;place-items:center;font-size:19px">📱</div>
+            <div><b style="font-size:13px">어머니 휴대폰 위치</b><p style="margin:2px 0 0;font-size:11.5px;color:var(--muted)" id="elderPing">마지막 수신 3분 전 · 자택 반경 30m</p></div>
+          </div>
+          <div class="gps" style="margin-top:11px">
+            <div><small>위도</small><b id="eLat">37.1289</b></div>
+            <div><small>경도</small><b id="eLng">126.9152</b></div>
+            <div><small>배터리</small><b>62%</b></div>
+          </div>
+          <button class="btn-ghost" id="btnPing">위치 다시 요청</button>
+          <p style="margin:8px 2px 0;font-size:10.5px;color:var(--muted-2);line-height:1.55">어르신 휴대폰의 위치정보 제공에 동의한 경우에만 표시됩니다. 위치는 승하차 안심 알림 목적으로만 사용하고 24시간 후 파기합니다.</p>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h"><h2>안심 알림 수신함</h2><span id="notifCount">0건</span></div>
+        <div class="card" id="notifList"></div>
+      </div>
+    </section>
+
+    <!-- 내 정보 -->
+    <section class="view" id="view-me">
+      <div class="sec" style="margin-top:12px">
+        <div class="sec-h"><h2>이용 정보</h2></div>
+        <div class="card">
+          <div class="kv"><span>수급자</span><b id="meName">김순자</b></div>
+          <div class="kv"><span>장기요양등급</span><b id="meGrade">3등급</b></div>
+          <div class="kv"><span>이용시간</span><b id="meHours">09:00 ~ 18:00 (9시간)</b></div>
+          <div class="kv"><span>본인부담 구분</span><b id="meCopay">일반 15%</b></div>
+          <div class="kv"><span>주 보호자</span><b id="meGuardian">김영희 (딸)</b></div>
+          <div class="kv"><span>송영</span><b id="meVehicle">1호차 · 자택 앞 승하차</b></div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-h"><h2>본인부담금 계산 근거</h2><span>2026년 고시 기준</span></div>
+        <div class="card">
+          <div class="kv"><span>1일 급여비용 (라-3 · 8~10시간)</span><b id="calcFee">—</b></div>
+          <div class="kv"><span>본인부담률</span><b id="calcRate">15%</b></div>
+          <div class="kv"><span>1일 본인부담</span><b id="calcDay">—</b></div>
+          <div class="kv"><span>월 예상 (이용일 기준)</span><b id="calcMonth">—</b></div>
+          <div class="kv"><span>월 한도액</span><b id="calcLimit">—</b></div>
+        </div>
+        <p class="foot-note" style="text-align:left;margin-top:10px">
+          월 한도액을 넘긴 급여비용은 전액 본인 부담입니다. 미이용일(결석)은 평일 기준 월 5일 범위에서 이용예정 급여비용의 50%가 산정될 수 있으며, 이 경우 본인부담금도 함께 발생합니다.
+        </p>
+      </div>
+      <div class="sec">
+        <div class="sec-h"><h2>알림 설정</h2><span>카톡·문자 수신</span></div>
+        <div class="card">
+          <div class="kv"><span>등원·하원 승하차</span><b style="color:var(--leaf)">켜짐</b></div>
+          <div class="kv"><span>도착 5~10분 전</span><b style="color:var(--leaf)">켜짐</b></div>
+          <div class="kv"><span>미탑승·지연 (긴급)</span><b style="color:var(--leaf)">문자 + 앱</b></div>
+          <div class="kv"><span>알림장·공지</span><b style="color:var(--leaf)">켜짐</b></div>
+          <div class="kv"><span>수신 채널</span><b id="meChannel">카카오톡</b></div>
+        </div>
+        <div class="card" style="margin-top:9px">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:7px">알림 받을 채널을 고르세요 — 센터가 보내는 승하차·결석 처리·본인부담 명세서·알림장이 이 채널로 도착합니다.</div>
+          <div class="chpick" id="chPick">
+            <button type="button" data-ch="카카오톡"><span>💬</span>카카오톡 알림톡</button>
+            <button type="button" data-ch="문자"><span>✉️</span>문자(SMS)</button>
+          </div>
+          <button class="btn-primary" id="btnChSave" style="margin-top:9px">채널 저장</button>
+          <p class="foot-note" style="text-align:left;margin-top:6px" id="chNote">저장하면 센터 발송 시스템(간소화 ERP·송영앱)에 바로 반영됩니다.</p>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-h"><h2>센터 문의</h2><span id="askTel">031-352-1210</span></div>
+        <div class="card">
+          <a class="btn-primary" id="btnAskSms" href="#" style="display:block;text-align:center;text-decoration:none">✉️ 문자로 문의하기</a>
+          <a class="btn-ghost" id="btnAskKakao" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">💬 카카오톡 채널로 문의</a>
+          <p class="foot-note" style="text-align:left;margin-top:8px">문의 문자는 센터 대표번호로 바로 열립니다. 결석·송영 변경은 [홈] 탭의 원터치 버튼이 기사님께 더 빨리 전달됩니다.</p>
+        </div>
+      </div>
+      
+    </section>
+  </main>
+
+  <footer class="legal-foot" role="contentinfo">
+    <b>© 2026 김종문 (Restree). All rights reserved.</b>
+    <p>본 시스템의 저작권은 제작자 김종문(Restree)에게 있으며, 허가 없는 무단 사용·복제·재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.</p>
+    <span class="ver">레스트리 주야간보호 보호자 앱 v2.0 (데모) · 적용 매뉴얼: 국민건강보험공단 2026년 재가급여 평가매뉴얼(주야간보호)</span>
+  </footer>
+
+  <nav class="tabbar">
+    <button class="tab on" data-tab="home"><span class="ic">🏠</span>홈</button>
+    <button class="tab" data-tab="note"><span class="ic">📔</span>알림장</button>
+    <button class="tab" data-tab="ride"><span class="ic">🚐</span>송영</button>
+    <button class="tab" data-tab="me"><span class="ic">👤</span>내 정보</button>
+  </nav>
+</div>
+
+<div class="sheet-wrap" id="sheetWrap">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>오늘 결석하시겠어요?</h3>
+    <p class="lead">사유를 선택하면 기사님께 바로 전달되고, <b>오늘 송영 경로에서 제외</b>됩니다.</p>
+    <div class="reason" id="reasonBox">
+      <button data-r="병원 진료"><span>🏥</span>병원 진료</button>
+      <button data-r="가족 행사"><span>🎉</span>가족 행사</button>
+      <button data-r="몸이 불편함"><span>🤒</span>몸이 불편함</button>
+      <button data-r="기타"><span>✏️</span>기타</button>
+    </div>
+    <button class="btn-primary" id="btnConfirmAbsent" disabled>결석 신고하기</button>
+    <button class="btn-ghost" id="btnCancelSheet">취소</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   레스트리 주야간보호 – 공통 데이터 (데모) v2.0
+   근거 1) 평가 : 국민건강보험공단 「2026년 재가급여 평가매뉴얼(주야간보호)」
+                  (2025. 12. 발간 · 154쪽) — 공단 게시 2025.12.19, 게시물 boardId=25
+                  평가지표 36개 / 100점 · 4개 영역 · 지표적용기간 2024.1월~평가일(일부 지표 별도)
+                  지표·배점·평가기준·적용기간·확인방법을 매뉴얼 원문(p.16~19, p.23~154)에서 그대로 옮김
+   근거 2) 수가 : 보건복지부고시 제2026-189호(2026.10.1 시행)
+                  - 제31조 주·야간보호 급여비용 / 제32조 산정방법 / 제33조 가산
+                  - 제74조 치매전담실 급여비용 / 제11조의2 인건비 지출비율(주·야간보호 48.6%)
+                  - 제13조 재가급여 월 한도액
+   본인부담률: 재가 15% / 40% 감경 9% / 60% 감경 6% / 기초생활(의료급여 1호) 0%
+   ※ 이름·주소·좌표·기관기호는 화면 시연용 가상 데이터입니다.
+   ===================================================================== */
+const MANUAL = {
+  org: '국민건강보험공단',
+  title: '2026년 재가급여 평가매뉴얼(주야간보호)',
+  short: '2026년 주야간보호 평가매뉴얼',
+  published: '2025. 12.',
+  posted: '2025.12.19',
+  pages: 154,
+  indicatorPages: 'p.16~19',
+  url: 'https://www.longtermcare.or.kr/npbs/cms/board/board/Board.jsp?communityKey=B0153&boardId=25&act=VIEW',
+  apply: '2024.1월 ~ 2026년 평가일 (지표별 별도 적용기간 있음)',
+  counts: { total: 36, score: 100, areas: 4 }
+};
+const AREAS = [
+  { key:'기관운영',   from:1,  to:14, count:14, score:27, short:'기관' },
+  { key:'수급자존중', from:15, to:19, count:5,  score:18, short:'수급자' },
+  { key:'서비스제공', from:20, to:28, count:9,  score:33, short:'서비스' },
+  { key:'서비스결과', from:29, to:36, count:8,  score:22, short:'결과' }
+];
+
+const CENTER = {
+  name: '레스트리 주야간보호센터',
+  short: '레스트리 주야간보호',
+  tel: '031-352-1210',
+  addr: '경기 화성시 향남읍 문언동길 1',
+  lat: 37.13450, lng: 126.92250,
+  capacity: 30,
+  hours: '08:00 ~ 19:00 (표준급여 08~22시)'
+};
+
+/* 2026년 주·야간보호 1일 급여비용 (고시 제31조①, 라-1~라-5) */
+const SUGA = {
+  '라-1': { label: '3시간 이상~6시간 미만',  '1등급':41820, '2등급':38720, '3등급':35740, '4등급':34120, '5등급':32490, '인지지원':32490 },
+  '라-2': { label: '6시간 이상~8시간 미만',  '1등급':56060, '2등급':51930, '3등급':47940, '4등급':46300, '5등급':44650, '인지지원':44650 },
+  '라-3': { label: '8시간 이상~10시간 미만', '1등급':69730, '2등급':64590, '3등급':59640, '4등급':58010, '5등급':56360, '인지지원':56360 },
+  '라-4': { label: '10시간 이상~13시간 이하','1등급':76820, '2등급':71160, '3등급':65750, '4등급':64090, '5등급':62460, '인지지원':56360 },
+  '라-5': { label: '13시간 초과',            '1등급':82370, '2등급':76310, '3등급':70500, '4등급':68860, '5등급':67240, '인지지원':56360 }
+};
+/* 치매전담실 (제74조, 사-1~사-5) — 1등급 없음 */
+const SUGA_DEM = {
+  '사-1': { label: '3시간 이상~6시간 미만',  '2등급':48700, '3등급':44960, '4등급':42910, '5등급':40850, '인지지원':40860 },
+  '사-2': { label: '6시간 이상~8시간 미만',  '2등급':65320, '3등급':60290, '4등급':58260, '5등급':56170, '인지지원':56170 },
+  '사-3': { label: '8시간 이상~10시간 미만', '2등급':81270, '3등급':75010, '4등급':72980, '5등급':70890, '인지지원':70890 },
+  '사-4': { label: '10시간 이상~13시간 이하','2등급':89530, '3등급':82700, '4등급':80600, '5등급':78550, '인지지원':70890 },
+  '사-5': { label: '13시간 초과',            '2등급':95980, '3등급':88700, '4등급':86620, '5등급':84570, '인지지원':70890 }
+};
+const BANDS = [
+  { key:'라-1', min:3, max:6,  short:'3~6h' },
+  { key:'라-2', min:6, max:8,  short:'6~8h' },
+  { key:'라-3', min:8, max:10, short:'8~10h' },
+  { key:'라-4', min:10,max:13, short:'10~13h' },
+  { key:'라-5', min:13,max:99, short:'13h+' }
+];
+/* 2026년 재가급여 월 한도액 (고시 제13조, 복지용구 제외) */
+const LIMIT = { '1등급':2512900, '2등급':2331200, '3등급':1528200, '4등급':1409700, '5등급':1208900, '인지지원':676320 };
+/* 본인부담 */
+const COPAY = {
+  '일반':     { rate:0.15, label:'일반 15%' },
+  '감경40':   { rate:0.09, label:'40% 감경 9%' },
+  '감경60':   { rate:0.06, label:'60% 감경 6%' },
+  '수급자':   { rate:0.00, label:'기초생활 0%' }
+};
+/* 인건비 지출비율 고시 (제11조의2) */
+const LABOR_RATIO = { '노인요양시설':62.6, '노인요양공동생활가정':65.2, '주야간보호':48.6, '단기보호':58.9, '방문요양':87.0, '방문목욕':49.7, '방문간호':60.2 };
+const JOB_CLASS = {
+  '사회복지사':{ direct:true,  law:true  },
+  '요양보호사':{ direct:true,  law:true  },
+  '간호조무사':{ direct:true,  law:true  },
+  '간호사':    { direct:true,  law:true  },
+  '물리치료사':{ direct:true,  law:true  },
+  '작업치료사':{ direct:true,  law:true  },
+  '조리원':    { direct:false, law:false },
+  '사무원':    { direct:false, law:false },
+  '운전원':    { direct:false, law:false },
+  '시설장':    { direct:true,  law:true  }
+};
+/* 근무표·배차 직종 필터 칩 */
+const JOB_CHIPS = ['전체','시설장','사회복지사','간호조무사','요양보호사','물리치료사','조리원','사무원','운전원'];
+
+/* ---------------- 수급자 24명 (1호차 10명 + 2호차 14명) ---------------- */
+const NAMES = ['김순자','이만복','박정례','최영수','정복순','한말순','오금녀','서동철','임복자','강순임',
+               '윤재석','황분이','송기철','안말자','유재순','문옥분','장영자','노재현','심복녀','조말순',
+               '백기순','권영숙','남기복','하순덕'];
+const GRADES = ['3등급','2등급','4등급','1등급','5등급','3등급','인지지원','2등급','3등급','4등급',
+                '3등급','5등급','2등급','3등급','4등급','인지지원','3등급','1등급','4등급','3등급',
+                '3등급','2등급','4등급','3등급'];
+const COP_KEYS = ['일반','일반','일반','감경40','일반','일반','감경60','일반','수급자','일반',
+                  '일반','일반','감경40','일반','감경60','일반','일반','감경40','일반','일반',
+                  '일반','감경40','일반','일반'];
+const HOURS = [['09:00','18:00',9],['09:00','18:00',9],['10:00','18:00',8],['08:30','18:30',10],['09:30','17:30',8],
+               ['09:00','18:00',9],['10:00','17:00',7],['09:00','18:00',9],['09:30','18:30',9],['08:30','17:30',9],
+               ['09:00','18:00',9],['10:00','18:00',8],['09:00','18:00',9],['09:30','18:30',9],['09:00','17:00',8],
+               ['10:00','18:00',8],['09:00','18:00',9],['08:30','18:30',10],['09:30','18:30',9],['09:00','18:00',9],
+               ['09:00','18:00',9],['09:30','18:30',9],['10:00','18:00',8],['09:00','18:00',9]];
+const ROADS = ['문언동길 12','문언동길 27','발안로 118','발안로 205','향남로 33','향남로 97','삼천리길 8','삼천리길 41',
+               '상신로 72','하길로 15','장짐길 26','장짐길 88','백토길 5','백토길 63','갈천로 19','갈천로 44',
+               '수직길 31','수직길 76','송산길 9','송산길 52','행정로 21','행정로 84','문학길 17','문학길 60'];
+const LATLNG = [[37.1289,126.9152],[37.1312,126.9178],[37.1402,126.9095],[37.1378,126.9126],[37.1298,126.9251],
+                [37.1260,126.9298],[37.1155,126.9264],[37.1128,126.9210],[37.1352,126.9342],[37.1410,126.9301],
+                [37.1233,126.9052],[37.1190,126.9018],[37.1082,126.9348],[37.1055,126.9310],[37.1455,126.9188],
+                [37.1488,126.9150],[37.1512,126.9340],[37.1460,126.9388],[37.1176,126.9440],[37.1140,126.9402],
+                [37.1305,126.8905],[37.1268,126.8870],[37.1560,126.9215],[37.1590,126.9250]];
+const GUARDIANS = ['김영희 (딸)','이수진 (며느리)','박미경 (딸)','최정호 (아들)','정은숙 (딸)','한지영 (손녀)','오세훈 (아들)','서미란 (딸)','임재영 (아들)','강혜정 (딸)'];
+const PHONE_PREFIX = '010-2';
+const CONDITIONS = ['고혈압·관절염','뇌졸중 후유증','경도인지장애','당뇨·고혈압','파킨슨병','치매(중등도)','인지저하','척추관협착증','심부전','우울감'];
+
+const FAMILIES = NAMES.map((name, i) => {
+  const g = GRADES[i], h = HOURS[i], cop = COP_KEYS[i];
+  const room = (i < 10 ? '1' : '2') + '-' + String((i % 10) + 1).padStart(2, '0');
+  return {
+    id: 'S' + String(i + 1).padStart(2, '0'),
+    name, grade: g,
+    gradeKey: g,
+    start: h[0], end: h[1], hours: h[2],
+    copay: cop, copayRate: COPAY[cop].rate,
+    addr: '경기 화성시 향남읍 ' + ROADS[i],
+    lat: LATLNG[i][0], lng: LATLNG[i][1],
+    guardian: GUARDIANS[i % GUARDIANS.length],
+    phone: PHONE_PREFIX + (100 + i * 7) + '-' + (2000 + i * 13),
+    vehicle: i < 10 ? '1호차' : '2호차',
+    room,
+    birth: '19' + (38 + (i * 3) % 22) + '. ' + String(1 + (i * 5) % 12).padStart(2, '0') + '. ' + String(2 + (i * 7) % 26).padStart(2, '0') + '.',
+    cert: '2' + String(2024 + (i % 2)) + '-' + String(1000 + i * 37),
+    certFrom: '2026. 01. 01.', certTo: '2026. 12. 31.',
+    dementia: (i === 6 || i === 15),
+    note: CONDITIONS[i % 10] + (i % 7 === 0 ? ', 보행기 사용' : i % 5 === 0 ? ', 낙상 이력' : '')
+  };
+});
+
+/* 월 한도액을 넘지 않도록 가구별 실제 이용일(평일 기준)을 산정 */
+FAMILIES.forEach(f=>{
+  const b = f.hours >= 13 ? '라-5' : f.hours >= 10 ? '라-4' : f.hours >= 8 ? '라-3' : f.hours >= 6 ? '라-2' : '라-1';
+  const t = f.dementia ? SUGA_DEM[b.replace('라','사')] : SUGA[b];
+  const fee = t[f.gradeKey] || 1;
+  f.band = b;
+  f.days = Math.max(8, Math.min(22, Math.floor(LIMIT[f.grade] * 0.98 / fee)));
+});
+
+/* ---------------- 직원 ---------------- */
+const STAFF = [
+  { id:'E01', name:'김종문', job:'시설장',     emp:'정규',  base:2800000, allow:200000, hire:'2019-03-02', leave:12, tel:'010-3705-1560' },
+  { id:'E02', name:'박서연', job:'사회복지사', emp:'정규',  base:2100000, allow:100000, hire:'2021-06-14', leave:9,  tel:'010-2231-4410' },
+  { id:'E03', name:'이하늘', job:'간호조무사', emp:'정규',  base:2100000, allow:100000, hire:'2022-02-07', leave:8,  tel:'010-2244-5520' },
+  { id:'E04', name:'김도현', job:'물리치료사', emp:'단시간', base:800000,  allow:0,      hire:'2024-05-20', leave:4,  tel:'010-2257-6630' },
+  { id:'E05', name:'한영희', job:'요양보호사', emp:'정규',  base:1900000, allow:100000, hire:'2020-09-01', leave:11, tel:'010-2270-7740' },
+  { id:'E06', name:'정미란', job:'요양보호사', emp:'정규',  base:1900000, allow:100000, hire:'2021-11-15', leave:10, tel:'010-2283-8850' },
+  { id:'E07', name:'오수경', job:'요양보호사', emp:'정규',  base:1900000, allow:100000, hire:'2023-03-06', leave:7,  tel:'010-2296-9960' },
+  { id:'E08', name:'서동철', job:'요양보호사', emp:'정규',  base:1900000, allow:100000, hire:'2023-08-21', leave:6,  tel:'010-2310-1070' },
+  { id:'E09', name:'최영숙', job:'조리원',     emp:'정규',  base:1850000, allow:50000,  hire:'2022-04-04', leave:9,  tel:'010-2323-2180' },
+  { id:'E10', name:'강대수', job:'운전원',     emp:'정규',  base:2000000, allow:100000, hire:'2021-01-11', leave:10, tel:'010-2200-7788' },
+  { id:'E11', name:'윤소라', job:'사무원',     emp:'정규',  base:2000000, allow:80000,  hire:'2023-10-02', leave:8,  tel:'010-2336-3290' }
+];
+/* 송영 차량 */
+const VEHICLES = [
+  { key:'1호차', plate:'12가 3456', driver:'강대수', mate:'한영희', seats:10, insurance:'2026. 03. 01. ~ 2027. 02. 28.' },
+  { key:'2호차', plate:'34나 7890', driver:'강대수', mate:'정미란', seats:14, insurance:'2026. 05. 01. ~ 2027. 04. 30.' }
+];
+
+/* =====================================================================
+   2026년 주야간보호 평가지표 36개 (공단 매뉴얼 원문)
+   no · area · name · score(배점) · page(매뉴얼 쪽) · period(지표적용기간)
+   crit: 평가기준 [{a:확인대상, t:기준, m:확인방법, p:배점}]
+   forms: 내장 양식, tab: 바로가기 화면, drive: 기존 보유 서식
+   ===================================================================== */
+const INDICATORS = [
+  /* ── 기관운영 14개 · 27점 ── */
+  { no:1, area:'기관운영', name:'운영규정', score:1, page:23, period:'2020.1월~평가일', content:'기관운영에 필요한 운영규정을 충실하게 마련하여 비치합니다.', tab:'eval',
+    crit:[{a:'기관', t:'운영규정을 직원이 열람 가능한 장소에 비치하고 내용이 충실하다 (운영규정 11개 항목)', m:'현장, 기록, 전산', p:1}],
+    forms:['F18'], drive:['운영규정|1wvPRgn-cnt6BDB-r-F9CqyBdZqYQRETy'] },
+  { no:2, area:'기관운영', name:'사업계획', score:1, page:26, period:'2024.1월~평가일', content:'체계적인 기관운영을 위해 연도별 사업계획을 수립합니다.', tab:'eval',
+    crit:[{a:'기관', t:'연도별 사업계획이 수립되어 있다 (기관운영·서비스제공·직원관리 3개 분야 + 사업예산)', m:'기록', p:1}], forms:['F18'], drive:[] },
+  { no:3, area:'기관운영', name:'인력기준', score:1, page:29, period:'2023.1월~2025.12월', content:'인력기준을 준수하며 법적 기준보다 추가 배치하여 운영합니다.', tab:'staff',
+    crit:[{a:'기관', t:'인력기준을 준수한다', m:'전산, 현장', p:0.5},
+          {a:'기관', t:'인력을 법적기준보다 추가 배치하여 운영한다', m:'전산', p:0.5}], forms:['F08'], drive:[] },
+  { no:4, area:'기관운영', name:'경력직', score:1, page:36, period:'2023.1월~2025.12월', content:'기관에 2년 이상 근무한 직원의 비율이 높습니다.', tab:'staff',
+    crit:[{a:'기관', t:'2년 이상 운영기관은 연속 24개월 이상 근무 직원 비율 50% 이상 (30~50%는 0.75점)', m:'전산', p:1}], forms:['F08'], drive:[] },
+  { no:5, area:'기관운영', name:'보수교육 ★', score:1, page:38, period:'2025.1월~2025.12월', content:'요양보호사가 보수교육에 참여합니다.', tab:'staff',
+    crit:[{a:'기관', t:'요양보호사 보수교육 대상자가 보수교육에 참여한다 (95% 이상 1점 · 75% 이상 0.75점)', m:'기록, 전산', p:1}], forms:['F08'], drive:[] },
+  { no:6, area:'기관운영', name:'직원교육', score:2, page:41, period:'2024.1월~평가일', content:'직원이 담당업무를 알고 운영규정과 급여제공지침 등을 숙지하도록 노력합니다.', tab:'staff',
+    crit:[{a:'기관', t:'급여제공지침 등 12개 항목을 마련하여 비치하고 있다', m:'현장, 기록, 전산', p:0.5},
+          {a:'기관', t:'모든 직원에게 연 1회 이상 운영규정 교육을 실시한다', m:'기록', p:1},
+          {a:'직원', t:'모든 직원은 연 1회 이상 급여제공지침 교육을 받고 주요내용을 알고 있다', m:'면담', p:0.5}], forms:['F08'], drive:['종사자교육시간관리대장|1LQ2J-m27VL-5mIV8eGr5XxpcFJcM57Gc'] },
+  { no:7, area:'기관운영', name:'직원인권보호', score:2, page:44, period:'2026.1월~평가일', content:'안정적인 급여제공을 위해 직원의 인권을 보호하려고 노력합니다.', tab:'staff',
+    crit:[{a:'기관', t:'직원의 인권보호를 위한 기관의 노력을 확인한다', m:'현장, 기록', p:0.4},
+          {a:'기관', t:'모든 수급자(보호자)에게 연 1회 이상 폭언·폭행·성희롱 예방 및 상호 존중을 안내한다', m:'기록', p:0.8},
+          {a:'직원', t:'직원은 「직원」 인권침해대응지침 내용을 알고 있다', m:'면담', p:0.8}], forms:['F08'], drive:[] },
+  { no:8, area:'기관운영', name:'직원권익향상', score:4, page:47, period:'2024.1월~평가일', content:'직원의 권익향상을 위해 노력합니다.', tab:'labor',
+    crit:[{a:'기관', t:'5대 보험에 가입되어 있으며 보험료를 완납한다', m:'기록, 전산', p:0.5},
+          {a:'기관', t:'직전 정기평가 가산금의 80% 이상을 직원 처우개선에 사용한다', m:'기록', p:0.5},
+          {a:'기관', t:'직원에게 분기별 1회 이상 복지(포상 등)를 제공한다', m:'기록', p:1},
+          {a:'직원', t:'직원은 고충처리절차를 알고 적절한 조치를 받는다', m:'면담', p:1},
+          {a:'기관', t:'퇴직금 제도를 운영한다', m:'기록', p:1}], forms:['F08'], drive:[] },
+  { no:9, area:'기관운영', name:'안전하고 쾌적한 환경조성', score:2, page:60, period:'평가일', content:'수급자가 안전하고 쾌적한 생활을 할 수 있도록 시설환경을 관리합니다.', tab:'eval',
+    crit:[{a:'기관', t:'안전한 실내 환경을 조성한다 (출입구·계단 잠금장치, 유리문 충돌방지 표시)', m:'현장', p:0.5},
+          {a:'기관·직원', t:'환기수칙에 따라 환기하고 실내환기 일일 점검표를 비치한다', m:'현장, 면담', p:0.5},
+          {a:'기관·수급자', t:'수급자는 쾌적한 환경에서 생활한다', m:'현장, 면담', p:0.5},
+          {a:'기관', t:'개인정보 관련 자료 보관함에 잠금장치가 되어 있다', m:'현장', p:0.5}], forms:['F18'], drive:[] },
+  { no:10, area:'기관운영', name:'낙상예방 환경조성', score:4, page:67, period:'평가일', content:'수급자의 낙상을 방지하기 위하여 시설환경을 안전하게 관리합니다.', tab:'eval',
+    crit:[{a:'기관', t:'기관 내부에 안전손잡이를 설치한다 (복도 양쪽·목욕실·세면대·변기 주위 등)', m:'현장', p:0.5},
+          {a:'기관', t:'낙상 위험이 높은 공간에 미끄럼방지 처리와 낙상주의 안내표지를 부착한다', m:'현장', p:0.5},
+          {a:'기관', t:'수급자가 주로 이용하는 공간의 턱과 적재물을 제거한다', m:'현장', p:0.5},
+          {a:'직원', t:'낙상 고위험 대상 기준 및 낙상예방 방법을 알고 있다', m:'면담', p:0.5},
+          {a:'수급자', t:'안전한 이동을 위해 직원이 도움을 주고 보조도구 사용방법을 안내한다', m:'면담', p:0.5},
+          {a:'직원', t:'직원은 낙상예방을 위한 수급자 이동방법(의자↔휠체어, 바닥↔휠체어)을 숙지한다', m:'시연', p:1.5}], forms:['F06','F18'], drive:[] },
+  { no:11, area:'기관운영', name:'재난상황대응', score:2, page:77, period:'2024.1월~평가일', content:'화재, 지진 등 재난 상황에 대비할 수 있도록 훈련을 실시합니다.', tab:'eval',
+    crit:[{a:'기관', t:'재난상황 대응 매뉴얼이 있고 수급자·직원 대상 반기별 1회 이상 대응훈련을 실시한다', m:'기록', p:1},
+          {a:'직원', t:'재난상황 대응방법 및 소화기 작동방법을 알고 있다', m:'면담, 시연', p:1}], forms:['F12','F18'], drive:['재난상황교육 공고문|1-krUz1RprzvLCGrYoCkRt7QlKPASMEOz'] },
+  { no:12, area:'기관운영', name:'응급상황대응', score:3, page:80, period:'2024.1월~평가일', content:'응급상황에 대처할 수 있는 체계를 갖추며 수급자 응급상황 발생 시 대응할 수 있습니다.', tab:'eval',
+    crit:[{a:'기관', t:'응급상황 매뉴얼 및 비상연락체계가 있다', m:'기록', p:1},
+          {a:'기관', t:'기관 내부에 응급상황 알림장치가 설치되어 정상 작동한다 (생활실·화장실 칸마다·목욕실)', m:'현장', p:1},
+          {a:'직원', t:'직원은 수급자에게 발생할 수 있는 응급상황의 종류를 알고 있다', m:'면담', p:0.5},
+          {a:'직원', t:'응급상황 대응방법을 알고 발생 시 적절하게 대처할 수 있다', m:'면담', p:0.5}], forms:['F09'], drive:['응급상황 기록지|1D0XrmgGDIpaoZ0PBs7CdoAXu9Lo5m0gJ'] },
+  { no:13, area:'기관운영', name:'시설안전', score:2, page:83, period:'2024.1월~평가일', content:'소방시설을 갖추고 정기적으로 점검하고 있습니다.', tab:'eval',
+    crit:[{a:'기관', t:'소화설비·경보설비를 갖추어 매월 점검하고 화재위험 요인을 제거한다', m:'기록, 현장', p:1},
+          {a:'기관', t:'화재상황 등에 대비한 피난안내도가 부착되어 있다', m:'현장', p:1}], forms:['F18'], drive:[] },
+  { no:14, area:'기관운영', name:'질향상 노력', score:1, page:87, period:'2024.1월~평가일', content:'서비스 질 향상을 위해 노력합니다.', tab:'labor',
+    crit:[{a:'기관', t:'기관은 연간 인건비 지출비율을 준수하고 있다', m:'전산', p:0.4},
+          {a:'기관', t:'장기요양 제도발전 및 서비스 품질향상을 위한 다양한 사업에 참여한다', m:'전산', p:0.4},
+          {a:'기관', t:'경영실태조사에 참여하여 관련 자료를 제출한다', m:'전산', p:0.2}], forms:['F08'], drive:[] },
+
+  /* ── 수급자존중 5개 · 18점 ── */
+  { no:15, area:'수급자존중', name:'건강검진', score:3, page:89, period:'2024.1월~평가일', content:'직원은 정기적으로 건강검진을 실시합니다.', tab:'staff',
+    crit:[{a:'기관', t:'모든 직원은 결핵검진을 포함한 건강검진을 매년 실시한다 (5개 영역 충족)', m:'기록, 전산', p:3}], forms:['F08'], drive:[] },
+  { no:16, area:'수급자존중', name:'감염관리', score:4, page:91, period:'2020.1월~평가일', content:'수급자와 직원의 안전을 위해 감염관리 활동을 실시하며 감염병 발생 시 필요한 조치를 합니다.', tab:'eval',
+    crit:[{a:'기관', t:'간호에 필요한 비품을 소독하고 청결하게 관리한다', m:'기록, 현장', p:1},
+          {a:'기관', t:'분기별 1회 이상 실내·외 전문소독을 실시한다 (전문업체만 인정)', m:'기록', p:1},
+          {a:'기관·직원', t:'감염병 유행·발생 대비 대응체계를 수립하고 발생 시 적절히 조치한다', m:'기록, 면담', p:1},
+          {a:'기관', t:'식품·식당·조리실 등을 위생적으로 관리하고 있다', m:'기록, 현장', p:1}], forms:['F18'], drive:['소독대장(간호비품·주방·집기)|1m6mh_hOq1b72vrqRxoS5qLHVO8l7SOMc'] },
+  { no:17, area:'수급자존중', name:'소통노력', score:4, page:98, period:'2024.1월~평가일', content:'수급자(보호자)와 소통하기 위해 노력합니다.', tab:'eval',
+    crit:[{a:'기관', t:'모든 수급자(보호자)와 상담을 분기별 1회 이상 실시한다', m:'기록', p:1},
+          {a:'기관', t:'수급자(보호자)의 상담결과를 연 1회 이상 급여에 반영하여 제공한다', m:'기록', p:1},
+          {a:'기관', t:'월간 프로그램 계획표·식단표·기관 소식을 월 1회 이상 온라인 또는 오프라인으로 제공한다', m:'기록', p:2}], forms:['F10','F07'], drive:['수급자 상담일지|1lvBEMsvw259TchdsV1R4EO_VTsCbuiqF'] },
+  { no:18, area:'수급자존중', name:'정보제공', score:1, page:101, period:'평가일', content:'수급자에게 급여이용과 관련된 정보를 제공합니다.', tab:'eval',
+    crit:[{a:'기관', t:'노인장기요양보험 홈페이지에 기관 정보를 게시하고 변경 시 수정한다 (시군구 신고항목 + 홈페이지 등록항목 전부)', m:'전산', p:1}], forms:[], drive:[] },
+  { no:19, area:'수급자존중', name:'노인인권보호', score:6, page:104, period:'2024.1월~평가일', content:'노인인권보호를 위해 노력합니다.', tab:'eval',
+    crit:[{a:'기관', t:'모든 직원에게 노인인권교육을 반기별 1회 이상 실시한다', m:'기록', p:2},
+          {a:'직원', t:'모든 직원은 노인인권교육의 주요내용을 알고 있다', m:'면담', p:1},
+          {a:'기관', t:'노인 인권 및 학대예방을 위한 활동을 실시한다 (노인학대신고 안내문 게시)', m:'현장', p:1},
+          {a:'기관', t:'모든 수급자(보호자)에게 8가지 지침(욕창·낙상·탈수·배변·관절구축·치매·감염·인권)을 연 1회 이상 설명한다', m:'기록', p:1},
+          {a:'수급자', t:'모든 수급자는 급여 이용 과정에서 직원으로부터 존중받는다', m:'면담', p:1}], forms:['F08','F11'], drive:['수급자 인권·학대예방 교육 기록지|1YRBl930u0y__YV4MuvYtJCYX1q1RsOgG','노인인권보호지침|1DmLKdwdnfJBmCGM5h_dV2KjeYphx5S1n'] },
+
+  /* ── 서비스제공 9개 · 33점 ── */
+  { no:20, area:'서비스제공', name:'욕구사정', score:2, page:113, period:'2024.1월~평가일', content:'수급자의 욕구사정을 정기적으로 실시합니다.', tab:'eval',
+    crit:[{a:'기관', t:'모든 수급자의 종합적인 욕구사정을 연 1회 이상 정기적으로 실시한다 (10개 항목)', m:'기록', p:2}], forms:['F01'], drive:['욕구사정 기록지|1Lj-i-7mCyziZ1F-kX9O3QwDr9axYhFJ5'] },
+  { no:21, area:'서비스제공', name:'위험도평가', score:6, page:116, period:'2024.1월~평가일', content:'수급자의 낙상 및 욕창 위험도, 인지기능 상태를 정기적으로 평가합니다.', tab:'eval',
+    crit:[{a:'기관', t:'모든 수급자의 낙상위험도 평가를 반기별 1회 이상 실시한다', m:'기록', p:2},
+          {a:'기관', t:'모든 수급자의 욕창위험도 평가를 반기별 1회 이상 실시한다', m:'기록', p:2},
+          {a:'기관', t:'모든 수급자의 인지기능 평가를 반기별 1회 이상 실시한다', m:'기록', p:2}], forms:['F06'], drive:['욕창위험도 평가표(브래든)|1Dj1YCQjfV1V7qlVRRVGf3c_bYLC4_oQQ'] },
+  { no:22, area:'서비스제공', name:'급여제공계획 수립 및 제공', score:4, page:118, period:'2024.1월~평가일', content:'수급자의 개별욕구를 반영하여 급여제공계획을 세우고 계획에 따라 급여를 제공합니다.', tab:'forms',
+    crit:[{a:'기관', t:'욕구사정·낙상·욕창·인지평가 및 개별욕구를 반영한 급여제공계획을 연 1회 이상 수립한다', m:'기록, 전산', p:1},
+          {a:'기관', t:'모든 급여제공계획을 설명하고 확인서명을 받아 급여제공 시작일까지 공단에 통보한다', m:'기록, 전산', p:1},
+          {a:'기관', t:'급여제공계획에 따라 급여를 제공하고 기록한다', m:'기록, 전산', p:1},
+          {a:'기관', t:'기능상태 변화 시 변경 사유를 기록하고 변경된 계획에 따라 제공한다', m:'기록, 전산', p:1}], forms:['F01'], drive:['개인별 급여제공계획서|1kF6hbc6j1FoZ3xwZNBttHY_rg_oT3Zch'] },
+  { no:23, area:'서비스제공', name:'투약 및 약품관리', score:2, page:124, period:'2024.1월~평가일', content:'의약품을 안전하게 관리하고 정확하게 투약합니다.', tab:'daily',
+    crit:[{a:'기관', t:'약품보관함에 잠금장치가 되어 있다', m:'현장', p:0.5},
+          {a:'기관', t:'일반 의약품의 사용기한 및 보관상태를 분기별 1회 이상 점검한다', m:'기록, 현장', p:1},
+          {a:'직원', t:'수급자별 적정한 투약을 제공한다', m:'면담', p:0.5}], forms:['F05'], drive:['투약 일지|1dcxt0SWQ5jWN85OQb2CnnHJHqyIun6qS'] },
+  { no:24, area:'서비스제공', name:'신체기능 프로그램', score:4, page:127, period:'2024.1월~평가일', content:'정기적으로 신체기능 프로그램을 제공합니다.', tab:'daily',
+    crit:[{a:'기관', t:'신체기능 프로그램 연간계획을 수립한다', m:'기록', p:1.5},
+          {a:'기관', t:'신체기능 프로그램 계획에 따라 주 3회 이상 실시한다', m:'기록', p:1.5},
+          {a:'기관', t:'수급자(보호자) 의견을 반기별 1회 이상 수렴하고 연 1회 이상 반영한다', m:'기록', p:1}], forms:['F07'], drive:['프로그램 실시 일지|1lfShnQtL2MgDs0UgpfLqm_SadcSEWYiZ'] },
+  { no:25, area:'서비스제공', name:'인지기능 프로그램', score:4, page:129, period:'2024.1월~평가일', content:'정기적으로 인지기능 프로그램을 제공합니다.', tab:'daily',
+    crit:[{a:'기관', t:'인지기능 프로그램 연간계획을 수립한다', m:'기록', p:1.5},
+          {a:'기관', t:'인지기능 프로그램 계획에 따라 주 3회 이상 실시한다', m:'기록', p:1.5},
+          {a:'기관', t:'수급자(보호자) 의견을 반기별 1회 이상 수렴하고 연 1회 이상 반영한다', m:'기록', p:1}], forms:['F07'], drive:['프로그램 실시 일지|1lfShnQtL2MgDs0UgpfLqm_SadcSEWYiZ'] },
+  { no:26, area:'서비스제공', name:'사회적응 프로그램', score:4, page:131, period:'2024.1월~평가일', content:'정기적으로 사회적응 프로그램을 제공합니다.', tab:'daily',
+    crit:[{a:'기관', t:'사회적응 프로그램 연간계획을 수립한다', m:'기록', p:1.5},
+          {a:'기관', t:'사회적응 프로그램 계획에 따라 월 1회 이상 실시한다', m:'기록', p:1.5},
+          {a:'기관', t:'수급자(보호자) 의견을 반기별 1회 이상 수렴하고 연 1회 이상 반영한다', m:'기록', p:1}], forms:['F07'], drive:['프로그램 실시 일지|1lfShnQtL2MgDs0UgpfLqm_SadcSEWYiZ'] },
+  { no:27, area:'서비스제공', name:'기능회복훈련 ★', score:3, page:133, period:'2026.1월~평가일', content:'수급자의 일상생활 유지를 위해 개인의 신체 상태를 반영한 기능회복훈련 계획을 수립하고 훈련을 실시합니다.', tab:'forms',
+    crit:[{a:'기관', t:'모든 수급자의 잔존능력유지를 위해 개인별 맞춤형 기능회복훈련 계획을 연 1회 이상 수립한다', m:'기록', p:2},
+          {a:'직원', t:'수급자의 건강상태에 맞는 기능회복훈련 내용을 알고 있다', m:'면담', p:1}], forms:['F01'], drive:['기능회복훈련(물리·작업치료) 일지|1wglnbPbd6pHLgk-udOfFTpi0jmqHTazg'] },
+  { no:28, area:'서비스제공', name:'이동서비스수칙', score:4, page:135, period:'2024.1월~평가일', content:'이동서비스 수칙을 마련하여 수급자(보호자)에게 알립니다.', tab:'ride',
+    crit:[{a:'기관', t:'이동서비스 수칙이 있다 (운전자 자격요건·동승자 역할·차량안전수칙·사고 시 조치)', m:'기록', p:1},
+          {a:'기관', t:'차량운행표를 수급자(보호자)에게 제공한다', m:'기록', p:1},
+          {a:'기관', t:'자동차종합보험 증서의 가입기간이 유효하다', m:'기록', p:1},
+          {a:'직원', t:'이동서비스 수칙을 준수하며 안전한 서비스 제공을 위해 노력한다', m:'면담', p:1}], forms:['F12','F03'], drive:[] },
+
+  /* ── 서비스결과 8개 · 22점 ── */
+  { no:29, area:'서비스결과', name:'사례관리', score:4, page:138, period:'2024.1월~평가일', content:'사례관리 회의를 정기적으로 실시합니다.', tab:'eval',
+    crit:[{a:'기관', t:'사례관리 회의를 반기별 1회 이상 실시한다 (총 3인 이상·각 직종별 1인, 참가 직원별 의견·서명)', m:'기록', p:2},
+          {a:'기관', t:'회의 다음날부터 30일 이내 급여 등에 반영하고 평가를 실시한다', m:'기록', p:2}], forms:['F17'], drive:['한기봉님 사례회의|1zGdixMcMFuFySQ1SFv2GW_xpK9aoT7Yq'] },
+  { no:30, area:'서비스결과', name:'외부기관연계', score:1, page:140, period:'2024.1월~평가일', content:'응급 및 의료적인 조치가 필요한 경우 의료기관에 연계합니다.', tab:'eval',
+    crit:[{a:'기관', t:'의료기관에서 진료받은 내용을 기록한다', m:'기록', p:0.5},
+          {a:'기관', t:'계약 종료일까지 수급자(보호자)에게 연계기록지를 작성·제공한다', m:'기록', p:0.5}], forms:['F02'], drive:['연계기록지제공대장|1PNM_tRBcHDmHwCRxrNegkt5vaOtBRtgo'] },
+  { no:31, area:'서비스결과', name:'등급현황', score:1, page:144, period:'2023.1월~2025.12월', content:'기관의 급여를 제공받은 수급자의 등급이 유지·호전되었습니다.', tab:'eval',
+    crit:[{a:'기관', t:'등급 유지·호전율 75% 이상 (50~75%는 0.75점) · 갱신판정 수급자 없으면 해당없음', m:'전산', p:1}], forms:[], drive:[] },
+  { no:32, area:'서비스결과', name:'백신접종률 ★', score:1, page:145, period:'2026년 평가종료월 다음 해부터', content:'수급자의 환절기 건강관리를 위해 예방접종을 실시합니다.', tab:'eval',
+    crit:[{a:'기관', t:'인플루엔자 예방접종률 100% (90~100% 0.75점 · 80~90% 0.5점)', m:'기록', p:1}], forms:['F08'], drive:[] },
+  { no:33, area:'서비스결과', name:'식사(간식) 제공결과', score:4, page:146, period:'2026.1월~평가일', content:'수급자에게 건강하고 맛있는 식사를 제공하기 위해 노력합니다.', tab:'daily',
+    crit:[{a:'기관', t:'욕구사정을 통해 신규 수급자의 기피식품을 파악하고 대체식품을 제공한다', m:'기록', p:1},
+          {a:'기관', t:'모든 수급자를 대상으로 식사 만족도를 반기별 1회 이상 파악한다', m:'기록', p:1},
+          {a:'기관', t:'식사만족도 결과를 반영한 식사를 월 1회 이상 제공한다', m:'기록', p:1},
+          {a:'수급자', t:'수급자의 식사(간식) 만족도를 높이기 위해 노력한다', m:'면담', p:0.5},
+          {a:'기관', t:'영양사가 작성한 1식 4찬 이상의 식단표를 게시한다', m:'기록, 현장', p:0.5}], forms:['F19'], drive:['주간 식단표|1REC-SvHuRgrDRGem0ZdY66i0H7rxj19e','급식 일지|10nOdqYYXYiIBHAI0FWx7nkuv6X4829FX'] },
+  { no:34, area:'서비스결과', name:'급여제공 결과평가', score:7, page:149, period:'2024.1월~평가일', content:'수급자별 급여제공계획에 따른 급여제공결과를 정기적으로 평가하여 기록합니다.', tab:'eval',
+    crit:[{a:'기관', t:'수급자별 급여제공계획에 따른 결과를 반기별 1회 이상 정기적으로 평가한다', m:'기록, 전산', p:2},
+          {a:'기관', t:'결과평가를 반영한 급여제공계획을 30일 이내에 재작성한다', m:'기록, 전산', p:1},
+          {a:'기관', t:'장기요양급여제공기록지를 월 1회 이상 수급자(보호자)에게 제공한다', m:'기록, 전산', p:2},
+          {a:'기관', t:'급여제공직원은 수급자 상태변화를 주 1회 이상 충실하게 기록한다 (75% 이상 1.75점)', m:'기록', p:2}], forms:['F02','F05','F13'], drive:['수급자 관찰일지|1nAr9OlGpnp-7uIAgAkFAlhuvJmqIrO3g'] },
+  { no:35, area:'서비스결과', name:'제도안내 ★', score:1, page:152, period:'평가일', content:'수급자의 존엄한 삶을 위한 자기 선택권을 존중하기 위해 노력하고 있습니다.', tab:'forms',
+    crit:[{a:'직원', t:'보호자(수급자)를 대상으로 연명의료결정 제도에 대해 안내한다', m:'면담', p:1}], forms:['F11'], drive:['연명의료결정제도안내(보호자)|1ixG8r0NmB-37l0KLFl5Ya-hfKbAZu--X'] },
+  { no:36, area:'서비스결과', name:'급여 만족도 ★', score:3, page:153, period:'평가일', content:'수급자는 본인이 제공받고 있는 급여에 만족합니다.', tab:'eval',
+    crit:[{a:'수급자', t:'기관에서 제공하는 식사에 대해 만족한다', m:'면담', p:1},
+          {a:'수급자', t:'기관에서 제공하는 프로그램에 대해 만족한다', m:'면담', p:1},
+          {a:'수급자', t:'기관에서 제공하는 이동서비스에 대해 만족한다', m:'면담', p:1}], forms:['F10'], drive:['자체 만족도 조사지|1LA0rQIM-CjBG1QYJJ7VQzyU9P-1uJ4g2'] }
+];
+
+/* ---------------- 내장 양식 18종 ---------------- */
+const FORMS = [
+  { key:'F01', name:'개인별 급여제공계획서', ind:'22·27·20', pages:2, kind:'법정', law:'시행규칙 별지 제11호의4서식', note:'욕구사정·낙상·욕창·인지평가와 기능회복훈련 계획을 반영. 보호자 확인서명 후 급여개시일까지 공단 통보.' },
+  { key:'F02', name:'급여제공 결과평가서', ind:'34·30', pages:1, kind:'자체', law:'고시 제7조·매뉴얼 지표 34', note:'반기 1회 평가 → 30일 내 급여제공계획 재작성. 총평·종합소견·작성자명 필수.' },
+  { key:'F03', name:'송영 운행일지·승하차 확인대장', ind:'28', pages:1, kind:'자체', law:'매뉴얼 지표 28', note:'5단 안전 프로토콜 1~5단계와 잔류 인원 0 확인 기록.' },
+  { key:'F04', name:'미이용(결석) 신고·처리 기록지', ind:'34·33', pages:1, kind:'고시', law:'고시 제32조③', note:'월 5일 범위, 이용예정 급여비용의 50% 산정. 보호자 사전 안내 확인.' },
+  { key:'F05', name:'상태변화 기록지(주 1회)', ind:'34④·23·33', pages:1, kind:'자체', law:'매뉴얼 지표 34④', note:'식사·수면·배설·통증·투약·기분 6항목을 주 1회 이상 기록.' },
+  { key:'F06', name:'낙상·욕창·인지 위험도 평가표', ind:'21·10', pages:1, kind:'자체', law:'매뉴얼 지표 21', note:'낙상(Morse)·욕창(Braden)·인지기능 반기 1회. 고위험군 표시 후 환경 개선 기록.' },
+  { key:'F07', name:'프로그램 실시 일지', ind:'24·25·26·17', pages:1, kind:'자체', law:'매뉴얼 지표 24~26', note:'신체·인지 주 3회 이상, 사회적응 월 1회 이상. 참석자·진행자·일시 기록.' },
+  { key:'F08', name:'직원 인사·교육·인건비 지출내역서', ind:'3·4·5·6·7·8·14·15·32', pages:1, kind:'고시', law:'고시 제11조의2·제11조의3', note:'인건비 지출비율 산정 대상(직접직종) 표시. 매월 청구 시 공단 제출.' },
+  { key:'F09', name:'응급상황 기록지', ind:'12', pages:1, kind:'자체', law:'매뉴얼 지표 12', note:'발생 일시·상황·조치·보고 체계·보호자 통보 시각.' },
+  { key:'F10', name:'서비스 만족도 조사지', ind:'36·17', pages:1, kind:'자체', law:'매뉴얼 지표 36', note:'식사·프로그램·이동서비스 3문항 + 자유의견. 조사자·일시 기록.' },
+  { key:'F11', name:'연명의료결정 제도 안내 확인서', ind:'35·19', pages:1, kind:'자체', law:'매뉴얼 지표 35', note:'보호자 설명 후 서명. 안내자료와 별도로 확인서 보관.' },
+  { key:'F12', name:'이동서비스 수칙·차량운행표', ind:'28·11', pages:1, kind:'자체', law:'매뉴얼 지표 28', note:'차량별 운행표를 보호자에게 제공. 자동차종합보험 증서 유효기간 확인.' },
+  { key:'F13', name:'주·야간보호 급여제공기록지', ind:'34③·33·24', pages:2, kind:'법정', law:'시행규칙 별지 제15호서식(항목 기준)', note:'별지 제15호서식 항목(신체활동지원·간호 및 처치·기능회복훈련)을 1~31일 격자로 집계. 앞·뒤 2쪽, 월 1회 보호자 제공.' },
+  { key:'F14', name:'장기요양급여비용 명세서', ind:'청구', pages:1, kind:'법정', law:'시행규칙 별지 제24호서식', note:'본인부담·공단부담·급여계·비급여·수납금액과 결제수단 기재.' },
+  { key:'F15', name:'본인부담금 수납 영수증', ind:'청구', pages:1, kind:'법정', law:'시행규칙 별지 제24호서식 겸용', note:'현금영수증 승인번호·신분확인번호·기관장 직인 포함.' },
+  { key:'F16', name:'본인부담금 수납대장', ind:'청구', pages:1, kind:'법정', law:'시행규칙 별지 제34호서식', note:'월별 수급자별 수납일·금액·결제수단·잔액 관리.' },
+  { key:'F17', name:'사례관리 회의록', ind:'29', pages:1, kind:'자체', law:'매뉴얼 지표 29', note:'총 3인 이상(각 직종별 1인) 참석·직원별 의견·사례관리 계획·30일 내 반영 평가.' },
+  { key:'F18', name:'시설·안전·위생 점검일지', ind:'1·2·9·10·11·13·16', pages:1, kind:'자체', law:'매뉴얼 지표 9·10·13·16', note:'실내환기 일일점검·소화설비 월점검·소독·위생 점검을 한 장에 기록.' },
+  { key:'F19', name:'식사 만족도·식단표', ind:'33', pages:1, kind:'자체', law:'매뉴얼 지표 33', note:'영양사 작성 1식 4찬 이상 식단표 게시 + 반기 만족도 조사 결과.' }
+];
+
+/* 일일기록·프로그램·근무표 공통 정의 */
+const MEAL_CYCLE = ['', '완식', '3/4', '1/2', '1/4', '미식'];
+const POS_CYCLE  = ['', '좌', '앙', '우'];
+const BATH_OPTS  = ['샤워', '침상목욕', '부분목욕', '족욕'];
+const ORAL_OPTS  = ['양치 보조', '구강세정', '틀니 세척', '가글'];
+const PROGRAMS   = [
+  { key:'신체', name:'관절가동·탄력밴드 운동', time:'10:30', min:60 },
+  { key:'인지', name:'회상 활동 — 옛 사진 이야기', time:'14:00', min:60 },
+  { key:'사회', name:'원예 — 겨울 화분 심기', time:'15:00', min:50 },
+  { key:'인지', name:'인지 자극 — 퍼즐·숫자놀이', time:'11:00', min:40 },
+  { key:'신체', name:'기립·보행 훈련(스탠딩)', time:'13:30', min:40 },
+  { key:'사회', name:'노래·음악 활동', time:'16:00', min:40 }
+];
+const SHIFT_PRESETS = [
+  { key:'상근', label:'상근 A', s:'09:00', e:'18:00', brk:60 },
+  { key:'주간', label:'주간 D', s:'09:00', e:'18:00', brk:60 },
+  { key:'오후', label:'오후 E', s:'13:00', e:'22:00', brk:60 },
+  { key:'야간', label:'야간 N', s:'21:00', e:'09:00', brk:60, next:true },
+  { key:'단축', label:'단축 S', s:'09:00', e:'15:00', brk:30 }
+];
+const LEAVE_KINDS = ['연차','반차','공가','교육','단축근무','휴무'];
+const KR_HOLIDAYS = { '2026-12-25':'성탄절' };
+const ABSENCE_REASONS = ['병원 진료','가족 행사','몸이 불편함','보호자 요청','기타'];
+
+</script>
+<script>
+/* =====================================================================
+   카톡·문자 발송 공통 엔진 (notify.js) v2.0
+   - 간소화 ERP · 관리자송영앱 · 보호자앱 공통 (같은 저장소 키를 공유)
+   - 연동 방식: 연동 대기(단말 SMS·카톡 복사) / 알리고(Aligo) / 솔라피(Solapi) / 자체 Webhook(Apps Script·NAS)
+   - 발신번호·카카오 채널 ID·API Key·Webhook URL·템플릿 매핑을 localStorage 에 저장
+   - 성공/실패/대기 결과와 문구를 발송 이력에 남기고, 연동 대기에서는 sms: 링크 + 문구 복사로 보냅니다.
+   © 2026 김종문 (Restree). All rights reserved.
+   ===================================================================== */
+(function (global) {
+  'use strict';
+
+  var CFG_KEY = 'rcdj.notify.v1';      // 연동 설정
+  var LOG_KEY = 'rcdj.notify.log.v1';  // 발송 이력
+  var PREF_KEY = 'rcdj.notify.pref.v1';// 보호자별 수신 채널 선택
+
+  /* ---------------- 연동 방식 정의 ---------------- */
+  var MODES = [
+    { key: '대기', name: '연동 대기(단말 SMS·카톡 복사)', short: '연동 대기', ch: '문자·카톡',
+      desc: 'API 없이 휴대폰 문자 앱(sms:)과 문구 복사로 보냅니다. 비용 0원, 오늘 바로 사용할 수 있습니다.' },
+    { key: 'aligo', name: '알리고(Aligo)', short: '알리고', ch: '문자',
+      desc: '알리고 문자 API(apis.aligo.in)로 SMS·LMS를 보냅니다. 알림톡은 사전 승인 템플릿이 필요해 Webhook 방식을 권장합니다.' },
+    { key: 'solapi', name: '솔라피(Solapi)', short: '솔라피', ch: '문자',
+      desc: '솔라피 v4 API(api.solapi.com)로 문자를 보냅니다. 알림톡은 발신프로필·템플릿 승인 후 Webhook 방식을 권장합니다.' },
+    { key: 'webhook', name: '자체 Webhook(Apps Script/NAS)', short: 'Webhook', ch: '문자·카톡',
+      desc: 'JSON을 지정 URL로 POST합니다. 구글 Apps Script 웹앱이나 NAS ERP(5007)가 받아 카카오 알림톡·SMS로 넘깁니다.' }
+  ];
+
+  /* ---------------- 기본 템플릿 ---------------- */
+  var TPL_LIST = [
+    { key: 'board', name: '송영 승하차 알림', code: 'N03', channel: '카카오톡', group: '송영' },
+    { key: 'drop', name: '송영 하차·인계 알림', code: 'N10', channel: '카카오톡', group: '송영' },
+    { key: 'noshow', name: '미탑승·미인계 확인 요청', code: 'N05', channel: '문자', group: '송영' },
+    { key: 'absent', name: '결석 처리 확인', code: 'N11', channel: '문자', group: '송영' },
+    { key: 'copay', name: '본인부담금 명세서 안내', code: 'C14', channel: '카카오톡', group: '청구' },
+    { key: 'unpaid', name: '미수납 안내', code: 'C16', channel: '문자', group: '청구' },
+    { key: 'daily', name: '오늘 하루 알림(식사·프로그램)', code: 'D13', channel: '카카오톡', group: '기록' },
+    { key: 'weekly', name: '주간 알림장', code: 'D07', channel: '카카오톡', group: '기록' }
+  ];
+
+  var TPL_DEFAULT = {
+    board: '[{센터}] {어르신} 어르신이 {시간} {차량}에 승차했습니다. 안전벨트 확인 후 센터로 이동합니다. 문의 {센터전화}',
+    drop: '[{센터}] {어르신} 어르신이 {시간} 자택에 도착해 보호자님께 인계했습니다. 오늘도 이용해 주셔서 감사합니다. 문의 {센터전화}',
+    noshow: '[{센터}] {어르신} 어르신 미탑승 확인 요청 — 사유: {사유}. {시간} 기준 연락 부탁드립니다.',
+    absent: '[{센터}] {어르신} 어르신 결석 처리 확인 — 사유: {사유}, {날짜}. 미이용일은 평일 기준 월 5일 범위에서 이용예정 급여비용의 50%가 산정됩니다. 문의 {센터전화}',
+    copay: '[{센터}] {어르신} 어르신 {월} 본인부담금은 {금액}원입니다. 명세서(별지 제24호)와 영수증은 알림장에서 확인하실 수 있습니다. 문의 {센터전화}',
+    unpaid: '[{센터}] {어르신} 어르신 {월} 본인부담금 {금액}원이 아직 수납되지 않았습니다. 납부 방법(현금·카드·현금영수증) 안내드립니다. 문의 {센터전화}',
+    daily: '[{센터}] {어르신} 어르신 오늘 기록 — 식사 {식사}, 배설 {배설}, 체위 {체위}, 프로그램 {프로그램}. 상태 {상태}. 문의 {센터전화}',
+    weekly: '[{센터}] {어르신} 어르신 주간 알림장({주간}) — 식사·수면·활동·건강 특이사항은 보호자 앱 알림장에서 확인하실 수 있습니다. 문의 {센터전화}'
+  };
+
+  var VARS_HELP = '{센터} {어르신} {보호자} {시간} {날짜} {월} {차량} {기사} {금액} {사유} {식사} {배설} {체위} {프로그램} {상태} {주간} {기록} {센터전화}';
+
+  /* ---------------- 저장소 ---------------- */
+  function lsGet(k) {
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+
+  function defTemplates() {
+    var o = {};
+    TPL_LIST.forEach(function (t) {
+      o[t.key] = { channel: t.channel, text: TPL_DEFAULT[t.key] };
+    });
+    return o;
+  }
+  function defConfig() {
+    return {
+      mode: '대기',
+      sender: '031-352-1210',
+      kakaoChannelId: '',
+      channel: '카카오톡',
+      aligo: { key: '', userId: '', tplCode: '' },
+      solapi: { apiKey: '', apiSecret: '', from: '' },
+      webhook: { url: '', token: '' },
+      templates: defTemplates(),
+      updatedAt: null
+    };
+  }
+  function config() {
+    var d = defConfig(), s = lsGet(CFG_KEY);
+    if (!s || typeof s !== 'object') return d;
+    var out = d;
+    ['mode', 'sender', 'kakaoChannelId', 'channel', 'updatedAt'].forEach(function (k) {
+      if (s[k] !== undefined && s[k] !== null) out[k] = s[k];
+    });
+    ['aligo', 'solapi', 'webhook'].forEach(function (k) {
+      if (s[k] && typeof s[k] === 'object') out[k] = Object.assign({}, d[k], s[k]);
+    });
+    if (s.templates && typeof s.templates === 'object') {
+      Object.keys(d.templates).forEach(function (k) {
+        var t = s.templates[k];
+        if (t && typeof t === 'object') {
+          out.templates[k] = {
+            channel: t.channel || d.templates[k].channel,
+            text: (typeof t.text === 'string' && t.text.length) ? t.text : d.templates[k].text
+          };
+        }
+      });
+    }
+    if (!MODES.some(function (m) { return m.key === out.mode; })) out.mode = '대기';
+    return out;
+  }
+  function saveConfig(next) {
+    var c = config();
+    if (next) {
+      ['mode', 'sender', 'kakaoChannelId', 'channel'].forEach(function (k) { if (next[k] !== undefined) c[k] = next[k]; });
+      ['aligo', 'solapi', 'webhook'].forEach(function (k) { if (next[k]) c[k] = Object.assign({}, c[k], next[k]); });
+      if (next.templates) Object.keys(next.templates).forEach(function (k) { c.templates[k] = next.templates[k]; });
+    }
+    c.updatedAt = Date.now();
+    lsSet(CFG_KEY, c);
+    return c;
+  }
+  function modeInfo(key) {
+    return MODES.filter(function (m) { return m.key === key; })[0] || MODES[0];
+  }
+  function tplMeta(key) {
+    return TPL_LIST.filter(function (t) { return t.key === key; })[0] || { key: key, name: key, code: '', channel: '카카오톡', group: '기타' };
+  }
+
+  /* ---------------- 값 변환 ---------------- */
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function hm(d) { d = d || new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function dayStr(d) {
+    d = d || new Date();
+    return d.getFullYear() + '. ' + pad(d.getMonth() + 1) + '. ' + pad(d.getDate()) + '.';
+  }
+  function stamp(d) {
+    d = d || new Date();
+    return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + hm(d);
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function digits(p) { return String(p || '').replace(/[^0-9]/g, ''); }
+  function bytes(s) { try { return new TextEncoder().encode(String(s)).length; } catch (e) { return String(s).length * 2; } }
+  function money(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+
+  function centerName() {
+    return (typeof CENTER !== 'undefined' && CENTER && CENTER.name) ? CENTER.name : '레스트리 주야간보호센터';
+  }
+  function centerTel() {
+    return (typeof CENTER !== 'undefined' && CENTER && CENTER.tel) ? CENTER.tel : '';
+  }
+  function guardianName(g) {
+    return String(g || '').replace(/\s*\(.*\)\s*$/, '').trim();
+  }
+
+  /* 보호자님이 고른 수신 채널 (보호자 앱 → ERP 발송에 반영) */
+  function prefMap() { return lsGet(PREF_KEY) || {}; }
+  function setPref(famId, channel) {
+    if (!famId) return;
+    var m = prefMap();
+    m[famId] = { channel: channel, at: Date.now() };
+    lsSet(PREF_KEY, m);
+  }
+  function prefChannel(famId) {
+    var m = prefMap();
+    return (famId && m[famId] && m[famId].channel) ? m[famId].channel : '';
+  }
+
+  /* ---------------- 템플릿 치환 ---------------- */
+  function buildVars(f, extra) {
+    extra = extra || {};
+    var d = new Date();
+    var v = {
+      센터: centerName(),
+      센터전화: centerTel(),
+      어르신: f ? f.name : (extra.어르신 || ''),
+      보호자: f ? guardianName(f.guardian) : (extra.보호자 || ''),
+      차량: f ? (f.vehicle || '') : '',
+      기사: (typeof VEHICLES !== 'undefined' && f) ? ((VEHICLES.filter(function (x) { return x.key === f.vehicle; })[0] || {}).driver || '') : '',
+      시간: hm(d),
+      날짜: dayStr(d),
+      월: (d.getMonth() + 1) + '월',
+      주간: pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + ' 주',
+      금액: extra.금액 != null ? money(extra.금액) : '',
+      사유: extra.사유 || '',
+      식사: extra.식사 || '',
+      배설: extra.배설 || '',
+      체위: extra.체위 || '',
+      프로그램: extra.프로그램 || '',
+      상태: extra.상태 || '',
+      기록: extra.기록 || ''
+    };
+    Object.keys(extra).forEach(function (k) { if (v[k] === undefined) v[k] = extra[k]; });
+    return v;
+  }
+  function render(text, vars) {
+    return String(text || '').replace(/\{([^{}]+)\}/g, function (m0, k) {
+      return (vars[k] !== undefined && vars[k] !== null) ? String(vars[k]) : '';
+    });
+  }
+
+  /* ---------------- 발송 이력 ---------------- */
+  function logAll() { var a = lsGet(LOG_KEY); return Array.isArray(a) ? a : []; }
+  function pushLog(rec) {
+    var a = logAll();
+    a.unshift(rec);
+    if (a.length > 400) a = a.slice(0, 400);
+    lsSet(LOG_KEY, a);
+    try { global.dispatchEvent(new CustomEvent('djcare:notify', { detail: rec })); } catch (e) {}
+    return rec;
+  }
+  function logList(n) { var a = logAll(); return typeof n === 'number' ? a.slice(0, n) : a; }
+  function logClear() { lsSet(LOG_KEY, []); }
+  function pending(n) {
+    var today = stamp(new Date()).split(' ')[0];
+    return logAll().filter(function (r) { return r.status === '대기' && !r.archived && String(r.stamp || '').slice(0, 5) === today; }).slice(0, typeof n === 'number' ? n : 50);
+  }
+  function archive(id) {
+    var a = logAll();
+    a.forEach(function (r) { if (r.id === id) r.archived = true; });
+    lsSet(LOG_KEY, a);
+  }
+  function stats() {
+    var today = stamp(new Date()).split(' ')[0];
+    var t = logAll().filter(function (r) { return String(r.stamp || '').slice(0, 5) === today; });
+    return {
+      today: t.length,
+      ok: t.filter(function (r) { return r.status === '성공'; }).length,
+      wait: t.filter(function (r) { return r.status === '대기'; }).length,
+      fail: t.filter(function (r) { return r.status === '실패'; }).length,
+      alim: t.filter(function (r) { return r.channel === '카카오톡'; }).length,
+      sms: t.filter(function (r) { return r.channel === '문자'; }).length,
+      okAlim: t.filter(function (r) { return r.status === '성공' && r.channel === '카카오톡'; }).length,
+      okSms: t.filter(function (r) { return r.status === '성공' && r.channel === '문자'; }).length
+    };
+  }
+
+  /* ---------------- sms: 링크 ---------------- */
+  function smsHref(phone, text) {
+    var d = digits(phone);
+    if (!d) return '';
+    var body = encodeURIComponent(String(text || ''));
+    return 'sms:' + d + (body ? '?body=' + body : '');
+  }
+
+  /* ---------------- 요청 만들기 ---------------- */
+  function aligoBody(cfg, rec) {
+    var p = new URLSearchParams();
+    p.set('key', cfg.aligo.key);
+    p.set('user_id', cfg.aligo.userId);
+    p.set('sender', digits(cfg.sender));
+    p.set('receiver', digits(rec.to));
+    p.set('msg', rec.text);
+    var isLms = bytes(rec.text) > 90;
+    p.set('msg_type', isLms ? 'LMS' : 'SMS');
+    if (isLms) p.set('title', '[' + centerName() + '] 안내');
+    p.set('testmode_yn', 'N');
+    return { url: 'https://apis.aligo.in/send/', method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' },
+      body: p.toString(), kind: isLms ? 'LMS' : 'SMS' };
+  }
+  function solapiAuth(cfg) {
+    var date = new Date().toISOString();
+    var salt = Math.random().toString(36).slice(2, 12);
+    var sign = hmacSha256Hex(cfg.solapi.apiSecret, date + salt);
+    return 'HMAC-SHA256 apiKey=' + cfg.solapi.apiKey + ', date=' + date + ', salt=' + salt + ', signature=' + sign;
+  }
+  function solapiBody(cfg, rec) {
+    var isLms = bytes(rec.text) > 90;
+    return { url: 'https://api.solapi.com/messages/v4/send', method: 'POST',
+      headers: { 'Content-Type': 'application/json;charset=utf-8', Authorization: solapiAuth(cfg) },
+      body: JSON.stringify({ message: { to: digits(rec.to), from: digits(cfg.solapi.from || cfg.sender), text: rec.text, type: isLms ? 'LMS' : 'SMS' } }),
+      kind: isLms ? 'LMS' : 'SMS' };
+  }
+  function webhookBody(cfg, rec) {
+    var payload = {
+      type: 'djcare.notify', version: '2.0', sentAt: new Date().toISOString(),
+      center: centerName(), sender: digits(cfg.sender),
+      message: {
+        to: digits(rec.to), toRaw: rec.to, name: rec.name, guardian: rec.guardian || '',
+        channel: rec.channel, kind: rec.kind, kindName: rec.kindName, code: rec.code,
+        kakaoChannelId: cfg.kakaoChannelId || '', text: rec.text
+      }
+    };
+    var h = { 'Content-Type': 'application/json;charset=utf-8' };
+    if (cfg.webhook.token) h.Authorization = 'Bearer ' + cfg.webhook.token;
+    return { url: cfg.webhook.url, method: 'POST', headers: h, body: JSON.stringify(payload) };
+  }
+
+  async function fetchJson(spec, ms) {
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, ms || 7000) : null;
+    try {
+      var opt = { method: spec.method, headers: spec.headers, body: spec.body };
+      if (ctl) opt.signal = ctl.signal;
+      var res = await fetch(spec.url, opt);
+      var txt = '';
+      try { txt = await res.text(); } catch (e) {}
+      var json = null;
+      try { json = JSON.parse(txt); } catch (e) {}
+      return { ok: res.ok, status: res.status, text: txt, json: json };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function dispatch(cfg, rec) {
+    if (cfg.mode === 'webhook') {
+      if (!cfg.webhook.url) return { ok: false, memo: 'Webhook URL이 없습니다.' };
+      var r = await fetchJson(webhookBody(cfg, rec));
+      var okw = r.ok && !(r.json && (r.json.ok === false || r.json.error));
+      return { ok: okw && r.status >= 200 && r.status < 300, memo: 'HTTP ' + r.status + (r.text ? ' · ' + String(r.text).slice(0, 90) : '') };
+    }
+    if (cfg.mode === 'aligo') {
+      if (!cfg.aligo.key || !cfg.aligo.userId) return { ok: false, memo: '알리고 API Key·발신자ID가 없습니다.' };
+      var a = await fetchJson(aligoBody(cfg, rec));
+      var code = a.json ? String(a.json.result_code) : '';
+      var ok = code === '1' || a.json === null && a.status >= 200 && a.status < 300;
+      return { ok: ok, memo: a.json ? ('result_code ' + code + (a.json.message ? ' · ' + a.json.message : '')) : ('HTTP ' + a.status + ' · ' + String(a.text).slice(0, 80)) };
+    }
+    if (cfg.mode === 'solapi') {
+      if (!cfg.solapi.apiKey || !cfg.solapi.apiSecret) return { ok: false, memo: '솔라피 API Key·Secret이 없습니다.' };
+      var s = await fetchJson(solapiBody(cfg, rec));
+      var okc = s.ok && !(s.json && (s.json.errorCode || s.json.statusCode === 'FAIL'));
+      return { ok: okc, memo: 'HTTP ' + s.status + (s.text ? ' · ' + String(s.text).slice(0, 80) : '') };
+    }
+    return { ok: false, memo: '알 수 없는 연동 방식입니다.' };
+  }
+
+  /* ---------------- 발송 ---------------- */
+  async function send(opt) {
+    opt = opt || {};
+    var cfg = config();
+    var f = opt.f || null;
+    var kind = opt.kind || 'daily';
+    var meta = tplMeta(kind);
+    var vars = buildVars(f, opt.vars || {});
+    var text = render((opt.text != null && opt.text !== '') ? opt.text : (cfg.templates[kind] || {}).text, vars);
+    var to = String(opt.to || (f ? f.phone : '') || '');
+    var channel = opt.channel || prefChannel(f && f.id) || (cfg.templates[kind] || {}).channel || cfg.channel || '카카오톡';
+    var now = new Date();
+    var rec = {
+      id: 'M' + now.getTime().toString(36) + Math.random().toString(36).slice(2, 5),
+      ts: now.getTime(), t: hm(now), stamp: stamp(now), date: dayStr(now),
+      name: f ? f.name : (opt.name || ''), guardian: f ? f.guardian : '', to: to,
+      kind: kind, kindName: opt.kindName || meta.name, code: opt.code || meta.code || '',
+      channel: channel, mode: cfg.mode, text: text, status: '대기', memo: ''
+    };
+    var out = { ok: false, status: '대기', record: rec, mode: cfg.mode, smsHref: smsHref(to, text), error: null };
+    if (!digits(to)) {
+      rec.status = '실패'; rec.memo = '수신번호 없음';
+      pushLog(rec);
+      out.status = '실패'; out.error = '보호자 연락처가 없습니다.';
+      return out;
+    }
+    if (cfg.mode === '대기') {
+      rec.memo = '단말 문자 앱(sms:)·문구 복사로 발송';
+      pushLog(rec);
+      out.ok = true; out.status = '대기';
+      try { if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text); } catch (e) {}
+      return out;
+    }
+    try {
+      var r = await dispatch(cfg, rec);
+      rec.status = r.ok ? '성공' : '실패';
+      rec.memo = (r.ok ? '' : '실패 — ') + (r.memo || '');
+    } catch (e) {
+      rec.status = '실패';
+      rec.memo = '실패 — ' + String((e && e.message) || e).slice(0, 120);
+      if (!/abort/i.test(String(e && e.message))) rec.memo += ' (브라우저 직접 호출 차단 시 Webhook 방식 권장)';
+    }
+    pushLog(rec);
+    out.ok = rec.status === '성공';
+    out.status = rec.status;
+    out.error = out.ok ? null : rec.memo;
+    return out;
+  }
+
+  /* ---------------- 설정 검증 · 연동 테스트 ---------------- */
+  function validate(cfg) {
+    var e = [];
+    if (cfg.mode === '대기') return e;
+    if (!digits(cfg.sender) || digits(cfg.sender).length < 8) e.push('발신번호를 확인하세요');
+    if (cfg.mode === 'aligo') {
+      if (!cfg.aligo.key) e.push('알리고 API Key 없음');
+      if (!cfg.aligo.userId) e.push('알리고 발신자ID 없음');
+    }
+    if (cfg.mode === 'solapi') {
+      if (!cfg.solapi.apiKey) e.push('솔라피 API Key 없음');
+      if (!cfg.solapi.apiSecret) e.push('솔라피 API Secret 없음');
+    }
+    if (cfg.mode === 'webhook') {
+      if (!/^https?:\/\//i.test(cfg.webhook.url || '')) e.push('Webhook URL(http/https) 없음');
+    }
+    return e;
+  }
+
+  async function test() {
+    var cfg = config();
+    var issues = validate(cfg);
+    if (issues.length) return { ok: false, step: '설정 확인', memo: issues.join(' · ') };
+    if (cfg.mode === '대기') {
+      return { ok: true, step: '연동 대기',
+        memo: '설정 정상 — 실제 발송은 휴대폰 문자 앱(sms:)과 문구 복사로 합니다. 발신번호 ' + cfg.sender + ' · 기본 채널 ' + cfg.channel + ' · 문자 1건당 0원.' };
+    }
+    try {
+      if (cfg.mode === 'webhook') {
+        var hb = { 'Content-Type': 'application/json;charset=utf-8' };
+        if (cfg.webhook.token) hb.Authorization = 'Bearer ' + cfg.webhook.token;
+        var wr = await fetchJson({ url: cfg.webhook.url, method: 'POST', headers: hb,
+          body: JSON.stringify({ type: 'djcare.notify.healthcheck', version: '2.0', center: centerName(), at: new Date().toISOString() }) });
+        return { ok: wr.ok, step: 'Webhook 연결',
+          memo: 'HTTP ' + wr.status + (wr.text ? ' · ' + String(wr.text).slice(0, 120) : '') + ' — 실제 문자는 보내지 않았습니다(healthcheck).' };
+      }
+      if (cfg.mode === 'aligo') {
+        var url = 'https://apis.aligo.in/remain/?key=' + encodeURIComponent(cfg.aligo.key) + '&user_id=' + encodeURIComponent(cfg.aligo.userId);
+        var ar = await fetchJson({ url: url, method: 'GET', headers: {} });
+        var j = ar.json || {};
+        var okA = ar.ok && String(j.result_code || '') === '1';
+        return { ok: okA, step: '알리고 인증·잔여건수',
+          memo: okA ? ('인증 정상 · 잔여 SMS ' + (j.SMS_CNT || 0) + '건 / LMS ' + (j.LMS_CNT || 0) + '건 — 실제 발송 없음')
+                    : ('HTTP ' + ar.status + ' · ' + (j.message || String(ar.text).slice(0, 100))) };
+      }
+      if (cfg.mode === 'solapi') {
+        var sr = await fetchJson({ url: 'https://api.solapi.com/cash/v1/balance', method: 'GET',
+          headers: { Authorization: solapiAuth(cfg) } });
+        var sj = sr.json || {};
+        return { ok: sr.ok, step: '솔라피 인증·잔액',
+          memo: sr.ok ? ('인증 정상 · 잔액 ' + (sj.balance != null ? money(sj.balance) + '원' : '-') + ' — 실제 발송 없음')
+                      : ('HTTP ' + sr.status + ' · ' + (sj.errorMessage || String(sr.text).slice(0, 100))) };
+      }
+    } catch (e) {
+      return { ok: false, step: '연결 차단', memo: String((e && e.message) || e).slice(0, 120) + ' — 브라우저에서 대행사 API 직접 호출은 CORS로 막힐 수 있습니다. Webhook(Apps Script·NAS) 방식을 권장합니다.' };
+    }
+    return { ok: false, step: '연동 테스트', memo: '확인할 수 없습니다.' };
+  }
+
+  /* ================= UI ================= */
+  var styleDone = false;
+  function ensureStyle() {
+    if (styleDone || document.getElementById('ntStyle')) { styleDone = true; return; }
+    var st = document.createElement('style');
+    st.id = 'ntStyle';
+    st.textContent = [
+      '.nt-modal{position:fixed;inset:0;z-index:300;display:none;align-items:flex-start;justify-content:center;padding:18px 12px;overflow:auto;background:rgba(20,28,18,.55)}',
+      '.nt-modal.on{display:flex}',
+      '.nt-box{width:780px;max-width:100%;background:#fff;border:1px solid var(--line,#E1E6DA);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.3);overflow:hidden;color:var(--ink,#1D2A20)}',
+      '.nt-box.small{width:500px}.nt-box.wide{width:660px}',
+      '.nt-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;background:#FBFBF7;border-bottom:1px solid var(--line,#E1E6DA);position:sticky;top:0;z-index:2}',
+      '.nt-bar b{font-size:14.5px;letter-spacing:-.3px}',
+      '.nt-barsp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}',
+      '.nt-chip{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--leaf-tint,#EEF3E3);color:#33511B}',
+      '.nt-chip.warn{background:var(--amber-tint,#FBF1DC);color:#8A5A0B}',
+      '.nt-body{padding:14px 15px 6px;max-height:calc(100vh - 150px);overflow:auto}',
+      '.nt-sec{margin-bottom:16px}',
+      '.nt-sec h3{margin:0 0 8px;font-size:13px;letter-spacing:-.3px;display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}',
+      '.nt-sec h3 .nt-sub{font-size:11px;color:var(--muted,#6C7A6E);font-weight:500}',
+      '.nt-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}',
+      '.nt-mode{border:1.3px solid var(--line,#E1E6DA);background:#fff;border-radius:11px;padding:10px 11px;text-align:left;font-family:inherit;cursor:pointer;display:block;width:100%}',
+      '.nt-mode.on{border-color:var(--forest,#234625);background:var(--leaf-tint,#EEF3E3)}',
+      '.nt-mode b{display:block;font-size:12.5px;margin-bottom:2px}',
+      '.nt-mode small{display:block;font-size:10.8px;color:var(--muted,#6C7A6E);line-height:1.45}',
+      '.nt-mode .nt-tag{font-size:10px;font-weight:800;color:var(--blue,#1F5E8C);background:var(--blue-tint,#E6EFF7);border-radius:5px;padding:1px 5px;display:inline-block;margin-top:5px}',
+      '.nt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}',
+      '.nt-modal label{display:block;font-size:11.5px;color:var(--muted,#6C7A6E);font-weight:700}',
+      '.nt-modal input[type=text],.nt-modal input[type=search],.nt-modal select,.nt-modal textarea{width:100%;margin-top:4px;border:1px solid var(--line,#E1E6DA);border-radius:9px;padding:8px 10px;font-family:inherit;font-size:13px;color:var(--ink,#1D2A20);background:#fff;outline:none}',
+      '.nt-modal textarea{line-height:1.5;resize:vertical}',
+      '.nt-modal input:focus,.nt-modal select:focus,.nt-modal textarea:focus{border-color:var(--leaf,#658B38);box-shadow:0 0 0 3px rgba(101,139,56,.14)}',
+      '.nt-help{margin:0 0 8px;font-size:11.3px;color:var(--muted,#6C7A6E);line-height:1.55}',
+      '.nt-tpl{border:1px solid var(--line,#E1E6DA);border-radius:11px;padding:9px 10px;margin-bottom:8px;background:#FCFCF9}',
+      '.nt-tplhead{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:5px}',
+      '.nt-tplhead b{font-size:12px}',
+      '.nt-tplhead select{width:auto;margin-top:0;font-size:11.5px;padding:4px 7px}',
+      '.nt-tplhead .nt-sp{margin-left:auto;display:flex;gap:5px}',
+      '.nt-mini{border:1px solid var(--line,#E1E6DA);background:#fff;border-radius:7px;padding:3px 7px;font-size:10.8px;font-family:inherit;font-weight:700;color:var(--ink-2,#33402F);cursor:pointer}',
+      '.nt-mini:hover{background:var(--leaf-tint,#EEF3E3)}',
+      '.nt-tplfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px}',
+      '.nt-tplfoot span{font-size:10px;color:var(--muted-2,#8A9683);flex:1;min-width:120px;line-height:1.4}',
+      '.nt-foot{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:11px 14px;border-top:1px solid var(--line,#E1E6DA);background:#FBFBF7}',
+      '.nt-foot .nt-sp{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}',
+      '.nt-btn{border:1px solid var(--line,#E1E6DA);background:#fff;border-radius:9px;padding:8px 13px;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2,#33402F);cursor:pointer;text-decoration:none;display:inline-block;text-align:center}',
+      '.nt-btn:hover{background:var(--leaf-tint,#EEF3E3)}',
+      '.nt-btn.primary{background:var(--forest,#234625);border-color:var(--forest,#234625);color:#F6F4E9}',
+      '.nt-btn.primary:hover{background:var(--forest-mid,#2E5A2F)}',
+      '.nt-btn[disabled]{opacity:.5;cursor:default}',
+      '.nt-result{margin:0 0 12px;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.55;background:var(--leaf-tint,#EEF3E3);border:1px solid #D6E2C2;color:#2B4419}',
+      '.nt-result.err{background:var(--red-tint,#FBEAE8);border-color:#F0CFCB;color:#A3221B}',
+      '.nt-result.warn{background:var(--amber-tint,#FBF1DC);border-color:#EFDDAE;color:#6B4E12}',
+      '.nt-chpick{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}',
+      '.nt-chpick button{flex:1;min-width:110px;border:1.3px solid var(--line,#E1E6DA);background:#fff;border-radius:9px;padding:8px 6px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink-2,#33402F)}',
+      '.nt-chpick button.on{border-color:var(--forest,#234625);background:var(--leaf-tint,#EEF3E3)}',
+      '.nt-meta{font-size:11px;color:var(--muted,#6C7A6E);margin:6px 0 0;display:flex;gap:10px;flex-wrap:wrap}',
+      '.nt-recip{display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px dashed var(--line,#E1E6DA);font-size:12px}',
+      '.nt-recip:last-child{border-bottom:0}',
+      '.nt-recip input{width:auto;margin:0;flex:0 0 auto}',
+      '.nt-recip b{font-size:12.5px}',
+      '.nt-recip .nt-sub2{font-size:11px;color:var(--muted,#6C7A6E)}',
+      '.nt-recip .nt-tagm{margin-left:auto;font-size:10.5px;color:var(--muted,#6C7A6E)}',
+      '.nt-list{max-height:44vh;overflow:auto;border:1px solid var(--line,#E1E6DA);border-radius:10px;padding:4px 8px;background:#fff}',
+      '@media (max-width:560px){.nt-modal{padding:8px 6px}.nt-body{padding:11px 10px 4px;max-height:calc(100vh - 132px)}.nt-bar{padding:9px 10px}.nt-bar b{font-size:13px}.nt-foot{padding:9px 10px}.nt-btn{padding:7px 10px;font-size:12px}.nt-box{border-radius:12px}}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function say(msg) {
+    if (typeof global.toast === 'function') { try { global.toast(msg); return; } catch (e) {} }
+    var box = document.getElementById('ntResult');
+    if (box) { box.hidden = false; box.className = 'nt-result'; box.textContent = msg; }
+  }
+
+  var M = { modal: null, cfg: null, mode: null, tpls: {} };
+
+  function buildModal() {
+    if (M.modal) return M.modal;
+    ensureStyle();
+    var el = document.createElement('div');
+    el.className = 'nt-modal';
+    el.id = 'ntModal';
+    el.innerHTML = [
+      '<div class="nt-box" role="dialog" aria-modal="true" aria-labelledby="ntTitle">',
+      '  <div class="nt-bar"><b id="ntTitle">카톡·문자 발송 연동 설정</b><span class="nt-chip" id="ntBarMode">연동 대기</span>',
+      '    <div class="nt-barsp"><button class="nt-btn" id="ntClose">닫기</button></div></div>',
+      '  <div class="nt-body">',
+      '    <div class="nt-sec"><h3>1. 연동 방식 <span class="nt-sub">지금은 연동 대기로도 바로 보낼 수 있습니다</span></h3><div class="nt-modes" id="ntmModes"></div></div>',
+      '    <div class="nt-sec"><h3>2. 발신 정보</h3><div class="nt-grid">',
+      '      <label>발신번호<input type="text" id="ntmSender" inputmode="tel" placeholder="031-352-1210"></label>',
+      '      <label>카카오 채널 ID<input type="text" id="ntmKakao" placeholder="예: @restree_djcare (알림톡 발신프로필)"></label>',
+      '      <label>기본 발송 채널<select id="ntmChannel"><option>카카오톡</option><option>문자</option></select></label>',
+      '    </div></div>',
+      '    <div class="nt-sec"><h3>3. <span id="ntProvName">연동 정보</span></h3><p class="nt-help" id="ntProvHelp"></p><div class="nt-grid" id="ntProvFields"></div></div>',
+      '    <div class="nt-sec"><h3>4. 템플릿 매핑 <span class="nt-sub">송영 승하차 · 결석 확인 · 본인부담 명세서 · 주간 알림장</span></h3><div id="ntmTpls"></div></div>',
+      '    <div class="nt-result" id="ntResult" hidden></div>',
+      '  </div>',
+      '  <div class="nt-foot"><button class="nt-btn" id="ntReset">기본값 복원</button>',
+      '    <div class="nt-sp"><button class="nt-btn" id="ntTest">연동 테스트</button><button class="nt-btn primary" id="ntSave">저장</button></div></div>',
+      '</div>'
+    ].join('\n');
+    document.body.appendChild(el);
+    M.modal = el;
+
+    el.addEventListener('click', function (e) { if (e.target === el) closeSettings(); });
+    el.querySelector('#ntClose').addEventListener('click', closeSettings);
+    el.querySelector('#ntSave').addEventListener('click', onSave);
+    el.querySelector('#ntTest').addEventListener('click', onTest);
+    el.querySelector('#ntReset').addEventListener('click', function () {
+      M.cfg = defConfig();
+      fill();
+      result('기본값으로 되돌렸습니다. [저장]을 눌러 반영하세요.', 'warn');
+    });
+    el.querySelector('#ntmModes').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mode]'); if (!b) return;
+      collect();
+      M.cfg.mode = b.dataset.mode;
+      fill();
+    });
+    el.querySelector('#ntmTpls').addEventListener('click', function (e) {
+      var d = e.target.closest('[data-td]');
+      if (d) {
+        var k = d.dataset.td;
+        el.querySelector('[data-tt="' + k + '"]').value = TPL_DEFAULT[k];
+        return;
+      }
+      var p = e.target.closest('[data-tp]');
+      if (p) {
+        var kk = p.dataset.tp;
+        var txt = el.querySelector('[data-tt="' + kk + '"]').value;
+        var f = (typeof FAMILIES !== 'undefined' && FAMILIES[0]) ? FAMILIES[0] : null;
+        result('미리보기 — 보호자에게 이렇게 표시됩니다: ' + render(txt, buildVars(f, { 금액: 89460, 사유: '병원 진료' })), 'ok');
+      }
+    });
+    return el;
+  }
+
+  function result(msg, kind) {
+    var box = M.modal && M.modal.querySelector('#ntResult');
+    if (!box) return;
+    box.hidden = false;
+    box.className = 'nt-result' + (kind === 'err' ? ' err' : kind === 'warn' ? ' warn' : '');
+    box.textContent = msg;
+  }
+
+  function fill() {
+    var el = M.modal, cfg = M.cfg;
+    el.querySelector('#ntBarMode').textContent = modeInfo(cfg.mode).short;
+    el.querySelector('#ntmModes').innerHTML = MODES.map(function (m) {
+      return '<button class="nt-mode ' + (m.key === cfg.mode ? 'on' : '') + '" data-mode="' + m.key + '" type="button">' +
+        '<b>' + esc(m.name) + '</b><small>' + esc(m.desc) + '</small><span class="nt-tag">' + esc(m.ch) + ' 발송</span></button>';
+    }).join('');
+    el.querySelector('#ntmSender').value = cfg.sender || '';
+    el.querySelector('#ntmKakao').value = cfg.kakaoChannelId || '';
+    el.querySelector('#ntmChannel').value = cfg.channel || '카카오톡';
+    var mi = modeInfo(cfg.mode);
+    el.querySelector('#ntProvName').textContent = mi.key === '대기' ? '연동 정보 (대기 모드 — 입력 없음)' : mi.short + ' 연동 정보';
+    el.querySelector('#ntProvHelp').textContent = mi.desc + (mi.key === '대기' ? '' : ' API Key·Secret 은 이 브라우저(localStorage)에만 저장되며 화면·이력에 다시 표시되지 않습니다.');
+    var pf = el.querySelector('#ntProvFields');
+    if (cfg.mode === '대기') {
+      pf.innerHTML = '<div class="nt-help" style="grid-column:1/-1">휴대폰 문자 앱을 여는 <b>sms:번호?body=…</b> 링크와 문구 복사만 사용합니다. 발송 이력은 <b>대기</b>로 남고, 보낸 뒤 [확인함]으로 지울 수 있습니다.</div>';
+    } else if (cfg.mode === 'aligo') {
+      pf.innerHTML =
+        '<label>API Key<input type="text" id="ntAligoKey" value="' + esc(cfg.aligo.key) + '" autocomplete="off" placeholder="알리고에서 발급"></label>' +
+        '<label>발신자ID(user_id)<input type="text" id="ntAligoUser" value="' + esc(cfg.aligo.userId) + '" autocomplete="off"></label>' +
+        '<label>알림톡 템플릿 코드(선택)<input type="text" id="ntAligoTpl" value="' + esc(cfg.aligo.tplCode) + '" placeholder="tpl_code"></label>';
+    } else if (cfg.mode === 'solapi') {
+      pf.innerHTML =
+        '<label>API Key<input type="text" id="ntSolKey" value="' + esc(cfg.solapi.apiKey) + '" autocomplete="off"></label>' +
+        '<label>API Secret<input type="text" id="ntSolSec" value="' + esc(cfg.solapi.apiSecret) + '" autocomplete="off"></label>' +
+        '<label>등록 발신번호(선택)<input type="text" id="ntSolFrom" value="' + esc(cfg.solapi.from) + '" placeholder="비우면 위 발신번호 사용"></label>';
+    } else {
+      pf.innerHTML =
+        '<label style="grid-column:1/-1">Webhook URL<input type="text" id="ntHookUrl" value="' + esc(cfg.webhook.url) + '" placeholder="https://script.google.com/macros/s/…/exec 또는 http://nas:5007/api/notify"></label>' +
+        '<label style="grid-column:1/-1">인증 토큰(선택)<input type="text" id="ntHookToken" value="' + esc(cfg.webhook.token) + '" placeholder="Authorization: Bearer …"></label>';
+    }
+    el.querySelector('#ntmTpls').innerHTML = TPL_LIST.map(function (t) {
+      var cur = cfg.templates[t.key] || { channel: t.channel, text: TPL_DEFAULT[t.key] };
+      return '<div class="nt-tpl"><div class="nt-tplhead"><b>' + esc(t.name) + '</b>' +
+        '<span class="nt-chip">' + esc(t.group) + '</span>' +
+        '<select data-tc="' + t.key + '"><option' + (cur.channel === '카카오톡' ? ' selected' : '') + '>카카오톡</option><option' + (cur.channel === '문자' ? ' selected' : '') + '>문자</option></select>' +
+        '<span class="nt-sp"><button class="nt-mini" type="button" data-tp="' + t.key + '">미리보기</button><button class="nt-mini" type="button" data-td="' + t.key + '">기본 문구</button></span></div>' +
+        '<textarea data-tt="' + t.key + '" rows="2" maxlength="900">' + esc(cur.text) + '</textarea>' +
+        '<div class="nt-tplfoot"><span>치환 값: ' + esc(VARS_HELP) + '</span><span style="flex:0 0 auto">' + bytes(cur.text) + 'B</span></div></div>';
+    }).join('');
+  }
+
+  function collect() {
+    var el = M.modal, cfg = M.cfg;
+    cfg.sender = el.querySelector('#ntmSender').value.trim();
+    cfg.kakaoChannelId = el.querySelector('#ntmKakao').value.trim();
+    cfg.channel = el.querySelector('#ntmChannel').value;
+    if (cfg.mode === 'aligo') {
+      cfg.aligo = { key: (el.querySelector('#ntAligoKey') || {}).value || '', userId: (el.querySelector('#ntAligoUser') || {}).value || '', tplCode: (el.querySelector('#ntAligoTpl') || {}).value || '' };
+    } else if (cfg.mode === 'solapi') {
+      cfg.solapi = { apiKey: (el.querySelector('#ntSolKey') || {}).value || '', apiSecret: (el.querySelector('#ntSolSec') || {}).value || '', from: (el.querySelector('#ntSolFrom') || {}).value || '' };
+    } else if (cfg.mode === 'webhook') {
+      cfg.webhook = { url: (el.querySelector('#ntHookUrl') || {}).value || '', token: (el.querySelector('#ntHookToken') || {}).value || '' };
+    }
+    el.querySelectorAll('[data-tt]').forEach(function (ta) {
+      var k = ta.dataset.tt;
+      var sel = el.querySelector('[data-tc="' + k + '"]');
+      cfg.templates[k] = { channel: sel ? sel.value : '카카오톡', text: ta.value || TPL_DEFAULT[k] };
+    });
+    return cfg;
+  }
+
+  function openSettings() {
+    buildModal();
+    M.cfg = config();
+    M.modal.querySelector('#ntResult').hidden = true;
+    fill();
+    M.modal.classList.add('on');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSettings() {
+    if (!M.modal) return;
+    M.modal.classList.remove('on');
+    document.body.style.overflow = '';
+  }
+  function onSave() {
+    collect();
+    saveConfig(M.cfg);
+    M.cfg = config();
+    result('저장했습니다. 연동 방식 ' + modeInfo(M.cfg.mode).short + ' · 발신번호 ' + (M.cfg.sender || '-') + '. 이 브라우저에 저장되어 ERP·송영앱이 함께 씁니다.', 'ok');
+    say('카톡·문자 연동 설정을 저장했습니다.');
+    refresh();
+  }
+  async function onTest() {
+    collect();
+    saveConfig(M.cfg);
+    M.cfg = config();
+    var btn = M.modal.querySelector('#ntTest');
+    btn.disabled = true;
+    result('연동 테스트 중…', 'warn');
+    var r;
+    try { r = await test(); } finally { btn.disabled = false; }
+    result((r.ok ? '✅ ' : '⚠️ ') + r.step + ' — ' + r.memo, r.ok ? 'ok' : r.mode === '대기' ? 'warn' : 'err');
+    say(r.ok ? '연동 테스트 통과 — ' + r.step : '연동 테스트 확인 필요 — ' + r.memo);
+    refresh();
+  }
+  function refresh() {
+    try { global.dispatchEvent(new CustomEvent('djcare:notify-config', { detail: config() })); } catch (e) {}
+  }
+
+  /* ---------------- 발송 시트 ---------------- */
+  var C = { modal: null, st: null };
+  function buildCompose() {
+    if (C.modal) return C.modal;
+    ensureStyle();
+    var el = document.createElement('div');
+    el.className = 'nt-modal';
+    el.id = 'ntCompose';
+    el.innerHTML = [
+      '<div class="nt-box small" role="dialog" aria-modal="true" aria-labelledby="ntcTitle">',
+      '  <div class="nt-bar"><b id="ntcTitle">카톡·문자 알림 발송</b><span class="nt-chip" id="ntcKind"></span>',
+      '    <div class="nt-barsp"><button class="nt-btn" id="ntcClose">닫기</button></div></div>',
+      '  <div class="nt-body">',
+      '    <div class="nt-grid"><label>받는 사람(보호자)<input type="text" id="ntcTo" inputmode="tel"></label>',
+      '      <label>수신 채널<div class="nt-chpick" id="ntcCh"><button type="button" data-ch="카카오톡">💬 카카오톡</button><button type="button" data-ch="문자">✉️ 문자</button></div></label></div>',
+      '    <label style="display:block;margin-top:9px">문구<textarea id="ntcText" rows="5" maxlength="900"></textarea></label>',
+      '    <div class="nt-meta"><span id="ntcMeta"></span></div>',
+      '    <div class="nt-result" id="ntcResult" hidden style="margin-top:9px"></div>',
+      '  </div>',
+      '  <div class="nt-foot"><button class="nt-btn" id="ntcCopy">문구 복사</button>',
+      '    <div class="nt-sp"><a class="nt-btn" id="ntcSms" href="#">단말 문자로 열기</a><button class="nt-btn primary" id="ntcSend">발송</button></div></div>',
+      '</div>'
+    ].join('\n');
+    document.body.appendChild(el);
+    C.modal = el;
+    el.addEventListener('click', function (e) { if (e.target === el) closeCompose(); });
+    el.querySelector('#ntcClose').addEventListener('click', closeCompose);
+    el.querySelector('#ntcCh').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ch]'); if (!b) return;
+      C.st.channel = b.dataset.ch;
+      paintCh();
+    });
+    el.querySelector('#ntcText').addEventListener('input', paintMeta);
+    el.querySelector('#ntcTo').addEventListener('input', paintMeta);
+    el.querySelector('#ntcCopy').addEventListener('click', async function () {
+      var t = el.querySelector('#ntcText').value;
+      try { await navigator.clipboard.writeText(t); say('문구를 복사했습니다. 문자·카카오톡에 붙여넣으세요.'); }
+      catch (e) { say('복사할 수 없는 환경입니다. 문구를 길게 눌러 복사해 주세요.'); }
+    });
+    el.querySelector('#ntcSend').addEventListener('click', doSend);
+    return el;
+  }
+  function paintCh() {
+    C.modal.querySelectorAll('#ntcCh [data-ch]').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.ch === C.st.channel);
+    });
+  }
+  function paintMeta() {
+    var t = C.modal.querySelector('#ntcText').value;
+    var cfg = config();
+    var b = bytes(t);
+    var cost = C.st.channel === '카카오톡' ? '알림톡 8원' : (b > 90 ? 'LMS 45원' : 'SMS 20원');
+    C.modal.querySelector('#ntcMeta').innerHTML = '글자 <b>' + t.length + '자</b> · ' + b + 'B · 예상 ' + cost +
+      ' · 방식 <b>' + esc(modeInfo(cfg.mode).short) + '</b>' + (cfg.mode === '대기' ? ' (sms: 링크·문구 복사)' : '');
+    var href = smsHref(C.modal.querySelector('#ntcTo').value, t);
+    var a = C.modal.querySelector('#ntcSms');
+    if (href) { a.href = href; a.removeAttribute('aria-disabled'); a.style.opacity = ''; }
+    else { a.href = '#'; a.style.opacity = '.5'; }
+  }
+  function openCompose(opt) {
+    buildCompose();
+    opt = opt || {};
+    var cfg = config();
+    var f = opt.f || null;
+    var kind = opt.kind || 'daily';
+    var meta = tplMeta(kind);
+    var tpl = cfg.templates[kind] || { channel: '카카오톡', text: TPL_DEFAULT[kind] || '' };
+    var vars = buildVars(f, opt.vars || {});
+    C.st = {
+      f: f, kind: kind, name: f ? f.name : (opt.name || ''),
+      to: opt.to || (f ? f.phone : ''),
+      channel: opt.channel || prefChannel(f && f.id) || tpl.channel || cfg.channel,
+      text: render((opt.text != null && opt.text !== '') ? opt.text : tpl.text, vars),
+      code: opt.code || meta.code, kindName: opt.kindName || meta.name, vars: opt.vars || {}
+    };
+    C.modal.querySelector('#ntcKind').textContent = C.st.kindName;
+    C.modal.querySelector('#ntcTo').value = C.st.to;
+    C.modal.querySelector('#ntcText').value = C.st.text;
+    C.modal.querySelector('#ntcResult').hidden = true;
+    paintCh(); paintMeta();
+    C.modal.classList.add('on');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeCompose() {
+    if (!C.modal) return;
+    C.modal.classList.remove('on');
+    document.body.style.overflow = '';
+  }
+  async function doSend() {
+    var el = C.modal;
+    var btn = el.querySelector('#ntcSend');
+    var box = el.querySelector('#ntcResult');
+    btn.disabled = true;
+    box.hidden = false; box.className = 'nt-result warn'; box.textContent = '발송 중…';
+    var res;
+    try {
+      res = await send({ f: C.st.f, kind: C.st.kind, name: C.st.name, to: el.querySelector('#ntcTo').value,
+        channel: C.st.channel, text: el.querySelector('#ntcText').value, code: C.st.code, kindName: C.st.kindName, vars: C.st.vars });
+    } finally { btn.disabled = false; }
+    if (res.status === '성공') {
+      box.className = 'nt-result'; box.textContent = '✅ 발송 완료 — ' + modeInfo(res.mode).short + ' · ' + C.st.channel + ' · 이력에 기록했습니다.';
+      say('카톡·문자를 발송했습니다 (' + C.st.channel + ').');
+    } else if (res.status === '대기') {
+      box.className = 'nt-result warn';
+      box.textContent = '📮 연동 대기로 기록했습니다. 아래 [단말 문자로 열기]로 문자 앱을 열어 보내시고, 카카오톡은 [문구 복사] 후 붙여넣으세요.';
+      say('발송 대기로 기록했습니다. 문자 앱·문구 복사로 보내 주세요.');
+    } else {
+      box.className = 'nt-result err';
+      box.textContent = '⚠️ 발송 실패 — ' + (res.error || '') + ' 이력에 남겼습니다. 단말 문자로 보낼 수 있습니다.';
+      say('발송 실패 — ' + (res.error || ''));
+    }
+  }
+
+  /* ---------------- 일괄 발송 ---------------- */
+  var B = { modal: null, st: null };
+  function buildBulk() {
+    if (B.modal) return B.modal;
+    ensureStyle();
+    var el = document.createElement('div');
+    el.className = 'nt-modal';
+    el.id = 'ntBulk';
+    el.innerHTML = [
+      '<div class="nt-box wide" role="dialog" aria-modal="true" aria-labelledby="ntbTitle">',
+      '  <div class="nt-bar"><b id="ntbTitle">일괄 발송</b><span class="nt-chip" id="ntbCnt">0명</span>',
+      '    <div class="nt-barsp"><button class="nt-btn" id="ntbClose">닫기</button></div></div>',
+      '  <div class="nt-body"><p class="nt-help" id="ntbHelp"></p>',
+      '    <div class="nt-list" id="ntbList"></div>',
+      '    <div class="nt-result" id="ntbResult" hidden style="margin-top:9px"></div>',
+      '  </div>',
+      '  <div class="nt-foot"><button class="nt-btn" id="ntbAll">전체 선택/해제</button>',
+      '    <div class="nt-sp"><button class="nt-btn primary" id="ntbSend">선택 발송</button></div></div>',
+      '</div>'
+    ].join('\n');
+    document.body.appendChild(el);
+    B.modal = el;
+    el.addEventListener('click', function (e) { if (e.target === el) closeBulk(); });
+    el.querySelector('#ntbClose').addEventListener('click', closeBulk);
+    el.querySelector('#ntbAll').addEventListener('click', function () {
+      var boxes = el.querySelectorAll('#ntbList input[type=checkbox]');
+      var on = Array.prototype.some.call(boxes, function (b) { return !b.checked; });
+      Array.prototype.forEach.call(boxes, function (b) { b.checked = on; });
+      countBulk();
+    });
+    el.querySelector('#ntbList').addEventListener('change', countBulk);
+    el.querySelector('#ntbSend').addEventListener('click', doBulk);
+    return el;
+  }
+  function countBulk() {
+    var n = B.modal.querySelectorAll('#ntbList input:checked').length;
+    B.modal.querySelector('#ntbCnt').textContent = n + '명';
+    return n;
+  }
+  function openBulk(opt) {
+    buildBulk();
+    opt = opt || {};
+    var cfg = config();
+    B.st = { kind: opt.kind || 'copay', title: opt.title || '일괄 발송', rows: opt.rows || [] };
+    B.modal.querySelector('#ntbTitle').textContent = B.st.title;
+    B.modal.querySelector('#ntbHelp').innerHTML = '보호자 ' + B.st.rows.length + '명에게 <b>' + esc(TPL_LIST.filter(function (t) { return t.key === B.st.kind; }).map(function (t) { return t.name; })[0] || '') +
+      '</b>을(를) 보냅니다. 현재 방식 <b>' + esc(modeInfo(cfg.mode).short) + '</b>' +
+      (cfg.mode === '대기' ? ' — 발송 후 각 건의 [단말 문자로 열기]로 문자 앱을 엽니다.' : ' — 선택한 순서대로 실제 발송합니다.');
+    B.modal.querySelector('#ntbList').innerHTML = B.st.rows.map(function (r, i) {
+      return '<label class="nt-recip"><input type="checkbox" checked data-bi="' + i + '"><b>' + esc(r.name) + '</b>' +
+        '<span class="nt-sub2">' + esc(r.to) + '</span><span class="nt-tagm">' + esc(r.memo || '') + '</span></label>';
+    }).join('') || '<div class="nt-help">대상이 없습니다.</div>';
+    B.modal.querySelector('#ntbResult').hidden = true;
+    countBulk();
+    B.modal.classList.add('on');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeBulk() {
+    if (!B.modal) return;
+    B.modal.classList.remove('on');
+    document.body.style.overflow = '';
+  }
+  async function doBulk() {
+    var el = B.modal;
+    var picked = Array.prototype.slice.call(el.querySelectorAll('#ntbList input:checked')).map(function (b) { return B.st.rows[Number(b.dataset.bi)]; });
+    if (!picked.length) { say('보낼 대상을 선택하세요.'); return; }
+    var btn = el.querySelector('#ntbSend'), box = el.querySelector('#ntbResult');
+    btn.disabled = true;
+    box.hidden = false; box.className = 'nt-result warn'; box.textContent = '0 / ' + picked.length + ' 발송 중…';
+    var ok = 0, wait = 0, fail = 0, i;
+    for (i = 0; i < picked.length; i++) {
+      var r = picked[i];
+      var res = await send({ f: r.f || null, name: r.name, to: r.to, kind: B.st.kind, text: r.text, vars: r.vars || {} });
+      if (res.status === '성공') ok++; else if (res.status === '대기') wait++; else fail++;
+      box.textContent = (i + 1) + ' / ' + picked.length + ' 처리 — 성공 ' + ok + ' · 대기 ' + wait + ' · 실패 ' + fail;
+    }
+    btn.disabled = false;
+    box.className = 'nt-result ' + (fail ? 'err' : wait ? 'warn' : '');
+    box.textContent = '완료 — 성공 ' + ok + ' · 대기 ' + wait + ' · 실패 ' + fail + (wait ? ' (대기 건은 발송 이력에서 [단말 문자로 열기])' : '');
+    say('일괄 발송 — 성공 ' + ok + ' · 대기 ' + wait + ' · 실패 ' + fail);
+  }
+
+  /* ================= 내보내기 ================= */
+  global.NOTIFY = {
+    MODES: MODES, TPL_LIST: TPL_LIST, TPL_DEFAULT: TPL_DEFAULT, VARS_HELP: VARS_HELP,
+    config: config, saveConfig: saveConfig, modeInfo: modeInfo, tplMeta: tplMeta,
+    render: render, buildVars: buildVars,
+    log: logList, logClear: logClear, pending: pending, archive: archive, stats: stats,
+    send: send, test: test, validate: validate,
+    smsHref: smsHref, prefChannel: prefChannel, setPref: setPref,
+    openSettings: openSettings, closeSettings: closeSettings,
+    openCompose: openCompose, closeCompose: closeCompose,
+    openBulk: openBulk, closeBulk: closeBulk,
+    esc: esc, modeKeys: MODES.map(function (m) { return m.key; }),
+    _hmacSha256: hmacSha256Hex, _bytes: bytes
+  };
+  ensureStyle();
+
+  /* ---------------- HMAC-SHA256 (솔라피 인증 서명) ---------------- */
+  function hmacSha256Hex(key, msg) {
+    var k = utf8(key), m = utf8(msg);
+    if (k.length > 64) k = sha256Bytes(k);
+    var ipad = new Array(64), opad = new Array(64);
+    for (var i = 0; i < 64; i++) { ipad[i] = (k[i] || 0) ^ 0x36; opad[i] = (k[i] || 0) ^ 0x5c; }
+    var inner = sha256Bytes(ipad.concat(m));
+    return sha256Bytes(opad.concat(inner)).map(function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
+  }
+  function utf8(s) {
+    var out = [], i, c;
+    s = unescape(encodeURIComponent(String(s)));
+    for (i = 0; i < s.length; i++) out.push(s.charCodeAt(i));
+    return out;
+  }
+  var K256 = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+  function sha256Bytes(bytesArr) {
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var msg = bytesArr.slice();
+    var bitLen = msg.length * 8;
+    msg.push(0x80);
+    while (msg.length % 64 !== 56) msg.push(0);
+    var hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
+    msg.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255,
+             (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    var w = new Array(64);
+    for (var off = 0; off < msg.length; off += 64) {
+      var i;
+      for (i = 0; i < 16; i++) {
+        w[i] = ((msg[off + i * 4] << 24) | (msg[off + i * 4 + 1] << 16) | (msg[off + i * 4 + 2] << 8) | msg[off + i * 4 + 3]) | 0;
+      }
+      for (i = 16; i < 64; i++) {
+        var s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        var s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K256[i] + w[i]) | 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var out = [];
+    H.forEach(function (x) { out.push((x >>> 24) & 255, (x >>> 16) & 255, (x >>> 8) & 255, x & 255); });
+    return out;
+  }
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* ================= 보호자 앱 ================= */
+const ME = FAMILIES[0];
+const RKEY = 'rcdj.roster.v1', NKEY = 'rcdj.notif.v1', GKEY = 'rcdj.guardian.v1';
+const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+const won = n => Number(n||0).toLocaleString('ko-KR');
+
+/* --- 저장소 (file:// 등 제한 환경 대비) --- */
+const mem = {};
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return k in mem ? mem[k] : d; } },
+  set(k, v){ mem[k]=v; try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+function seedRoster(){
+  const r = { date:'2026-12-05', mode:'등원', status:{}, reasons:{}, log:[], route:null, driver:{name:'강대수', vehicle:'1호차', tel:'010-2200-7788'} };
+  FAMILIES.filter(f=>f.vehicle==='1호차').forEach(f=> r.status[f.id]='pending');
+  r.route = { order: FAMILIES.filter(f=>f.vehicle==='1호차').map(f=>f.id), km: 18.6, min: 47, updatedAt: Date.now() };
+  return r;
+}
+function getRoster(){ let r = store.get(RKEY, null); if(!r || r.date!=='2026-12-05'){ r = seedRoster(); store.set(RKEY, r); } return r; }
+function saveRoster(r){ store.set(RKEY, r); }
+function addLog(code, text, channel){
+  const r = getRoster();
+  const t = nowHM();
+  r.log = r.log || [];
+  r.log.unshift({ code, text, channel: channel||'푸시', t, target:'S01' });
+  saveRoster(r);
+}
+function nowHM(){ const d = new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(window.__tt); window.__tt = setTimeout(()=>t.classList.remove('on'), 2600); }
+
+/* --- 본인부담 계산 --- */
+const bandKey = ME.hours >= 13 ? '라-5' : ME.hours >= 10 ? '라-4' : ME.hours >= 8 ? '라-3' : ME.hours >= 6 ? '라-2' : '라-1';
+const fee = (ME.dementia ? SUGA_DEM[bandKey.replace('라','사')] : SUGA[bandKey])[ME.gradeKey === '인지지원' ? '인지지원' : ME.gradeKey];
+const copay = Math.round(fee * ME.copayRate);
+const monthCost = fee * ME.days;
+const monthCopay = copay * ME.days;
+const limit = LIMIT[ME.grade];
+const useRate = Math.min(100, Math.round(monthCost / limit * 100));
+
+/* --- 화면 렌더 --- */
+function render(){
+  const r = getRoster();
+  const st = r.status['S01'] || 'pending';
+  const absent = st === 'absent';
+  const present = st === 'present';
+
+  $('#heroStatus').className = 'pill ' + (absent ? 'warn' : present ? 'ok' : 'ok');
+  $('#heroStatus').textContent = absent ? '결석 접수' : present ? '출석 확인' : '출석 예정';
+  if(absent){
+    $('#heroTitle').innerHTML = '오늘은 <em>결석</em>으로<br>접수되었습니다';
+    $('#heroSub').textContent = '송영 목록에서 제외 · 사유: ' + (r.reasons['S01'] || '보호자 요청');
+    $('#stepper').innerHTML = '<div class="step done"><div class="dot">✓</div><span>접수 완료</span></div><div class="step now"><div class="dot">2</div><span>송영 제외</span></div><div class="step"><div class="dot">3</div><span>미이용 처리</span></div>';
+    $('#liveTitle').textContent = '오늘은 차량이 방문하지 않습니다';
+    $('#liveSub').textContent = '결석 접수 ' + (r.absentAt || nowHM()) + ' · 기사님 경로 재계산 완료';
+    $('#liveEta').textContent = '—';
+    $('#liveBar').style.width = '100%';
+    $('#remainText').textContent = '미이용일 처리';
+  } else {
+    $('#heroTitle').innerHTML = '오늘 어머니는<br><em>09:12</em>에 모시러 갑니다';
+    $('#heroSub').textContent = '1호차 · 강대수 기사 · 자택 도착 예정 09:12';
+    $('#stepper').innerHTML = `
+      <div class="step done"><div class="dot">✓</div><span>배차 확정</span></div>
+      <div class="step ${present?'done':'now'}"><div class="dot">${present?'✓':'2'}</div><span>승차</span></div>
+      <div class="step"><div class="dot">3</div><span>센터 도착</span></div>
+      <div class="step"><div class="dot">4</div><span>하원</span></div>
+      <div class="step"><div class="dot">5</div><span>인계 완료</span></div>`;
+    $('#liveTitle').textContent = present ? '어머니가 차량에 탑승했습니다' : '1호차가 운행 중입니다';
+    $('#liveSub').textContent = present ? '09:13 탑승 · 안전벨트 확인 완료 · 보호자 알림 발송' : '마지막 위치 수신 12초 전 · 문언동길 부근';
+    $('#liveEta').textContent = present ? '09:31' : '09:12';
+    $('#remainText').textContent = present ? '센터 도착 예정' : '약 11분 남음';
+  }
+  $$('.btn-attend').forEach(b=>{
+    b.classList.toggle('on', (b.dataset.k==='absent'&&absent)||(b.dataset.k==='present'&&present));
+  });
+
+  $('#homeNote').innerHTML = noteRows(3);
+  $('#noteFull').innerHTML = noteRows(6);
+  $('#payNow').textContent = won(monthCopay);
+  $('#payGrade').textContent = ME.grade + ' · ' + ME.hours + '시간';
+  $('#payFee').textContent = won(fee) + '원';
+  $('#payRate').textContent = COPAY[ME.copay].label;
+  $('#payLimit').textContent = useRate + '% (' + won(monthCost) + ' / ' + won(limit) + ')';
+  $('#calcFee').textContent = won(fee) + '원';
+  $('#calcRate').textContent = COPAY[ME.copay].label;
+  $('#calcDay').textContent = won(copay) + '원';
+  $('#calcMonth').textContent = won(monthCopay) + '원';
+  $('#calcLimit').textContent = won(limit) + '원';
+  $('#meName').textContent = ME.name;
+  $('#meGrade').textContent = ME.grade;
+  $('#meHours').textContent = ME.start + ' ~ ' + ME.end + ' (' + ME.hours + '시간)';
+  $('#meCopay').textContent = COPAY[ME.copay].label;
+  $('#meGuardian').textContent = ME.guardian;
+  $('#meVehicle').textContent = ME.vehicle + ' · 자택 앞 승하차';
+  $('#whoLine').textContent = '보호자 앱 · ' + ME.name + ' 어르신';
+  renderTimeline(absent);
+  renderNotif();
+  drawStops();
+}
+function noteRows(n){
+  const rows = [
+    ['🍚','점심 식사','밥 2/3, 국 1/2, 나물 위주로 섭취 · 12:10','식사'],
+    ['💊','투약 완료','점심약 3정 복용 확인 (혈압약·관절약) · 12:20','건강'],
+    ['🧠','인지 프로그램','회상 활동 60분 참여 · 고향 이야기 적극적 · 14:00','프로그램'],
+    ['🚶','신체 프로그램','관절가동 운동 60분 · 보행기 사용, 직원 보조 · 10:30','프로그램'],
+    ['🌡️','건강 체크','혈압 128/78, 체온 36.5℃ · 특이사항 없음 · 09:40','건강'],
+    ['📷','오늘의 사진','원예 활동 사진 3장이 앨범에 올라왔습니다 · 15:10','프로그램']
+  ].filter(r=> noteFilter === '전체' || r[3] === noteFilter).slice(0, n);
+  if (!rows.length) return '<div class="empty">해당 항목 기록이 없습니다.</div>';
+  return rows.map(r=>`<div class="note-row"><div class="em">${r[0]}</div><div><b>${r[1]}</b><p>${r[2]}</p></div></div>`).join('');
+}
+function renderTimeline(absent){
+  const items = [
+    ['전일 18:00','배차 확정','1호차 · 강대수 · 09:12 도착 예정 안내','done'],
+    ['08:05','차량 출발','센터 출발 · 보호자 알림 발송','done'],
+    [absent?'—':'09:12','승차', absent?'결석으로 승차 제외':'자택 앞 승차 · 안전벨트 확인', absent?'skip':'now'],
+    [absent?'—':'09:31','센터 도착', absent?'오늘 미이용':'하차 후 출석 처리', ''],
+    ['16:40','하원 출발','1호차 하원 순번 안내',''],
+    ['17:02','자택 인계','보호자 대면 인계 완료','']
+  ];
+  $('#rideTimeline').innerHTML = items.map(([t,b,p,cls])=>
+    `<div class="tl ${cls}"><div class="tl-dot"></div><div><b>${b}</b><p>${p}</p></div><time>${t}</time></div>`).join('');
+}
+function renderNotif(){
+  const r = getRoster();
+  const seed = [
+    { code:'N01', text:'1호차가 08:05 센터를 출발했습니다. 09:12 도착 예정입니다.', channel:'알림톡', t:'08:05' },
+    { code:'N02', text:'1호차가 5분 후 도착합니다. 준비해 주세요.', channel:'푸시', t:'09:07' }
+  ];
+  const list = (r.log && r.log.length ? r.log : seed);
+  $('#notifCount').textContent = list.length + '건';
+  $('#notifList').innerHTML = list.length ? list.map(n=>{
+    const cls = n.channel === '문자' ? 'sms' : n.channel === '알림톡' ? 'alim' : 'push';
+    return `<div class="notif"><span class="ch ${cls}">${n.channel}</span><div><b>${n.code}</b><p>${n.text}</p></div><time>${n.t}</time></div>`;
+  }).join('') : '<div class="empty">수신한 알림이 없습니다.</div>';
+  $('#bellBtn').classList.toggle('has', list.length > 0 && !(r.log && r.log[0] && r.log[0].read));
+}
+/* --- 지도 정류장 --- */
+function drawStops(){
+  const g = $('#stops');
+  const pts = [[40,168],[84,150],[104,120],[140,108],[168,96],[196,72],[224,58],[248,44],[268,26]];
+  g.innerHTML = pts.slice(1).map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#FAF9F5" stroke="#658B38" stroke-width="2.4"/><text x="${p[0]}" y="${p[1]+2.8}" font-size="5.5" text-anchor="middle" fill="#4E6F2A" font-family="sans-serif">${i+2}</text>`).join('')
+    + `<circle cx="40" cy="168" r="5" fill="#234625"/>`;
+}
+/* --- 차량 이동 애니메이션 --- */
+(function animateCar(){
+  const path = document.getElementById('routePath');
+  const car = document.getElementById('car'), halo = document.getElementById('carHalo');
+  if(!path || !car) return;
+  const len = path.getTotalLength();
+  let t0 = null;
+  const dur = 9000;
+  function step(ts){
+    if(t0 === null) t0 = ts;
+    const p = ((ts - t0) % dur) / dur;
+    const pt = path.getPointAtLength(len * p);
+    car.setAttribute('cx', pt.x); car.setAttribute('cy', pt.y);
+    halo.setAttribute('cx', pt.x); halo.setAttribute('cy', pt.y);
+    if(p > .25 && p < .3) $('#gpsSpeed').textContent = '22km/h';
+    else if(p > .6 && p < .65) $('#gpsSpeed').textContent = '12km/h';
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+})();
+
+/* --- 탭 전환 --- */
+function go(tab){
+  $$('.view').forEach(v=>v.classList.remove('on'));
+  const v = $('#view-' + tab); if(v) v.classList.add('on');
+  $$('.tab').forEach(b=>b.classList.toggle('on', b.dataset.tab === tab));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+$$('.tab').forEach(b=> b.addEventListener('click', ()=>go(b.dataset.tab)));
+$('#orgBox').addEventListener('click', ()=>go('home'));
+$$('#quickChips [data-qc]').forEach(b=>b.addEventListener('click', ()=>{
+  const q = b.dataset.qc;
+  if (q === 'present'){ $('#btnPresent').click(); return; }
+  go(q);
+  if (q === 'note') toast('오늘 알림장을 열었습니다.');
+}));
+let noteFilter = '전체';
+$$('#noteFilter [data-nf]').forEach(b=>b.addEventListener('click', ()=>{
+  noteFilter = b.dataset.nf;
+  $$('#noteFilter [data-nf]').forEach(x=>x.classList.toggle('on', x===b));
+  $('#noteFull').innerHTML = noteRows(6);
+}));
+$$('[data-go]').forEach(a=> a.addEventListener('click', e=>{ e.preventDefault(); go(a.dataset.go); }));
+$('#bellBtn').addEventListener('click', ()=>{ go('ride'); const r=getRoster(); if(r.log&&r.log[0]){ r.log[0].read = true; saveRoster(r);} render(); });
+
+/* --- 결석/출석 --- */
+let chosenReason = null;
+$('#btnAbsent').addEventListener('click', ()=> openSheet());
+$('#btnPresent').addEventListener('click', ()=>{
+  const r = getRoster();
+  r.status['S01'] = 'present'; delete r.reasons['S01'];
+  saveRoster(r);
+  addLog('N03','어머니 승차 완료(안전벨트 확인). 09:13 탑승.', '푸시');
+  render();
+  toast('출석으로 확인되었습니다. 기사님께 전달했어요.');
+});
+function openSheet(){ chosenReason = null; $$('#reasonBox button').forEach(b=>b.classList.remove('on')); $('#btnConfirmAbsent').disabled = true; $('#sheetWrap').classList.add('on'); }
+$('#btnCancelSheet').addEventListener('click', ()=> $('#sheetWrap').classList.remove('on'));
+$('#sheetWrap').addEventListener('click', e=>{ if(e.target === $('#sheetWrap')) $('#sheetWrap').classList.remove('on'); });
+$$('#reasonBox button').forEach(b=> b.addEventListener('click', ()=>{
+  chosenReason = b.dataset.r;
+  $$('#reasonBox button').forEach(x=>x.classList.toggle('on', x===b));
+  $('#btnConfirmAbsent').disabled = false;
+}));
+$('#btnConfirmAbsent').addEventListener('click', ()=>{
+  if(!chosenReason) return;
+  const r = getRoster();
+  r.status['S01'] = 'absent'; r.reasons['S01'] = chosenReason; r.absentAt = nowHM();
+  // 경로에서 즉시 제외
+  if(r.route) r.route.order = (r.route.order || []).filter(id => id !== 'S01');
+  saveRoster(r);
+  addLog('N11','결석 접수 완료 — 사유: ' + chosenReason + '. 오늘 송영 목록에서 제외되었습니다.', '알림톡');
+  $('#sheetWrap').classList.remove('on');
+  render();
+  toast('결석이 접수되어 오늘 송영에서 제외되었습니다. 기사님 경로도 다시 계산됐어요.');
+});
+
+/* --- 알림장 확인 --- */
+$('#btnNoteOk').addEventListener('click', ()=>{
+  addLog('N07','보호자님이 오늘 알림장을 확인했습니다.', '푸시');
+  render();
+  toast('확인 완료! 기관에 확인 기록이 남았습니다.');
+});
+
+/* --- GPS 요청 --- */
+$('#btnPing').addEventListener('click', ()=>{
+  $('#elderPing').textContent = '방금 수신 · 자택 반경 25m';
+  $('#eLat').textContent = (37.1289 + (Math.random()-0.5)*0.0006).toFixed(4);
+  $('#eLng').textContent = (126.9152 + (Math.random()-0.5)*0.0006).toFixed(4);
+  toast('어르신 휴대폰 위치를 새로 받았습니다.');
+});
+
+/* --- 카톡·문자 알림 수신 채널 · 센터 문의 --- */
+let meChannel = '카카오톡';
+function paintCh(){ $$('#chPick [data-ch]').forEach(b=>b.classList.toggle('on', b.dataset.ch === meChannel)); $('#meChannel').textContent = meChannel; }
+function initNt(){
+  if (!window.NOTIFY) return;
+  meChannel = NOTIFY.prefChannel(ME.id) || '카카오톡';
+  paintCh();
+  $('#askTel').textContent = CENTER.tel;
+  $('#btnAskSms').href = NOTIFY.smsHref(CENTER.tel, '[' + CENTER.name + '] ' + ME.name + ' 어르신 보호자입니다. 문의 내용: ');
+  const cid = String(NOTIFY.config().kakaoChannelId || '').replace(/^@/, '_');
+  if (cid){
+    $('#btnAskKakao').href = 'https://pf.kakao.com/' + encodeURIComponent(cid) + '/chat';
+  } else {
+    $('#btnAskKakao').addEventListener('click', e=>{
+      e.preventDefault();
+      toast('센터 카카오톡 채널 ID가 아직 등록되지 않았습니다. 센터에서 [카톡·문자 발송 > 연동 설정]에 채널 ID를 넣으면 열립니다.');
+    });
+  }
+  const c = NOTIFY.config();
+  $('#chNote').textContent = '현재 센터 발송 방식: ' + NOTIFY.modeInfo(c.mode).short + ' · 발신 ' + (c.sender || '-') + '. 저장하면 센터 발송(ERP·송영앱)에 바로 반영됩니다.';
+}
+$$('#chPick [data-ch]').forEach(b=>b.addEventListener('click', ()=>{ meChannel = b.dataset.ch; paintCh(); }));
+$('#btnChSave').addEventListener('click', ()=>{
+  if (!window.NOTIFY){ toast('지금은 채널을 저장할 수 없습니다.'); return; }
+  NOTIFY.setPref(ME.id, meChannel);
+  addLog('N07', '보호자님이 알림 수신 채널을 ' + meChannel + '(으)로 바꿨습니다.', '푸시');
+  render();
+  toast('알림 수신 채널을 ' + meChannel + '(으)로 저장했습니다. 센터 발송에 바로 반영됩니다.');
+});
+
+/* --- 스크롤 헤더 --- */
+window.addEventListener('scroll', ()=> $('#top').classList.toggle('scrolled', window.scrollY > 6));
+
+/* --- 다른 탭(기사 앱) 변경 반영 --- */
+window.addEventListener('storage', e=>{ if(e.key === RKEY) render(); });
+setInterval(()=>{ const r = getRoster(); if(window.__sig !== JSON.stringify(r.status)){ window.__sig = JSON.stringify(r.status); render(); } }, 1500);
+
+render();
+initNt();
+</script>
+</body>
+</html>
