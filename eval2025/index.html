@@ -6145,17 +6145,40 @@ Object.assign(QC,{
   /* ============================================================
      ⑩ 시설환경 일일점검 — 양호/보완/불량 세그먼트
      ============================================================ */
+  /* 열람만으로는 기록이 생기지 않는다 (2026-12-16 버그 수정)
+     · envRec()    — 읽기 전용. 그 날짜 기록이 없으면 '미작성' 표시용 객체만 돌려주고 저장하지 않는다.
+     · envEnsure() — 사용자가 실제로 항목·온습도·교대·특이사항을 입력할 때만 기록을 만들어 저장한다. */
+  envDefaults(d){
+    return {date:d,shift:'주간',temp:'',humi:'',vent:0,lock:0,glass:0,sign:0,odor:0,
+            staff:STAFF_NAMES[0],note:'',chk:'{}'};
+  },
+  envBlank(d){
+    return {date:d,shift:'',temp:'',humi:'',vent:0,lock:0,glass:0,sign:0,odor:0,
+            staff:'',note:'',chk:'',_blank:1};
+  },
   envRec(){
     const d=this.date('env');
-    let rec=this.find('env',x=>x.date===d);
-    if(!rec){
-      this.up('env',x=>x.date===d,{date:d,shift:'주간',temp:23,humi:48,vent:1,lock:1,glass:1,sign:1,odor:1,staff:STAFF_NAMES[0],note:'',chk:''});
-      rec=this.find('env',x=>x.date===d);
-    }
-    return rec;
+    return this.find('env',x=>x.date===d)||this.envBlank(d);
+  },
+  envEnsure(){
+    const d=this.date('env');
+    const hit=this.find('env',x=>x.date===d);
+    if(hit) return hit;
+    this.up('env',x=>x.date===d,this.envDefaults(d));
+    return this.find('env',x=>x.date===d)||this.envDefaults(d);
+  },
+  /* 한 항목의 현재 판정 — 화면·집계 공통
+     · 항목판정(chk)이 있으면 그 값을 쓴다(비어 있으면 아직 안 누른 것)
+     · chk 가 아예 없는 옛 폼·시드 기록만 체크박스 값으로 해석한다(1 양호 / 0 보완) */
+  envCur(rec,k){
+    const m=qcChk(rec);
+    if(m[k]) return m[k];
+    if(rec._blank) return '';
+    if(String(rec.chk||'')==='') return rec[k]?'양호':'보완';
+    return '';
   },
   envSet(item,state){
-    const rec=this.envRec(), m=qcChk(rec);
+    const rec=this.envEnsure(), m=qcChk(rec);
     m[item]=state;
     rec.chk=JSON.stringify(m);
     rec[item]=state==='양호'?1:0;
@@ -6165,24 +6188,28 @@ Object.assign(QC,{
     ERP.save(); this.refresh('env');
   },
   envAll(state){
-    const rec=this.envRec(), m=qcChk(rec);
+    const rec=this.envEnsure(), m=qcChk(rec);
     ['vent','lock','glass','sign','odor'].forEach(k=>{ m[k]=state||'양호'; rec[k]=(state||'양호')==='양호'?1:0; });
     rec.chk=JSON.stringify(m); ERP.save(); toast('전체 '+(state||'양호')+' 일괄 적용'); this.refresh('env');
   },
   envNum(k,dd){
-    const rec=this.envRec();
-    rec[k]=Math.round(((Number(rec[k])||0)+dd)*10)/10;
+    const rec=this.envEnsure();
+    /* 빈 칸에서 처음 누르면 기본값(온도 23 · 습도 48)에서 ±1 한 값으로 시작한다 */
+    const cur=(rec[k]===''||rec[k]===null||rec[k]===undefined)?(k==='humi'?48:23):Number(rec[k]);
+    rec[k]=Math.round((cur+dd)*10)/10;
     ERP.save(); this.refresh('env');
   },
   card_env:function(){
-    const mod='env', d=this.date(mod), rec=this.envRec(), m=qcChk(rec);
+    const mod='env', d=this.date(mod), rec=this.envRec();
+    const blank=!!rec._blank;
     const ITEMS=[['vent','환기'],['lock','출입구·주방 잠금'],['glass','유리문 표시'],['sign','안내·피난표지'],['odor','냄새 없음(실내환경)']];
     const SEG=['양호','보완','불량'];
-    let good=0; ITEMS.forEach(it=>{ if((m[it[0]]||(rec[it[0]]?'양호':'보완'))==='양호') good++; });
+    let good=0; ITEMS.forEach(it=>{ if(this.envCur(rec,it[0])==='양호') good++; });
     let h='<div class="qc card" id="qcg-env">';
     h+=this.head('시설환경 일일점검 — 원클릭 판정','항목마다 양호 / 보완 / 불량 중 하나를 마우스로 누르면 바로 저장되고 특이사항에 자동 기록됩니다.',
       this.dateBar(mod)+'<button class="btn sm pri" onclick="QC.envAll()">'+ic('ok')+'전체 양호 일괄</button>',
-      '양호 <b>'+good+'</b> / '+ITEMS.length+'항목 · '+koDate(d));
+      blank? '미작성 — '+koDate(d)+' 점검 기록이 없습니다. 항목을 누르면 그때 기록이 만들어집니다'
+           : '양호 <b>'+good+'</b> / '+ITEMS.length+'항목 · '+koDate(d));
     h+='<div class="qc-body">';
     h+='<div class="qc-chips" style="margin-bottom:10px">'+
       '<button class="qc-chip sm '+(rec.shift==='주간'?'on':'')+'" onclick="QC.envShift(\'주간\')">주간</button>'+
@@ -6194,7 +6221,7 @@ Object.assign(QC,{
       '</div>';
     h+='<div class="qc-scroll"><table class="qcgrid"><thead><tr><th class="l" style="width:230px">점검 항목</th><th style="width:330px">판정</th><th>비고</th></tr></thead><tbody>';
     ITEMS.forEach(it=>{
-      const cur=m[it[0]]||(rec[it[0]]?'양호':'');
+      const cur=this.envCur(rec,it[0]);
       h+='<tr><td class="nm">'+esc(it[1])+'</td><td><div class="qc-chips">'+SEG.map(s=>
         '<button class="qc-chip '+(cur===s?'on'+(s==='보완'?' amber':(s==='불량'?' red':'')):'')+'" onclick="QC.envSet(\''+it[0]+'\',\''+s+'\')">'+s+'</button>').join('')+'</div></td>'+
         '<td class="rm">'+esc(cur||'-')+'</td></tr>';
@@ -6205,37 +6232,51 @@ Object.assign(QC,{
     h+='</div>'+this.foot(mod)+'</div>';
     return h;
   },
-  envShift(v){ const rec=this.envRec(); rec.shift=v; ERP.save(); this.refresh('env'); },
-  envNote(v){ const rec=this.envRec(); rec.note=v; ERP.save(); },
+  envShift(v){ const rec=this.envEnsure(); rec.shift=v; ERP.save(); this.refresh('env'); },
+  envNote(v){ const rec=this.envEnsure(); rec.note=v; ERP.save(); },
 
   /* ============================================================
      ⑪ 낙상예방 환경점검 — 구역 × 항목 클릭 판정
      ============================================================ */
   FALL_ZONES:['복도(양쪽 벽면)','목욕실','화장실','식당','프로그램실','물리치료실','침실 1·2층','현관·휴게실'],
   FALL_ITEMS:[['handle','안전손잡이'],['nonslip','미끄럼방지'],['trip','턱·적재물'],['sign','낙상표지']],
+  /* env 와 같은 규칙 — 열람만으로는 구역 기록을 만들지 않는다 (2026-12-16 버그 수정)
+     · fallRec()    — 읽기 전용. 구역 기록이 없으면 '미작성' 표시용 객체만 돌려준다.
+     · fallEnsure() — 그 구역 칸을 실제로 눌렀을 때만 기록을 만들어 저장한다. */
+  fallBlank(zone,d){
+    return {date:d,zone:zone,handle:0,nonslip:0,trip:0,sign:0,owner:'',note:'',chk:'',_blank:1};
+  },
   fallRec(zone){
     const d=this.date('fall');
-    let rec=this.find('fall',x=>x.date===d&&x.zone===zone);
-    if(!rec){
-      this.up('fall',x=>x.date===d&&x.zone===zone,{date:d,zone:zone,handle:1,nonslip:1,trip:1,sign:1,owner:STAFF_NAMES[0],note:'',chk:''});
-      rec=this.find('fall',x=>x.date===d&&x.zone===zone);
-    }
-    return rec;
+    return this.find('fall',x=>x.date===d&&x.zone===zone)||this.fallBlank(zone,d);
+  },
+  fallEnsure(zone){
+    const d=this.date('fall');
+    const hit=this.find('fall',x=>x.date===d&&x.zone===zone);
+    if(hit) return hit;
+    this.up('fall',x=>x.date===d&&x.zone===zone,
+      {date:d,zone:zone,handle:0,nonslip:0,trip:0,sign:0,owner:STAFF_NAMES[0],note:'',chk:''});
+    return this.find('fall',x=>x.date===d&&x.zone===zone)||this.fallBlank(zone,d);
   },
   fallSet(zone,item){
-    const rec=this.fallRec(zone), m=qcChk(rec);
+    const rec=this.fallEnsure(zone), m=qcChk(rec);
     const CYC=['양호','보완','불량',''];
     const cur=m[item]||(rec[item]?'양호':'');
     m[item]=CYC[(CYC.indexOf(cur)+1)%CYC.length];
     if(!m[item]) delete m[item];
     rec.chk=JSON.stringify(m);
     rec[item]=(m[item]==='양호')?1:0;
+    /* 판정을 모두 지우고 보완사항도 없으면 빈 기록을 남기지 않는다(다른 항목에 판정이 남아 있으면 보존) */
+    const anyOn=this.FALL_ITEMS.some(it=>Number(rec[it[0]])===1);
+    if(!Object.keys(m).length && !anyOn && !String(rec.note||'').trim()){
+      this.del('fall',x=>x._id===rec._id); this.refresh('fall'); return;
+    }
     ERP.save(); this.refresh('fall');
   },
   fallAll(){
     const d=this.date('fall');
     this.FALL_ZONES.forEach(z=>{
-      const rec=this.fallRec(z), m={};
+      const rec=this.fallEnsure(z), m={};
       this.FALL_ITEMS.forEach(it=>{ m[it[0]]='양호'; rec[it[0]]=1; });
       rec.chk=JSON.stringify(m);
     });
@@ -6243,14 +6284,17 @@ Object.assign(QC,{
   },
   card_fall:function(){
     const mod='fall', d=this.date(mod);
-    const SEG=['양호','보완','불량'];
+    const rows=this.FALL_ZONES.map(z=>({z:z,rec:this.fallRec(z)}));
+    const done=rows.filter(o=>!o.rec._blank).length;
     let h='<div class="qc card" id="qcg-fall">';
     h+=this.head('낙상예방 환경점검 — 구역별 원클릭','칸을 누를 때마다 양호 → 보완 → 불량 → 비움 으로 바뀌고 즉시 저장됩니다.',
-      this.dateBar(mod)+'<button class="btn sm pri" onclick="QC.fallAll()">'+ic('ok')+'전체 양호 일괄</button>');
+      this.dateBar(mod)+'<button class="btn sm pri" onclick="QC.fallAll()">'+ic('ok')+'전체 양호 일괄</button>',
+      done? '점검 기록 <b>'+done+'</b> / '+this.FALL_ZONES.length+'구역 · '+koDate(d)
+          : '미작성 — '+koDate(d)+' 점검 기록이 없습니다. 칸을 누르면 그 구역만 기록이 만들어집니다');
     h+='<div class="qc-body qc-scroll"><table class="qcgrid"><thead><tr><th class="l" style="width:170px">구역</th>'+
       this.FALL_ITEMS.map(it=>'<th>'+it[1]+'</th>').join('')+'<th style="width:160px">보완사항</th></tr></thead><tbody>';
-    this.FALL_ZONES.forEach(z=>{
-      const rec=this.fallRec(z), m=qcChk(rec);
+    rows.forEach(o=>{
+      const z=o.z, rec=o.rec, m=qcChk(rec);
       h+='<tr><td class="nm">'+esc(z)+'</td>';
       this.FALL_ITEMS.forEach(it=>{
         const cur=m[it[0]]||(rec[it[0]]?'양호':'');
