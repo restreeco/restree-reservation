@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!--
   ============================================================================
-   © 2026 김종문 (Restree). All rights reserved.
+   © 2026 레스트리(김종문). All rights reserved.
 
-   본 시스템의 저작권은 제작자 김종문에게 있으며, 허가 없는 무단 사용·복제·
+   본 시스템의 저작권은 제작자 레스트리(김종문)에게 있으며, 허가 없는 무단 사용·복제·
    재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.
 
    이 주석과 화면 하단의 저작권 표시를 임의로 삭제·변경하는 행위는
@@ -78,9 +78,48 @@ button,input,select,textarea,optgroup,option,table,th,td,input::placeholder,text
 .brand .mark svg{width:22px;height:22px}
 .brand b{display:block;font-size:20.15px;letter-spacing:.5px;color:#fff;line-height:1.15}
 .brand span{display:block;font-size:14.3px;color:#8fb2a4;letter-spacing:.3px;margin-top:2px}
-.orgbox{margin:0 14px 12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07)}
-.orgbox b{display:block;font-size:16.25px;color:#eaf3ee;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.orgbox span{font-size:13.65px;color:#8fb2a4;display:block;margin-top:2px}
+/* 요양원 이름 박스 = 첫 화면(평가 홈) 버튼 */
+.orgbar{margin:0 14px 12px}
+.orgbox{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);text-align:left;cursor:pointer;transition:background .14s,border-color .14s,box-shadow .14s}
+.orgbox:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(79,185,141,.18)}
+.orgbox:active{background:rgba(255,255,255,.15)}
+.orgbox:focus-visible{outline:2px solid #4fb98d;outline-offset:2px}
+.orgbox .org-txt{display:block;min-width:0;flex:1;margin:0}
+.orgbox .org-txt b{display:block;font-size:16.25px;color:#eaf3ee;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orgbox .org-txt span{display:block;font-size:13.65px;color:#8fb2a4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.org-go{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.08);color:#cdeadd;flex:0 0 22px;opacity:.6;transition:opacity .14s,background .14s,color .14s}
+.org-go svg{width:13px;height:13px}
+.orgbox:hover .org-go{opacity:1;background:rgba(79,185,141,.3);color:#fff}
+
+/* 좌측 메뉴 전체 검색 */
+.msearch{position:relative;display:flex;align-items:center;margin-top:8px}
+.msearch .ms-ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#8fb2a4;pointer-events:none}
+.msearch input{width:100%;height:34px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#eaf3ee;font-size:15.6px;padding:0 30px 0 32px;outline:none;transition:background .14s,border-color .14s,box-shadow .14s}
+.msearch input::placeholder{color:#7e9e91}
+.msearch input:focus{background:rgba(255,255,255,.13);border-color:#4fb98d;box-shadow:0 0 0 3px rgba(79,185,141,.16)}
+.msearch input::-webkit-search-cancel-button,.msearch input::-webkit-search-decoration{display:none;-webkit-appearance:none}
+.msearch .vq-x{right:5px;width:24px;height:24px;font-size:13.65px;color:#9db8ac;background:none}
+.msearch .vq-x:hover{background:rgba(255,255,255,.16);color:#fff}
+nav#nav.ms-mode{padding-top:0}
+.ms-hd{padding:6px 8px 8px;font-size:13px;color:#7e9e91;line-height:1.5;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:6px}
+.ms-hd b{color:#cdeadd;font-weight:800}
+.ms-hd em{font-style:normal;color:#9ec4b4}
+.ms-empty{padding:10px 9px;font-size:14.3px;color:#8fb2a4;line-height:1.65}
+.ms-empty b{color:#cdeadd;display:block;margin-bottom:2px}
+.ms-item{display:flex;width:100%;gap:9px;align-items:flex-start;padding:8px 9px;border-radius:9px;color:#d7e4dd;text-align:left;transition:background .12s}
+.ms-item:hover,.ms-item.sel{background:rgba(255,255,255,.1);color:#fff}
+.ms-item .ic{width:16px;height:16px;flex:0 0 16px;margin-top:4px;opacity:.8;display:grid;place-items:center}
+.ms-item .ic svg{width:16px;height:16px}
+.ms-item .tx{min-width:0;flex:1}
+.ms-item b{display:block;font-size:15.6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-item.menu b{font-weight:800;color:#fff}
+.ms-item em{display:block;font-style:normal;font-size:12.65px;color:#8fb2a4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ms-item.sel em,.ms-item:hover em{color:#a9c7ba}
+.ms-item .tag{flex:0 0 auto;font-size:11.7px;font-weight:800;color:#a9d6c2;background:rgba(79,185,141,.16);border-radius:20px;padding:1px 7px;margin-top:3px;white-space:nowrap}
+.ms-item.menu .tag{color:#ffdca8;background:rgba(185,130,47,.22)}
+.ms-item mark{background:rgba(255,214,140,.24);color:#ffe9bf;border-radius:3px;padding:0 1px}
+.ms-ft{padding:8px 9px 3px;margin-top:4px;border-top:1px solid rgba(255,255,255,.07);font-size:12.35px;color:#7e9e91;line-height:1.5}
+.ms-ft b{color:#a9c7ba;font-weight:700}
 nav#nav{flex:1;overflow-y:auto;padding:4px 10px 16px}
 nav#nav::-webkit-scrollbar{width:6px}
 nav#nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border:0}
@@ -1026,6 +1065,14 @@ table.qcgrid{min-width:640px}
   .gs-drop{width:300px}
 }
 @media (max-width:560px){
+  /* 좁은 화면에서도 기관명(홈 버튼)이 잘리지 않게 */
+  .orgbar{margin:0 10px 10px}
+  .orgbox{padding:9px 10px;gap:6px}
+  .orgbox .org-txt b{font-size:15.6px}
+  .msearch input{font-size:14.95px;padding:0 28px 0 30px}
+  .msearch .ms-ic{left:9px;width:14px;height:14px}
+}
+@media (max-width:560px){
   .gsearch{width:140px;height:34px;padding:0 9px}
   .gsearch>svg{width:13px;height:13px;flex:0 0 13px}
   .gsearch input{font-size:13.65px}
@@ -1053,9 +1100,26 @@ table.qcgrid{min-width:640px}
         <span>요양원 ERP · 평가중심</span>
       </div>
     </div>
-    <div class="orgbox">
-      <b id="orgName">비봉골든케어재활요양원</b>
-      <span id="orgSub">정원 40인 · 2025년 시설급여 평가 대비</span>
+    <div class="orgbar">
+      <button type="button" class="orgbox" id="orgBox" role="button" tabindex="0"
+              title="첫 화면(평가 홈)으로 이동" aria-label="요양원 이름 — 첫 화면(평가 홈)으로 이동"
+              onclick="ERP.goHome()">
+        <span class="org-txt">
+          <b id="orgName">비봉골든케어재활요양원</b>
+          <span id="orgSub">정원 40인 · 2025년 시설급여 평가 대비</span>
+        </span>
+        <i class="org-go" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+        </i>
+      </button>
+      <div class="msearch" id="mSearch" role="search">
+        <svg class="ms-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <input id="msQ" type="search" placeholder="메뉴 검색 (목욕·급여·별지)" autocomplete="off"
+               title="메뉴 전체 검색 — 업무 이름·기능 키워드, 초성(ㄱㅁ → 근무표)으로도 찾습니다"
+               aria-label="메뉴 전체 검색" aria-controls="nav"
+               oninput="MS.find(this.value)" onkeydown="MS.key(event)" onfocus="MS.focus()">
+        <button class="vq-x" id="msX" title="검색어 지우기" aria-label="검색어 지우기" style="display:none" onclick="MS.clear()">✕</button>
+      </div>
     </div>
     <nav id="nav"></nav>
     <div class="side-foot">
@@ -1085,8 +1149,8 @@ table.qcgrid{min-width:640px}
     </header>
     <main id="view"></main>
     <footer class="legal-foot" role="contentinfo">
-      <p class="legal-copy">© 2026 김종문 (Restree). All rights reserved.</p>
-      <p class="legal-warn">본 시스템의 저작권은 제작자 김종문에게 있으며, 허가 없는 무단 사용·복제·재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.</p>
+      <p class="legal-copy">© 2026 레스트리(김종문). All rights reserved.</p>
+      <p class="legal-warn">본 시스템의 저작권은 제작자 레스트리(김종문)에게 있으며, 허가 없는 무단 사용·복제·재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.</p>
     </footer>
   </div>
 </div>
@@ -1919,6 +1983,13 @@ restore(){
 /* ---------- 라우팅 ---------- */
 toggleNav(){ document.body.classList.toggle('nav-open'); },
 go(menu,tab){ if(tab) UI.tab[menu]=tab; location.hash='#/'+menu+(tab?'/'+tab:''); },
+/* 좌측 상단 요양원 이름 = 첫 화면(평가 홈) 버튼 (2026-12-15 사용자 지시) */
+goHome(){
+  const h=(location.hash||'').replace(/^#\/?/,'');
+  document.body.classList.remove('nav-open');
+  if(h==='home') this.route();
+  else location.hash='#/home';
+},
 route(){
   document.body.classList.remove('nav-open');
   const h=(location.hash||'#/home').replace(/^#\/?/,'').split('/');
@@ -1935,6 +2006,8 @@ route(){
   v.innerHTML=html;
   this.markNav(menu);
   this.chip();
+  /* 화면 이동으로 목록이 바뀌면 메뉴 검색은 닫고 원래 13개 대메뉴 목록으로 */
+  if(typeof MS!=='undefined' && MS.on && MS.on()) MS.reset();
   window.scrollTo({top:0,behavior:'instant'});
 },
 markNav(menu){
@@ -1959,8 +2032,12 @@ buildNav(){
   });
   nav.innerHTML=html;
   document.getElementById('orgName').textContent=db.org.name;
+  const orgBox=document.getElementById('orgBox');
+  if(orgBox) orgBox.title=db.org.name+' — 첫 화면(평가 홈)으로 이동';
   const cur=db.residents.filter(r=>r.status!=='퇴소').length;
   document.getElementById('orgSub').textContent='정원 '+db.org.capacity+'인 · 재원 '+cur+'인 · 2025 평가';
+  /* 검색 중이면 검색 결과 목록을 그대로 되살린다 */
+  if(typeof MS!=='undefined' && MS.on && MS.on()) MS.render();
   const w=['일','월','화','수','목','금','토'];
   document.getElementById('todayChip').textContent=TODAY.getFullYear()+'. '+(TODAY.getMonth()+1)+'. '+TODAY.getDate()+'. ('+w[TODAY.getDay()]+')';
 },
@@ -2632,6 +2709,278 @@ document.addEventListener('click',function(e){
   if(e.target && e.target.closest && e.target.closest('#gSearch')) return;
   RS.gHide();
 });
+</script>
+<script>
+/* ============================================================
+   좌측 메뉴 전체 검색 (MS) — 2026-12-15 사용자 지시
+   "메뉴를 한번에 검색할 수 있는 전체 검색창을 좌측상단 요양원 이름 밑에"
+   ------------------------------------------------------------
+   ① 13개 대메뉴 + 38개 업무 탭(+ 주간 편성표·장기근속 현황)을 한 번에 검색
+   ② 업무 설명·주요 기능 키워드(별지·영수증·수납대장·급여제공계획 등)까지 색인
+   ③ 초성 검색(ㅁㅇ → 면회·외출, ㄱㅁ → 근무표) 지원 (RS.cho 재사용)
+   ④ 클릭 또는 엔터로 바로 이동, 모바일은 이동과 함께 드로어가 닫힌다
+   ⑤ ✕로 지우면 원래 13개 대메뉴 목록으로 복귀
+   ※ 상단 오른쪽 '어르신 검색'(RS)과 역할이 다르다 — 여기는 화면(메뉴) 검색.
+   ============================================================ */
+'use strict';
+
+/* 대메뉴 검색어(색인) — 메뉴 이름·설명에 없는 말로도 찾히게 */
+const MS_KW_M={
+  home:'홈 첫화면 대시보드 총점 자체점검 오늘할일 영역 충족률',
+  ind:'지표 평가기준 판정 점검 45 별지 증빙 충족 부분 미충족 제외 점수',
+  ops:'기관운영 운영규정 사업계획 운영위원회 직원교육 질향상',
+  safe:'시설 안전 환경점검 낙상 재난 소방 설비 감염 소독 응급',
+  rights:'수급자권리 상담 교류 인권 신체제한 야간 생애말기 정보공개 개인정보',
+  assess:'입소 사정 계획 수급자대장 욕구사정 급여제공계획 결과평가 사례관리',
+  care:'일상 요양케어 구강 목욕 배설 체중 식사 욕창 체위',
+  prog:'프로그램 기능회복 주간편성표 여가 인지 신체활동',
+  health:'건강 간호 투약 약품 접종 건강진단 활력징후',
+  staff:'직원 근무 근무표 장기근속 연차 휴가 교대 인사',
+  visit:'면회 외출 외박 병원외출 예약 보호자',
+  bill:'수납 청구 급여비 본인부담 식사재료비 비급여 미납 영수증 수납대장 명세서 납부확인서',
+  report:'보고서 출력 인쇄 A4 별지 서식 PDF 평가결과표 체크리스트 근무일정표 영수증 수납대장 명세서 납부확인서 제공기록지 제공계획서 욕구사정 낙상위험도 욕창위험도 인지선별 식사기록지 체위변경기록지 간호투약'
+};
+
+/* 업무 탭 검색어(색인) */
+const MS_KW_T={
+  rules:'운영규정 11항목 별표5 비치 개정 조직 인사 회계 물품',
+  bizplan:'사업계획 추진결과 평가 예산 목표',
+  committee:'운영위원회 회의 분기 위원 종사자대표 수급자대표',
+  training:'직원교육 교육 이수 인권교육 개인정보교육 감염교육 재난교육 급여제공지침',
+  quality:'질향상 인건비 치매전담실 경영실태 인권지킴이 ESG',
+  env:'시설환경 일일점검 온습도 온도 습도 환기 잠금 유리문 냄새 안내표지',
+  fall:'낙상 손잡이 미끄럼방지 턱 적재물 휠체어 이동공간',
+  disaster:'재난 화재 지진 대피 훈련 소화기 반기',
+  facility:'설비 소방 소화기 경보 작동기능 전기 가스 점검',
+  equip:'응급의료기기 산소 흡인기 설압자 기도확보 알림장치',
+  disinfect:'감염 소독 의료폐기물 전문소독 감염병 손위생',
+  consult:'상담 상담일지 보호자 만족도 의견 분기',
+  exchange:'가족 지역사회 교류 자원봉사 봉사 행사',
+  human:'인권 학대예방 인권교육 통지 노인학대',
+  restraint:'신체제한 제한 사유 방법 시간 보호자통지',
+  night:'야간 야간점검 점검일지 인수인계 특이사항',
+  eol:'생애말기 호스피스 완화의료 연명의료 임종',
+  info:'정보공개 개인정보 CCTV 열람대장 게시 변경',
+  residents:'수급자대장 수급자 명단 어르신 입소 인정번호 인정등급 보호자 생활실',
+  assess:'욕구사정 욕구 반기 낙상위험 욕창위험 인지선별 위험도',
+  careplan:'급여제공계획 계획서 별지11호의4 목표 제공내용 횟수 종합의견 변경이력',
+  result:'결과평가 급여제공결과 재작성 30일 평가',
+  case:'사례관리 사례회의 30일 반영',
+  oral:'구강 양치 구강도구 구강상태',
+  bath:'목욕 샤워 침상목욕 부분목욕 피부 월5회',
+  toilet:'배설 소변 대변 기저귀 72시간 집중배설관찰 실금',
+  weight:'체중 몸무게 감소 측정',
+  meal:'식사 간식 식단 섭취량 4찬 조식 중식 석식',
+  pressure:'욕창 체위 체위변경 2시간 앙와위 좌위',
+  program:'프로그램 신체 인지 여가 참석자 그룹 진행자 주별',
+  rehab:'기능회복 훈련 재활 일상생활동작 기본동작',
+  healthchk:'건강진단 접종 결핵검진 예방접종 신규검진',
+  nursing:'간호기록 활력징후 증상 간호조치 진찰 의료 연계',
+  med:'투약 약품 잔량 아침 점심 저녁 취침전 보관 점검',
+  shift:'근무표 근무일정 교대 데이 이브닝 나이트 휴가 연차 반차 공가 교육 단축 달력 편성',
+  resv:'면회 외출 외박 병원외출 예약 시간대 보드 10:30 11:00 13:30 14:00 15:00 16:00',
+  bill:'수납 청구 급여비 본인부담 식사재료비 비급여 미납 수납률 월별',
+  week:'주간편성표 주간표 프로그램 달력 이번주 편성',
+  tenure:'장기근속 근속 근속수당 근속현황 43번'
+};
+
+const MS_MAX=14;
+
+const MS={
+  q:'', hits:[], sel:0, idx:null,
+
+  /* ---------- 글자 처리 ---------- */
+  clean(s){
+    return String(s===undefined||s===null?'':s).toLowerCase()
+      .replace(/[\s\u00a0·ㆍ・\-_.,:;'"“”‘’\/\\|()\[\]{}<>!?~+=*&%$#@^]/g,'');
+  },
+  tokens(s){
+    const out=[];
+    String(s===undefined||s===null?'':s).trim().split(/\s+/).forEach(t=>{ const c=this.clean(t); if(c) out.push(c); });
+    return out;
+  },
+  cho(s){
+    if(typeof RS!=='undefined' && RS.cho) return RS.cho(s);
+    const L=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    let out='';
+    for(const ch of String(s||'')){ const c=ch.charCodeAt(0); out+=(c>=0xAC00&&c<=0xD7A3)?L[Math.floor((c-0xAC00)/588)]:ch; }
+    return out;
+  },
+  /* 낱말 첫 글자 초성 — '면회·외출' → ㅁㅇ, '직원·근무' → ㅈㄱ */
+  wordCho(s){
+    return String(s||'').split(/[\s·ㆍ・\/›>]+/).filter(Boolean).map(w=>this.cho(w).slice(0,1)).join('');
+  },
+  on(){ return !!this.clean(this.q); },
+
+  /* ---------- 색인 ---------- */
+  build(){
+    const out=[];
+    MENUS.forEach(m=>{
+      const sub=m.sub||'';
+      out.push({
+        menu:m.id, tab:null, nm:m.nm, menuNm:m.nm, grp:m.grp||'', ic:m.ic||'doc', sub:sub,
+        nmC:this.clean(m.nm), choC:this.clean(this.cho(m.nm)), wdC:this.clean(this.wordCho(m.nm)), mnC:this.clean(m.nm),
+        kwC:this.clean((MS_KW_M[m.id]||'')+' '+(m.grp||'')+' '+sub)
+      });
+      const tabs=(typeof tabsFor==='function')?tabsFor(m.id):[];
+      tabs.forEach(t=>{
+        const mod=MODULES[t.id]||null;
+        const sub2=mod?(mod.desc||''):(t.id==='week'?'이번 주 프로그램 편성표 — 요일 × 프로그램, 날짜 칸 클릭으로 바로 기록':t.id==='tenure'?'장기근속 현황 — 근속 인원·장려금(평가 지표 43)':'');
+        const fields=(mod&&mod.f)?mod.f.map(f=>f.l).join(' '):'';
+        out.push({
+          menu:m.id, tab:t.id, nm:t.nm, menuNm:m.nm, grp:m.grp||'', ic:(mod&&mod.ic)||m.ic||'doc', sub:sub2,
+          nmC:this.clean(t.nm), choC:this.clean(this.cho(t.nm)), wdC:this.clean(this.wordCho(t.nm)), mnC:this.clean(m.nm),
+          kwC:this.clean((MS_KW_T[t.id]||'')+' '+sub2+' '+fields)
+        });
+      });
+    });
+    this.idx=out;
+    return out;
+  },
+
+  /* ---------- 검색 · 순위 ---------- */
+  score(e,q,toks){
+    let sum=0;
+    for(const t of toks){
+      let s=0;
+      if(e.nmC===t) s=100;
+      else if(e.nmC.indexOf(t)===0) s=90;
+      else if(e.nmC.indexOf(t)>=0) s=80;
+      else if(e.choC===t) s=96;
+      else if(e.choC.indexOf(t)===0) s=72;
+      else if(e.choC.indexOf(t)>=0) s=66;
+      else if(e.wdC===t) s=92;
+      else if(e.wdC.indexOf(t)===0) s=68;
+      else if(e.wdC.indexOf(t)>=0) s=62;
+      else if(e.kwC.indexOf(t)>=0) s=58;
+      else if(e.mnC.indexOf(t)>=0) s=40;
+      if(!s) return 0;
+      sum+=s;
+    }
+    if(e.nmC===q) sum+=60;
+    else if(e.nmC.indexOf(q)===0) sum+=28;
+    else if(e.nmC.indexOf(q)>=0) sum+=12;
+    if(e.tab===null) sum+=4;
+    return sum;
+  },
+  search(q){
+    const toks=this.tokens(q);
+    if(!toks.length) return [];
+    if(!this.idx) this.build();
+    const out=[];
+    this.idx.forEach(e=>{ const s=this.score(e,q,toks); if(s>0) out.push({e:e,s:s}); });
+    out.sort((a,b)=> b.s-a.s || ((a.e.tab===null?0:1)-(b.e.tab===null?0:1)) || a.e.nm.length-b.e.nm.length);
+    return out.slice(0,MS_MAX).map(x=>x.e);
+  },
+
+  /* ---------- 화면 ---------- */
+  hl(txt,raw){
+    let out=esc(txt);
+    const toks=String(raw||'').split(/\s+/).map(t=>t.trim()).filter(Boolean);
+    for(const t of toks){
+      if(out.indexOf('<mark>')>=0) break;
+      const i=out.toLowerCase().indexOf(t.toLowerCase());
+      if(i>=0) out=out.slice(0,i)+'<mark>'+out.slice(i,i+t.length)+'</mark>'+out.slice(i+t.length);
+    }
+    return out;
+  },
+  itemHTML(h,i,raw){
+    const isMenu=h.tab===null;
+    const sub=isMenu? ((h.grp?h.grp+' · ':'')+(h.sub||'')) : ((h.menuNm||'')+' › '+(h.sub||''));
+    return '<button type="button" class="ms-item'+(isMenu?' menu':'')+(i===this.sel?' sel':'')+'" data-i="'+i+'"'+
+      ' onclick="MS.pick('+i+')" onmouseenter="MS.hover('+i+')">'+
+      '<span class="ic" aria-hidden="true">'+ic(h.ic)+'</span>'+
+      '<span class="tx"><b>'+this.hl(h.nm,raw)+'</b><em>'+esc(sub)+'</em></span>'+
+      '<span class="tag">'+(isMenu?'메뉴':'업무')+'</span></button>';
+  },
+  render(){
+    const nav=document.getElementById('nav'); if(!nav) return;
+    const q=this.clean(this.q);
+    if(!q){ this.hits=[]; this.sel=0; this.resetNav(); return; }
+    this.hits=this.search(q);
+    this.sel=0;
+    nav.classList.add('ms-mode');
+    const raw=String(this.q||'').trim();
+    if(!this.hits.length){
+      nav.innerHTML='<div class="ms-hd">메뉴 검색 · <b>'+esc(raw)+'</b></div>'+
+        '<div class="ms-empty"><b>일치하는 메뉴가 없습니다</b>메뉴·하위 업무 이름으로 찾거나, 초성으로 입력해 보세요. (예: ㅁㅇ → 면회·외출)</div>';
+      return;
+    }
+    const nm=this.hits.filter(h=>h.tab===null).length, nt=this.hits.length-nm;
+    let html='<div class="ms-hd">「<b>'+esc(raw)+'</b>」 <em>메뉴 '+nm+' · 하위 업무 '+nt+'</em></div>';
+    html+=this.hits.map((h,i)=>this.itemHTML(h,i,raw)).join('');
+    html+='<div class="ms-ft"><b>↑↓</b> 이동 · <b>엔터</b> 열기 · <b>ESC</b> 지우기</div>';
+    nav.innerHTML=html;
+  },
+  resetNav(){
+    const nav=document.getElementById('nav'); if(nav) nav.classList.remove('ms-mode');
+    if(typeof ERP!=='undefined' && ERP.buildNav) ERP.buildNav();
+  },
+
+  /* ---------- 입력 처리 ---------- */
+  find(v){
+    this.q=String(v===undefined||v===null?'':v);
+    const x=document.getElementById('msX'); if(x) x.style.display=this.clean(this.q)?'grid':'none';
+    this.render();
+  },
+  focus(){ if(this.on()) this.render(); },
+  clear(){
+    this.q=''; this.hits=[]; this.sel=0;
+    const inp=document.getElementById('msQ');
+    if(inp){ inp.value=''; inp.focus(); }
+    const x=document.getElementById('msX'); if(x) x.style.display='none';
+    this.render();
+  },
+  reset(){
+    this.q=''; this.hits=[]; this.sel=0;
+    const inp=document.getElementById('msQ'); if(inp) inp.value='';
+    const x=document.getElementById('msX'); if(x) x.style.display='none';
+    this.resetNav();
+  },
+  hover(i){
+    this.sel=i;
+    const nav=document.getElementById('nav'); if(!nav) return;
+    nav.querySelectorAll('.ms-item').forEach(el=>el.classList.toggle('sel',Number(el.dataset.i)===i));
+  },
+  key(e){
+    if(e.key==='Escape'){ e.preventDefault(); this.clear(); if(e.target&&e.target.blur) e.target.blur(); return; }
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      if(!this.hits.length) return;
+      e.preventDefault();
+      this.sel=(this.sel+(e.key==='ArrowDown'?1:-1)+this.hits.length)%this.hits.length;
+      const nav=document.getElementById('nav');
+      if(nav) nav.querySelectorAll('.ms-item').forEach(el=>{
+        const on=Number(el.dataset.i)===this.sel;
+        el.classList.toggle('sel',on);
+        if(on && el.scrollIntoView) el.scrollIntoView({block:'nearest'});
+      });
+      return;
+    }
+    if(e.key==='Enter'){
+      e.preventDefault();
+      if(this.hits.length) this.pick(this.sel);
+      else toast('일치하는 메뉴가 없습니다');
+      return;
+    }
+  },
+
+  /* ---------- 이동 ---------- */
+  pick(i){
+    const h=this.hits[(i===undefined||i===null)?this.sel:i];
+    if(!h) return;
+    const target='#/'+h.menu+(h.tab?'/'+h.tab:'');
+    const label=h.nm;
+    this.q=''; this.hits=[]; this.sel=0;
+    const inp=document.getElementById('msQ');
+    if(inp){ inp.value=''; }
+    const x=document.getElementById('msX'); if(x) x.style.display='none';
+    this.resetNav();
+    if(location.hash===target){ if(typeof ERP!=='undefined'&&ERP.route) ERP.route(); }
+    else location.hash=target;
+    if(inp&&inp.blur) inp.blur();
+    toast(label+' 화면으로 이동했습니다');
+  }
+};
 </script>
 <script>
 /* ============================================================
