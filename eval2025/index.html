@@ -945,6 +945,7 @@ table.qcgrid{min-width:640px}
 .vq-hit b{color:var(--primary-d);font-weight:800}
 .vq-hit .vq-n{background:var(--primary-soft);color:var(--primary-d);border:1px solid #c6e0d2;border-radius:20px;padding:1px 8px;font-size:12px;font-weight:800;white-space:nowrap}
 .vq-tip{color:var(--muted-2)}
+.vq-n{background:var(--primary-soft);color:var(--primary-d);border:1px solid #c6e0d2;border-radius:20px;padding:1px 8px;font-size:12.35px;font-weight:800;white-space:nowrap}
 .vq-miss{color:var(--red);font-weight:700}
 .vq-add{margin-left:auto}
 .vq-scope{font-size:13px;color:var(--muted);background:var(--primary-soft);border:1px solid #c6e0d2;border-radius:9px;padding:6px 10px;margin-bottom:9px;line-height:1.45}
@@ -955,6 +956,84 @@ table.qcgrid{min-width:640px}
 @media (max-width:560px){
   .vq-bar .vq-add{margin-left:0;width:100%;justify-content:center}
   .vq-hit{flex:1 1 100%}
+}
+
+/* =========================================================
+   평가·운영·돌봄 전 메뉴 어르신 검색 (2026-12-15 지시)
+   · 화면별 검색바: 이름·호실·등급·초성 즉시 필터 + ✕ + 일치 인원
+   · 상단 전역 검색: 어디서나 어르신 찾아 카드(기록 요약) 열기
+   · 등록/선택 모달: 수급자 칸을 검색해서 고르기
+   A4 인쇄물은 #app 밖(#printRoot)만 찍히므로 검색창은 인쇄되지 않는다.
+   ========================================================= */
+.rs-bar{border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#f7faf8,#fff);margin-bottom:10px;padding:10px 12px;box-shadow:none}
+.rs-bar .search{max-width:370px}
+.rs-bar .vq-add{margin-left:auto}
+.rs-bar .vq-hit{font-size:14.3px}
+.rs-ev{display:inline-flex;font-style:normal;align-items:center;gap:4px;margin-left:7px;background:#eef6f1;border:1px solid #cfe3d8;color:var(--primary-d);border-radius:20px;padding:1px 9px;font-size:12.35px;font-weight:800;white-space:nowrap;vertical-align:middle;flex:0 0 auto}
+.ind-head .nm .nmt{display:flex;align-items:center;gap:0;min-width:0}
+.ind-head .nm .nmt b{min-width:0}
+.rs-ev.zero{background:#f3f5f4;border-color:var(--line);color:var(--muted-2);font-weight:700}
+/* 상단 전역 검색 */
+.gsearch{position:relative;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:0 11px;height:38px;width:236px;box-shadow:var(--sh)}
+.gsearch>svg{width:15px;height:15px;color:var(--muted-2);flex:0 0 15px}
+.gsearch input{border:0;outline:none;background:transparent;flex:1;min-width:0;font-size:15.6px;color:var(--ink);padding:0}
+.gsearch input::-webkit-search-cancel-button,.gsearch input::-webkit-search-decoration{display:none;-webkit-appearance:none}
+.gsearch:focus-within{border-color:#a9c4b6;box-shadow:0 0 0 3px rgba(22,107,81,.1)}
+.gsearch .vq-x{right:6px;width:22px;height:22px;font-size:13.5px;background:#fff}
+.gs-drop{display:none;position:absolute;left:0;top:calc(100% + 7px);width:328px;max-height:min(62vh,430px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 32px rgba(16,40,32,.16);padding:6px;z-index:90}
+.gs-drop.on{display:block}
+.gs-hd{font-size:13px;color:var(--muted);padding:5px 8px 4px;line-height:1.45}
+.gs-hd b{color:var(--primary-d);font-weight:800}
+.gs-it{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 9px;border-radius:9px;background:none;border:0;cursor:pointer}
+.gs-it:hover,.gs-it:focus-visible{background:var(--primary-soft);outline:none}
+.gs-it b{font-size:15.6px;font-weight:800;color:var(--ink);white-space:nowrap}
+.gs-it span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-it em{font-style:normal;margin-left:auto;font-size:12.35px;color:var(--primary-d);font-weight:800;white-space:nowrap}
+.gs-ft{font-size:12.35px;color:var(--muted-2);padding:7px 9px 3px;border-top:1px solid var(--line-2);margin-top:4px;line-height:1.45}
+/* 어르신 카드 모달 */
+.rc-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.rc-av{width:50px;height:50px;border-radius:14px;background:var(--primary-soft);color:var(--primary-d);display:grid;place-items:center;font-size:20.8px;font-weight:800;flex:0 0 50px}
+.rc-top .nm b{font-size:22.1px;letter-spacing:-.4px}
+.rc-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.rc-bd{font-size:13px;background:#f4f7f5;border:1px solid var(--line);border-radius:20px;padding:1px 9px;color:var(--ink-2);font-weight:700}
+.rc-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:8px 16px;font-size:14.95px;color:var(--muted);line-height:1.5}
+.rc-info b{color:var(--ink);font-weight:700;word-break:keep-all}
+.rc-scroll{max-height:250px;overflow:auto;border:1px solid var(--line-2);border-radius:10px;margin-top:7px}
+.rc-tbl{width:100%;border-collapse:collapse;font-size:14.95px}
+.rc-tbl th{position:sticky;top:0;background:#f7faf8;font-size:12.35px;color:var(--muted);font-weight:800;text-align:left;padding:6px 9px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.rc-tbl td{padding:5px 9px;border-bottom:1px solid var(--line-2)}
+.rc-tbl tr:last-child td{border-bottom:0}
+.rc-tbl td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rc-tbl td.n b{color:var(--ink)}
+.rc-tbl .mnu{font-size:12.35px;color:var(--muted-2);font-weight:700}
+.rc-tbl .btn{padding:4px 10px;font-size:13.65px}
+.rc-hit{font-size:14.3px;color:var(--muted);margin-top:12px}
+.rc-hit b{color:var(--primary-d)}
+.rc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line-2);font-size:14.95px}
+.rc-row:last-child{border-bottom:0}
+.rc-row>b{font-size:16.25px;font-weight:800;color:var(--ink)}
+.rc-row .rm{font-size:13.65px;color:var(--muted)}
+/* 폼·모달 안 수급자 검색 */
+.rs-fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.rs-fld .vq-srch,.rs-fld .vq-hit,.rs-fld .qc-chips{flex:0 0 auto}
+.rs-fld .qc-chips{max-height:112px;overflow:auto;padding:2px 0}
+.rs-fld .vq-hit{font-size:13.65px}
+.lnk{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:800;color:var(--primary-d);cursor:pointer;text-align:left}
+.lnk:hover{text-decoration:underline}
+@media (max-width:900px){
+  .gsearch{width:178px}
+  .gsearch input{font-size:14.3px}
+  .gs-drop{width:300px}
+}
+@media (max-width:560px){
+  .gsearch{width:140px;height:34px;padding:0 9px}
+  .gsearch>svg{width:13px;height:13px;flex:0 0 13px}
+  .gsearch input{font-size:13.65px}
+  .gs-drop{width:min(86vw,320px);left:auto;right:-8px}
+  .rs-bar .search{max-width:none}
+  .rs-bar .vq-add{margin-left:0;width:100%;justify-content:center}
+  .rc-info{grid-template-columns:1fr}
+  .rc-scroll{max-height:200px}
 }
 </style>
 </head>
@@ -992,6 +1071,12 @@ table.qcgrid{min-width:640px}
       </button>
       <div class="crumb" id="crumb"><span>평가 홈</span></div>
       <div class="top-right">
+        <div class="gsearch" id="gSearch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          <input id="gRes" type="search" placeholder="어르신 검색" autocomplete="off" aria-label="어르신 검색" oninput="RS.gFind(this.value)" onkeydown="RS.gKey(event)" onfocus="RS.gFind(this.value)">
+          <button class="vq-x" id="gX" title="검색어 지우기" style="display:none" onclick="RS.gClear()">✕</button>
+          <div class="gs-drop" id="gsDrop"></div>
+        </div>
         <div class="chip-score" id="scoreChip" title="자체 점검 총점">
           <span>자체 점검</span><b>0</b><i>/100</i>
         </div>
@@ -1951,17 +2036,18 @@ ask(title,msg,okLabel,cb,danger){
 askOk(){ const cb=UI.modalCb; this.closeModal(); if(cb) cb(); },
 
 /* ---------- 폼 ---------- */
-form(modId,id){
+form(modId,id,pre){
   const m=MODULES[modId];
   const rec=id? this.rows(modId).find(r=>r._id===id) : null;
+  pre=pre||{};
   const F=m.f;
   const body=F.map(f=>{
-    const v=rec? (rec[f.k]===undefined?'':rec[f.k]) : '';
+    const v=rec? (rec[f.k]===undefined?'':rec[f.k]) : (pre[f.k]===undefined?'':pre[f.k]);
     let inp='';
     if(f.t==='select'){
       inp='<select data-k="'+f.k+'">'+f.o.map(o=>'<option'+(String(v)===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
     }else if(f.t==='resident'){
-      inp='<select data-k="'+f.k+'">'+[''].concat(this.residentNames()).map(o=>'<option'+(String(v)===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+      inp=this.resField(f.k,v);
     }else if(f.t==='staff'){
       inp='<select data-k="'+f.k+'">'+[''].concat(this.staffNames()).map(o=>'<option'+(String(v)===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
     }else if(f.t==='area'){
@@ -1983,6 +2069,50 @@ form(modId,id){
    '<div class="modal-b"><div class="form" id="frm">'+body+'</div></div>'+
    '<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button>'+
    '<button class="btn pri" onclick="ERP.saveForm(\''+modId+'\','+(id?"'"+id+"'":'null')+')">저장</button></div>');
+},
+/* 수급자 칸 — 이름·호실 검색 후 칩으로 선택 (2026-12-15 지시) */
+resField(k,v){
+  const q=RS.fq[k]||'', sel=String(v||'');
+  const list=RS.active();
+  const hits=q.trim()? list.filter(r=>RS.match(r,q)) : list;
+  const chips=hits.map(r=>'<button type="button" class="qc-chip sm '+(sel===r.name?'on':'')+'" onclick="ERP.resPick(\''+k+'\',\''+esc(r.name)+'\')">'+esc(r.name)+(r.room?'<span class="rm"> '+esc(r.room)+'</span>':'')+'</button>').join('');
+  return '<div class="rs-fld">'+
+    '<input type="hidden" data-k="'+k+'" id="rsfv-'+k+'" value="'+esc(sel)+'">'+
+    '<div class="vq-srch"><input id="rsf-'+k+'" type="text" placeholder="이름·호실로 검색해 고르기 (엔터 = 첫 번째)" value="'+esc(q)+'" autocomplete="off" oninput="ERP.resFind(\''+k+'\',this.value)" onkeydown="ERP.resKey(\''+k+'\',event)">'+
+      '<button type="button" class="vq-x" id="rsfx-'+k+'" title="검색어 지우기" style="display:'+(q.trim()?'grid':'none')+'" onclick="ERP.resFind(\''+k+'\',\'\',1)">✕</button></div>'+
+    '<div class="vq-hit" id="rsfh-'+k+'">'+this.resHit(q,sel,hits.length)+'</div>'+
+    '<div class="qc-chips" id="rsfc-'+k+'">'+(chips||'<span class="vq-miss">일치하는 어르신이 없습니다</span>')+'</div>'+
+  '</div>';
+},
+resHit(q,sel,n){
+  return (sel?'선택 <b>'+esc(sel)+'</b>':'아직 선택 없음')+' · '+(q.trim()? '<b>'+n+'</b>명 일치' : '전체 '+n+'명')+' · 이름을 눌러 선택';
+},
+resFind(k,v,focus){
+  RS.fq[k]=v||'';
+  const q=String(v||'').trim(), list=RS.active();
+  const hits=q? list.filter(r=>RS.match(r,q)) : list;
+  const selEl=document.getElementById('rsfv-'+k), sel=selEl?selEl.value:'';
+  const box=document.getElementById('rsfc-'+k);
+  if(box) box.innerHTML=hits.map(r=>'<button type="button" class="qc-chip sm '+(sel===r.name?'on':'')+'" onclick="ERP.resPick(\''+k+'\',\''+esc(r.name)+'\')">'+esc(r.name)+(r.room?'<span class="rm"> '+esc(r.room)+'</span>':'')+'</button>').join('')||'<span class="vq-miss">일치하는 어르신이 없습니다</span>';
+  const hit=document.getElementById('rsfh-'+k);
+  if(hit) hit.innerHTML=this.resHit(q,sel,hits.length);
+  const x=document.getElementById('rsfx-'+k);
+  if(x) x.style.display=q?'grid':'none';
+  if(focus){ const inp=document.getElementById('rsf-'+k); if(inp) inp.focus(); }
+},
+resPick(k,name){
+  const el=document.getElementById('rsfv-'+k);
+  if(el) el.value=name;
+  this.resFind(k,RS.fq[k]||'');
+},
+resKey(k,e){
+  if(e.key!=='Enter') return;
+  e.preventDefault();
+  const q=String(RS.fq[k]||'').trim(), list=RS.active();
+  const hits=q? list.filter(r=>RS.match(r,q)) : list;
+  if(!hits.length){ toast('일치하는 어르신이 없습니다'); return; }
+  this.resPick(k,hits[0].name);
+  toast(hits[0].name+' 선택');
 },
 saveForm(modId,id){
   const m=MODULES[modId];
@@ -2023,6 +2153,8 @@ filtered(modId){
   const fv=UI.filter[modId]||'';
   if(fv && fk) arr=arr.filter(r=>String(r[fk])===fv);
   if(q) arr=arr.filter(r=>m.f.some(f=>String(r[f.k]||'').toLowerCase().includes(q)));
+  /* 어르신 검색(화면별 검색바) — 그 어르신 기록만 */
+  if(typeof RS!=='undefined') arr=RS.apply(modId,arr);
   const s=UI.sort[modId];
   if(s){ arr.sort((a,b)=>{ const A=a[s.k]||'',B=b[s.k]||''; return (A>B?1:A<B?-1:0)*(s.d==='d'?-1:1); }); }
   return arr;
@@ -2041,6 +2173,9 @@ tbl(modId){
       if(c.t==='date'&&v) v=koDate(v);
       if(c.t==='num'&&v!==''&&!isNaN(Number(v))) v=Number(v).toLocaleString('ko-KR');
       if(c.k==='status'||c.k==='state'||c.k==='result'||c.k==='resolved'||c.k==='stage'||c.k==='shift') return '<td>'+badge(String(v))+'</td>';
+      /* 어르신 이름 칸 — 누르면 어르신 카드(기본정보·기록 요약) 열기 */
+      if(v && typeof RS!=='undefined' && RS.fieldOf(modId)===c.k && !RS.isList(modId))
+        return '<td class="'+cls+'"><button class="lnk" title="어르신 카드 열기" onclick="RS.open(\''+esc(String(v))+'\')">'+esc(v)+'</button></td>';
       return '<td class="'+cls+'">'+esc(v)+'</td>';
     }).join('')+
     '<td><div class="rowact">'+
@@ -2079,7 +2214,7 @@ kpiHTML(list){
 },
 
 /* ---------- 모듈 화면 ---------- */
-moduleView(modId,noKpi){
+moduleView(modId,noKpi,noBar){
   const m=MODULES[modId]; const arr=this.filtered(modId);
   const rel=IND.filter(x=>x.mod===modId);
   const sf=(m.filter?m.f.find(f=>f.k===m.filter):null)||m.f.find(f=>f.t==='select');
@@ -2089,6 +2224,7 @@ moduleView(modId,noKpi){
       rel.map(x=>'<button class="fchip" onclick="ERP.openInd('+x.n+')">'+x.n+'. '+esc(x.nm)+' <span class="c">'+x.pts+'점</span></button>').join('')+
       '<span style="margin-left:auto">이 화면의 기록이 지표 판정의 근거가 됩니다</span></div>':'')+
     (noKpi?'':this.kpiHTML(this.kpi(modId)))+
+    ((!noBar && typeof RS!=='undefined' && RS.hasBar(modId))? RS.bar(modId,{tip:'어르신 이름·호실·초성으로 찾으면 이 목록이 그 어르신 기록만 보여줍니다 (A4·CSV·엑셀도 같은 기준)'}) : '')+
     '<div class="card">'+
       '<div class="toolbar">'+
         '<div class="search">'+ic('search')+'<input type="search" placeholder="검색" oninput="ERP.search(\''+modId+'\',this.value)" value="'+esc(UI.search[modId]||'')+'"></div>'+
@@ -2101,7 +2237,7 @@ moduleView(modId,noKpi){
         '<button class="btn sm pri" onclick="ERP.form(\''+modId+'\')">'+ic('plus')+'새 기록</button>'+
       '</div>'+
       '<div class="mod-body">'+this.tbl(modId)+'</div>'+
-      '<div class="tbl-foot">'+esc(m.nm)+' · 총 '+this.rows(modId).length+'건 저장 · 화면 표시 '+arr.length+'건 '+
+      '<div class="tbl-foot">'+esc(m.nm)+' · 총 <span id="tot-'+modId+'">'+this.rows(modId).length+'</span>건 저장 · 화면 표시 <span id="vis-'+modId+'">'+arr.length+'</span>건 '+
         '<span style="margin-left:auto">자동 저장(localStorage)</span></div>'+
     '</div></div>';
 },
@@ -2158,7 +2294,8 @@ print(html,cls){
 printModule(modId){
   const m=MODULES[modId]; const cols=this.colsOf(m).map(c=>({l:c.l,k:c.k,t:c.t,w:c.w?c.w+'px':null}));
   const rows=this.filtered(modId);
-  const sub=m.desc+' · '+rows.length+'건';
+  const tag=(typeof RS!=='undefined'&&RS.set(modId))?(' · 「'+RS.hits(RS.q[modId]).slice(0,3).map(r=>r.name).join('·')+'」'):'';
+  const sub=m.desc+tag+' · '+rows.length+'건';
   this.print(this.docHead(m.nm,sub)+this.docTable(cols,rows)+
     '<div class="note">※ 본 출력물은 레스트리 요양원 ERP에 입력된 내부 기록을 그대로 출력한 것입니다. 평가 시 증빙자료와 함께 보관하세요.</div>'+
     '<div class="sig"><div><i></i>작성자</div><div><i></i>확인자(시설장)</div></div>'+this.docFoot(), cols.length>9?'dense':'');
@@ -2191,6 +2328,310 @@ function dl(name,content,mime){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);
 }
+</script>
+<script>
+/* ============================================================
+   어르신 검색 통합 엔진 (v1.4 · 2026-12-15 사용자 지시)
+   "평가/운영/돌봄 이쪽도 전부 어르신 검색할 수 있는 창을 만들어줘"
+   ------------------------------------------------------------
+   ① 화면별 검색바(RS.bar) — 이름·호실·등급·초성으로 그 화면의
+      목록/표/카드/칩을 즉시 걸러내고, 일치 인원과 건수를 보여준다.
+   ② 상단 전역 검색(RS.gFind) — 어느 화면에서든 어르신을 찾아
+      어르신 카드(기본정보 + 화면별 기록 건수 + 바로가기)를 연다.
+   ③ 등록·선택 모달의 수급자 칸 — 검색해서 고른다.
+   ※ 검색어·확정 상태는 화면(scope)별로 보존되어 다시 그려도 유지된다.
+   ============================================================ */
+'use strict';
+
+/* 어르신 기록이 있는 화면(모듈) — 카드 요약·전체 건수 계산용 */
+const ELDER_MODS=['consult','restraint','night','residents','assess','careplan','result','case',
+  'oral','bath','toilet','weight','meal','pressure','program','rehab','healthchk','nursing','med','resv','bill'];
+
+const RS = {
+  q:{},        /* scope별 검색어 */
+  pick:{},     /* scope별 확정 어르신 이름 */
+  fq:{},       /* 폼·모달 수급자 칸 검색어 */
+  hook:{},     /* scope별 화면 갱신 함수 */
+  opt:{},      /* scope별 검색바 설정 */
+  g:'',        /* 상단 전역 검색어 */
+  curName:'',  /* 어르신 카드에서 다루는 이름 */
+
+  /* ---------- 글자 처리 ---------- */
+  norm(s){ return String(s===undefined||s===null?'':s).replace(/\s+/g,'').toLowerCase(); },
+  cho(str){
+    const L=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    let out='';
+    for(const ch of String(str||'')){
+      const c=ch.charCodeAt(0);
+      out += (c>=0xAC00&&c<=0xD7A3) ? L[Math.floor((c-0xAC00)/588)] : ch;
+    }
+    return out;
+  },
+  active(){ return (db.residents||[]).filter(r=>r.status!=='퇴소'); },
+  all(){ return db.residents||[]; },
+  /* 이름·호실·등급·번호·초성으로 찾기 */
+  match(r,q){
+    q=this.norm(q); if(!q) return true;
+    if([r.name,r.room,r.grade,r.no,r.status].some(v=>this.norm(v).indexOf(q)>=0)) return true;
+    return this.cho(r.name).indexOf(q)>=0;
+  },
+  hits(q){ const s=String(q||'').trim(); if(!s) return []; return this.active().filter(r=>this.match(r,s)); },
+
+  /* ---------- 모듈별 수급자 필드 ---------- */
+  fieldOf(modId){
+    const m=MODULES[modId]; if(!m||!m.f) return null;
+    if(modId==='residents') return 'name';
+    if(modId==='resv') return 'elderName';
+    if(modId==='program') return 'members';
+    const f=m.f.find(x=>x.t==='resident')||m.f.find(x=>x.k==='resident');
+    return f? f.k : null;
+  },
+  isList(modId){ return modId==='program'; },
+  hasBar(modId){ return !!this.fieldOf(modId) && modId!=='resv'; },
+
+  /* 현재 검색어로 걸러진 어르신 이름 집합 (없으면 null = 필터 없음) */
+  set(scope){
+    const q=String(this.q[scope]||'').trim(); if(!q) return null;
+    return new Set(this.hits(q).map(r=>r.name));
+  },
+  rowMatch(modId,row,set){
+    const k=this.fieldOf(modId); if(!k||!row) return true;
+    const v=row[k];
+    if(this.isList(modId)) return String(v||'').split(',').map(s=>s.trim()).some(n=>set.has(n));
+    return set.has(String(v===undefined||v===null?'':v));
+  },
+  apply(modId,rows){ const set=this.set(modId); return set? (rows||[]).filter(r=>this.rowMatch(modId,r,set)) : (rows||[]); },
+  resList(scope,list){ const set=this.set(scope); return set? (list||[]).filter(r=>set.has(r.name)) : (list||[]); },
+
+  /* 걸러진 기록 건수 (검색바 안내용) */
+  count(scope){
+    const set=this.set(scope); if(!set) return null;
+    if(scope==='ind') return this.evCount(set);
+    if(scope==='home'||scope==='report'||scope==='week'){ return this.sumCount(set); }
+    if(!MODULES[scope]) return null;
+    /* 화면에 실제로 보이는 건수와 같은 기준(월·구분 필터 포함) */
+    if(typeof ERP!=='undefined') return ERP.filtered(scope).length;
+    return (ERP.rows(scope)||[]).filter(r=>this.rowMatch(scope,r,set)).length;
+  },
+  sumCount(set){
+    let n=0;
+    ELDER_MODS.forEach(id=>{ if(!MODULES[id]) return; (ERP.rows(id)||[]).forEach(r=>{ if(this.rowMatch(id,r,set)) n++; }); });
+    return n;
+  },
+  evCount(set){
+    const ids=Array.from(new Set(IND.map(x=>x.mod).filter(Boolean)));
+    let n=0;
+    ids.forEach(id=>{ if(!MODULES[id]) return; (ERP.rows(id)||[]).forEach(r=>{ if(this.rowMatch(id,r,set)) n++; }); });
+    return n;
+  },
+
+  /* ---------- 화면별 검색바 ---------- */
+  hitsText(scope,opt){
+    const q=String(this.q[scope]||'').trim();
+    if(!q) return '<span class="vq-tip">'+esc((opt&&opt.tip)||'어르신 이름·호실·등급·초성으로 찾으면 이 화면이 그 어르신 기록만 보여줍니다')+'</span>';
+    const hits=this.hits(q);
+    if(!hits.length) return '<span class="vq-miss">일치하는 어르신이 없습니다</span>';
+    let t='<b>'+esc(hits.slice(0,3).map(r=>r.name).join('·'))+'</b>'+(hits.length>3?' 외 '+(hits.length-3)+'명':'')+
+      ' <span class="vq-n">'+hits.length+'명 일치</span>';
+    const n=this.count(scope);
+    if(n!==null) t+=' · 기록 <b>'+n+'</b>건'+(n===0?' <span class="vq-miss">없음</span>':'');
+    t+= hits.length>1? ' · <b>엔터</b> = '+esc(hits[0].name) : ' · <b>엔터</b>로 확정';
+    return t;
+  },
+  bar(scope,opt){
+    opt=opt||{}; this.opt[scope]=opt;
+    const q=String(this.q[scope]||''), on=!!q.trim(), hits=this.hits(q);
+    return '<div class="toolbar vq-bar rs-bar" data-rs="'+esc(scope)+'">'+
+      '<div class="search has-x">'+ic('search')+
+        '<input id="rsq_'+esc(scope)+'" type="search" placeholder="'+esc(opt.ph||'어르신 이름·호실·초성 검색')+'" value="'+esc(q)+'" autocomplete="off" aria-label="어르신 검색" oninput="RS.find(\''+esc(scope)+'\',this.value)" onkeydown="RS.key(\''+esc(scope)+'\',event)">'+
+        '<button class="vq-x" id="rsx_'+esc(scope)+'" title="검색어 지우기" style="display:'+(on?'grid':'none')+'" onclick="RS.clear(\''+esc(scope)+'\')">✕</button></div>'+
+      '<span class="vq-hit" id="rsh_'+esc(scope)+'">'+this.hitsText(scope,opt)+'</span>'+
+      (opt.nocard?'':'<button class="btn sm vq-add" id="rsc_'+esc(scope)+'"'+(hits.length?'':' disabled')+' onclick="RS.cardOf(\''+esc(scope)+'\')">'+ic('user')+'어르신 카드</button>')+
+    '</div>';
+  },
+  badge(scope){
+    const el=document.getElementById('rsh_'+scope);
+    if(el) el.innerHTML=this.hitsText(scope,this.opt[scope]||{});
+    const x=document.getElementById('rsx_'+scope);
+    if(x) x.style.display=String(this.q[scope]||'').trim()?'grid':'none';
+    const b=document.getElementById('rsc_'+scope);
+    if(b){ if(this.hits(this.q[scope]).length) b.removeAttribute('disabled'); else b.setAttribute('disabled',''); }
+  },
+  /* 입력할 때마다 — 화면은 그대로 두고 목록/표/카드만 다시 그린다(포커스 유지) */
+  find(scope,v){
+    this.q[scope]=v;
+    this.badge(scope);
+    if(this.hook[scope]){ this.hook[scope](v); return; }
+    /* 클릭 입력(카드 그리드) 화면 — 카드만 다시 그려 검색창 포커스를 지킨다 */
+    if(typeof QC!=='undefined' && QC.CARD[scope] && QC.modeOf(scope)==='grid'){ QC.refresh(scope); return; }
+    const box=document.getElementById('mod-'+scope);
+    if(box){
+      const body=box.querySelector('.mod-body');
+      if(body) body.innerHTML=ERP.tbl(scope);
+      const kp=box.querySelector('.kpis');
+      if(kp) kp.outerHTML=ERP.kpiHTML(ERP.kpi(scope));
+      const c=document.getElementById('cnt-'+scope);
+      if(c) c.textContent=ERP.filtered(scope).length;
+      const v=document.getElementById('vis-'+scope);
+      if(v) v.textContent=ERP.filtered(scope).length;
+      const t=document.getElementById('tot-'+scope);
+      if(t) t.textContent=ERP.rows(scope).length;
+      return;
+    }
+    ERP.route();
+  },
+  /* 엔터 = 첫 번째 어르신으로 확정, ESC = 지우기 */
+  key(scope,e){
+    if(e.key==='Escape'){ this.clear(scope); return; }
+    if(e.key!=='Enter') return;
+    e.preventDefault();
+    const hits=this.hits(this.q[scope]);
+    if(!hits.length){ toast('일치하는 어르신이 없습니다'); return; }
+    const nm=hits[0].name;
+    this.q[scope]=nm; this.pick[scope]=nm;
+    const inp=document.getElementById('rsq_'+scope);
+    if(inp){ inp.value=nm; try{ inp.setSelectionRange(nm.length,nm.length); }catch(_){} }
+    this.find(scope,nm);
+    toast(nm+(hits.length>1?' (첫 번째 어르신으로 확정)':' 으로 좁혔습니다'));
+  },
+  clear(scope){
+    this.q[scope]=''; this.pick[scope]='';
+    const inp=document.getElementById('rsq_'+scope);
+    if(inp){ inp.value=''; inp.focus(); }
+    this.find(scope,'');
+  },
+  cardOf(scope){
+    const hits=this.hits(this.q[scope]);
+    const nm=this.pick[scope]||(hits[0]&&hits[0].name);
+    if(!nm){ toast('어르신 이름을 먼저 입력하세요'); return; }
+    this.open(nm);
+  },
+
+  /* ---------- 상단 전역 검색 ---------- */
+  recCount(name){ return this.sumCount(new Set([name])); },
+  stat(name){
+    const set=new Set([name]), ym=thisMonth();
+    const dateOf=x=>String(x.date||x.month||x.written||x.paidDate||x.review||'').slice(0,7);
+    let mon=0, all=0;
+    ELDER_MODS.forEach(id=>{
+      if(!MODULES[id]) return;
+      (ERP.rows(id)||[]).forEach(r=>{ if(!this.rowMatch(id,r,set)) return; all++; if(dateOf(r)===ym) mon++; });
+    });
+    return {mon:mon,all:all};
+  },
+  gFind(v){
+    this.g=String(v||'');
+    const box=document.getElementById('gsDrop'); if(!box) return;
+    const x=document.getElementById('gX'); if(x) x.style.display=this.g.trim()?'grid':'none';
+    const q=this.g.trim();
+    if(!q){ box.innerHTML=''; box.classList.remove('on'); return; }
+    const hits=this.hits(q);
+    if(!hits.length){
+      box.innerHTML='<div class="gs-hd"><span class="vq-miss">일치하는 어르신이 없습니다</span></div>';
+      box.classList.add('on'); return;
+    }
+    let h='<div class="gs-hd"><b>'+hits.length+'명</b> 일치 — 이름·호실·초성으로 찾습니다</div>';
+    h+=hits.slice(0,8).map(r=>{
+      const sub=[r.room?esc(r.room)+'호':'',esc(r.grade||''),(r.birth&&/^\d{4}/.test(String(r.birth))?(TODAY.getFullYear()-Number(String(r.birth).slice(0,4)))+'세':''),esc(r.status||'')].filter(Boolean).join(' · ');
+      return '<button class="gs-it" onclick="RS.gOpen(\''+esc(r.name)+'\')"><b>'+esc(r.name)+'</b><span>'+sub+'</span><em>'+this.recCount(r.name)+'건</em></button>';
+    }).join('');
+    if(hits.length>8) h+='<div class="gs-ft">외 '+(hits.length-8)+'명 — 이름을 더 입력하세요</div>';
+    h+='<div class="gs-ft">클릭·엔터 = 어르신 카드</div>';
+    box.innerHTML=h; box.classList.add('on');
+  },
+  gKey(e){
+    if(e.key==='Escape'){ this.gClear(); if(e.target.blur) e.target.blur(); return; }
+    if(e.key!=='Enter') return;
+    e.preventDefault();
+    const hits=this.hits(this.g);
+    if(!hits.length){ toast('일치하는 어르신이 없습니다'); return; }
+    this.gOpen(hits[0].name);
+  },
+  gOpen(name){
+    const inp=document.getElementById('gRes');
+    if(inp) inp.value='';
+    this.g=''; this.gFind('');
+    this.open(name);
+  },
+  gHide(){ const box=document.getElementById('gsDrop'); if(box) box.classList.remove('on'); },
+  gClear(){
+    const inp=document.getElementById('gRes');
+    if(inp){ inp.value=''; inp.focus(); }
+    this.g=''; this.gFind('');
+  },
+
+  /* ---------- 어르신 카드 ---------- */
+  open(name){
+    const r=this.all().find(x=>x.name===name)||this.active().find(x=>x.name===name);
+    if(!r){ toast('어르신 정보를 찾을 수 없습니다'); return; }
+    this.curName=name;
+    const set=new Set([name]), ym=thisMonth();
+    const dateOf=x=>String(x.date||x.month||x.written||x.paidDate||x.review||x.refundDate||'').slice(0,7);
+    const age=(r.birth&&/^\d{4}/.test(String(r.birth)))?(TODAY.getFullYear()-Number(String(r.birth).slice(0,4)))+'세':'';
+    let body='';
+    ELDER_MODS.forEach(id=>{
+      const m=MODULES[id]; if(!m) return;
+      const rs=(ERP.rows(id)||[]).filter(x=>this.rowMatch(id,x,set));
+      const mon=rs.filter(x=>dateOf(x)===ym).length;
+      const menu=MENUS.find(x=>x.id===m.menu);
+      body+='<tr><td><b>'+esc(m.nm)+'</b><div class="mnu">'+esc(menu?menu.nm:'')+'</div></td>'+
+        '<td class="n">'+(mon?'<b>'+mon+'</b>':'<span style="color:#b3bdb7">0</span>')+'</td>'+
+        '<td class="n">'+rs.length+'</td>'+
+        '<td class="n"><button class="btn sm" onclick="RS.goMod(\''+id+'\')">열기</button></td></tr>';
+    });
+    let h='<div class="modal-h"><div class="rc-top"><div class="rc-av">'+esc(String(name).slice(0,1))+'</div>'+
+      '<div class="nm"><b>'+esc(name)+'</b><div class="rc-badges">'+
+        (r.room?'<span class="rc-bd">'+esc(r.room)+'호</span>':'')+
+        (r.grade?'<span class="rc-bd">'+esc(r.grade)+'</span>':'')+
+        (age?'<span class="rc-bd">'+esc(age)+'</span>':'')+
+        (r.status?'<span class="rc-bd">'+esc(r.status)+'</span>':'')+
+        (r.copay?'<span class="rc-bd">'+esc(r.copay)+'</span>':'')+
+      '</div></div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>';
+    h+='<div class="modal-b">';
+    h+='<div class="rc-info">'+
+      '<div>인정번호 <b>'+esc(r.cert||'-')+'</b></div>'+
+      '<div>인정기간 <b>'+esc(r.certPeriod||'-')+'</b></div>'+
+      '<div>입소일 <b>'+esc(r.admit||'-')+'</b></div>'+
+      '<div>생년월일 <b>'+esc(r.birth||'-')+'</b></div>'+
+      '<div>보호자 <b>'+esc(r.guardian||'-')+' ('+esc(r.relation||'-')+')</b></div>'+
+      '<div>연락처 <b>'+esc(r.mobile||r.phone||'-')+'</b></div>'+
+      '<div style="grid-column:1/-1">주요질환 <b>'+esc(r.disease||'-')+'</b></div>'+
+      '</div>';
+    h+='<div class="rc-hit">이번 달 기록 <b>'+this.sumCount(set)+'</b>건 · 화면별로 보고 「열기」를 누르면 그 어르신 기록만 걸러서 이동합니다.</div>';
+    h+='<div class="rc-scroll"><table class="rc-tbl"><thead><tr><th>화면</th><th style="text-align:right">이번 달</th><th style="text-align:right">전체</th><th></th></tr></thead><tbody>'+body+'</tbody></table></div>';
+    h+='</div>';
+    h+='<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">닫기</button>'+
+      '<button class="btn" onclick="RS.formFor(\'consult\')">'+ic('plus')+'상담일지 작성</button>'+
+      '<button class="btn" onclick="RS.formFor(\'careplan\')">'+ic('plus')+'급여제공계획 작성</button>'+
+      '<button class="btn pri" onclick="RS.formFor(\'nursing\')">'+ic('plus')+'간호기록 작성</button></div>';
+    ERP.openModal(h);
+  },
+  /* 카드에서 그 화면을 이 어르신으로 걸러 열기 */
+  goMod(id,name){
+    const m=MODULES[id]; if(!m) return;
+    const nm=name||this.curName;
+    this.q[id]=nm; this.pick[id]=nm;
+    ERP.closeModal();
+    if(id==='resv'){ if(!UI.resvDate) UI.resvDate=ymd(TODAY); if(typeof QC!=='undefined') QC.vqQ=nm; location.hash='#/visit'; ERP.route(); return; }
+    if(id==='bill'){ location.hash='#/bill'; ERP.route(); return; }
+    UI.tab[m.menu]=id; location.hash='#/'+m.menu+'/'+id; ERP.route();
+  },
+  /* 카드에서 바로 새 기록 — 수급자 칸이 채워진 등록 창 */
+  formFor(id){
+    const m=MODULES[id]; if(!m) return;
+    const k=this.fieldOf(id);
+    const pre={}; if(k&&!this.isList(id)) pre[k]=this.curName;
+    ERP.closeModal();
+    ERP.form(id,null,pre);
+  }
+};
+
+/* 전역 검색 드롭다운 — 바깥을 누르면 닫기 */
+document.addEventListener('click',function(e){
+  if(typeof RS==='undefined') return;
+  if(e.target && e.target.closest && e.target.closest('#gSearch')) return;
+  RS.gHide();
+});
 </script>
 <script>
 /* ============================================================
@@ -2316,20 +2757,67 @@ const LF = {
     if(!m) return '';
     return '<button class="btn sm" onclick="ERP.openLegal(\''+m[0]+'\',\''+modId+'\')">'+ic('doc')+esc(m[1])+'</button>';
   },
-  /* ---------- 수급자 선택(개별) 모달 ---------- */
-  pickResident(modId, kind){
-    let opts='';
-    (db.residents||[]).forEach((r,i)=>{
-      const recs=(db.mods[modId||kind]||[]).filter(x=>x.resident===r.name).length;
-      opts+='<option value="'+esc(r.name)+'">'+esc(r.name)+' · '+esc(r.grade)+' · '+esc(r.room||'-')+' ('+recs+'건)</option>';
-    });
-    if(!opts) opts='<option value="">등록된 수급자가 없습니다</option>';
-    ERP.openModal('<div class="modal-h"><b>별지 서식 인쇄 — 수급자 선택</b><button class="x" onclick="ERP.closeModal()">✕</button></div>'+
-      '<div class="modal-b"><div class="form"><div class="fld full"><label>수급자</label><select id="lfPickRes">'+opts+'</select></div>'+
+  /* ---------- 수급자 선택(개별) 모달 — 이름 검색 추가 (2026-12-15 지시) ---------- */
+  lfPick:null,
+  pickResident(modId, kind, pre){
+    const all=db.residents||[];
+    const first=((all.find(r=>r.name===pre)||all[0]||{}).name)||'';
+    this.lfPick={modId:modId,kind:kind,q:'',sel:first};
+    ERP.openModal(this.pickBody());
+  },
+  pickBody(){
+    const s=this.lfPick||{modId:'',kind:'',q:'',sel:''};
+    const q=s.q||'', modId=s.modId, all=db.residents||[];
+    const hits=q.trim()? all.filter(r=>RS.match(r,q)) : all;
+    const recsOf=r=>(db.mods[modId]||[]).filter(x=>x.resident===r.name).length;
+    const opts=all.map(r=>'<option value="'+esc(r.name)+'"'+(s.sel===r.name?' selected':'')+'>'+esc(r.name)+' · '+esc(r.grade||'-')+' · '+esc(r.room||'-')+' ('+recsOf(r)+'건)</option>').join('')||'<option value="">등록된 수급자가 없습니다</option>';
+    const chips=hits.map(r=>'<button type="button" class="qc-chip sm '+(s.sel===r.name?'on':'')+'" onclick="LF.lfSel(\''+esc(r.name)+'\')">'+esc(r.name)+(r.room?'<span class="rm"> '+esc(r.room)+'</span>':'')+'</button>').join('')||'<span class="vq-miss">일치하는 어르신이 없습니다</span>';
+    return '<div class="modal-h"><b>별지 서식 인쇄 — 수급자 선택</b><button class="x" onclick="ERP.closeModal()">✕</button></div>'+
+      '<div class="modal-b"><div class="form">'+
+      '<div class="fld full"><label>수급자 — 이름 검색 후 선택</label><div class="rs-fld">'+
+        '<div class="vq-srch"><input id="lfPickQ" type="text" placeholder="이름·호실·초성 검색 (엔터 = 첫 번째)" value="'+esc(q)+'" autocomplete="off" oninput="LF.lfFind(this.value)" onkeydown="LF.lfKey(event)">'+
+        '<button type="button" class="vq-x" id="lfPickX" title="검색어 지우기" style="display:'+(q.trim()?'grid':'none')+'" onclick="LF.lfFind(\'\',1)">✕</button></div>'+
+        '<div class="vq-hit" id="lfPickHit">'+this.pickHit()+'</div>'+
+        '<div class="qc-chips" id="lfPickChips">'+chips+'</div>'+
+        '<select id="lfPickRes" style="display:none">'+opts+'</select>'+
+      '</div></div>'+
       '<div class="fld full"><label>청구월</label><input type="month" id="lfPickMonth" value="'+esc(this.monthOf())+'"></div></div>'+
       '<div class="note" style="font-size:14.95px;color:#6b7871;margin-top:10px">선택한 수급자의 기록으로 법정 별지 서식을 A4로 만들고 인쇄 미리보기를 엽니다.</div></div>'+
       '<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">닫기</button>'+
-      '<button class="btn pri" onclick="ERP.closeLegalPick(\''+kind+'\')">인쇄 미리보기</button></div>');
+      '<button class="btn pri" onclick="ERP.closeLegalPick(\''+(s.kind||'')+'\')">인쇄 미리보기</button></div>';
+  },
+  pickHit(){
+    const s=this.lfPick||{q:'',sel:''}; const q=String(s.q||'').trim();
+    const all=db.residents||[];
+    const n=q? all.filter(r=>RS.match(r,q)).length : all.length;
+    return '선택 <b>'+esc(s.sel||'없음')+'</b> · '+(q? '<b>'+n+'</b>명 일치' : '전체 '+n+'명')+' · 이름을 눌러 선택';
+  },
+  lfFind(v,focus){
+    if(!this.lfPick) return;
+    this.lfPick.q=v||'';
+    const all=db.residents||[], q=String(v||'').trim();
+    const hits=q? all.filter(r=>RS.match(r,q)) : all;
+    const box=document.getElementById('lfPickChips');
+    if(box) box.innerHTML=hits.map(r=>'<button type="button" class="qc-chip sm '+(this.lfPick.sel===r.name?'on':'')+'" onclick="LF.lfSel(\''+esc(r.name)+'\')">'+esc(r.name)+(r.room?'<span class="rm"> '+esc(r.room)+'</span>':'')+'</button>').join('')||'<span class="vq-miss">일치하는 어르신이 없습니다</span>';
+    const hit=document.getElementById('lfPickHit'); if(hit) hit.innerHTML=this.pickHit();
+    const x=document.getElementById('lfPickX'); if(x) x.style.display=q?'grid':'none';
+    if(focus){ const i=document.getElementById('lfPickQ'); if(i) i.focus(); }
+  },
+  lfSel(name){
+    if(!this.lfPick) return;
+    this.lfPick.sel=name;
+    const sel=document.getElementById('lfPickRes'); if(sel) sel.value=name;
+    this.lfFind(this.lfPick.q||'');
+  },
+  lfKey(e){
+    if(e.key!=='Enter') return;
+    e.preventDefault();
+    const q=String((this.lfPick||{}).q||'').trim(), all=db.residents||[];
+    const hits=q? all.filter(r=>RS.match(r,q)) : all;
+    if(!hits.length){ toast('일치하는 어르신이 없습니다'); return; }
+    this.lfSel(hits[0].name);
+    toast(hits[0].name+' 선택');
+    const i=document.getElementById('lfPickQ'); if(i) i.focus();
   }
 };
 
@@ -3227,7 +3715,8 @@ ERP.closeLegalPick=function(kind){
 };
 ERP.openLegal=function(kind, modId){
   if(kind==='lf34'||kind==='lfWork'){ ERP.legal(kind,null,'view'); return; }
-  LF.pickResident(modId, kind);
+  const pre=(typeof RS!=='undefined'&&RS.set('report'))?(RS.hits(RS.q.report)[0]||{}).name||'':'';
+  LF.pickResident(modId, kind, pre);
 };
 ERP.legalAll=function(kind){
   if(kind==='lf34'||kind==='lfWork'){ ERP.legal(kind,null,'view'); return; }
@@ -3268,6 +3757,14 @@ const QC = {
     arr.splice(i,1); ERP.setRows(key,arr); ERP.save(); return true;
   },
   residents(){ return (db.residents||[]).filter(r=>r.status!=='퇴소'); },
+  /* 어르신 검색(RS)으로 걸린 사람만 — 카드 그리드 행 */
+  cardRes(mod){
+    const rs=this.residents();
+    if(typeof RS==='undefined') return rs;
+    const set=RS.set(mod);
+    return set? rs.filter(r=>set.has(r.name)) : rs;
+  },
+  noRow(){ return '<tr><td colspan="99" class="rm" style="text-align:center;padding:18px">일치하는 어르신이 없습니다 — 검색어를 지우면 전체가 보입니다</td></tr>'; },
   staffList(){ return db.staff||[]; },
 
   /* ---------- 렌더 ---------- */
@@ -3328,7 +3825,7 @@ const QC = {
      ① 식사·간식
      ============================================================ */
   card_meal:function(){
-    const mod='meal', d=this.date(mod), rs=this.residents();
+    const mod='meal', d=this.date(mod), rs=this.cardRes(mod);
     const today=(db.mods.meal||[]).filter(x=>x.date===d);
     const MEALS=['조식','중식','석식','간식'];
     const LBL={'':'—','전량':'완식','3/4':'¾','1/2':'½','1/4':'¼','미섭취':'미식'};
@@ -3351,6 +3848,7 @@ const QC = {
       const nr=today.filter(x=>x.resident===r.name&&x.note)[0];
       h+='<td class="rm">'+esc((nr&&nr.note)||'')+'</td></tr>';
     });
+    if(!rs.length) h+=this.noRow();
     h+='</tbody></table></div>'+this.foot(mod)+'</div>';
     return h;
   },
@@ -3366,13 +3864,14 @@ const QC = {
   },
   mealAll(meal){
     const d=this.date('meal'), MEALS=meal?[meal]:['조식','중식','석식','간식'];
-    MEALS.forEach(me=>this.residents().forEach(r=>{
+    const list=this.cardRes('meal');
+    MEALS.forEach(me=>list.forEach(r=>{
       const rec=this.find('meal',x=>x.date===d&&x.resident===r.name&&x.meal===me);
       if(rec) rec.intake='전량';
       else this.up('meal',x=>x.date===d&&x.resident===r.name&&x.meal===me,
         {date:d,resident:r.name,meal:me,intake:'전량',want:'',staff:STAFF_NAMES[0],note:''});
     }));
-    ERP.save(); toast(meal?meal+' 전체 완식을 적용했습니다':'전체 완식 일괄 적용했습니다');
+    ERP.save(); toast(meal?meal+' 전체 완식을 적용했습니다':'전체 완식 일괄 적용했습니다'+(list.length&&list.length!==this.residents().length?' (검색된 '+list.length+'명)':''));
     this.refresh('meal');
   },
 
@@ -3380,7 +3879,7 @@ const QC = {
      ② 배설관리
      ============================================================ */
   card_toilet:function(){
-    const mod='toilet', d=this.date(mod), rs=this.residents();
+    const mod='toilet', d=this.date(mod), rs=this.cardRes(mod);
     const today=(db.mods.toilet||[]).filter(x=>x.date===d);
     const KINDS=['소변','대변','기저귀 교환'];
     const STATES=['정상','변비','설사','실금'];
@@ -3404,6 +3903,7 @@ const QC = {
       const st=(get(r.name,'소변')||get(r.name,'기저귀 교환')||{}).state||'';
       h+='<td>'+this.chipRow(STATES,st,v=>'QC.toiletState(\''+esc(r.name)+'\',\''+v+'\')','sm')+'</td></tr>';
     });
+    if(!rs.length) h+=this.noRow();
     h+='</tbody></table></div>'+this.foot(mod)+'</div>';
     return h;
   },
@@ -3431,7 +3931,7 @@ const QC = {
      ③ 욕창 · 체위변경
      ============================================================ */
   card_pressure:function(){
-    const mod='pressure', d=this.date(mod), rs=this.residents();
+    const mod='pressure', d=this.date(mod), rs=this.cardRes(mod);
     const TIMES=['08','10','12','14','16','18','20','22'];
     const STAGES=['없음','1기','2기','3기','4기'];
     const recOf=nm=>(db.mods.pressure||[]).find(x=>x.date===d&&x.resident===nm);
@@ -3454,6 +3954,7 @@ const QC = {
       });
       h+='</tr>';
     });
+    if(!rs.length) h+=this.noRow();
     h+='</tbody></table></div>'+this.foot(mod)+'</div>';
     return h;
   },
@@ -3483,7 +3984,7 @@ const QC = {
      ④ 목욕 서비스
      ============================================================ */
   card_bath:function(){
-    const mod='bath', d=this.date(mod), rs=this.residents(), ym=monthKey(d);
+    const mod='bath', d=this.date(mod), rs=this.cardRes(mod), ym=monthKey(d);
     const METHODS=['샤워','침상목욕','부분목욕'];
     const STATES=['양호','발적','상처','욕창'];
     const recOf=nm=>(db.mods.bath||[]).find(x=>x.date===d&&x.resident===nm);
@@ -3505,6 +4006,7 @@ const QC = {
       h+='<td>'+this.chipRow(STATES,(rec&&rec.before)||'',v=>'QC.bathState(\''+esc(r.name)+'\',\'before\',\''+v+'\')','sm')+'</td>';
       h+='<td>'+this.chipRow(STATES,(rec&&rec.after)||'',v=>'QC.bathState(\''+esc(r.name)+'\',\'after\',\''+v+'\')','sm')+'</td></tr>';
     });
+    if(!rs.length) h+=this.noRow();
     h+='</tbody></table></div>'+this.foot(mod)+'</div>';
     return h;
   },
@@ -3524,20 +4026,21 @@ const QC = {
   },
   bathAll(){
     const d=this.date('bath');
-    this.residents().forEach(r=>{
+    const list=this.cardRes('bath');
+    list.forEach(r=>{
       const rec=this.find('bath',x=>x.date===d&&x.resident===r.name);
       if(rec){ rec.type='샤워'; rec.after=rec.after||'양호'; }
       else this.up('bath',x=>x.date===d&&x.resident===r.name,
         {date:d,resident:r.name,type:'샤워',before:'양호',after:'양호',staff:STAFF_NAMES[0],note:''});
     });
-    ERP.save(); toast('전체 샤워 실시를 기록했습니다'); this.refresh('bath');
+    ERP.save(); toast('전체 샤워 실시를 기록했습니다'+(list.length!==this.residents().length?' (검색된 '+list.length+'명)':'')); this.refresh('bath');
   },
 
   /* ============================================================
      ⑤ 구강관리
      ============================================================ */
   card_oral:function(){
-    const mod='oral', d=this.date(mod), rs=this.residents();
+    const mod='oral', d=this.date(mod), rs=this.cardRes(mod);
     const STATES=['양호','치석','틀니','구내염','충치'];
     const CARES=['양치 보조','틀니 세정','구강면봉','연고 도포','치과 방문 권고'];
     const recOf=nm=>(db.mods.oral||[]).find(x=>x.date===d&&x.resident===nm);
@@ -3553,6 +4056,7 @@ const QC = {
       h+='<td>'+this.chipRow(STATES,rec.state||'',v=>'QC.oralSet(\''+esc(r.name)+'\',\'state\',\''+v+'\')','sm')+'</td>';
       h+='<td>'+this.chipRow(CARES,rec.care||'',v=>'QC.oralSet(\''+esc(r.name)+'\',\'care\',\''+v+'\')','sm')+'</td></tr>';
     });
+    if(!rs.length) h+=this.noRow();
     h+='</tbody></table></div>'+this.foot(mod)+'</div>';
     return h;
   },
@@ -3567,20 +4071,21 @@ const QC = {
   },
   oralAll(){
     const d=this.date('oral');
-    this.residents().forEach(r=>{
+    const list=this.cardRes('oral');
+    list.forEach(r=>{
       const rec=this.find('oral',x=>x.date===d&&x.resident===r.name);
       if(rec){ rec.state='양호'; rec.care='양치 보조'; }
       else this.up('oral',x=>x.date===d&&x.resident===r.name,
         {date:d,resident:r.name,state:'양호',care:'양치 보조',staff:STAFF_NAMES[0],note:''});
     });
-    ERP.save(); toast('전체 양호·양치 보조를 기록했습니다'); this.refresh('oral');
+    ERP.save(); toast('전체 양호·양치 보조를 기록했습니다'+(list.length!==this.residents().length?' (검색된 '+list.length+'명)':'')); this.refresh('oral');
   },
 
   /* ============================================================
      ⑥ 체중관리
      ============================================================ */
   card_weight:function(){
-    const mod='weight', d=this.date(mod), rs=this.residents();
+    const mod='weight', d=this.date(mod), rs=this.cardRes(mod);
     const recOf=nm=>(db.mods.weight||[]).find(x=>x.date===d&&x.resident===nm);
     const prevOf=nm=>{
       const l=(db.mods.weight||[]).filter(x=>x.resident===nm&&x.date<d).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
@@ -3605,6 +4110,7 @@ const QC = {
       h+='<td class="rm">'+(diff===null?'-':((diff>0?'+':'')+diff.toFixed(1))) +'</td>';
       h+='<td class="rm">'+esc((rec&&rec.action)||'')+'</td></tr>';
     });
+    if(!rs.length) h+=this.noRow();
     h+='</tbody></table></div>'+this.foot(mod)+'</div>';
     return h;
   },
@@ -3696,10 +4202,65 @@ Object.assign(QC,{
     const arr=(db.mods.program||[]).filter(p=>!kind||p.kind===kind).map(p=>p.name);
     return Array.from(new Set(arr)).slice(0,14);
   },
+
+  /* ---------- 선택 칩 안에서 어르신 검색 (2026-12-15 지시) ---------- */
+  pickQ:{},
+  pkList(scope){
+    const q=String(this.pickQ[scope]||'').trim();
+    const rs=(typeof RS!=='undefined')? this.cardRes(scope) : this.residents();
+    return q? rs.filter(r=>RS.match(r,q)) : rs;
+  },
+  pickSearch(scope,ph){
+    const q=String(this.pickQ[scope]||'').trim();
+    return '<div class="vq-srch" style="margin-top:6px">'+
+      '<input id="pk_'+scope+'" type="text" placeholder="'+esc(ph||'이름·호실 검색 (엔터 = 첫 번째 선택)')+'" value="'+esc(q)+'" autocomplete="off" oninput="QC.pickFind(\''+scope+'\',this.value)" onkeydown="QC.pickKey(\''+scope+'\',event)">'+
+      '<button class="vq-x" id="pkx_'+scope+'" title="검색어 지우기" style="display:'+(q?'grid':'none')+'" onclick="QC.pickClear(\''+scope+'\')">✕</button></div>'+
+      '<div class="vq-hit" id="pkh_'+scope+'" style="margin:4px 0 0">'+this.pkHit(scope)+'</div>';
+  },
+  pkHit(scope){
+    const q=String(this.pickQ[scope]||'').trim();
+    if(!q) return '<span class="vq-tip">이름 일부만 쳐도 칩이 걸러집니다</span>';
+    const list=this.pkList(scope);
+    if(!list.length) return '<span class="vq-miss">일치하는 어르신이 없습니다</span>';
+    return '<b>'+esc(list.slice(0,3).map(r=>r.name).join('·'))+'</b>'+(list.length>3?' 외 '+(list.length-3)+'명':'')+
+      ' <span class="vq-n">'+list.length+'명 일치</span>'+(list.length>1?' · <b>엔터</b> = '+esc(list[0].name):' · <b>엔터</b>로 선택');
+  },
+  pickFind(scope,v){
+    this.pickQ[scope]=v||'';
+    const box=document.getElementById('pkchips_'+scope);
+    if(box) box.innerHTML=(scope==='program'?this.progChipsHTML():(scope==='nursing'?this.nurseChipsHTML():''));
+    const hit=document.getElementById('pkh_'+scope); if(hit) hit.innerHTML=this.pkHit(scope);
+    const x=document.getElementById('pkx_'+scope); if(x) x.style.display=String(v||'').trim()?'grid':'none';
+  },
+  pickClear(scope){
+    this.pickQ[scope]='';
+    const i=document.getElementById('pk_'+scope); if(i){ i.value=''; i.focus(); }
+    this.pickFind(scope,'');
+  },
+  pickKey(scope,e){
+    if(e.key!=='Enter') return;
+    e.preventDefault();
+    const list=this.pkList(scope);
+    if(!list.length){ toast('일치하는 어르신이 없습니다'); return; }
+    const nm=list[0].name;
+    if(scope==='program') this.pToggle(nm);
+    else if(scope==='nursing') this.nSet('resident',nm);
+    setTimeout(()=>{ const i=document.getElementById('pk_'+scope); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(_){} } },0);
+  },
+  progChipsHTML(){
+    const s=this.pst();
+    const list=this.pkList('program').filter(r=>s.room==='전체'||r.room===s.room);
+    return list.map(r=>'<button class="qc-chip sm '+(s.members.indexOf(r.name)>=0?'on':'')+'" onclick="QC.pToggle(\''+esc(r.name)+'\')">'+esc(r.name)+'</button>').join('')||'<span class="vq-miss">일치하는 어르신이 없습니다</span>';
+  },
+  nurseChipsHTML(){
+    const s=this.nst();
+    const list=this.pkList('nursing');
+    return list.map(r=>'<button class="qc-chip sm '+(s.resident===r.name?'on':'')+'" onclick="QC.nSet(\'resident\',\''+esc(r.name)+'\')">'+esc(r.name)+'</button>').join('')||'<span class="vq-miss">일치하는 어르신이 없습니다</span>';
+  },
   progPicker(){
     const s=this.pst();
     const rooms=['전체'].concat(Array.from(new Set(this.residents().map(r=>r.room).filter(Boolean))));
-    const list=this.residents().filter(r=>s.room==='전체'||r.room===s.room);
+    const list=this.pkList('program').filter(r=>s.room==='전체'||r.room===s.room);
     let h='';
     h+='<div class="qc-lab">실시일</div><div class="qc-date" style="margin-bottom:8px">'+
        '<input type="date" class="flt" value="'+s.date+'" onchange="QC.pSet(\'date\',this.value)">'+
@@ -3734,7 +4295,6 @@ Object.assign(QC,{
   progPickerHTML(){
     const s=this.pst();
     const rooms=['전체'].concat(Array.from(new Set(this.residents().map(r=>r.room).filter(Boolean))));
-    const list=this.residents().filter(r=>s.room==='전체'||r.room===s.room);
     let h='';
     h+='<div class="qc-lab">실시일</div><div class="qc-date" style="margin-bottom:8px">'+
        '<input type="date" class="flt" value="'+s.date+'" onchange="QC.pSet(\'date\',this.value)">'+
@@ -3747,10 +4307,8 @@ Object.assign(QC,{
     h+='<div class="qc-lab" style="margin-top:8px">진행자</div>'+this.chipRow(STAFF_NAMES,s.leader,v=>'QC.pSet(\'leader\',\''+v+'\')','sm');
     h+='<div class="qc-lab" style="margin-top:8px">참석자 — 생활실 선택 후 이름 클릭 (다중 선택)</div>';
     h+=this.chipRow(rooms,s.room,v=>'QC.pSet(\'room\',\''+v+'\')','sm');
-    h+='<div style="margin-top:5px" class="qc-chips">'+list.map(r=>{
-      const on=s.members.indexOf(r.name)>=0;
-      return '<button class="qc-chip sm '+(on?'on':'')+'" onclick="QC.pToggle(\''+esc(r.name)+'\')">'+esc(r.name)+'</button>';
-    }).join('')+'</div>';
+    h+=this.pickSearch('program','참석자 이름·호실 검색 (엔터 = 첫 번째 선택)');
+    h+='<div style="margin-top:5px" class="qc-chips" id="pkchips_program">'+this.progChipsHTML()+'</div>';
     h+='<div class="qc-note" style="margin-top:8px">선택 인원 <b>'+s.members.length+'</b>명'+(s.members.length?' · '+esc(s.members.join(', ')):'')+'</div>';
     return h;
   },
@@ -3768,7 +4326,7 @@ Object.assign(QC,{
   },
   card_program:function(){
     const mod='program', d=this.date(mod);
-    const today=(db.mods.program||[]).filter(x=>x.date===d);
+    const today=(typeof RS!=='undefined'? RS.apply('program',(db.mods.program||[]).filter(x=>x.date===d)) : (db.mods.program||[]).filter(x=>x.date===d));
     let h='<div class="qc card" id="qcg-program">';
     h+=this.head('프로그램 — 칩으로 참석자 선택','영역·프로그램·그룹·진행자를 클릭하고, 생활실을 고른 뒤 이름을 눌러 참석자를 모읍니다. 인원수는 자동으로 계산됩니다.',
       '<button class="btn sm pri" onclick="QC.progQuick()">'+ic('plus')+'프로그램 기록</button>');
@@ -3802,7 +4360,7 @@ Object.assign(QC,{
   passRows(){ return db.mods.medchk||(db.mods.medchk=[]); },
   passSave(){ ERP.save(); },
   card_med:function(){
-    const mod='med', d=this.date(mod), rs=this.residents();
+    const mod='med', d=this.date(mod), rs=this.cardRes(mod);
     const SLOTS=['아침','점심','저녁','취침전'];
     const pass=this.passRows().filter(x=>x.date===d);
     const get=(nm,s)=>pass.find(x=>x.resident===nm&&x.slot===s);
@@ -3826,6 +4384,7 @@ Object.assign(QC,{
       });
       h+='<td class="rm">'+esc(drugs||'-')+'</td></tr>';
     });
+    if(!rs.length) h+=this.noRow();
     h+='</tbody></table></div>'+this.foot(mod)+'</div>';
     return h;
   },
@@ -3840,12 +4399,13 @@ Object.assign(QC,{
   },
   passAll(slot){
     const d=this.date('med'), SLOTS=slot?[slot]:['아침','점심','저녁','취침전'], arr=this.passRows();
-    SLOTS.forEach(sl=>this.residents().forEach(r=>{
+    const list=this.cardRes('med');
+    SLOTS.forEach(sl=>list.forEach(r=>{
       const rec=arr.find(x=>x.date===d&&x.resident===r.name&&x.slot===sl);
       if(rec) rec.status='투여';
       else arr.unshift({_id:'q'+Date.now()+Math.random().toString(36).slice(2,6),date:d,resident:r.name,slot:sl,status:'투여',staff:STAFF_NAMES[2]});
     }));
-    this.passSave(); toast(slot?slot+' 전체 투여를 체크했습니다':'전체 투여 일괄 체크'); this.refresh('med');
+    this.passSave(); toast(slot?slot+' 전체 투여를 체크했습니다':'전체 투여 일괄 체크'+(list.length!==this.residents().length?' (검색된 '+list.length+'명)':'')); this.refresh('med');
   },
 
   /* ============================================================
@@ -3870,7 +4430,8 @@ Object.assign(QC,{
     const SYM=['특이사항 없음','발열','기침','식욕 저하','통증 호소','변비','설사','불면','어지럼','부종'];
     const ACT=['경과 관찰','해열제 투여','수분 섭취 지도','협약의사 보고','드레싱 교체','체위변경','보호자 안내','병원 이송 상담'];
     let h='';
-    h+='<div class="qc-lab">수급자</div>'+this.chipRow(this.residents().map(r=>r.name),s.resident,v=>'QC.nSet(\'resident\',\''+v+'\')','sm');
+    h+='<div class="qc-lab">수급자</div>'+this.pickSearch('nursing','수급자 이름·호실 검색 (엔터 = 첫 번째 선택)')+
+      '<div style="margin-top:5px" class="qc-chips" id="pkchips_nursing">'+this.nurseChipsHTML()+'</div>';
     h+='<div class="qc-lab" style="margin-top:8px">증상</div>'+this.chipRow(SYM,s.symptom,v=>'QC.nSet(\'symptom\',\''+v+'\')','sm');
     h+='<div class="qc-lab" style="margin-top:8px">간호·조치</div>'+this.chipRow(ACT,s.action,v=>'QC.nSet(\'action\',\''+v+'\')','sm');
     h+='<div class="qc-lab" style="margin-top:8px">활력징후 (숫자만) · 담당</div>';
@@ -3892,7 +4453,7 @@ Object.assign(QC,{
   },
   card_nursing:function(){
     const mod='nursing', d=this.date(mod);
-    const today=(db.mods.nursing||[]).filter(x=>x.date===d);
+    const today=(typeof RS!=='undefined'? RS.apply('nursing',(db.mods.nursing||[]).filter(x=>x.date===d)) : (db.mods.nursing||[]).filter(x=>x.date===d));
     let h='<div class="qc card" id="qcg-nursing">';
     h+=this.head('간호기록 — 증상·조치 칩 입력','수급자 → 증상 → 조치 → 담당 순서로 클릭만 하면 기록이 만들어집니다. 활력징후는 숫자만 입력합니다.',
       '<div class="qc-date"><input type="date" class="flt" value="'+d+'" onchange="QC.nst().date=this.value;QC.refresh(\'nursing\')"></div>');
@@ -5074,9 +5635,9 @@ Object.assign(QC,{
 /* 직원 대장의 '폼으로 직접 입력'도 칩 입력 모달로 연결 */
 (function(){
   const orig=ERP.form;
-  ERP.form=function(mod,id){
+  ERP.form=function(mod,id,pre){
     if(mod==='staff') return QC.staffEdit(id);
-    return orig.call(ERP,mod,id);
+    return orig.call(ERP,mod,id,pre);
   };
 })();
 </script>
@@ -5201,7 +5762,6 @@ function sumInner(){
 /* ---------------- 평가 지표 ---------------- */
 function vInd(){
   const f=UI.indFilter;
-  const rows=IND.filter(x=> (UI.area==='ALL'||x.a===UI.area) && (f==='ALL'||(db.ind[x.n]||{}).st===f) );
   const chip=function(key,label,on,extra){
     return '<button class="fchip '+(on?'on':'')+'" onclick="ERP.indArea(\''+key+'\')">'+esc(label)+(extra?'<span class="c">'+extra+'</span>':'')+'</button>';
   };
@@ -5213,6 +5773,7 @@ function vInd(){
       '평가매뉴얼(2025년 개정안)의 45개 지표를 레스트리 방식으로 재편성했습니다. 지표를 눌러 평가기준을 펼치고, 판정·증빙을 기록하면 총점이 자동 계산됩니다.',
       '<button class="btn" onclick="ERP.printInd(\'check\')">'+ic('clip')+'체크리스트 인쇄</button>'+
       '<button class="btn pri" onclick="ERP.printInd(\'result\')">'+ic('print')+'평가 결과표</button>');
+  if(typeof RS!=='undefined') html+=RS.bar('ind',{tip:'어르신을 검색하면 지표별로 그 어르신의 기록 건수를 함께 보여줍니다 (증빙 확인용)'});
   html+='<div class="card"><div class="ind-toolbar">'+chips+
      '<div style="margin-left:auto;display:flex;gap:6px;align-items:center">'+
        '<button class="btn sm" onclick="ERP.indAll(\'Y\')">'+ic('ok')+'전체 충족 일괄</button>'+
@@ -5220,6 +5781,19 @@ function vInd(){
      '<select class="flt" onchange="ERP.indStatus(this.value)">'+
        [['ALL','판정 전체'],['','미확인'],['Y','충족'],['P','부분충족'],['N','미충족'],['X','제외']].map(o=>'<option value="'+o[0]+'"'+(f===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+
      '</select></div></div>';
+  html+='<div id="indLive">'+indLive()+'</div></div>';
+  return html;
+}
+/* 지표 목록 본문 — 어르신 검색 시 이 부분만 다시 그린다 */
+function indLive(){
+  const f=UI.indFilter;
+  const rows=IND.filter(x=> (UI.area==='ALL'||x.a===UI.area) && (f==='ALL'||(db.ind[x.n]||{}).st===f) );
+  const set=(typeof RS!=='undefined')?RS.set('ind'):null;
+  const evOf=id=>{
+    if(!set||!id||!MODULES[id]) return null;
+    return (ERP.rows(id)||[]).filter(r=>RS.rowMatch(id,r,set)).length;
+  };
+  let html='';
   AREAS.forEach(a=>{
     const list=rows.filter(x=>x.a===a.c); if(!list.length) return;
     const sc=areaScore(a.c);
@@ -5229,10 +5803,11 @@ function vInd(){
     list.forEach(x=>{
       const s=db.ind[x.n]||{st:''};
       const open=!!UI.openInd[x.n];
+      const ev=evOf(x.mod);
       html+='<div class="ind-row'+(open?' open':'')+'" id="indrow-'+x.n+'">'+
         '<div class="ind-head" onclick="ERP.toggleInd('+x.n+')">'+
           '<div class="no">'+x.n+'</div>'+
-          '<div class="nm"><b>'+esc(x.nm)+'</b><span>'+esc(x.how)+' · 증빙: '+esc(x.doc)+'</span></div>'+
+          '<div class="nm"><div class="nmt"><b>'+esc(x.nm)+'</b>'+(ev!==null?'<em class="rs-ev'+(ev?'':' zero')+'">이 어르신 기록 '+ev+'건</em>':'')+'</div><span>'+esc(x.how)+' · 증빙: '+esc(x.doc)+'</span></div>'+
           '<div class="sc"><b id="sc-'+x.n+'">'+fmtScore(x.n)+'</b> / '+x.pts+'</div>'+
           '<div class="st" onclick="event.stopPropagation()">'+indSeg(x.n,s.st)+'</div>'+
           '<div class="go" onclick="event.stopPropagation()"><button class="btn sm ghost" onclick="ERP.go(\''+x.mod+'\')">기록</button></div>'+
@@ -5253,9 +5828,15 @@ function vInd(){
     html+='</div>';
   });
   if(!rows.length) html+='<div class="empty"><div class="em">'+ic('check')+'</div>조건에 맞는 지표가 없습니다.</div>';
-  html+='<div class="ind-sum" id="indSum">'+sumInner()+'</div></div>';
+  if(set && !evOfAny(set)) html+='<div class="vq-scope" style="margin-top:10px">선택한 어르신의 기록이 아직 없습니다 — 업무 화면에서 기록하면 그 지표 증빙이 됩니다.</div>';
+  html+='<div class="ind-sum" id="indSum">'+sumInner()+'</div>';
   return html;
 }
+function evOfAny(set){
+  const ids=Array.from(new Set(IND.map(x=>x.mod).filter(Boolean)));
+  return ids.some(id=>MODULES[id] && (ERP.rows(id)||[]).some(r=>RS.rowMatch(id,r,set)));
+}
+if(typeof RS!=='undefined') RS.hook.ind=function(){ const el=document.getElementById('indLive'); if(el) el.innerHTML=indLive(); };
 function fmtScore(n){ const v=ERP.indScore(n); return v===null?'제외':(Math.round(v*100)/100); }
 /* 원클릭 판정 세그먼트 (select 대신 마우스 클릭) */
 function indSeg(n,st){
@@ -5333,24 +5914,42 @@ function vMenu(menuId){
     html+=QC.modeBar(cur);
     if(mode==='list') html+=ERP.moduleView(cur);
     else if(mode==='table' && QC.shiftTable) html+=QC.shiftTable();
-    else html+=QC.card(cur);
+    else {
+      if(typeof RS!=='undefined' && RS.hasBar(cur)) html+=RS.bar(cur,{tip:'어르신 이름·호실·초성으로 찾으면 그 어르신 행만 남습니다'});
+      html+=QC.card(cur);
+    }
   }
   else html+=ERP.moduleView(cur);
   return html;
 }
 
 /* ---------------- 주간 편성표 ---------------- */
+function weekProgs(){
+  const all=db.mods.program;
+  return (typeof RS!=='undefined')? RS.apply('program',all) : all;
+}
 function vWeek(){
+  let html='';
+  if(typeof RS!=='undefined') html+=RS.bar('week',{tip:'어르신 이름·호실로 찾으면 그 어르신이 참석한 프로그램 편성만 보입니다'});
+  html+=weekKpis();
+  html+='<div id="weekLive">'+weekLive()+'</div>';
+  return html;
+}
+function weekKpis(){
   const w=weekDates(); const all=db.mods.program;
   const cnt=k=>all.filter(p=>p.kind===k&&w.includes(p.date)).length;
   const targets={'신체기능':2,'인지기능':3,'여가활동':2};
-  let html='<div class="kpis">'+Object.keys(targets).map(k=>{
+  return '<div class="kpis">'+Object.keys(targets).map(k=>{
     const n=cnt(k); const t=targets[k];
     return '<div class="kpi '+(n<t?'amber':'')+'"><div class="lb">'+k+' 프로그램 (주간 목표 '+t+'회)</div><div class="vl">'+n+'<small>회</small></div>'+
       '<div class="bar"><i style="width:'+Math.min(100,n/t*100)+'%"></i></div></div>';
   }).join('')+
   '<div class="kpi blue"><div class="lb">이번 주 총 실시</div><div class="vl">'+all.filter(p=>w.includes(p.date)).length+'<small>회</small></div><div class="dsc">참석 인원 합계 '+all.filter(p=>w.includes(p.date)).reduce((s,p)=>s+(Number(p.participants)||0),0)+'명</div></div></div>';
-  html+='<div class="card"><div class="card-h"><h2>이번 주 프로그램 편성</h2><span class="note">'+koDate(w[0])+' ~ '+koDate(w[4])+' · <b>날짜 칸을 클릭</b>하면 그 날짜로 프로그램을 바로 추가합니다</span>'+
+}
+function weekLive(){
+  const w=weekDates(); const all=weekProgs();
+  const set=(typeof RS!=='undefined')?RS.set('week'):null;
+  let html='<div class="card"><div class="card-h"><h2>이번 주 프로그램 편성</h2><span class="note">'+koDate(w[0])+' ~ '+koDate(w[4])+' · <b>날짜 칸을 클릭</b>하면 그 날짜로 프로그램을 바로 추가합니다'+(set?' · 「'+esc(RS.hits(RS.q.week).slice(0,2).map(r=>r.name).join('·'))+'」 참석 편성만':'')+'</span>'+
     '<div class="right"><button class="btn sm" onclick="ERP.printWeek()">'+ic('print')+'주간표 인쇄</button>'+
     '<button class="btn sm pri" onclick="ERP.form(\'program\')">'+ic('plus')+'실시 기록</button></div></div><div class="card-b"><div class="week">';
   w.forEach((d,i)=>{
@@ -5359,12 +5958,13 @@ function vWeek(){
     html+='<div class="day day-clk" onclick="QC.progQuick(\''+d+'\')" title="클릭하면 이 날짜로 프로그램을 바로 추가합니다"><h4 class="'+(d===ymd(TODAY)?'today':'')+'">'+nm+'요일 '+d.slice(5).replace('-','.')+'<span>'+evs.length+'건 ＋</span></h4>';
     evs.forEach(e=>{ const k=e.kind==='신체기능'?'k1':e.kind==='인지기능'?'k2':'k3';
       html+='<div class="ev '+k+'"><b>'+esc(e.name)+'</b><span>'+esc(e.kind)+' · '+esc(e.group||'-')+' · '+esc(e.leader||'')+(e.participants?' · '+e.participants+'명':'')+'</span></div>'; });
-    if(!evs.length) html+='<div class="none" style="margin:10px 8px">편성 없음</div>';
+    if(!evs.length) html+='<div class="none" style="margin:10px 8px">'+(set?'참석 없음':'편성 없음')+'</div>';
     html+='</div>';
   });
   html+='</div></div></div>';
   return html;
 }
+if(typeof RS!=='undefined') RS.hook.week=function(){ const el=document.getElementById('weekLive'); if(el) el.innerHTML=weekLive(); };
 
 /* ---------------- 장기근속 현황 ---------------- */
 function tenureOf(s){
@@ -5452,23 +6052,9 @@ ERP.resvStep=function(n){ const d=new Date((UI.resvDate||ymd(TODAY))+'T00:00:00'
 
 /* ---------------- 수납·청구 ---------------- */
 function vBill(){
-  const all=db.mods.bill||[];
-  const months=Array.from(new Set(all.map(r=>r.month))).sort().reverse();
-  const cur=UI.billMonth||months[0]||thisMonth();
-  UI.filter.bill=cur;
-  const rows=all.filter(r=>r.month===cur);
-  const benefit=rows.reduce((s,r)=>s+(Number(r.benefit)||0),0);
-  const self=rows.reduce((s,r)=>s+(Number(r.self)||0),0);
-  const meal=rows.reduce((s,r)=>s+(Number(r.meal)||0),0);
-  const extra=rows.reduce((s,r)=>s+(Number(r.extra)||0),0);
-  const paid=rows.filter(r=>r.status==='수납').reduce((s,r)=>s+(Number(r.self)||0)+(Number(r.meal)||0)+(Number(r.extra)||0),0);
-  const due=rows.filter(r=>r.status!=='수납').reduce((s,r)=>s+(Number(r.self)||0)+(Number(r.meal)||0)+(Number(r.extra)||0),0);
   let html=pageHead('수납·청구','월별 급여비(공단)·본인부담·식사재료비·비급여와 수납 상태를 정리합니다. 공단 전송은 하지 않고 내부 집계·출력만 합니다.',
     '<button class="btn" onclick="ERP.printBill()">'+ic('print')+'청구·수납 대장 인쇄</button>'+
     '<button class="btn pri" onclick="ERP.form(\'bill\')">'+ic('plus')+'새 청구</button>');
-  html+='<div class="ind-toolbar" style="border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:14px">'+
-    months.map(m=>'<button class="fchip '+(m===cur?'on':'')+'" onclick="ERP.setBill(\''+m+'\')">'+m.replace('-','년 ')+'월</button>').join('')+
-    '<span style="margin-left:auto;font-size:14.95px;color:var(--muted)">'+rows.length+'건 · 수납률 '+pct(paid,paid+due)+'%</span></div>';
   html+='<div class="lfbar"><div class="lb"><b>법정 별지 서식</b><span>노인장기요양보험법 시행규칙 별지 제24호 · 제34호 · 제25호서식 그대로 A4 출력</span></div>'+
     '<div class="btns">'+
     '<button class="btn sm" onclick="LF.pickResident(\'bill\',\'lf24\')">'+ic('doc')+'별지 제24호 급여비용 명세서</button>'+
@@ -5477,14 +6063,33 @@ function vBill(){
     '<button class="btn sm" onclick="ERP.legal(\'lf34\',null,\'view\')">'+ic('clip')+'별지 제34호 수납대장</button>'+
     '<button class="btn sm" onclick="LF.pickResident(\'bill\',\'lf25\')">'+ic('check')+'별지 제25호 납부확인서</button>'+
     '</div></div>';
+  if(typeof RS!=='undefined') html+=RS.bar('bill',{tip:'어르신 이름·호실로 찾으면 그 어르신의 청구·수납만 보입니다 (합계·인쇄도 같은 기준)'});
+  html+='<div id="billLive">'+billLive()+'</div>';
+  return html;
+}
+function billLive(){
+  const all=db.mods.bill||[];
+  const months=Array.from(new Set(all.map(r=>r.month))).sort().reverse();
+  const cur=UI.billMonth||months[0]||thisMonth();
+  UI.filter.bill=cur;
+  const rowsMon=all.filter(r=>r.month===cur);
+  const rows=(typeof RS!=='undefined')?RS.apply('bill',rowsMon):rowsMon;
+  const sm=k=>rows.reduce((s,r)=>s+(Number(r[k])||0),0);
+  const benefit=sm('benefit'), self=sm('self'), meal=sm('meal'), extra=sm('extra');
+  const paid=rows.filter(r=>r.status==='수납').reduce((s,r)=>s+(Number(r.self)||0)+(Number(r.meal)||0)+(Number(r.extra)||0),0);
+  const due=rows.filter(r=>r.status!=='수납').reduce((s,r)=>s+(Number(r.self)||0)+(Number(r.meal)||0)+(Number(r.extra)||0),0);
+  let html='<div class="ind-toolbar" style="border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:14px">'+
+    months.map(m=>'<button class="fchip '+(m===cur?'on':'')+'" onclick="ERP.setBill(\''+m+'\')">'+m.replace('-','년 ')+'월</button>').join('')+
+    '<span style="margin-left:auto;font-size:14.95px;color:var(--muted)">'+rows.length+'건 · 수납률 '+pct(paid,paid+due)+'%</span></div>';
   html+='<div class="kpis">'+
     '<div class="kpi"><div class="lb">급여비(공단)</div><div class="vl">'+money(benefit)+'<small>원</small></div></div>'+
     '<div class="kpi blue"><div class="lb">본인부담 합계</div><div class="vl">'+money(self)+'<small>원</small></div></div>'+
     '<div class="kpi amber"><div class="lb">식사재료비·비급여</div><div class="vl">'+money(meal+extra)+'<small>원</small></div></div>'+
     '<div class="kpi '+(due?'red':'')+'"><div class="lb">미수납</div><div class="vl">'+money(due)+'<small>원</small></div><div class="bar"><i style="width:'+pct(paid,paid+due)+'%"></i></div></div></div>';
-  html+=ERP.moduleView('bill',true);
+  html+=ERP.moduleView('bill',true,true);
   return html;
 }
+if(typeof RS!=='undefined') RS.hook.bill=function(){ const el=document.getElementById('billLive'); if(el) el.innerHTML=billLive(); };
 ERP.setBill=function(m){ UI.billMonth=m; document.getElementById('view').innerHTML=vBill(); };
 
 /* ---------------- 보고서·출력 ---------------- */
@@ -5522,6 +6127,7 @@ function vReport(){
   ];
   let html=pageHead('보고서·출력','법정 별지 서식과 평가 대비 산출물을 A4로 바로 인쇄합니다. 모든 문서는 맑은 고딕으로 출력되고 브라우저 인쇄 → PDF 저장으로 보관할 수 있습니다.',
     '<button class="btn pri" onclick="ERP.printInd(\'result\')">'+ic('print')+'평가 결과표 바로 인쇄</button>');
+  if(typeof RS!=='undefined') html+=RS.bar('report',{tip:'어르신을 찾으면 그 어르신 기준으로 보고서·법정 별지를 출력합니다 (별지를 누르면 수급자 선택 창에도 검색이 있습니다)'});
   html+='<div class="kpis">'+
     '<div class="kpi"><div class="lb">자체 점검 총점</div><div class="vl">'+s.total+'<small>/ 100</small></div><div class="bar"><i style="width:'+s.total+'%"></i></div></div>'+
     '<div class="kpi"><div class="lb">확인 완료 지표</div><div class="vl">'+s.done+'<small>/ 45</small></div><div class="bar"><i style="width:'+pct(s.done,45)+'%"></i></div></div>'+
@@ -5595,8 +6201,11 @@ ERP.csvTenure=function(){
 };
 ERP.printBill=function(){
   const cur=UI.billMonth||(db.mods.bill[0]||{}).month||thisMonth();
-  const rows=(db.mods.bill||[]).filter(r=>r.month===cur);
-  let h=ERP.docHead('급여비용 청구·수납 대장',cur.replace('-','년 ')+'월 · '+rows.length+'건');
+  const rows0=(db.mods.bill||[]).filter(r=>r.month===cur);
+  const repSet=(typeof RS!=='undefined')?RS.set('bill'):null;
+  const rows=repSet? rows0.filter(r=>RS.rowMatch('bill',r,repSet)) : rows0;
+  const tag=repSet? ' · 「'+RS.hits(RS.q.bill).slice(0,2).map(r=>r.name).join('·')+'」':'';
+  let h=ERP.docHead('급여비용 청구·수납 대장',cur.replace('-','년 ')+'월'+tag+' · '+rows.length+'건');
   h+=ERP.docTable([{l:'수급자',k:'resident',w:'12%'},{l:'본인부담률',k:'copay',w:'11%'},{l:'급여비(공단)',k:'benefit',t:'num'},{l:'본인부담',k:'self',t:'num'},{l:'식사재료비',k:'meal',t:'num'},{l:'비급여',k:'extra',t:'num'},{l:'수납',k:'status',w:'9%'},{l:'수납일',k:'paidDate',w:'12%'}],rows);
   const t=k=>rows.reduce((s,r)=>s+(Number(r[k])||0),0);
   h+='<div class="sum"><div>급여비 합계 <b>'+money(t('benefit'))+'원</b></div><div>본인부담 <b>'+money(t('self'))+'원</b></div><div>식사재료비 <b>'+money(t('meal'))+'원</b></div><div>비급여 <b>'+money(t('extra'))+'원</b></div></div>';
@@ -5605,6 +6214,11 @@ ERP.printBill=function(){
 function docFor(id){
   if(id==='eval') return docEvalResult();
   if(id==='evalchk') return docEvalCheck();
+  /* 어르신 검색(보고서·출력 화면) — 선택한 어르신 기록만 문서에 담는다 */
+  const repSet=(typeof RS!=='undefined')?RS.set('report'):null;
+  const repNm=repSet? RS.hits(RS.q.report).slice(0,2).map(r=>r.name).join('·'):'';
+  const rtag=repSet? ' · 「'+repNm+'」':'';
+  const rf=(mod,rows)=>(repSet? rows.filter(r=>RS.rowMatch(mod,r,repSet)) : rows);
   const R={committee:()=>{
       let h=ERP.docHead('운영위원회 회의록 모음','2026년도 · '+db.mods.committee.length+'회');
       h+=ERP.docTable([{l:'회의일',k:'date',w:'13%'},{l:'차수',k:'round',w:'15%'},{l:'참석',k:'attendees',t:'num',w:'7%'},{l:'종사자대표',k:'s',w:'9%'},{l:'수급자·보호자',k:'u',w:'11%'},{l:'안건',k:'agenda'},{l:'결정사항',k:'decisions'}],
@@ -5612,32 +6226,33 @@ function docFor(id){
       return h;
     },
     consult:()=>{
-      const m=thisMonth(); const rows=db.mods.consult.filter(r=>monthKey(r.date)===m);
-      let h=ERP.docHead('월간 상담일지',m.replace('-','년 ')+'월 · '+rows.length+'건');
+      const m=thisMonth(); const rows=rf('consult',db.mods.consult.filter(r=>monthKey(r.date)===m));
+      let h=ERP.docHead('월간 상담일지',m.replace('-','년 ')+'월'+rtag+' · '+rows.length+'건');
       h+=ERP.docTable([{l:'일자',k:'date',w:'12%'},{l:'수급자',k:'resident',w:'11%'},{l:'방법',k:'kind',w:'10%'},{l:'주제',k:'topic',w:'14%'},{l:'상담내용',k:'content'},{l:'조치',k:'action',w:'18%'},{l:'상담자',k:'staff',w:'10%'}],rows);
       return h;
     },
     night:()=>{
-      const m=thisMonth(); const rows=db.mods.night.filter(r=>monthKey(r.date)===m);
-      let h=ERP.docHead('야간점검일지',m.replace('-','년 ')+'월 · '+rows.length+'건');
+      const m=thisMonth(); const rows=rf('night',db.mods.night.filter(r=>monthKey(r.date)===m));
+      let h=ERP.docHead('야간점검일지',m.replace('-','년 ')+'월'+rtag+' · '+rows.length+'건');
       h+=ERP.docTable([{l:'일자',k:'date',w:'12%'},{l:'시간',k:'time',w:'8%'},{l:'수급자',k:'resident',w:'11%'},{l:'상태',k:'state',w:'10%'},{l:'안전점검',k:'safety'},{l:'특이사항·인계',k:'note'},{l:'점검자',k:'staff',w:'10%'}],rows);
       return h;
     },
     careplan:()=>{
-      let h=ERP.docHead('급여제공계획 목록','수급자별 개별 급여제공계획 · '+db.mods.careplan.length+'건');
-      h+=ERP.docTable([{l:'수급자',k:'resident',w:'10%'},{l:'작성일',k:'written',w:'11%'},{l:'작성자',k:'writer',w:'9%'},{l:'목표',k:'goal',w:'24%'},{l:'세부 제공내용',k:'body'},{l:'재수립',k:'review',w:'11%'}],db.mods.careplan);
+      const rows=rf('careplan',db.mods.careplan);
+      let h=ERP.docHead('급여제공계획 목록','수급자별 개별 급여제공계획'+rtag+' · '+rows.length+'건');
+      h+=ERP.docTable([{l:'수급자',k:'resident',w:'10%'},{l:'작성일',k:'written',w:'11%'},{l:'작성자',k:'writer',w:'9%'},{l:'목표',k:'goal',w:'24%'},{l:'세부 제공내용',k:'body'},{l:'재수립',k:'review',w:'11%'}],rows);
       return h;
     },
     program:()=>{
-      const m=thisMonth(); const rows=db.mods.program.filter(r=>monthKey(r.date)===m);
-      let h=ERP.docHead('프로그램 실시일지',m.replace('-','년 ')+'월 · '+rows.length+'건');
+      const m=thisMonth(); const rows=rf('program',db.mods.program.filter(r=>monthKey(r.date)===m));
+      let h=ERP.docHead('프로그램 실시일지',m.replace('-','년 ')+'월'+rtag+' · '+rows.length+'건');
       h+=ERP.docTable([{l:'일자',k:'date',w:'12%'},{l:'영역',k:'kind',w:'11%'},{l:'프로그램',k:'name',w:'20%'},{l:'그룹',k:'group',w:'10%'},{l:'진행자',k:'leader',w:'10%'},{l:'참석',k:'participants',t:'num',w:'7%'},{l:'진행내용',k:'content'}],rows);
       return h;
     },
     bill:()=>{
       const cur=UI.billMonth||(db.mods.bill[0]||{}).month||thisMonth();
-      const rows=(db.mods.bill||[]).filter(r=>r.month===cur);
-      let h=ERP.docHead('월별 청구·수납 대장',cur.replace('-','년 ')+'월');
+      const rows=rf('bill',(db.mods.bill||[]).filter(r=>r.month===cur));
+      let h=ERP.docHead('월별 청구·수납 대장',cur.replace('-','년 ')+'월'+rtag);
       h+=ERP.docTable([{l:'수급자',k:'resident',w:'12%'},{l:'본인부담률',k:'copay',w:'11%'},{l:'급여비(공단)',k:'benefit',t:'num'},{l:'본인부담',k:'self',t:'num'},{l:'식사재료비',k:'meal',t:'num'},{l:'비급여',k:'extra',t:'num'},{l:'수납',k:'status',w:'9%'}],rows);
       return h;
     },
@@ -5648,9 +6263,11 @@ function docFor(id){
       return h;
     },
     census:()=>{
-      let h=ERP.docHead('수급자 현황표(재원자 명단)',ymd(TODAY)+' 기준 · '+db.residents.filter(r=>r.status!=='퇴소').length+'명');
+      const base=db.residents.filter(r=>r.status!=='퇴소');
+      const list=repSet? base.filter(r=>repSet.has(r.name)) : base;
+      let h=ERP.docHead('수급자 현황표(재원자 명단)',ymd(TODAY)+' 기준'+rtag+' · '+list.length+'명');
       h+=ERP.docTable([{l:'번호',k:'no',w:'8%'},{l:'성명',k:'name',w:'9%'},{l:'성별',k:'gender',w:'6%'},{l:'생년월일',k:'birth',w:'11%'},{l:'등급',k:'grade',w:'8%'},{l:'생활실',k:'room',w:'7%'},{l:'입소일',k:'admit',w:'11%'},{l:'주요질환',k:'disease'},{l:'보호자',k:'g',w:'14%'}],
-        db.residents.filter(r=>r.status!=='퇴소').map(r=>({no:r.no,name:r.name,gender:r.gender,birth:r.birth,grade:r.grade,room:r.room,admit:r.admit,disease:r.disease,g:r.guardian+'('+r.relation+')'})));
+        list.map(r=>({no:r.no,name:r.name,gender:r.gender,birth:r.birth,grade:r.grade,room:r.room,admit:r.admit,disease:r.disease,g:r.guardian+'('+r.relation+')'})));
       h+='<div class="note">※ 개인정보가 포함된 출력물입니다. 보관·폐기 시 개인정보 보호 규정을 준수하세요.</div>'+ERP.docFoot();
       return h;
     }};
@@ -5689,17 +6306,20 @@ function todoList(){
 }
 function recentFeed(){
   const list=[]; const today=ymd(TODAY);
+  const set=(typeof RS!=='undefined')?RS.set('home'):null;
   Object.keys(MODULES).forEach(id=>{
     const m=MODULES[id]; const dk=(m.f.find(f=>f.t==='date')||{}).k; if(!dk) return;
+    if(set && !RS.fieldOf(id)) return;   /* 어르신과 무관한 화면(근무표·시설점검 등)은 빼기 */
     let n=0;
     ERP.rows(id).forEach(r=>{
       if(!r[dk] || r[dk]>today || n>=2) return;
+      if(set && !RS.rowMatch(id,r,set)) return;
       const label=[r.resident,r.elderName,r.name,r.staff,r.item,r.title,r.no].filter(Boolean)[0]||'';
       list.push({d:r[dk],mod:m.nm,menu:m.menu,tab:id,tx:label||m.nm}); n++;
     });
   });
   list.sort((a,b)=>a.d<b.d?1:-1);
-  return list.slice(0,8);
+  return list.slice(0,set?12:8);
 }
 function vHome(){
   const s=scoreAll();
@@ -5707,7 +6327,8 @@ function vHome(){
     '평가매뉴얼 45개 지표를 레스트리 업무 흐름으로 재편성했습니다. 왼쪽 메뉴에서 업무를 기록하면 지표 충족률과 오늘 할 일이 자동으로 갱신됩니다.',
     '<button class="btn" onclick="ERP.go(\'report\')">'+ic('doc')+'보고서·출력</button>'+
     '<button class="btn pri" onclick="ERP.go(\'ind\')">'+ic('check')+'평가 지표 점검</button>');
-  html+='<div class="dash-grid">';
+  if(typeof RS!=='undefined') html+=RS.bar('home',{tip:'어르신 이름·호실을 찾으면 그 어르신의 이번 달 기록 현황과 최근 기록만 보입니다'});
+    html+='<div class="dash-grid">';
   html+='<div class="hero"><div class="gauge"><div class="t">2025 시설급여 평가 · 자체 점검</div>'+
     '<div class="v">'+s.total+'<span>/ 100</span></div>'+
     '<div class="s">확인 완료 '+s.done+'/45 지표 · 충족 '+s.cnt.Y+' · 부분 '+s.cnt.P+' · 미충족 '+s.cnt.N+'</div>'+
@@ -5719,8 +6340,7 @@ function vHome(){
       '<button class="go" onclick="ERP.go(\''+t.go[0]+'\''+(t.go[1]?",'"+t.go[1]+"'":'')+')">바로가기 →</button></div>').join('')+
     '</div></div>';
 
-  html+='<div class="card"><div class="card-h"><h2>최근 기록</h2><span class="note">전체 메뉴 최신순</span></div><div class="feed">'+
-    recentFeed().map(f=>'<div class="fi"><span class="dt">'+f.d.slice(5)+'</span><span class="tx">'+esc(f.tx)+'<em>'+esc(f.mod)+'</em></span></div>').join('')+'</div></div>';
+  html+='<div id="homeLive">'+homeLive()+'</div>';
 
   html+='<div class="card"><div class="card-h"><h2>기관 현황</h2></div><div class="card-b"><div class="mini-stat">'+
     '<div><div class="l">재원 수급자</div><div class="v">'+db.residents.filter(r=>r.status!=='퇴소').length+'<small>명</small></div></div>'+
@@ -5740,6 +6360,34 @@ function vHome(){
     '• 초기 샘플의 수급자·직원 이름은 모두 가상 인물이며, 비봉 수급자 목록과 같은 항목 구조를 사용합니다.</div></div>';
   return html;
 }
+
+/* ---------------- 평가 홈 — 어르신 검색 시 다시 그리는 부분 ---------------- */
+function homeLive(){
+  const set=(typeof RS!=='undefined')?RS.set('home'):null;
+  const hits=set? RS.hits(RS.q.home):[];
+  let h='';
+  if(hits.length){
+    h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>선택한 어르신</h2><span class="note">'+hits.length+'명 일치 · 이름을 누르면 어르신 카드</span></div><div class="card-b">';
+    h+=hits.slice(0,6).map(r=>{
+      const st=RS.stat(r.name);
+      return '<div class="rc-row"><b>'+esc(r.name)+'</b>'+
+        '<span class="rm">'+esc([r.room?r.room+'호':'',r.grade||''].filter(Boolean).join(' · '))+'</span>'+
+        '<span class="vq-n">이번 달 '+st.mon+'건</span>'+
+        '<span class="rm">전체 '+st.all+'건</span>'+
+        '<button class="btn sm" style="margin-left:auto" onclick="RS.open(\''+esc(r.name)+'\')">어르신 카드</button>'+
+        '<button class="btn sm" onclick="RS.goMod(\'consult\',\''+esc(r.name)+'\')">상담일지</button>'+
+      '</div>';
+    }).join('');
+    if(hits.length>6) h+='<div class="vq-hit">외 '+(hits.length-6)+'명 — 이름을 더 입력해 좁히세요</div>';
+    h+='</div></div>';
+  }
+  const feed=recentFeed();
+  h+='<div class="card"><div class="card-h"><h2>최근 기록</h2><span class="note">'+(set?('「'+esc(hits.slice(0,2).map(x=>x.name).join('·'))+'」 '):'전체 메뉴 ')+'최신순</span></div><div class="feed">'+
+    (feed.length?feed.map(f=>'<div class="fi"><span class="dt">'+f.d.slice(5)+'</span><span class="tx">'+esc(f.tx)+'<em>'+esc(f.mod)+'</em></span></div>').join('')
+      :'<div class="vq-hit" style="padding:10px 0">조건에 맞는 최근 기록이 없습니다.</div>')+'</div></div>';
+  return h;
+}
+if(typeof RS!=='undefined') RS.hook.home=function(){ const el=document.getElementById('homeLive'); if(el) el.innerHTML=homeLive(); };
 
 /* ---------------- 시작 ---------------- */
 ERP.load(); ERP.buildNav(); ERP.route();
