@@ -590,7 +590,27 @@ table.qcgrid th.sat,table.qcgrid td.sat{color:var(--blue)}
 .sh-card .qc-h>div>b{font-size:14px}
 .sh-pick{margin-bottom:10px}
 .sh-pick .qc-chips{gap:4px}
+.sh-pick{min-width:0}
 .sh-pick .qc-chip i.off{font-style:normal;font-size:9px;opacity:.7;margin-left:2px}
+.sh-pick-lab{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sh-pick-now{font-size:10.5px;font-weight:800;color:var(--primary-d);letter-spacing:-.2px}
+.sh-roles{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:6px;min-width:0}
+.sh-roles .qc-chip.sm{padding:3px 8px;font-size:10.5px}
+.sh-roles .qc-chip i{font-style:normal;font-size:9.5px;font-weight:700;opacity:.6;margin-left:3px}
+.sh-roles .qc-chip.on i{opacity:.85}
+.sh-grps{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sh-grp{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;min-width:0}
+.sh-grp-lb{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;padding-top:4px;font-size:10px;font-weight:800;color:var(--muted-2);letter-spacing:-.2px;white-space:nowrap}
+.sh-grp-lb .dot{width:6px;height:6px;border-radius:2px;background:#cfe0d4;flex:0 0 6px}
+.sh-grp-lb b{font-weight:800;color:var(--primary-d);font-size:9.5px;background:var(--primary-soft);border-radius:8px;padding:0 4px}
+.sh-grp .qc-chips{flex:1 1 150px;min-width:0}
+.sh-rb{display:inline-block;padding:1px 6px;border-radius:9px;font-size:9.5px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;background:#eef4ef;color:#3d6b52;border:1px solid #dfe8e1}
+.sh-rb.r1{background:#eef1f7;color:#4a5a80;border-color:#dfe4ee}
+.sh-rb.r2{background:#f8f2ea;color:#8a663b;border-color:#eee3d6}
+.sh-rb.r3{background:#f3eef7;color:#6b4a80;border-color:#e6dcee}
+.sh-rb.r4{background:#eaf3f4;color:#35646b;border-color:#d9e8ea}
+.sh-grp-lb .dot.r1{background:#b9c4dd}.sh-grp-lb .dot.r2{background:#e2c9a6}.sh-grp-lb .dot.r3{background:#cdbde0}.sh-grp-lb .dot.r4{background:#b2d3d7}
+.sh-nm-role{display:none}
 .shift-sum{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:11px;background:#fbfdfb;padding:9px 12px;margin-bottom:10px;font-size:11.5px;color:var(--muted)}
 .shift-sum .ssi{display:flex;flex-direction:column;gap:1px;line-height:1.25}
 .shift-sum .ssi span{font-size:10.5px;color:var(--muted)}
@@ -815,6 +835,11 @@ table.shifttbl th{padding:5px 1px;font-size:9.5px}
   .qc-mode button{padding:6px 8px;font-size:11px;gap:4px}
   .qc-mode button svg{width:12px;height:12px}
   .sh-pick .qc-chip.sm{padding:3px 7px;font-size:10px}
+  .sh-roles{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:3px}
+  .sh-roles::-webkit-scrollbar{display:none}
+  .sh-roles .qc-chip{flex:0 0 auto}
+  .sh-grp .qc-chips{flex:1 1 120px}
+  .sh-nm-role{display:block;font-style:normal;font-size:9px;color:var(--muted-2);font-weight:600;margin-top:1px;letter-spacing:-.2px}
   .shift-sum{gap:8px;padding:7px 9px}
   .shift-sum b{font-size:13.5px}
   .shift-sum .bar{min-width:60px}
@@ -4016,6 +4041,12 @@ const KR_HOLIDAYS={
   '2027-10-03':1,'2027-10-09':1,'2027-12-25':1
 };
 
+/* 직종 표준 순서 — 근무표 「직원 선택」 직종 필터/묶음 정렬 기준 (직원 대장 직종과 동일 계열) */
+const SHIFT_ROLE_ORDER=['시설장','사무국장','사회복지사','간호사','간호조무사','물리치료사','요양보호사','영양사','조리원','사무원','운전원','기타'];
+function roleOf(st){ return String((st&&st.role)||'').trim()||'기타'; }
+function roleRank(r){ const i=SHIFT_ROLE_ORDER.indexOf(String(r||'')); return i<0?90:i; }
+function roleCls(r){ return 'r'+(roleRank(r)%5); }
+
 /* 한글 조사(받침) — '휴무이' → '휴무가' 같은 오타 방지 */
 function josa(word, withB, withoutB){
   const w=String(word||'');
@@ -4051,12 +4082,47 @@ Object.assign(QC,{
     if(!s.erase) s.erase=false;
     if(!s.range) s.range={};
     if(!s.floor) s.floor='전체';
+    if(!s.role) s.role='전체';
+    if(s.role!=='전체'&&this.shiftRoles(s.floor).map(x=>x.role).indexOf(s.role)<0) s.role='전체';
     if(s.lvSel===undefined) s.lvSel='연차';
     if(s.need===undefined) s.need=false;
     if(s.next===undefined) s.next=false;
     return s;
   },
-  shiftStaff(nm){ const s=this.sst(); s.staff=nm; this.refresh('shift'); },
+  shiftStaff(nm){
+    const s=this.sst(); s.staff=nm;
+    /* 다른 화면(요약·표)에서 직원을 골라도 직종 필터와 선택이 어긋나지 않게 맞춘다 */
+    const st=(db.staff||[]).find(x=>x.name===nm);
+    if(st&&s.role!=='전체'&&roleOf(st)!==s.role) s.role=roleOf(st);
+    this.refresh('shift');
+  },
+  /* 직종 목록 — 실제 직원 데이터에서 동적 추출(층 필터 반영), 표준 직종 순 정렬 */
+  shiftRoles(f){
+    const fl=(f===undefined)?(((this.st||{}).shift||{}).floor||'전체'):f;
+    const cnt={};
+    this.staffInFloor(fl).forEach(st=>{ const r=roleOf(st); cnt[r]=(cnt[r]||0)+1; });
+    return Object.keys(cnt).sort((a,b)=>roleRank(a)-roleRank(b)||String(a).localeCompare(String(b),'ko'))
+      .map(r=>({role:r,n:cnt[r]}));
+  },
+  /* 직종별 묶음 — 현재 직종 필터에 해당하는 직원만, 표준 직종 순 */
+  shiftStaffGroups(){
+    const s=this.sst();
+    const list=this.staffInFloor(s.floor).filter(st=>s.role==='전체'||roleOf(st)===s.role);
+    const map={}; list.forEach(st=>{ const r=roleOf(st); (map[r]=map[r]||[]).push(st); });
+    return this.shiftRoles(s.floor).filter(x=>map[x.role])
+      .map(x=>({role:x.role,n:map[x.role].length,list:map[x.role]}));
+  },
+  /* 직종 필터 — 그 직종에 선택 직원이 없으면 첫 재직 직원으로 전환 */
+  shiftRole(r){
+    const s=this.sst(); s.role=r;
+    const list=this.staffInFloor(s.floor).filter(st=>r==='전체'||roleOf(st)===r);
+    if(list.length&&!list.some(st=>st.name===s.staff)){
+      const pick=list.find(st=>(st.employ||'재직')==='재직')||list[0];
+      s.staff=pick.name;
+      toast(r+' · '+pick.name+josa(pick.name,'으로','로')+' 전환했습니다');
+    }
+    this.refresh('shift');
+  },
   shiftMonth(n){
     const s=this.sst(), p=s.month.split('-').map(Number);
     s.month=ymd(new Date(p[0],p[1]-1+n,1)).slice(0,7);
@@ -4065,6 +4131,7 @@ Object.assign(QC,{
   shiftFloor(f){
     const s=this.sst(); s.floor=f;
     const list=this.staffInFloor(f);
+    if(s.role!=='전체'&&!list.some(st=>roleOf(st)===s.role)) s.role='전체';
     if(list.length && !list.some(x=>x.name===s.staff)) s.staff=list[0].name;
     this.refresh('shift');
   },
@@ -4422,11 +4489,21 @@ Object.assign(QC,{
       '<button class="btn sm" onclick="QC.shiftMonth(1)">▶</button>'+
       '<button class="btn sm" onclick="QC.sst().month=\''+thisMonth()+'\';QC.refresh(\'shift\')">당월</button></div>');
     h+='<div class="qc-body sh-body">';
-    /* 직원 선택 */
-    h+='<div class="sh-pick"><div class="qc-lab">직원 선택</div><div class="qc-chips">'+
-      this.staffInFloor(s.floor).map(st=>'<button class="qc-chip sm '+(st.name===s.staff?'on':'')+'" onclick="QC.shiftStaff(\''+esc(st.name)+'\')">'+
-        esc(st.name)+(st.employ&&st.employ!=='재직'?' <i class="off">'+esc(st.employ)+'</i>':'')+'</button>').join('')+
-      '</div></div>';
+    /* 직원 선택 — 직종 필터 + 직종별 묶음 */
+    const curSt=(db.staff||[]).find(x=>x.name===s.staff)||{};
+    const roleList=this.shiftRoles(s.floor), roleTotal=this.staffInFloor(s.floor).length;
+    h+='<div class="sh-pick"><div class="qc-lab sh-pick-lab">직원 선택'+
+      '<span class="sh-pick-now">현재 '+esc(s.staff||'-')+(curSt.role?' · '+esc(curSt.role):'')+'</span></div>'+
+      '<div class="sh-roles">'+
+      '<button class="qc-chip sm '+(s.role==='전체'?'on':'')+'" data-role="전체" onclick="QC.shiftRole(\'전체\')">전체<i>('+roleTotal+')</i></button>'+
+      roleList.map(x=>'<button class="qc-chip sm '+(s.role===x.role?'on':'')+'" data-role="'+esc(x.role)+'" onclick="QC.shiftRole(\''+esc(x.role)+'\')">'+esc(x.role)+'<i>('+x.n+')</i></button>').join('')+
+      '</div>';
+    h+='<div class="sh-grps">'+this.shiftStaffGroups().map(g=>
+      '<div class="sh-grp" data-grp="'+esc(g.role)+'">'+
+        '<span class="sh-grp-lb"><i class="dot '+roleCls(g.role)+'"></i>'+esc(g.role)+'<b>'+g.n+'</b></span>'+
+        '<div class="qc-chips">'+g.list.map(st=>'<button class="qc-chip sm '+(st.name===s.staff?'on':'')+'" data-staff="'+esc(st.name)+'" onclick="QC.shiftStaff(\''+esc(st.name)+'\')">'+
+          esc(st.name)+(st.employ&&st.employ!=='재직'?' <i class="off">'+esc(st.employ)+'</i>':'')+'</button>').join('')+'</div>'+
+      '</div>').join('')+'</div></div>';
     /* 합계 */
     h+='<div class="shift-sum">'+
       '<div class="ssi"><span>당월 공단 기준근무시간</span><b>'+base+'시간</b></div>'+
@@ -4500,6 +4577,8 @@ Object.assign(QC,{
       const grant=Number(st.leaveDays||15);
       return {st:st,hr:hr,days:days,lv:lv,off:off,empty:empty,remain:Math.max(0,grant-used)};
     });
+    /* 직종별로 묶여 보이도록 표준 직종 순 정렬 */
+    rows.sort((a,b)=>roleRank(roleOf(a.st))-roleRank(roleOf(b.st))||String(a.st.name).localeCompare(String(b.st.name),'ko'));
     const totH=rows.reduce((a,r)=>a+r.hr,0);
     let h='<div class="sh-sum-wrap"><div class="sh-sum-h"><b>직원 요약</b>'+
       '<span>이름을 누르면 그 직원의 근무일정 등록 달력이 바로 열립니다 · '+Y+'년 '+M+'월</span>'+
@@ -4510,8 +4589,9 @@ Object.assign(QC,{
     rows.forEach(r=>{
       const pc=base?Math.round(r.hr/base*100):0;
       h+='<tr'+(r.st.name===this.sst().staff?' class="on"':'')+'>'+
-        '<td class="nm"><button class="qc-name" onclick="QC.shiftStaff(\''+esc(r.st.name)+'\');QC.setMode(\'shift\',\'grid\')">'+esc(r.st.name)+'</button></td>'+
-        '<td class="rm">'+esc(r.st.role||'')+'</td><td class="rm">'+esc(r.st.zone||'')+'</td>'+
+        '<td class="nm"><button class="qc-name" onclick="QC.shiftStaff(\''+esc(r.st.name)+'\');QC.setMode(\'shift\',\'grid\')">'+esc(r.st.name)+'</button>'+
+        '<i class="sh-nm-role">'+esc(roleOf(r.st))+'</i></td>'+
+        '<td class="rm"><span class="sh-rb '+roleCls(roleOf(r.st))+'" data-role="'+esc(roleOf(r.st))+'" data-count="'+rows.filter(x=>roleOf(x.st)===roleOf(r.st)).length+'">'+esc(roleOf(r.st))+'</span></td><td class="rm">'+esc(r.st.zone||'')+'</td>'+
         '<td>'+r.days+'</td><td>'+qcHM(r.hr)+'</td><td>'+r.lv+'</td><td>'+r.off+'</td><td>'+r.remain+'일</td>'+
         '<td><div class="sh-pb"><i style="width:'+Math.min(100,pc)+'%"></i></div><span>'+pc+'%</span></td></tr>';
     });
@@ -4522,7 +4602,8 @@ Object.assign(QC,{
   shiftTable:function(){
     const s=this.sst(), ym=s.month, [Y,M]=ym.split('-').map(Number);
     const dim=new Date(Y,M,0).getDate();
-    const staff=db.staff||[];
+    /* 직종별로 묶여 보이도록 표준 직종 순 정렬 */
+    const staff=(db.staff||[]).slice().sort((a,b)=>roleRank(roleOf(a))-roleRank(roleOf(b))||String(a.name).localeCompare(String(b.name),'ko'));
     const abb=r=>{
       if(!r) return '';
       if(r.leave) return {'연차':'연','반차':'반','공가':'공','교육':'교','단축근무':'단','휴무':'휴'}[r.leave]||'휴';
@@ -4541,7 +4622,8 @@ Object.assign(QC,{
       }).join('')+'<th style="width:64px">시간</th></tr></thead><tbody>';
     staff.forEach(st=>{
       let tot=0;
-      h+='<tr><td class="nm"><button class="qc-name" onclick="QC.shiftStaff(\''+esc(st.name)+'\');QC.setMode(\'shift\',\'grid\')">'+esc(st.name)+'</button></td><td class="rm">'+esc(st.role||'')+'</td>';
+      h+='<tr><td class="nm"><button class="qc-name" onclick="QC.shiftStaff(\''+esc(st.name)+'\');QC.setMode(\'shift\',\'grid\')">'+esc(st.name)+'</button></td>'+
+        '<td class="rm"><span class="sh-rb '+roleCls(roleOf(st))+'" data-role="'+esc(roleOf(st))+'" data-count="'+staff.filter(x=>roleOf(x)===roleOf(st)).length+'">'+esc(roleOf(st))+'</span></td>';
       for(let d=1;d<=dim;d++){
         const ds=ym+'-'+String(d).padStart(2,'0'), w=new Date(Y,M-1,d).getDay();
         const list=(db.mods.shift||[]).filter(x=>x.staff===st.name&&x.date===ds);
