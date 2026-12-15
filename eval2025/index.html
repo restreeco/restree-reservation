@@ -527,6 +527,147 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
 .sec-h span{font-size:11px;font-weight:400;color:var(--muted)}
 .rep.legal .ic{background:#eef4f0}
 
+/* =========================================================
+   마우스 클릭 입력 (v1.2 · 케어포식 원클릭 UI)
+   ========================================================= */
+.qc{margin-bottom:14px}
+.qc-h{display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid var(--line-2);flex-wrap:wrap;background:linear-gradient(180deg,#fbfdfb,#fff);border-radius:var(--r) var(--r) 0 0}
+.qc-h>div>b{font-size:13.5px;display:block;letter-spacing:-.2px}
+.qc-h>div>span{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px;max-width:720px}
+.qc-h .qc-hr{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.qc-body{padding:12px 15px}
+.qc-scroll{overflow-x:auto}
+.qc-date{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.qc-date .qc-dl{font-size:11.5px;color:var(--muted);font-weight:700;margin-left:2px}
+.qc-note{font-size:11px;color:var(--muted);line-height:1.5}
+.qc-note b{color:var(--primary-d)}
+.qc-lab{font-size:10.5px;font-weight:800;color:var(--muted-2);letter-spacing:.2px;margin-bottom:3px}
+.qc-chips{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.qc-chip{font-size:11.5px;padding:5px 10px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:700;transition:.12s;white-space:nowrap}
+.qc-chip:hover{border-color:#b9cfc2;color:var(--ink);background:#fbfdfc}
+.qc-chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.qc-chip.on.amber{background:var(--amber);border-color:var(--amber);color:#fff}
+.qc-chip.on.red{background:var(--red);border-color:var(--red);color:#fff}
+.qc-chip.sm{padding:3px 8px;font-size:10.5px;border-radius:14px}
+table.qcgrid{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}
+table.qcgrid th{background:#f7f9f6;color:var(--muted);font-size:10.5px;font-weight:700;padding:6px 7px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:center;line-height:1.5}
+table.qcgrid th.l{text-align:left}
+table.qcgrid td{padding:3px 6px;border-bottom:1px solid var(--line-2);vertical-align:middle;text-align:center}
+table.qcgrid td.nm{font-weight:700;white-space:nowrap;font-size:12px;text-align:left}
+table.qcgrid td.nm .rm{font-weight:400;color:var(--muted-2);font-size:10.5px}
+table.qcgrid td.rm{color:var(--muted);font-size:10.5px;white-space:nowrap}
+table.qcgrid tr:hover td{background:#fbfdfa}
+table.qcgrid th.sun,table.qcgrid td.sun{color:var(--red)}
+table.qcgrid th.sat,table.qcgrid td.sat{color:var(--blue)}
+.qc-cell{width:100%;min-width:44px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 4px;font-size:11.5px;color:var(--muted-2);font-weight:700;transition:.1s;line-height:1.3}
+.qc-cell:hover{border-color:#b9cfc2;color:var(--ink)}
+.qc-cell.on{background:var(--primary-soft);border-color:#c6e0d2;color:var(--primary-d)}
+.qc-cell.half{background:var(--amber-soft);border-color:var(--amber-line);color:var(--warn)}
+.qc-cell.off{background:var(--red-soft);border-color:#f0d5ce;color:var(--red)}
+.qc-cell.blue{background:var(--blue-soft);border-color:#c9deea;color:var(--blue)}
+.qc-step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.qc-step button{width:24px;height:26px;font-size:13px;font-weight:800;color:var(--muted);background:#fbfcfb}
+.qc-step button:hover{background:var(--line-2);color:var(--ink)}
+.qc-step .v{min-width:38px;text-align:center;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.qc-num{border:0;text-align:center;font-weight:800;font-size:12.5px;outline:none;color:var(--ink)}
+.qc-mode{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;margin-bottom:12px}
+.qc-mode button{padding:7px 12px;font-size:12px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-2);display:inline-flex;gap:5px;align-items:center}
+.qc-mode button:last-child{border-right:0}
+.qc-mode button svg{width:14px;height:14px}
+.qc-mode button:hover{background:#fbfcfb;color:var(--ink)}
+.qc-mode button.on{background:var(--forest);color:#fff}
+.qc-foot{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 15px;border-top:1px solid var(--line-2);background:#fcfdfc;border-radius:0 0 var(--r) var(--r)}
+.qc-foot .sp{margin-left:auto;font-size:11px;color:var(--muted)}
+.qc-legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:9px 2px 0;font-size:10.5px;color:var(--muted)}
+.qc-legend .lg{display:inline-flex;align-items:center;gap:4px}
+.qc-legend .lg:before{content:"";width:10px;height:10px;border-radius:3px;border:1px solid #c6e0d2;background:var(--primary-soft)}
+.qc-legend .lg.e:before{background:var(--blue-soft);border-color:#c9deea}
+.qc-legend .lg.n:before{background:#efeaf6;border-color:#ddd2ec}
+.qc-legend .lg.s:before{background:var(--amber-soft);border-color:var(--amber-line)}
+.qc-legend .lg.v:before{background:#f4f5f4;border-color:#dfe3df}
+.qc-legend .sp{margin-left:auto}
+/* 근무표 달력 */
+.shift-sum{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:11px;background:#fbfdfb;padding:9px 12px;margin-bottom:10px;font-size:11.5px;color:var(--muted)}
+.shift-sum b{font-size:15px;font-weight:800;color:var(--primary-d);margin-left:5px;letter-spacing:-.4px}
+.shift-sum .sep{width:1px;height:20px;background:var(--line)}
+.shift-sum .bar{flex:1;min-width:90px;height:5px;border-radius:5px;background:var(--line-2);overflow:hidden}
+.shift-sum .bar i{display:block;height:100%;background:var(--primary)}
+.shift-sum .pc{font-weight:800;color:var(--primary-d)}
+.shift-sum .sp{margin-left:auto;font-size:10.5px;color:var(--muted-2)}
+.shift-lay{display:grid;grid-template-columns:268px 1fr;gap:10px;align-items:start}
+.shift-side{display:flex;flex-direction:column;gap:7px}
+.shift-side .box{border:1px solid var(--line);border-radius:10px;background:#fbfcfa;overflow:hidden}
+.shift-side .box h5{margin:0;font-size:11px;padding:6px 9px;background:#f1f5f1;color:var(--ink-2);border-bottom:1px solid var(--line-2);display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.shift-side .box h5 span{font-size:9.5px;color:var(--muted-2);font-weight:600}
+.shift-side .box .bd{padding:7px 8px}
+.shift-info{display:grid;grid-template-columns:52px 1fr;gap:3px 6px;font-size:11px}
+.shift-info .k{color:var(--muted)}
+.shift-info .v{font-weight:700;color:var(--ink)}
+.pal{display:flex;flex-direction:column;gap:4px}
+.pal label{display:flex;gap:6px;align-items:flex-start;font-size:11px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;transition:.12s}
+.pal label:hover{border-color:#b9cfc2}
+.pal label.on{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 2px rgba(22,107,81,.07)}
+.pal label input{margin-top:3px;accent-color:var(--primary)}
+.pal label b{display:block;font-size:11px;font-weight:700;letter-spacing:-.2px}
+.pal label span span{display:block;font-size:9.5px;color:var(--muted);margin-top:1px}
+.pal .rng{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.pal .rng input{border:1px solid var(--line);border-radius:6px;padding:3px 4px;font-size:11px;width:70px;background:#fff}
+.cal{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff}
+.cal th{padding:4px 1px;font-size:10.5px;background:#f7f9f6;border:1px solid var(--line-2);color:var(--ink-2);font-weight:700}
+.cal th .wd{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cal th.sun{color:var(--red)}
+.cal th.sat{color:var(--blue)}
+.cal th input{width:13px;height:13px;accent-color:var(--primary);cursor:pointer}
+.cal td{height:82px;border:1px solid var(--line-2);vertical-align:top;padding:1px;background:#fff;position:relative;transition:.1s}
+.cal td.wk{width:26px;background:#fbfcfa;text-align:center;vertical-align:middle;padding:0}
+.cal td.wk input{width:13px;height:13px;accent-color:var(--primary);cursor:pointer}
+.cal td .dn{position:absolute;top:2px;left:4px;font-size:10.5px;font-weight:800;color:var(--muted);z-index:1}
+.cal td.sun .dn{color:var(--red)}
+.cal td.sat .dn{color:var(--blue)}
+.cal td.other{background:#fafbf9}
+.cal td.other .dn{color:var(--muted-2);font-weight:600;opacity:.65}
+.cal td.today{box-shadow:inset 0 0 0 2px #cfe7db}
+.cal td.today .dn{background:var(--primary);color:#fff;border-radius:20px;padding:0 4px;left:2px}
+.cal .blocks{display:flex;flex-direction:column;gap:2px;padding-top:14px}
+.cal .blk{border-radius:6px;padding:2px 3px 2px;font-size:9.5px;line-height:1.2;border:1px solid #c6e0d2;background:var(--primary-soft);color:#14503c;position:relative}
+.cal .blk b{display:block;font-size:9.7px;font-weight:800;letter-spacing:-.3px;padding-right:13px}
+.cal .blk>span{display:block;font-size:8.8px;opacity:.9}
+.cal .blk.e{background:var(--blue-soft);border-color:#c9deea;color:var(--blue)}
+.cal .blk.n{background:#efeaf6;border-color:#ddd2ec;color:#56428f}
+.cal .blk.s{background:var(--amber-soft);border-color:var(--amber-line);color:#7a5212}
+.cal .blk.v{background:#f4f5f4;border-color:#dfe3df;color:#57655f}
+.cal .blk .x{position:absolute;top:0;right:1px;font-size:8.5px;color:#8aa39a;padding:0 2px;line-height:1.2}
+.cal .blk .x:hover{color:var(--red)}
+.cal .blk input.nt{width:100%;border:0;border-top:1px dashed rgba(0,0,0,.14);background:transparent;font-size:8.4px;color:inherit;padding:1px 0 0;outline:none;margin-top:1px}
+.cal .blk input.nt::placeholder{color:inherit;opacity:.4}
+.cal td.add{cursor:pointer}
+.cal td.add:hover{background:#f6fbf8;box-shadow:inset 0 0 0 2px #cfe7db}
+.cal-wrap.del-mode td.add:hover{background:#fdf4f1;box-shadow:inset 0 0 0 2px #f0d5ce}
+.qc-name{font-weight:700;color:var(--primary-d);text-decoration:underline;text-underline-offset:2px;font-size:12px}
+table.shifttbl td.c{font-size:10.5px;font-weight:700;color:var(--ink-2);padding:3px 1px;min-width:24px}
+table.shifttbl th{padding:5px 1px;font-size:9.5px}
+/* 면회 보드 클릭 */
+.slot .rs{position:relative;cursor:pointer;transition:.12s}
+.slot .rs:hover{filter:brightness(.98);box-shadow:0 0 0 2px rgba(22,107,81,.14)}
+.slot .rs .stt{display:inline-block;margin-left:4px;font-size:9px;font-weight:800;border-radius:20px;padding:0 5px;background:rgba(22,107,81,.13)}
+.slot .rs.out .stt{background:rgba(185,130,47,.18)}
+.slot .rs .rx{position:absolute;top:1px;right:2px;font-size:9px;color:#9aa8a0;padding:0 2px}
+.slot .rs .rx:hover{color:var(--red)}
+/* 평가 지표 원클릭 판정 세그먼트 */
+.ind-seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}
+.ind-seg button{padding:4px 5px;font-size:10.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--line-2);white-space:nowrap;line-height:1.4}
+.ind-seg button:last-child{border-right:0}
+.ind-seg button:hover{background:#fbfcfb;color:var(--ink)}
+.ind-seg button.on{background:var(--primary);color:#fff}
+.ind-seg button.on.P{background:var(--amber);color:#fff}
+.ind-seg button.on.N{background:var(--red);color:#fff}
+.ind-seg button.on.X{background:#7b8a83;color:#fff}
+.crit{cursor:pointer}
+.crit:hover{background:#f7fbf8}
+.ind-head{grid-template-columns:46px 1fr 88px 206px 92px 34px}
+.week .day.day-clk{cursor:pointer;transition:.12s}
+.week .day.day-clk:hover{border-color:#b9cfc2;box-shadow:0 4px 14px -10px rgba(18,33,28,.4);background:#f8fbf9}
+
 /* ---------- 반응형 ---------- */
 @media (max-width:1400px){
   .dash-grid{grid-template-columns:1fr 1fr}
@@ -537,7 +678,7 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
   #view{padding:18px 16px 30px}
   .dash-grid{grid-template-columns:1fr}
   .hero{grid-template-columns:240px 1fr}
-  .ind-head{grid-template-columns:40px 1fr 76px 104px 80px 30px;gap:8px}
+  .ind-head{grid-template-columns:40px 1fr 76px 186px 80px 30px;gap:8px}
   .ind-body{padding-left:16px}
 }
 @media (max-width:900px){
@@ -554,7 +695,8 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
   .ind-note{grid-template-columns:1fr}
   .page-head h1{font-size:20px}
   .week{grid-template-columns:repeat(2,1fr)}
-  .ind-head{grid-template-columns:30px 1fr 96px 30px}
+  .ind-head{grid-template-columns:30px 1fr 170px 30px}
+  .ind-seg button{padding:4px 4px;font-size:9.5px}
   .ind-head .sc,.ind-head .st{grid-column:auto}
   .ind-head .sc,.ind-head .go{display:none}
   .crumb span{display:none}
@@ -564,8 +706,18 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
   .chip-score b::after{content:'점';font-size:11px;color:var(--muted);margin-left:1px;font-weight:700}
   .ind-head .st select{font-size:11px}
 }
+@media (max-width:980px){
+  .shift-lay{grid-template-columns:1fr}
+  .shift-side{order:2}
+}
 @media (max-width:560px){
   :root{--fs:13.5px;--top:54px}
+  .cal td{height:66px}
+  .cal .blk b{font-size:8.8px}
+  .cal .blk>span{font-size:8px}
+  .qc-body{padding:10px}
+  .qc-h{padding:10px 11px}
+  .qc-h>div>span{display:none}
   #view{padding:14px 11px 24px}
   .page-head h1{font-size:18.5px}
   .page-head .sub{font-size:11.5px}
@@ -574,7 +726,8 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
   .kpis{grid-template-columns:1fr 1fr;gap:8px}
   .kpi{padding:10px 11px}
   .kpi .vl{font-size:18px}
-  .ind-head{grid-template-columns:24px 1fr 92px 26px;padding:9px 10px;gap:6px}
+  .ind-head{grid-template-columns:24px 1fr 150px 26px;padding:9px 10px;gap:6px}
+  .ind-seg button{padding:3px 3px;font-size:9px}
   .ind-head .nm b{font-size:12px}
   .ind-head .nm span{display:none}
   .toolbar{padding:10px}
@@ -928,7 +1081,8 @@ env:{menu:'safe',nm:'시설환경 일일점검',desc:'출입구·주방 잠금, 
     {k:'temp',l:'온도',t:'num',w:60},{k:'humi',l:'습도',t:'num',w:60},
     {k:'vent',l:'환기',t:'check',w:60},{k:'lock',l:'출입구·주방 잠금',t:'check',w:110},
     {k:'glass',l:'유리문 표시',t:'check',w:90},{k:'sign',l:'안내·피난표지',t:'check',w:100},
-    {k:'odor',l:'냄새 없음',t:'check',w:90},{k:'staff',l:'점검자',t:'staff',w:80},{k:'note',l:'특이사항',t:'text',w:150}],
+    {k:'odor',l:'냄새 없음',t:'check',w:90},{k:'staff',l:'점검자',t:'staff',w:80},{k:'note',l:'특이사항',t:'text',w:150},
+    {k:'chk',l:'항목판정',t:'text',w:0,hid:1}],
  sd:[[dAgo(1),'주간',23,48,1,1,1,1,1,0,''], [dAgo(2),'야간',24,46,1,1,1,1,1,4,'2층 복도 창문 환기'],
      [dAgo(3),'주간',23,50,1,1,1,1,1,4,''],[dAgo(4),'주간',24,47,1,1,1,1,1,5,'유리문 표시 1개 보수'],
      [dAgo(5),'야간',22,45,1,1,1,1,1,6,''],[dAgo(6),'주간',23,49,0,1,1,1,1,4,'환기 미실시 → 즉시 환기'],
@@ -939,7 +1093,8 @@ fall:{menu:'safe',nm:'낙상예방 환경점검',desc:'안전손잡이·미끄�
  f:[{k:'date',l:'점검일',t:'date',w:105,req:1},{k:'zone',l:'구역',t:'text',w:120,req:1},
     {k:'handle',l:'안전손잡이',t:'check',w:95},{k:'nonslip',l:'미끄럼방지',t:'check',w:95},
     {k:'trip',l:'턱·적재물 없음',t:'check',w:110},{k:'sign',l:'낙상표지',t:'check',w:85},
-    {k:'owner',l:'점검자',t:'staff',w:80},{k:'note',l:'보완사항',t:'text',w:160}],
+    {k:'owner',l:'점검자',t:'staff',w:80},{k:'note',l:'보완사항',t:'text',w:160},
+    {k:'chk',l:'항목판정',t:'text',w:0,hid:1}],
  sd:[[dAgo(3),'복도(양쪽 벽면)',1,1,1,1,0,''], [dAgo(3),'목욕실',1,1,1,1,1,'욕조 손잡이 견고 확인'],
      [dAgo(3),'화장실',1,1,1,1,1,'변기 주위 손잡이 추가 설치'], [dAgo(3),'식당',1,1,0,1,4,'의자 통로 적재물 제거'],
      [dAgo(3),'프로그램실',1,1,1,1,4,''], [dAgo(3),'물리치료실',1,1,1,1,5,''],
@@ -1221,7 +1376,8 @@ program:{menu:'prog',nm:'프로그램',desc:'신체·인지·여가 프로그램
  f:[{k:'date',l:'실시일',t:'date',w:105,req:1},{k:'kind',l:'영역',t:'select',o:['신체기능','인지기능','여가활동'],w:95},
     {k:'name',l:'프로그램명',t:'text',w:180,req:1},{k:'group',l:'그룹',t:'text',w:90},
     {k:'leader',l:'진행자',t:'staff',w:80},{k:'participants',l:'참석',t:'num',w:65},
-    {k:'content',l:'진행내용',t:'area',w:220},{k:'feedback',l:'의견·반영',t:'text',w:150}],
+    {k:'content',l:'진행내용',t:'area',w:220},{k:'feedback',l:'의견·반영',t:'text',w:150},
+    {k:'members',l:'참석자 명단',t:'text',w:0,hid:1}],
  sd:()=>{const w=weekDates(); const out=[];
    const P={신체기능:[['앉아서 팔 운동','A그룹'],['보행 훈련','B그룹'],['의자 체조','전체'],['발목 운동','C그룹']],
             인지기능:[['기억 카드 맞추기','A그룹'],['숫자 퍼즐','B그룹'],['그림 회상','C그룹'],['노래 따라 부르기','전체'],['종이접기','A그룹']],
@@ -1287,33 +1443,39 @@ med:{menu:'health',nm:'투약·약품관리',desc:'수급자별 투약 기록(�
      [dAgo(4),'09:00',9,'푸로세미드 40mg','1정','26정',2,''], [dAgo(5),'08:00',5,'칼슘+비타민D','1정','29정',5,'']]},
 
 /* ---------- 직원 ---------- */
-staff:{menu:'staff',nm:'직원 대장',desc:'직종·입사일·건강검진·근골격계 검사·4대보험 가입 현황',sign:false,key:'staff',
+staff:{menu:'staff',nm:'직원 대장',desc:'직종·근무형태·자격증·담당구역·입사일·건강검진·4대보험 가입 현황',sign:false,key:'staff',
  f:[{k:'no',l:'사번',t:'text',w:65},{k:'name',l:'성명',t:'text',w:70,req:1},
     {k:'role',l:'직종',t:'select',o:['시설장','사회복지사','간호사','간호조무사','요양보호사','물리치료사','영양사','조리원','사무원'],w:100},
+    {k:'employ',l:'상태',t:'select',o:['재직','휴직','퇴사'],w:70},
+    {k:'workType',l:'근무형태',t:'select',o:['정규직','계약직','단시간'],w:80,hid:1},
+    {k:'licenses',l:'자격증',t:'text',w:150,hid:1},
+    {k:'zone',l:'층·담당구역',t:'text',w:110,hid:1},
     {k:'empDate',l:'입사일',t:'date',w:100},{k:'phone',l:'연락처',t:'text',w:110,hid:1},
     {k:'health',l:'건강검진',t:'date',w:105},{k:'msk',l:'근골격계',t:'date',w:105},
-    {k:'insurance',l:'4대보험',t:'check',w:80},{k:'note',l:'비고',t:'text',w:150}],
- sd:[['S-01','김도현','시설장','2019-03-04','010-0000-3001','2026-09-10','2026-09-10',1,''],
-     ['S-02','박서연','사회복지사','2020-07-01','010-0000-3002','2026-08-21','2026-08-21',1,''],
-     ['S-03','정민수','간호사','2021-02-15','010-0000-3003','2026-07-14','2026-07-14',1,''],
-     ['S-04','이하늘','간호조무사','2022-05-09','010-0000-3004','2026-07-14','2026-08-04',1,''],
-     ['S-05','오세라','요양보호사','2019-11-18','010-0000-3005','2026-06-30','2026-06-30',1,''],
-     ['S-06','최지우','요양보호사','2023-01-16','010-0000-3006','2026-09-01','2026-09-01',1,''],
-     ['S-07','강민지','요양보호사','2023-09-04','010-0000-3007','2026-08-12','2026-08-12',1,''],
-     ['S-08','윤태호','물리치료사','2024-03-11','010-0000-3008','2026-07-20','2026-07-20',1,''],
-     ['S-09','한소영','영양사','2025-02-03','010-0000-3009','2026-06-25','2026-06-25',1,''],
-     ['S-10','문경자','조리원','2024-10-21','010-0000-3010','2026-06-25','2026-07-02',1,'']]},
+    {k:'insurance',l:'4대보험',t:'check',w:80},{k:'leaveDays',l:'연차일수',t:'num',w:70,hid:1},{k:'note',l:'비고',t:'text',w:150}],
+ sd:[['S-01','김도현','시설장','재직','정규직','사회복지사 1급','전체(관리)','2019-03-04','010-0000-3001','2026-09-10','2026-09-10',1,15,''],
+     ['S-02','박서연','사회복지사','재직','정규직','사회복지사 1급','사무실·상담실','2020-07-01','010-0000-3002','2026-08-21','2026-08-21',1,15,''],
+     ['S-03','정민수','간호사','재직','정규직','간호사','1층 생활실','2021-02-15','010-0000-3003','2026-07-14','2026-07-14',1,15,''],
+     ['S-04','이하늘','간호조무사','재직','정규직','간호조무사','1층 생활실','2022-05-09','010-0000-3004','2026-07-14','2026-08-04',1,15,''],
+     ['S-05','오세라','요양보호사','재직','정규직','요양보호사','1층 생활실','2019-11-18','010-0000-3005','2026-06-30','2026-06-30',1,15,''],
+     ['S-06','최지우','요양보호사','재직','정규직','요양보호사','2층 생활실','2023-01-16','010-0000-3006','2026-09-01','2026-09-01',1,15,''],
+     ['S-07','강민지','요양보호사','휴직','계약직','요양보호사','2층 생활실','2023-09-04','010-0000-3007','2026-08-12','2026-08-12',1,15,'육아휴직'],
+     ['S-08','윤태호','물리치료사','재직','계약직','물리치료사','3층 생활실','2024-03-11','010-0000-3008','2026-07-20','2026-07-20',1,15,''],
+     ['S-09','한소영','영양사','재직','단시간','영양사','조리실·식당','2025-02-03','010-0000-3009','2026-06-25','2026-06-25',1,10,'주 20시간'],
+     ['S-10','문경자','조리원','재직','계약직','조리사','조리실','2024-10-21','010-0000-3010','2026-06-25','2026-07-02',1,15,'']]},
 
-shift:{menu:'staff',nm:'근무표',desc:'주간 근무 편성(D/오후/야간/휴)과 담당 구역',sign:true,
+shift:{menu:'staff',nm:'근무표',desc:'달력 클릭으로 편성하는 교대근무(시업·종업·휴게·휴가)와 담당 구역',sign:true,
  f:[{k:'date',l:'근무일',t:'date',w:105,req:1},{k:'staff',l:'직원',t:'staff',w:80},
-    {k:'shift',l:'근무',t:'select',o:['D(주간)','E(오후)','N(야간)','휴','오프'],w:95},
+    {k:'shift',l:'근무',t:'select',o:['D(주간)','E(오후)','N(야간)','직접','휴','오프'],w:95},
+    {k:'start',l:'시업',t:'time',w:80},{k:'end',l:'종업',t:'time',w:80},{k:'brk',l:'휴게(분)',t:'num',w:75},
+    {k:'leave',l:'휴가구분',t:'select',o:['','연차','반차','공가','교육','단축근무','휴무'],w:90},
     {k:'area',l:'담당',t:'text',w:110},{k:'note',l:'비고',t:'text',w:150}],
  sd:()=>{const w=weekDates(); const out=[];
    w.forEach((d,i)=>{
-     out.push([d,0,'D(주간)','총괄','']); out.push([d,1,'D(주간)','상담·사례','']);
-     out.push([d,2,'D(주간)','간호','']); out.push([d,4,i%2?'D(주간)':'E(오후)','1층 생활실','']);
-     out.push([d,5,'E(오후)','2층 생활실','']); out.push([d,6,'N(야간)','야간 총괄','']);
-     out.push([d,7,'D(주간)','기능회복','']); out.push([d,9,'D(주간)','조리','']);
+     out.push([d,0,'D(주간)','07:00','16:00',60,'','총괄','']); out.push([d,1,'D(주간)','07:00','16:00',60,'','상담·사례','']);
+     out.push([d,2,'D(주간)','07:00','16:00',60,'','간호','']); out.push([d,4,i%2?'D(주간)':'E(오후)',i%2?'07:00':'14:00',i%2?'16:00':'22:00',60,'','1층 생활실','']);
+     out.push([d,5,'E(오후)','14:00','22:00',60,'','2층 생활실','']); out.push([d,6,'N(야간)','21:30','07:30',90,'','야간 총괄','']);
+     out.push([d,7,'D(주간)','07:00','16:00',60,'','기능회복','']); out.push([d,9,'D(주간)','07:00','16:00',60,'','조리','']);
    });
    return out; }},
 
@@ -1324,18 +1486,18 @@ resv:{menu:'visit',nm:'면회·외출 예약',filter:'type',desc:'면회예약 �
     {k:'elderName',l:'수급자',t:'resident',w:80},{k:'applicantName',l:'신청자',t:'text',w:80,req:1},
     {k:'relation',l:'관계',t:'select',o:['자녀','배우자','며느리','손자녀','형제','기타'],w:65},
     {k:'phone',l:'연락처',t:'text',w:110},{k:'visitors',l:'인원',t:'num',w:60},
-    {k:'returnDate',l:'복귀일시',t:'text',w:120},{k:'status',l:'상태',t:'select',o:['신청','확정','취소'],w:70},
-    {k:'note',l:'비고',t:'text',w:150}],
- sd:[[dFrom(0),'10:30','면회',0,'이정희','자녀','010-0000-2011',2,'','확정',''],
-     [dFrom(0),'10:30','면회',4,'정하늘','자녀','010-0000-2015',1,'','확정',''],
-     [dFrom(0),'13:30','외출',1,'이수진','자녀','010-0000-2012',1,'2026-12-14 17:00','확정','외출 후 복귀'],
-     [dFrom(0),'15:00','면회',3,'최은영','자녀','010-0000-2014',3,'','신청',''],
-     [dFrom(1),'11:00','면회',2,'박미영','자녀','010-0000-2013',2,'','확정',''],
-     [dFrom(1),'14:00','병원외출',9,'고유진','자녀','010-0000-2020',2,'2026-12-15 18:00','확정','협약병원 진료'],
-     [dFrom(2),'10:30','면회',6,'한지민','손자녀','010-0000-2016',2,'','신청',''],
-     [dFrom(2),'16:00','외박',7,'오세훈','자녀','010-0000-2017',1,'2026-12-17 18:00','확정',''],
-     [dAgo(1),'10:30','면회',0,'이정희','자녀','010-0000-2011',2,'','확정',''],
-     [dAgo(2),'13:30','병원외출',9,'고유진','자녀','010-0000-2020',2,'2026-12-12 20:00','확정','']]},
+    {k:'returnDate',l:'복귀일시',t:'text',w:120},{k:'status',l:'상태',t:'select',o:['예약','확정','외출중','복귀','완료','취소'],w:80},
+    {k:'purpose',l:'목적·동행',t:'select',o:['가족방문','병원진료','외식','종교활동','기타'],w:100},{k:'note',l:'비고',t:'text',w:150}],
+ sd:[[dFrom(0),'10:30','면회',0,'이정희','자녀','010-0000-2011',2,'','확정','가족방문',''],
+     [dFrom(0),'10:30','면회',4,'정하늘','자녀','010-0000-2015',1,'','확정','가족방문',''],
+     [dFrom(0),'13:30','외출',1,'이수진','자녀','010-0000-2012',1,'2026-12-14 17:00','외출중','외식','외출 후 복귀'],
+     [dFrom(0),'15:00','면회',3,'최은영','자녀','010-0000-2014',3,'','예약','가족방문',''],
+     [dFrom(1),'11:00','면회',2,'박미영','자녀','010-0000-2013',2,'','확정','가족방문',''],
+     [dFrom(1),'14:00','병원외출',9,'고유진','자녀','010-0000-2020',2,'2026-12-15 18:00','확정','병원진료','협약병원 진료'],
+     [dFrom(2),'10:30','면회',6,'한지민','손자녀','010-0000-2016',2,'','예약','가족방문',''],
+     [dFrom(2),'16:00','외박',7,'오세훈','자녀','010-0000-2017',1,'2026-12-17 18:00','확정','가족방문',''],
+     [dAgo(1),'10:30','면회',0,'이정희','자녀','010-0000-2011',2,'','완료','가족방문',''],
+     [dAgo(2),'13:30','병원외출',9,'고유진','자녀','010-0000-2020',2,'2026-12-12 20:00','복귀','병원진료','']]},
 
 /* ---------- 수납·청구 ---------- */
 bill:{menu:'bill',nm:'월별 청구·수납',filter:'month',desc:'월별 급여비·본인부담·식사재료비·비급여와 수납 상태',sign:true,key:'bill',
@@ -2688,13 +2850,18 @@ function lfPosGrid(rid, all){
     LF.monthRecords('pressure',r,ym).forEach(x=>{ ix[x.date]=x; });
     const rows=times.map((t,ti)=>'<tr><th class="it">'+t+':00</th>'+[...Array(days)].map((_,i)=>{
       const d=String(i+1).padStart(2,'0'), rec=ix[ym+'-'+d];
-      const on=rec && ti < (Number(rec.turn)||0);
-      return '<td class="c">'+(on?'●':'')+'</td>';
+      let mark='';
+      if(rec){
+        const pm={}; String(rec.pos||'').split(';').forEach(p=>{ const a=p.split(':'); if(a[0]&&a[1]) pm[a[0]]=a[1]; });
+        if(Object.keys(pm).length){ mark=pm[t]?pm[t]:''; }
+        else mark=ti<(Number(rec.turn)||0)?'●':'';
+      }
+      return '<td class="c">'+mark+'</td>';
     }).join('')+'</tr>').join('');
     return '<div class="pg lf lf16">'+
       '<div class="lf-law">■ 별지 제16호서식 신체활동지원(체위변경) 보조 기록지 · 케어포 2-1</div>'+
       '<h1 class="lf-h1 lf-h1-s">체위변경 기록지</h1>'+
-      '<div class="lf16-sub">'+esc(LF.span(ym))+' · '+esc(r.name)+' · 2시간마다 체위변경 시 ● 표시</div>'+
+      '<div class="lf16-sub">'+esc(LF.span(ym))+' · '+esc(r.name)+' · 2시간마다 체위변경(좌·앙·우) 표시</div>'+
       '<table class="lf-t"><tr><th>수급자</th><td class="c">'+esc(r.name)+'</td><th>인정등급</th><td class="c">'+esc(LF.grade(r))+'</td><th>욕창 위험</th><td class="c">'+esc((db.mods.assess||[]).filter(x=>x.resident===r.name).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]?.pres||'-')+'</td></tr></table>'+
       '<table class="lf-t f16"><colgroup><col style="width:9%">'+[...Array(days)].map(()=>'<col>').join('')+'</colgroup>'+
         '<thead><tr><th class="it">시간</th>'+[...Array(days)].map((_,i)=>'<th class="d">'+(i+1)+'<span>'+LF.dow(ym+'-'+String(i+1).padStart(2,'0'))+'</span></th>').join('')+'</tr></thead>'+
@@ -2854,6 +3021,1360 @@ ERP.legalAll=function(kind){
 </script>
 <script>
 /* ============================================================
+   마우스 클릭 입력 엔진 (v1.2) — 케어포식 원클릭 그리드
+   ① 공통 엔진(선택 상태·즉시 저장·부분 재렌더)
+   ② 일상·요양케어 6종(식사·배설·욕창체위·목욕·구강·체중)
+   ============================================================ */
+'use strict';
+
+const QC = {
+  mode:{}, st:{}, CARD:{},
+
+  /* ---------- 모드 · 날짜 상태 ---------- */
+  modeOf(mod){ return this.mode[mod]||'grid'; },
+  setMode(mod,m){ this.mode[mod]=m; ERP.route(); },
+  date(mod){ const s=this.st[mod]; return (s&&s.date)||ymd(TODAY); },
+  setDate(mod,d){ (this.st[mod]=this.st[mod]||{}).date=d; this.refresh(mod); },
+  stepDate(mod,n){ const d=new Date(this.date(mod)+'T00:00:00'); d.setDate(d.getDate()+n); this.setDate(mod,ymd(d)); },
+  today(){ return ymd(TODAY); },
+
+  /* ---------- 데이터 ---------- */
+  rows(key){ return ERP.rows(key); },
+  find(key,pred){ return this.rows(key).find(pred); },
+  up(key,pred,rec){
+    const arr=this.rows(key); const r=arr.find(pred);
+    if(r) Object.assign(r,rec);
+    else { const o=Object.assign({},rec); o._id='q'+Date.now()+Math.random().toString(36).slice(2,6); arr.unshift(o); ERP.setRows(key,arr); }
+    ERP.save(); return r||null;
+  },
+  del(key,pred){
+    const arr=this.rows(key); const i=arr.findIndex(pred);
+    if(i<0) return false;
+    arr.splice(i,1); ERP.setRows(key,arr); ERP.save(); return true;
+  },
+  residents(){ return (db.residents||[]).filter(r=>r.status!=='퇴소'); },
+  staffList(){ return db.staff||[]; },
+
+  /* ---------- 렌더 ---------- */
+  card(mod){ const f=this.CARD[mod]; return f? f.call(this) : ''; },
+  refresh(mod){
+    const el=document.getElementById('qcg-'+mod);
+    if(!el){ if(/^#\//.test(location.hash||'#/')) ERP.route(); return; }
+    const y=window.scrollY;
+    el.outerHTML=this.card(mod);
+    try{ ERP.buildNav(); ERP.chip(); }catch(e){}
+    window.scrollTo({top:y});
+  },
+
+  /* ---------- 공통 조각 ---------- */
+  head(title,sub,right,note){
+    return '<div class="qc-h"><div><b>'+esc(title)+'</b><span>'+esc(sub||'')+'</span></div>'+
+      '<div class="qc-hr">'+(right||'')+'</div></div>'+
+      (note?'<div class="qc-note" style="padding:9px 14px 0;margin:0">'+note+'</div>':'');
+  },
+  dateBar(mod){
+    const d=this.date(mod);
+    return '<div class="qc-date">'+
+      '<button class="btn sm" onclick="QC.stepDate(\''+mod+'\',-1)" title="이전 날">◀</button>'+
+      '<input type="date" class="flt" value="'+d+'" onchange="QC.setDate(\''+mod+'\',this.value)">'+
+      '<button class="btn sm" onclick="QC.stepDate(\''+mod+'\',1)" title="다음 날">▶</button>'+
+      '<button class="btn sm" onclick="QC.setDate(\''+mod+'\',\''+this.today()+'\')">오늘</button>'+
+      '<span class="qc-dl">'+koDate(d)+' ('+(koDow(d)||'')+')</span></div>';
+  },
+  chip(v,label,cur,onclick,cls){
+    return '<button class="qc-chip '+(cls||'')+(String(cur)===String(v)?' on':'')+'" onclick="'+onclick+'">'+esc(label)+'</button>';
+  },
+  chipRow(items,cur,mk,cls){
+    return '<div class="qc-chips">'+items.map(o=>{
+      const v=Array.isArray(o)?o[0]:o, l=Array.isArray(o)?o[1]:o;
+      return this.chip(v,l,cur,mk(v),cls);
+    }).join('')+'</div>';
+  },
+  foot(mod){
+    const m=MODULES[mod];
+    return '<div class="qc-foot">'+
+      '<button class="btn sm" onclick="ERP.printModule(\''+mod+'\')">'+ic('print')+'A4 인쇄</button>'+
+      (typeof LF!=='undefined'?LF.moduleBtn(mod):'')+
+      '<button class="btn sm" onclick="ERP.csv(\''+mod+'\')">'+ic('down')+'CSV</button>'+
+      '<button class="btn sm" onclick="ERP.xls(\''+mod+'\')">'+ic('down')+'엑셀</button>'+
+      '<button class="btn sm pri" onclick="ERP.form(\''+mod+'\')">'+ic('plus')+'폼으로 직접 입력</button>'+
+      '<span class="sp">'+esc(m.nm)+' · 클릭하면 바로 저장(localStorage)</span></div>';
+  },
+  modeBar(mod){
+    const cur=this.modeOf(mod);
+    const opts = mod==='shift'
+      ? [['grid','달력 클릭 입력'],['table','직원 × 31일 표'],['list','기록 목록']]
+      : [['grid','마우스 클릭 입력'],['list','기록 목록']];
+    return '<div class="qc-mode">'+opts.map(o=>
+      '<button class="'+(cur===o[0]?'on':'')+'" onclick="QC.setMode(\''+mod+'\',\''+o[0]+'\')">'+ic(o[0]==='grid'?'grid':(o[0]==='table'?'cal':'clip'))+o[1]+'</button>').join('')+'</div>';
+  },
+
+  /* ============================================================
+     ① 식사·간식
+     ============================================================ */
+  card_meal:function(){
+    const mod='meal', d=this.date(mod), rs=this.residents();
+    const today=(db.mods.meal||[]).filter(x=>x.date===d);
+    const MEALS=['조식','중식','석식','간식'];
+    const LBL={'':'—','전량':'완식','3/4':'¾','1/2':'½','1/4':'¼','미섭취':'미식'};
+    const cls=v=> v==='전량'?'on':v==='미섭취'?'off':(v?'half':'');
+    const get=(nm,me)=>today.find(x=>x.resident===nm&&x.meal===me);
+    const filled=today.filter(x=>x.intake).length;
+    let h='<div class="qc card" id="qcg-meal">';
+    h+=this.head('식사·간식 — 원클릭 섭취량','칸을 누를 때마다 완식 → ¾ → ½ → ¼ → 미식 → 비움 순서로 바뀌고 즉시 저장됩니다.',
+      this.dateBar(mod)+'<button class="btn sm pri" onclick="QC.mealAll()">'+ic('ok')+'전체 완식 일괄</button>',
+      '입력 <b>'+filled+'</b> / '+(rs.length*4)+'칸 · '+koDate(d));
+    h+='<div class="qc-body qc-scroll"><table class="qcgrid"><thead><tr><th class="l" style="width:110px">수급자</th>'+
+      MEALS.map(me=>'<th>'+me+'<br><button class="qc-chip sm" onclick="QC.mealAll(\''+me+'\')">전체 완식</button></th>').join('')+
+      '<th style="width:150px">특이사항</th></tr></thead><tbody>';
+    rs.forEach(r=>{
+      h+='<tr><td class="nm">'+esc(r.name)+'<span class="rm"> '+esc(r.room||'')+'</span></td>';
+      MEALS.forEach(me=>{
+        const rec=get(r.name,me), v=rec?rec.intake:'';
+        h+='<td><button class="qc-cell '+cls(v)+'" onclick="QC.mealCycle(\''+esc(r.name)+'\',\''+me+'\')">'+(LBL[v]||'—')+'</button></td>';
+      });
+      const nr=today.filter(x=>x.resident===r.name&&x.note)[0];
+      h+='<td class="rm">'+esc((nr&&nr.note)||'')+'</td></tr>';
+    });
+    h+='</tbody></table></div>'+this.foot(mod)+'</div>';
+    return h;
+  },
+  mealCycle(nm,meal){
+    const d=this.date('meal'), CYC=['','전량','3/4','1/2','1/4','미섭취'];
+    const rec=this.find('meal',x=>x.date===d&&x.resident===nm&&x.meal===meal);
+    const cur=rec?rec.intake:'';
+    const next=CYC[(CYC.indexOf(cur)+1)%CYC.length];
+    if(!next){ if(rec) this.del('meal',x=>x._id===rec._id); }
+    else this.up('meal',x=>x.date===d&&x.resident===nm&&x.meal===meal,
+      {date:d,resident:nm,meal:meal,intake:next,want:rec?rec.want:'',staff:rec?rec.staff:STAFF_NAMES[0],note:rec?rec.note:''});
+    this.refresh('meal');
+  },
+  mealAll(meal){
+    const d=this.date('meal'), MEALS=meal?[meal]:['조식','중식','석식','간식'];
+    MEALS.forEach(me=>this.residents().forEach(r=>{
+      const rec=this.find('meal',x=>x.date===d&&x.resident===r.name&&x.meal===me);
+      if(rec) rec.intake='전량';
+      else this.up('meal',x=>x.date===d&&x.resident===r.name&&x.meal===me,
+        {date:d,resident:r.name,meal:me,intake:'전량',want:'',staff:STAFF_NAMES[0],note:''});
+    }));
+    ERP.save(); toast(meal?meal+' 전체 완식을 적용했습니다':'전체 완식 일괄 적용했습니다');
+    this.refresh('meal');
+  },
+
+  /* ============================================================
+     ② 배설관리
+     ============================================================ */
+  card_toilet:function(){
+    const mod='toilet', d=this.date(mod), rs=this.residents();
+    const today=(db.mods.toilet||[]).filter(x=>x.date===d);
+    const KINDS=['소변','대변','기저귀 교환'];
+    const STATES=['정상','변비','설사','실금'];
+    const get=(nm,k)=>today.find(x=>x.resident===nm&&x.kind===k);
+    let h='<div class="qc card" id="qcg-toilet">';
+    h+=this.head('배설관리 — 원클릭 카운트','+ 를 누르면 오늘 횟수가 1씩 늘고 즉시 저장됩니다. 상태 칩은 그 수급자의 오늘 기록 전체에 적용됩니다.',
+      this.dateBar(mod),
+      '오늘 기록 <b>'+today.length+'</b>건 · '+koDate(d));
+    h+='<div class="qc-body qc-scroll"><table class="qcgrid"><thead><tr><th class="l" style="width:110px">수급자</th>'+
+      KINDS.map(k=>'<th>'+k+'</th>').join('')+'<th style="width:230px">상태</th></tr></thead><tbody>';
+    rs.forEach(r=>{
+      h+='<tr><td class="nm">'+esc(r.name)+'<span class="rm"> '+esc(r.room||'')+'</span></td>';
+      KINDS.forEach(k=>{
+        const rec=get(r.name,k), n=rec?(Number(rec.count)||0):0;
+        h+='<td><div class="qc-step">'+
+          '<button onclick="QC.toiletCnt(\''+esc(r.name)+'\',\''+k+'\',-1)" title="1회 줄이기">−</button>'+
+          '<span class="v">'+n+'</span>'+
+          '<button onclick="QC.toiletCnt(\''+esc(r.name)+'\',\''+k+'\',1)" title="1회 추가">＋</button>'+
+          '</div></td>';
+      });
+      const st=(get(r.name,'소변')||get(r.name,'기저귀 교환')||{}).state||'';
+      h+='<td>'+this.chipRow(STATES,st,v=>'QC.toiletState(\''+esc(r.name)+'\',\''+v+'\')','sm')+'</td></tr>';
+    });
+    h+='</tbody></table></div>'+this.foot(mod)+'</div>';
+    return h;
+  },
+  toiletCnt(nm,kind,delta){
+    const d=this.date('toilet');
+    const rec=this.find('toilet',x=>x.date===d&&x.resident===nm&&x.kind===kind);
+    let n=(rec?(Number(rec.count)||0):0)+delta;
+    if(n<0) n=0;
+    if(!rec && n===0){ this.refresh('toilet'); return; }
+    this.up('toilet',x=>x.date===d&&x.resident===nm&&x.kind===kind,
+      {date:d,resident:nm,kind:kind,count:n,state:rec?rec.state:'정상',staff:rec?rec.staff:STAFF_NAMES[0],note:rec?rec.note:''});
+    this.refresh('toilet');
+  },
+  toiletState(nm,state){
+    const d=this.date('toilet');
+    const list=(db.mods.toilet||[]).filter(x=>x.date===d&&x.resident===nm);
+    if(!list.length){
+      this.up('toilet',x=>x.date===d&&x.resident===nm&&x.kind==='소변',
+        {date:d,resident:nm,kind:'소변',count:0,state:state,staff:STAFF_NAMES[0],note:''});
+    } else list.forEach(r=>{ r.state=state; ERP.save(); });
+    this.refresh('toilet');
+  },
+
+  /* ============================================================
+     ③ 욕창 · 체위변경
+     ============================================================ */
+  card_pressure:function(){
+    const mod='pressure', d=this.date(mod), rs=this.residents();
+    const TIMES=['08','10','12','14','16','18','20','22'];
+    const STAGES=['없음','1기','2기','3기','4기'];
+    const recOf=nm=>(db.mods.pressure||[]).find(x=>x.date===d&&x.resident===nm);
+    let done=0;
+    rs.forEach(r=>{ const rec=recOf(r.name); if(rec) done+=Object.keys(qcPosMap(rec)).length; });
+    let h='<div class="qc card" id="qcg-pressure">';
+    h+=this.head('욕창 · 체위변경 — 시간대 스탬프','시간 칸을 누를 때마다 좌 → 앙 → 우 → 비움 으로 체위가 찍히고, 욕창 단계는 칩을 눌러 바꿉니다.',
+      this.dateBar(mod),
+      '오늘 체위변경 <b>'+done+'</b>회 · '+koDate(d));
+    h+='<div class="qc-body qc-scroll"><table class="qcgrid"><thead><tr><th class="l" style="width:104px">수급자</th><th style="width:150px">욕창 단계</th>'+
+      TIMES.map(t=>'<th>'+t+'시</th>').join('')+'</tr></thead><tbody>';
+    rs.forEach(r=>{
+      const rec=recOf(r.name)||{}, pm=qcPosMap(rec);
+      h+='<tr><td class="nm">'+esc(r.name)+'<span class="rm"> '+esc(r.room||'')+'</span></td>';
+      h+='<td>'+this.chipRow(STAGES,rec.stage||'없음',v=>'QC.presStage(\''+esc(r.name)+'\',\''+v+'\')','sm')+'</td>';
+      TIMES.forEach(t=>{
+        const v=pm[t]||'';
+        const cls=v==='좌'?'on':v==='앙'?'half':(v==='우'?'blue':'');
+        h+='<td><button class="qc-cell '+cls+'" onclick="QC.presPos(\''+esc(r.name)+'\',\''+t+'\')">'+(v||'·')+'</button></td>';
+      });
+      h+='</tr>';
+    });
+    h+='</tbody></table></div>'+this.foot(mod)+'</div>';
+    return h;
+  },
+  presRec(nm,stage){
+    const d=this.date('pressure');
+    this.up('pressure',x=>x.date===d&&x.resident===nm,
+      {date:d,resident:nm,stage:stage||'없음',site:'',size:'',turn:12,care:'',staff:STAFF_NAMES[0],pos:''});
+    return this.find('pressure',x=>x.date===d&&x.resident===nm);
+  },
+  presStage(nm,stage){
+    const rec=this.presRec(nm,stage);
+    rec.stage=stage; rec.site=rec.site||''; ERP.save(); this.refresh('pressure');
+  },
+  presPos(nm,t){
+    const rec=this.presRec(nm);
+    const pm=qcPosMap(rec);
+    const CYC=['','좌','앙','우'];
+    pm[t]=CYC[(CYC.indexOf(pm[t]||'')+1)%CYC.length];
+    if(!pm[t]) delete pm[t];
+    rec.pos=qcPosStr(pm);
+    rec.turn=Math.max(1,Object.keys(pm).length);
+    rec.care=rec.care||'체위변경 2시간';
+    ERP.save(); this.refresh('pressure');
+  },
+
+  /* ============================================================
+     ④ 목욕 서비스
+     ============================================================ */
+  card_bath:function(){
+    const mod='bath', d=this.date(mod), rs=this.residents(), ym=monthKey(d);
+    const METHODS=['샤워','침상목욕','부분목욕'];
+    const STATES=['양호','발적','상처','욕창'];
+    const recOf=nm=>(db.mods.bath||[]).find(x=>x.date===d&&x.resident===nm);
+    const monthCnt=nm=>(db.mods.bath||[]).filter(x=>x.resident===nm&&monthKey(x.date)===ym).length;
+    let h='<div class="qc card" id="qcg-bath">';
+    h+=this.head('목욕 서비스 — 원클릭 실시·상태','방법 칸을 누르면 오늘 목욕이 기록되고, 전·후 피부 상태는 칩으로 남깁니다. 월 5회 페이스를 함께 봅니다.',
+      this.dateBar(mod)+'<button class="btn sm pri" onclick="QC.bathAll()">'+ic('ok')+'전체 샤워 일괄</button>',
+      '이번 달 목욕 <b>'+(db.mods.bath||[]).filter(x=>monthKey(x.date)===ym).length+'</b>건 · '+koDate(d));
+    h+='<div class="qc-body qc-scroll"><table class="qcgrid"><thead><tr><th class="l" style="width:104px">수급자</th><th style="width:70px">월 누계</th>'+
+      METHODS.map(m=>'<th>'+m+'</th>').join('')+'<th style="width:190px">전 상태</th><th style="width:190px">후 상태</th></tr></thead><tbody>';
+    rs.forEach(r=>{
+      const rec=recOf(r.name), n=monthCnt(r.name);
+      h+='<tr><td class="nm">'+esc(r.name)+'<span class="rm"> '+esc(r.room||'')+'</span></td>';
+      h+='<td class="rm">'+(n>=5?'<span class="bdg ok">':(n?'<span class="bdg warn">':'<span class="bdg mute">'))+n+'/5</span></td>';
+      METHODS.forEach(mt=>{
+        const on=rec&&rec.type===mt;
+        h+='<td><button class="qc-cell '+(on?'on':'')+'" onclick="QC.bathSet(\''+esc(r.name)+'\',\''+mt+'\')">'+(on?'실시':'·')+'</button></td>';
+      });
+      h+='<td>'+this.chipRow(STATES,(rec&&rec.before)||'',v=>'QC.bathState(\''+esc(r.name)+'\',\'before\',\''+v+'\')','sm')+'</td>';
+      h+='<td>'+this.chipRow(STATES,(rec&&rec.after)||'',v=>'QC.bathState(\''+esc(r.name)+'\',\'after\',\''+v+'\')','sm')+'</td></tr>';
+    });
+    h+='</tbody></table></div>'+this.foot(mod)+'</div>';
+    return h;
+  },
+  bathSet(nm,type){
+    const d=this.date('bath');
+    const rec=this.find('bath',x=>x.date===d&&x.resident===nm);
+    if(rec&&rec.type===type){ this.del('bath',x=>x._id===rec._id); this.refresh('bath'); return; }
+    this.up('bath',x=>x.date===d&&x.resident===nm,
+      {date:d,resident:nm,type:type,before:rec?rec.before:'양호',after:rec?rec.after:'양호',staff:rec?rec.staff:STAFF_NAMES[0],note:rec?rec.note:''});
+    this.refresh('bath');
+  },
+  bathState(nm,key,v){
+    const d=this.date('bath');
+    const rec=this.find('bath',x=>x.date===d&&x.resident===nm);
+    if(!rec){ toast('먼저 목욕 방법(샤워·침상·부분)을 선택하세요'); return; }
+    rec[key]=v; ERP.save(); this.refresh('bath');
+  },
+  bathAll(){
+    const d=this.date('bath');
+    this.residents().forEach(r=>{
+      const rec=this.find('bath',x=>x.date===d&&x.resident===r.name);
+      if(rec){ rec.type='샤워'; rec.after=rec.after||'양호'; }
+      else this.up('bath',x=>x.date===d&&x.resident===r.name,
+        {date:d,resident:r.name,type:'샤워',before:'양호',after:'양호',staff:STAFF_NAMES[0],note:''});
+    });
+    ERP.save(); toast('전체 샤워 실시를 기록했습니다'); this.refresh('bath');
+  },
+
+  /* ============================================================
+     ⑤ 구강관리
+     ============================================================ */
+  card_oral:function(){
+    const mod='oral', d=this.date(mod), rs=this.residents();
+    const STATES=['양호','치석','틀니','구내염','충치'];
+    const CARES=['양치 보조','틀니 세정','구강면봉','연고 도포','치과 방문 권고'];
+    const recOf=nm=>(db.mods.oral||[]).find(x=>x.date===d&&x.resident===nm);
+    let h='<div class="qc card" id="qcg-oral">';
+    h+=this.head('구강관리 — 원클릭 상태·관리','상태 칩과 관리 칩을 누르면 오늘 구강관리 기록이 만들어지고 즉시 저장됩니다.',
+      this.dateBar(mod)+'<button class="btn sm pri" onclick="QC.oralAll()">'+ic('ok')+'전체 양호·양치 보조</button>',
+      '오늘 기록 <b>'+rs.filter(r=>recOf(r.name)).length+'</b> / '+rs.length+'명 · '+koDate(d));
+    h+='<div class="qc-body qc-scroll"><table class="qcgrid"><thead><tr><th class="l" style="width:104px">수급자</th>'+
+      '<th style="width:230px">구강 상태</th><th>관리 내용</th></tr></thead><tbody>';
+    rs.forEach(r=>{
+      const rec=recOf(r.name)||{};
+      h+='<tr><td class="nm">'+esc(r.name)+'<span class="rm"> '+esc(r.room||'')+'</span></td>';
+      h+='<td>'+this.chipRow(STATES,rec.state||'',v=>'QC.oralSet(\''+esc(r.name)+'\',\'state\',\''+v+'\')','sm')+'</td>';
+      h+='<td>'+this.chipRow(CARES,rec.care||'',v=>'QC.oralSet(\''+esc(r.name)+'\',\'care\',\''+v+'\')','sm')+'</td></tr>';
+    });
+    h+='</tbody></table></div>'+this.foot(mod)+'</div>';
+    return h;
+  },
+  oralSet(nm,key,v){
+    const d=this.date('oral');
+    const rec=this.find('oral',x=>x.date===d&&x.resident===nm);
+    if(rec&&rec[key]===v){ rec[key]=''; ERP.save(); this.refresh('oral'); return; }
+    this.up('oral',x=>x.date===d&&x.resident===nm,
+      {date:d,resident:nm,state:rec?rec.state:'',care:rec?rec.care:'',staff:rec?rec.staff:STAFF_NAMES[0],note:rec?rec.note:''});
+    const r2=this.find('oral',x=>x.date===d&&x.resident===nm); r2[key]=v; ERP.save();
+    this.refresh('oral');
+  },
+  oralAll(){
+    const d=this.date('oral');
+    this.residents().forEach(r=>{
+      const rec=this.find('oral',x=>x.date===d&&x.resident===r.name);
+      if(rec){ rec.state='양호'; rec.care='양치 보조'; }
+      else this.up('oral',x=>x.date===d&&x.resident===r.name,
+        {date:d,resident:r.name,state:'양호',care:'양치 보조',staff:STAFF_NAMES[0],note:''});
+    });
+    ERP.save(); toast('전체 양호·양치 보조를 기록했습니다'); this.refresh('oral');
+  },
+
+  /* ============================================================
+     ⑥ 체중관리
+     ============================================================ */
+  card_weight:function(){
+    const mod='weight', d=this.date(mod), rs=this.residents();
+    const recOf=nm=>(db.mods.weight||[]).find(x=>x.date===d&&x.resident===nm);
+    const prevOf=nm=>{
+      const l=(db.mods.weight||[]).filter(x=>x.resident===nm&&x.date<d).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+      return l?Number(l.kg):null;
+    };
+    let h='<div class="qc card" id="qcg-weight">';
+    h+=this.head('체중관리 — 숫자 스텝 입력','−0.1 / ＋0.1 로 맞추고 [저장]만 누르면 됩니다. 이전 측정값과의 증감이 자동 계산됩니다.',
+      this.dateBar(mod),
+      '측정 <b>'+rs.filter(r=>recOf(r.name)).length+'</b> / '+rs.length+'명 · '+koDate(d));
+    h+='<div class="qc-body qc-scroll"><table class="qcgrid"><thead><tr><th class="l" style="width:104px">수급자</th><th style="width:100px">직전(kg)</th>'+
+      '<th style="width:210px">오늘 체중</th><th style="width:90px">증감</th><th>조치</th></tr></thead><tbody>';
+    rs.forEach(r=>{
+      const rec=recOf(r.name), prev=prevOf(r.name);
+      const cur=rec?Number(rec.kg):(prev||'');
+      const diff=rec&&prev?Math.round((Number(rec.kg)-prev)*10)/10:null;
+      h+='<tr><td class="nm">'+esc(r.name)+'<span class="rm"> '+esc(r.room||'')+'</span></td>';
+      h+='<td class="rm">'+(prev!==null?prev.toFixed(1):'-')+'</td>';
+      h+='<td><div class="qc-step"><button onclick="QC.wStep(\''+esc(r.name)+'\',-0.1)">−</button>'+
+        '<input class="qc-num" id="w-'+esc(r.name)+'" type="number" step="0.1" value="'+(cur===''?'':Number(cur).toFixed(1))+'" style="width:70px;border:0;text-align:center;font-weight:800">'+
+        '<button onclick="QC.wStep(\''+esc(r.name)+'\',0.1)">＋</button></div>'+
+        '<button class="qc-chip sm '+(rec?'on':'')+'" style="margin-left:4px" onclick="QC.wSave(\''+esc(r.name)+'\')">'+(rec?'수정':'저장')+'</button></td>';
+      h+='<td class="rm">'+(diff===null?'-':((diff>0?'+':'')+diff.toFixed(1))) +'</td>';
+      h+='<td class="rm">'+esc((rec&&rec.action)||'')+'</td></tr>';
+    });
+    h+='</tbody></table></div>'+this.foot(mod)+'</div>';
+    return h;
+  },
+  wStep(nm,dd){
+    const el=document.getElementById('w-'+nm); if(!el) return;
+    const v=(Number(el.value)||0)+dd;
+    el.value=v.toFixed(1);
+  },
+  wSave(nm){
+    const el=document.getElementById('w-'+nm);
+    const kg=el?Number(el.value):0;
+    if(!kg||kg<20||kg>200){ toast('체중을 확인하세요(20~200kg)'); return; }
+    const d=this.date('weight');
+    const prev=(db.mods.weight||[]).filter(x=>x.resident===nm&&x.date<d).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+    const diff=prev?Math.round((kg-Number(prev.kg))*10)/10:0;
+    const action=diff<=-1?'영양 상담·간식 추가':(diff>=1?'체중 증가 관찰':'');
+    this.up('weight',x=>x.date===d&&x.resident===nm,
+      {date:d,resident:nm,kg:kg,diff:diff,action:action,staff:STAFF_NAMES[1]});
+    toast(nm+' '+kg.toFixed(1)+'kg 저장'+(diff?' ('+(diff>0?'+':'')+diff.toFixed(1)+')':''));
+    this.refresh('weight');
+  }
+};
+
+/* ---------- 체위변경 위치 맵 ---------- */
+function qcPosMap(rec){
+  const m={};
+  String((rec&&rec.pos)||'').split(';').forEach(p=>{
+    const a=p.split(':'); if(a[0]&&a[1]) m[a[0]]=a[1];
+  });
+  return m;
+}
+function qcPosStr(m){
+  return Object.keys(m).sort().map(k=>k+':'+m[k]).join(';');
+}
+['meal','toilet','pressure','bath','oral','weight'].forEach(k=>{ if(QC['card_'+k]) QC.CARD[k]=QC['card_'+k]; });
+</script>
+<script>
+/* ============================================================
+   마우스 클릭 입력 (v1.2) — ② 프로그램·투약·간호·시설안전
+                              ④ 근무표 달력·면회외출 보드
+   ============================================================ */
+
+/* ---------- 공통: 판정 JSON ---------- */
+function qcChk(rec){
+  try{ return JSON.parse((rec&&rec.chk)||'{}')||{}; }catch(e){ return {}; }
+}
+
+/* ---------- 근무시간 계산 ---------- */
+function qcHours(s,e,b){
+  if(!s||!e) return 0;
+  const a=String(s).split(':').map(Number), z=String(e).split(':').map(Number);
+  let m=(z[0]*60+(z[1]||0))-(a[0]*60+(a[1]||0));
+  if(m<0) m+=1440;
+  m-=Number(b)||0;
+  return Math.max(0,m)/60;
+}
+function qcHM(h){
+  h=Math.round(h*100)/100;
+  const hh=Math.floor(h), mm=Math.round((h-hh)*60);
+  return hh+'시간'+(mm?' '+mm+'분':'');
+}
+
+const SHIFT_PRESETS=[
+  {c:'A', nm:'상근 A', s:'09:00', e:'18:00', b:60, tag:'D(주간)'},
+  {c:'D', nm:'주간 D', s:'07:00', e:'16:00', b:60, tag:'D(주간)'},
+  {c:'E', nm:'오후 E', s:'14:00', e:'22:00', b:60, tag:'E(오후)'},
+  {c:'N', nm:'야간 N', s:'21:30', e:'07:30', b:90, tag:'N(야간)'},
+  {c:'S', nm:'단축 S', s:'09:00', e:'13:00', b:0, tag:'D(주간)'},
+  {c:'C', nm:'직접 설정', s:'09:00', e:'18:00', b:60, tag:'직접'}
+];
+const LEAVE_TYPES=['연차','반차','공가','교육','단축근무','휴무'];
+
+Object.assign(QC,{
+  /* ============================================================
+     ⑦ 프로그램 — 참석자를 생활실별 칩으로 다중 선택
+     ============================================================ */
+  pst(){
+    const s=this.st.program||(this.st.program={});
+    if(!s.date) s.date=this.today();
+    if(!s.kind) s.kind='신체기능';
+    if(!s.room) s.room='전체';
+    if(!Array.isArray(s.members)) s.members=[];
+    if(s.group===undefined) s.group='A그룹';
+    if(s.leader===undefined) s.leader=STAFF_NAMES[1];
+    if(s.name===undefined) s.name='';
+    return s;
+  },
+  progNames(kind){
+    const arr=(db.mods.program||[]).filter(p=>!kind||p.kind===kind).map(p=>p.name);
+    return Array.from(new Set(arr)).slice(0,14);
+  },
+  progPicker(){
+    const s=this.pst();
+    const rooms=['전체'].concat(Array.from(new Set(this.residents().map(r=>r.room).filter(Boolean))));
+    const list=this.residents().filter(r=>s.room==='전체'||r.room===s.room);
+    let h='';
+    h+='<div class="qc-lab">실시일</div><div class="qc-date" style="margin-bottom:8px">'+
+       '<input type="date" class="flt" value="'+s.date+'" onchange="QC.pSet(\'date\',this.value)">'+
+       '<button class="btn sm" onclick="QC.pSet(\'date\',\''+this.today()+'\')">오늘</button></div>';
+    h+='<div class="qc-lab">영역</div>'+this.chipRow(['신체기능','인지기능','여가활동'],s.kind,v=>'QC.pSet(\'kind\',\''+v+'\')');
+    h+='<div class="qc-lab" style="margin-top:8px">프로그램 (최근 실시 이름에서 클릭, 없으면 직접 입력)</div>';
+    h+=this.chipRow(this.progNames(s.kind),s.name,v=>'QC.pSet(\'name\',\''+v+'\')');
+    h+='<div style="margin-top:6px"><input type="text" id="progNameTxt" placeholder="프로그램명 직접 입력" value="'+esc(s.name)+'" oninput="QC.pst().name=this.value" style="border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;width:100%"></div>';
+    h+='<div class="qc-lab" style="margin-top:8px">그룹 · 진행자</div>';
+    h+='<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+      this.chipRow(['A그룹','B그룹','C그룹','전체'],s.group,v=>'QC.pSet(\'group\',\''+v+'\')')+
+      '</div>';
+    h+='<div style="margin-top:5px">'+this.chipRow(STAFF_NAMES,s.leader,v=>'QC.pSet(\'leader\',\''+v+'\')','sm')+'</div>';
+    h+='<div class="qc-lab" style="margin-top:8px">참석자 — 생활실 선택 후 이름을 클릭 (다중 선택)</div>';
+    h+=this.chipRow(rooms,s.room,v=>'QC.pSet(\'room\',\''+v+'\')','sm');
+    h+='<div style="margin-top:5px">'+this.chipRow(list.map(r=>r.name),null,v=>'QC.pToggle(\''+v+'\')','sm')+'</div>';
+    /* 선택 상태 다시 그리기 위해 이름별 on 클래스 재적용 */
+    return h;
+  },
+  pSet(k,v){ const s=this.pst(); s[k]=v; if(k==='kind') s.name=''; this.progRerender(); },
+  pToggle(nm){
+    const s=this.pst();
+    const i=s.members.indexOf(nm);
+    if(i<0) s.members.push(nm); else s.members.splice(i,1);
+    this.progRerender();
+  },
+  progRerender(){
+    const el=document.getElementById('qc-prog-pick');
+    if(el) el.innerHTML=this.progPickerHTML();
+    else if(document.getElementById('modalRoot').classList.contains('on')) this.progModal();
+  },
+  progPickerHTML(){
+    const s=this.pst();
+    const rooms=['전체'].concat(Array.from(new Set(this.residents().map(r=>r.room).filter(Boolean))));
+    const list=this.residents().filter(r=>s.room==='전체'||r.room===s.room);
+    let h='';
+    h+='<div class="qc-lab">실시일</div><div class="qc-date" style="margin-bottom:8px">'+
+       '<input type="date" class="flt" value="'+s.date+'" onchange="QC.pSet(\'date\',this.value)">'+
+       '<button class="btn sm" onclick="QC.pSet(\'date\',\''+this.today()+'\')">오늘</button></div>';
+    h+='<div class="qc-lab">영역</div>'+this.chipRow(['신체기능','인지기능','여가활동'],s.kind,v=>'QC.pSet(\'kind\',\''+v+'\')');
+    h+='<div class="qc-lab" style="margin-top:8px">프로그램 (최근 실시 이름에서 클릭, 없으면 직접 입력)</div>';
+    h+=this.chipRow(this.progNames(s.kind),s.name,v=>'QC.pSet(\'name\',\''+v+'\')');
+    h+='<div style="margin-top:6px"><input type="text" id="progNameTxt" placeholder="프로그램명 직접 입력" value="'+esc(s.name)+'" oninput="QC.pst().name=this.value" style="border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;width:100%"></div>';
+    h+='<div class="qc-lab" style="margin-top:8px">그룹</div>'+this.chipRow(['A그룹','B그룹','C그룹','전체'],s.group,v=>'QC.pSet(\'group\',\''+v+'\')');
+    h+='<div class="qc-lab" style="margin-top:8px">진행자</div>'+this.chipRow(STAFF_NAMES,s.leader,v=>'QC.pSet(\'leader\',\''+v+'\')','sm');
+    h+='<div class="qc-lab" style="margin-top:8px">참석자 — 생활실 선택 후 이름 클릭 (다중 선택)</div>';
+    h+=this.chipRow(rooms,s.room,v=>'QC.pSet(\'room\',\''+v+'\')','sm');
+    h+='<div style="margin-top:5px" class="qc-chips">'+list.map(r=>{
+      const on=s.members.indexOf(r.name)>=0;
+      return '<button class="qc-chip sm '+(on?'on':'')+'" onclick="QC.pToggle(\''+esc(r.name)+'\')">'+esc(r.name)+'</button>';
+    }).join('')+'</div>';
+    h+='<div class="qc-note" style="margin-top:8px">선택 인원 <b>'+s.members.length+'</b>명'+(s.members.length?' · '+esc(s.members.join(', ')):'')+'</div>';
+    return h;
+  },
+  progSave(){
+    const s=this.pst();
+    let name=s.name;
+    const t=document.getElementById('progNameTxt'); if(t&&t.value.trim()) name=t.value.trim();
+    if(!name){ toast('프로그램명을 선택하거나 입력하세요'); return false; }
+    this.up('program',x=>x.date===s.date&&x.name===name&&x.kind===s.kind,
+      {date:s.date,kind:s.kind,name:name,group:s.group,leader:s.leader,
+       participants:s.members.length,members:s.members.join(', '),content:'',feedback:''});
+    toast(s.date.slice(5).replace('-','.')+' '+name+' — '+s.members.length+'명 저장');
+    s.name=''; s.members=[];
+    return true;
+  },
+  card_program:function(){
+    const mod='program', d=this.date(mod);
+    const today=(db.mods.program||[]).filter(x=>x.date===d);
+    let h='<div class="qc card" id="qcg-program">';
+    h+=this.head('프로그램 — 칩으로 참석자 선택','영역·프로그램·그룹·진행자를 클릭하고, 생활실을 고른 뒤 이름을 눌러 참석자를 모읍니다. 인원수는 자동으로 계산됩니다.',
+      '<button class="btn sm pri" onclick="QC.progQuick()">'+ic('plus')+'프로그램 기록</button>');
+    h+='<div class="qc-body">'+
+      '<div id="qc-prog-pick">'+this.progPickerHTML()+'</div>'+
+      '<div style="display:flex;gap:6px;margin-top:10px"><button class="btn pri" onclick="QC.progSave(true)&&QC.refresh(\'program\')">'+ic('ok')+'프로그램 저장</button>'+
+      '<button class="btn" onclick="QC.pst().members=[];QC.progRerender()">선택 비우기</button></div>';
+    h+='<div style="margin-top:14px"><div class="qc-lab">'+koDate(d)+' 실시 '+today.length+'건</div><table class="qcgrid"><thead><tr><th class="l">프로그램</th><th>영역</th><th>그룹</th><th>진행자</th><th>참석</th><th style="width:60px">관리</th></tr></thead><tbody>'+
+      (today.length?today.map(p=>'<tr><td class="nm">'+esc(p.name)+'</td><td>'+esc(p.kind)+'</td><td>'+esc(p.group||'-')+'</td><td>'+esc(p.leader||'-')+'</td>'+
+        '<td>'+esc(p.participants||0)+'명'+(p.members?'<span class="rm"> '+esc(String(p.members).split(',').length)+'</span>':'')+'</td>'+
+        '<td><button class="icon-btn" onclick="QC.del(\'program\',x=>x._id===\''+p._id+'\');QC.refresh(\'program\')">'+ic('trash')+'</button></td></tr>').join('')
+        :'<tr><td colspan="6" class="rm" style="text-align:center;padding:14px">이 날짜에 실시한 프로그램이 없습니다.</td></tr>')+
+      '</tbody></table></div>';
+    h+='</div>'+this.foot(mod)+'</div>';
+    return h;
+  },
+  progQuick(date){
+    if(date) this.pst().date=date;
+    this.progModal();
+  },
+  progModal(){
+    ERP.openModal('<div class="modal-h"><div><b>프로그램 실시 기록 — 마우스로 입력</b><div class="sub">참석자는 생활실별 칩에서 다중 선택합니다.</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>'+
+      '<div class="modal-b"><div id="qc-prog-pick">'+this.progPickerHTML()+'</div></div>'+
+      '<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button>'+
+      '<button class="btn pri" onclick="QC.progSave(true);ERP.closeModal();if(location.hash.indexOf(\'prog\')>0)QC.refresh(\'program\');">저장</button></div>');
+  },
+
+  /* ============================================================
+     ⑧ 투약 — 시간대 원클릭 투여 체크
+     ============================================================ */
+  passRows(){ return db.mods.medchk||(db.mods.medchk=[]); },
+  passSave(){ ERP.save(); },
+  card_med:function(){
+    const mod='med', d=this.date(mod), rs=this.residents();
+    const SLOTS=['아침','점심','저녁','취침전'];
+    const pass=this.passRows().filter(x=>x.date===d);
+    const get=(nm,s)=>pass.find(x=>x.resident===nm&&x.slot===s);
+    const LBL={'':'—','투여':'투여','보류':'보류','거부':'거부'};
+    const cls=v=>v==='투여'?'on':(v==='보류'?'half':(v==='거부'?'off':''));
+    let done=pass.filter(x=>x.status==='투여').length;
+    let h='<div class="qc card" id="qcg-med">';
+    h+=this.head('투약 — 시간대별 원클릭 체크','칸을 누를 때마다 투여 → 보류 → 거부 → 비움 으로 바뀌고 즉시 저장됩니다.',
+      this.dateBar(mod)+'<button class="btn sm pri" onclick="QC.passAll()">'+ic('ok')+'전체 투여 일괄</button>',
+      '투여 <b>'+done+'</b> / '+(rs.length*4)+'칸 · '+koDate(d)+
+      ' · 이 체크는 투약 확인(패스) 기록으로 저장되고, 약품명·잔량 상세는 [기록 목록]에서 입력합니다');
+    h+='<div class="qc-body qc-scroll"><table class="qcgrid"><thead><tr><th class="l" style="width:110px">수급자</th>'+
+      SLOTS.map(s=>'<th>'+s+'<br><button class="qc-chip sm" onclick="QC.passAll(\''+s+'\')">전체 투여</button></th>').join('')+
+      '<th style="width:130px">처방</th></tr></thead><tbody>';
+    rs.forEach(r=>{
+      const drugs=(db.mods.med||[]).filter(x=>x.resident===r.name).slice(0,1).map(x=>x.drug).join('');
+      h+='<tr><td class="nm">'+esc(r.name)+'<span class="rm"> '+esc(r.room||'')+'</span></td>';
+      SLOTS.forEach(sl=>{
+        const rec=get(r.name,sl), v=rec?rec.status:'';
+        h+='<td><button class="qc-cell '+cls(v)+'" onclick="QC.passCycle(\''+esc(r.name)+'\',\''+sl+'\')">'+(LBL[v]||'—')+'</button></td>';
+      });
+      h+='<td class="rm">'+esc(drugs||'-')+'</td></tr>';
+    });
+    h+='</tbody></table></div>'+this.foot(mod)+'</div>';
+    return h;
+  },
+  passCycle(nm,slot){
+    const d=this.date('med'), arr=this.passRows(), CYC=['','투여','보류','거부'];
+    const rec=arr.find(x=>x.date===d&&x.resident===nm&&x.slot===slot);
+    const cur=rec?rec.status:'';
+    const next=CYC[(CYC.indexOf(cur)+1)%CYC.length];
+    if(rec){ if(!next) arr.splice(arr.indexOf(rec),1); else rec.status=next; }
+    else if(next){ arr.unshift({_id:'q'+Date.now()+Math.random().toString(36).slice(2,6),date:d,resident:nm,slot:slot,status:next,staff:STAFF_NAMES[2]}); }
+    this.passSave(); this.refresh('med');
+  },
+  passAll(slot){
+    const d=this.date('med'), SLOTS=slot?[slot]:['아침','점심','저녁','취침전'], arr=this.passRows();
+    SLOTS.forEach(sl=>this.residents().forEach(r=>{
+      const rec=arr.find(x=>x.date===d&&x.resident===r.name&&x.slot===sl);
+      if(rec) rec.status='투여';
+      else arr.unshift({_id:'q'+Date.now()+Math.random().toString(36).slice(2,6),date:d,resident:r.name,slot:sl,status:'투여',staff:STAFF_NAMES[2]});
+    }));
+    this.passSave(); toast(slot?slot+' 전체 투여를 체크했습니다':'전체 투여 일괄 체크'); this.refresh('med');
+  },
+
+  /* ============================================================
+     ⑨ 간호기록 — 증상·조치 칩으로 원클릭 기록
+     ============================================================ */
+  nst(){
+    const s=this.st.nursing||(this.st.nursing={});
+    if(!s.date) s.date=this.today();
+    if(s.resident===undefined) s.resident='';
+    if(s.symptom===undefined) s.symptom='특이사항 없음';
+    if(s.action===undefined) s.action='경과 관찰';
+    if(s.staff===undefined) s.staff=STAFF_NAMES[2];
+    return s;
+  },
+  nSet(k,v){ const s=this.nst(); s[k]=v; this.nRerender(); },
+  nRerender(){
+    const el=document.getElementById('qc-nurse-pick');
+    if(el) el.innerHTML=this.nPickerHTML();
+  },
+  nPickerHTML(){
+    const s=this.nst();
+    const SYM=['특이사항 없음','발열','기침','식욕 저하','통증 호소','변비','설사','불면','어지럼','부종'];
+    const ACT=['경과 관찰','해열제 투여','수분 섭취 지도','협약의사 보고','드레싱 교체','체위변경','보호자 안내','병원 이송 상담'];
+    let h='';
+    h+='<div class="qc-lab">수급자</div>'+this.chipRow(this.residents().map(r=>r.name),s.resident,v=>'QC.nSet(\'resident\',\''+v+'\')','sm');
+    h+='<div class="qc-lab" style="margin-top:8px">증상</div>'+this.chipRow(SYM,s.symptom,v=>'QC.nSet(\'symptom\',\''+v+'\')','sm');
+    h+='<div class="qc-lab" style="margin-top:8px">간호·조치</div>'+this.chipRow(ACT,s.action,v=>'QC.nSet(\'action\',\''+v+'\')','sm');
+    h+='<div class="qc-lab" style="margin-top:8px">활력징후 (숫자만) · 담당</div>';
+    h+='<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">'+
+      '<input id="nv-temp" type="number" step="0.1" placeholder="체온" style="width:74px;border:1px solid var(--line);border-radius:7px;padding:5px 7px;font-size:12px">'+
+      '<input id="nv-bp" type="text" placeholder="혈압 120/80" style="width:104px;border:1px solid var(--line);border-radius:7px;padding:5px 7px;font-size:12px">'+
+      '<input id="nv-pulse" type="number" placeholder="맥박" style="width:70px;border:1px solid var(--line);border-radius:7px;padding:5px 7px;font-size:12px">'+
+      this.chipRow(STAFF_NAMES.slice(1,6),s.staff,v=>'QC.nSet(\'staff\',\''+v+'\')','sm')+'</div>';
+    return h;
+  },
+  nSave(){
+    const s=this.nst();
+    if(!s.resident){ toast('수급자를 선택하세요'); return false; }
+    const g=id=>{ const el=document.getElementById(id); return el?el.value.trim():''; };
+    this.up('nursing',x=>false,{date:s.date,resident:s.resident,temp:g('nv-temp'),bp:g('nv-bp'),pulse:g('nv-pulse'),
+      symptom:s.symptom,action:s.action,staff:s.staff});
+    toast(s.resident+' 간호기록 저장 ('+s.symptom+' / '+s.action+')');
+    return true;
+  },
+  card_nursing:function(){
+    const mod='nursing', d=this.date(mod);
+    const today=(db.mods.nursing||[]).filter(x=>x.date===d);
+    let h='<div class="qc card" id="qcg-nursing">';
+    h+=this.head('간호기록 — 증상·조치 칩 입력','수급자 → 증상 → 조치 → 담당 순서로 클릭만 하면 기록이 만들어집니다. 활력징후는 숫자만 입력합니다.',
+      '<div class="qc-date"><input type="date" class="flt" value="'+d+'" onchange="QC.nst().date=this.value;QC.refresh(\'nursing\')"></div>');
+    h+='<div class="qc-body">';
+    h+='<div id="qc-nurse-pick">'+this.nPickerHTML()+'</div>';
+    h+='<div style="margin-top:10px"><button class="btn pri" onclick="QC.nSave()&&QC.refresh(\'nursing\')">'+ic('ok')+'간호기록 저장</button></div>';
+    h+='<div style="margin-top:14px"><div class="qc-lab">'+koDate(d)+' 기록 '+today.length+'건</div><table class="qcgrid"><thead><tr><th class="l">수급자</th><th>증상</th><th>조치</th><th>담당</th><th style="width:50px"></th></tr></thead><tbody>'+
+      (today.length?today.map(x=>'<tr><td class="nm">'+esc(x.resident)+'</td><td>'+esc(x.symptom||'-')+'</td><td>'+esc(x.action||'-')+'</td><td class="rm">'+esc(x.staff||'-')+'</td>'+
+        '<td><button class="icon-btn" onclick="QC.del(\'nursing\',y=>y._id===\''+x._id+'\');QC.refresh(\'nursing\')">'+ic('trash')+'</button></td></tr>').join('')
+        :'<tr><td colspan="5" class="rm" style="text-align:center;padding:14px">오늘 기록이 없습니다.</td></tr>')+
+      '</tbody></table></div>';
+    h+='</div>'+this.foot(mod)+'</div>';
+    return h;
+  },
+
+  /* ============================================================
+     ⑩ 시설환경 일일점검 — 양호/보완/불량 세그먼트
+     ============================================================ */
+  envRec(){
+    const d=this.date('env');
+    let rec=this.find('env',x=>x.date===d);
+    if(!rec){
+      this.up('env',x=>x.date===d,{date:d,shift:'주간',temp:23,humi:48,vent:1,lock:1,glass:1,sign:1,odor:1,staff:STAFF_NAMES[0],note:'',chk:''});
+      rec=this.find('env',x=>x.date===d);
+    }
+    return rec;
+  },
+  envSet(item,state){
+    const rec=this.envRec(), m=qcChk(rec);
+    m[item]=state;
+    rec.chk=JSON.stringify(m);
+    rec[item]=state==='양호'?1:0;
+    const LBL={vent:'환기',lock:'출입구·주방 잠금',glass:'유리문 표시',sign:'안내·피난표지',odor:'냄새 없음'};
+    const bad=Object.keys(m).filter(k=>m[k]&&m[k]!=='양호').map(k=>(LBL[k]||k)+' '+m[k]);
+    rec.note=bad.length?bad.join(' / '):'';
+    ERP.save(); this.refresh('env');
+  },
+  envAll(state){
+    const rec=this.envRec(), m=qcChk(rec);
+    ['vent','lock','glass','sign','odor'].forEach(k=>{ m[k]=state||'양호'; rec[k]=(state||'양호')==='양호'?1:0; });
+    rec.chk=JSON.stringify(m); ERP.save(); toast('전체 '+(state||'양호')+' 일괄 적용'); this.refresh('env');
+  },
+  envNum(k,dd){
+    const rec=this.envRec();
+    rec[k]=Math.round(((Number(rec[k])||0)+dd)*10)/10;
+    ERP.save(); this.refresh('env');
+  },
+  card_env:function(){
+    const mod='env', d=this.date(mod), rec=this.envRec(), m=qcChk(rec);
+    const ITEMS=[['vent','환기'],['lock','출입구·주방 잠금'],['glass','유리문 표시'],['sign','안내·피난표지'],['odor','냄새 없음(실내환경)']];
+    const SEG=['양호','보완','불량'];
+    let good=0; ITEMS.forEach(it=>{ if((m[it[0]]||(rec[it[0]]?'양호':'보완'))==='양호') good++; });
+    let h='<div class="qc card" id="qcg-env">';
+    h+=this.head('시설환경 일일점검 — 원클릭 판정','항목마다 양호 / 보완 / 불량 중 하나를 마우스로 누르면 바로 저장되고 특이사항에 자동 기록됩니다.',
+      this.dateBar(mod)+'<button class="btn sm pri" onclick="QC.envAll()">'+ic('ok')+'전체 양호 일괄</button>',
+      '양호 <b>'+good+'</b> / '+ITEMS.length+'항목 · '+koDate(d));
+    h+='<div class="qc-body">';
+    h+='<div class="qc-chips" style="margin-bottom:10px">'+
+      '<button class="qc-chip sm '+(rec.shift==='주간'?'on':'')+'" onclick="QC.envShift(\'주간\')">주간</button>'+
+      '<button class="qc-chip sm '+(rec.shift==='야간'?'on':'')+'" onclick="QC.envShift(\'야간\')">야간</button>'+
+      '<span class="qc-lab" style="width:auto;margin:0 4px 0 8px">온도</span>'+
+      '<div class="qc-step"><button onclick="QC.envNum(\'temp\',-1)">−</button><span class="v">'+(rec.temp||'-')+'</span><button onclick="QC.envNum(\'temp\',1)">＋</button></div>'+
+      '<span class="qc-lab" style="width:auto;margin:0 4px 0 8px">습도</span>'+
+      '<div class="qc-step"><button onclick="QC.envNum(\'humi\',-1)">−</button><span class="v">'+(rec.humi||'-')+'</span><button onclick="QC.envNum(\'humi\',1)">＋</button></div>'+
+      '</div>';
+    h+='<table class="qcgrid"><thead><tr><th class="l" style="width:230px">점검 항목</th><th style="width:330px">판정</th><th>비고</th></tr></thead><tbody>';
+    ITEMS.forEach(it=>{
+      const cur=m[it[0]]||(rec[it[0]]?'양호':'');
+      h+='<tr><td class="nm">'+esc(it[1])+'</td><td><div class="qc-chips">'+SEG.map(s=>
+        '<button class="qc-chip '+(cur===s?'on'+(s==='보완'?' amber':(s==='불량'?' red':'')):'')+'" onclick="QC.envSet(\''+it[0]+'\',\''+s+'\')">'+s+'</button>').join('')+'</div></td>'+
+        '<td class="rm">'+esc(cur||'-')+'</td></tr>';
+    });
+    h+='</tbody></table>';
+    h+='<div class="qc-lab" style="margin-top:8px">특이사항 (자동 기록 · 직접 수정은 아래 입력란)</div>'+
+      '<input type="text" value="'+esc(rec.note||'')+'" onchange="QC.envNote(this.value)" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px">';
+    h+='</div>'+this.foot(mod)+'</div>';
+    return h;
+  },
+  envShift(v){ const rec=this.envRec(); rec.shift=v; ERP.save(); this.refresh('env'); },
+  envNote(v){ const rec=this.envRec(); rec.note=v; ERP.save(); },
+
+  /* ============================================================
+     ⑪ 낙상예방 환경점검 — 구역 × 항목 클릭 판정
+     ============================================================ */
+  FALL_ZONES:['복도(양쪽 벽면)','목욕실','화장실','식당','프로그램실','물리치료실','침실 1·2층','현관·휴게실'],
+  FALL_ITEMS:[['handle','안전손잡이'],['nonslip','미끄럼방지'],['trip','턱·적재물'],['sign','낙상표지']],
+  fallRec(zone){
+    const d=this.date('fall');
+    let rec=this.find('fall',x=>x.date===d&&x.zone===zone);
+    if(!rec){
+      this.up('fall',x=>x.date===d&&x.zone===zone,{date:d,zone:zone,handle:1,nonslip:1,trip:1,sign:1,owner:STAFF_NAMES[0],note:'',chk:''});
+      rec=this.find('fall',x=>x.date===d&&x.zone===zone);
+    }
+    return rec;
+  },
+  fallSet(zone,item){
+    const rec=this.fallRec(zone), m=qcChk(rec);
+    const CYC=['양호','보완','불량',''];
+    const cur=m[item]||(rec[item]?'양호':'');
+    m[item]=CYC[(CYC.indexOf(cur)+1)%CYC.length];
+    if(!m[item]) delete m[item];
+    rec.chk=JSON.stringify(m);
+    rec[item]=(m[item]==='양호')?1:0;
+    ERP.save(); this.refresh('fall');
+  },
+  fallAll(){
+    const d=this.date('fall');
+    this.FALL_ZONES.forEach(z=>{
+      const rec=this.fallRec(z), m={};
+      this.FALL_ITEMS.forEach(it=>{ m[it[0]]='양호'; rec[it[0]]=1; });
+      rec.chk=JSON.stringify(m);
+    });
+    ERP.save(); toast('전체 구역 양호 일괄 체크'); this.refresh('fall');
+  },
+  card_fall:function(){
+    const mod='fall', d=this.date(mod);
+    const SEG=['양호','보완','불량'];
+    let h='<div class="qc card" id="qcg-fall">';
+    h+=this.head('낙상예방 환경점검 — 구역별 원클릭','칸을 누를 때마다 양호 → 보완 → 불량 → 비움 으로 바뀌고 즉시 저장됩니다.',
+      this.dateBar(mod)+'<button class="btn sm pri" onclick="QC.fallAll()">'+ic('ok')+'전체 양호 일괄</button>');
+    h+='<div class="qc-body qc-scroll"><table class="qcgrid"><thead><tr><th class="l" style="width:170px">구역</th>'+
+      this.FALL_ITEMS.map(it=>'<th>'+it[1]+'</th>').join('')+'<th style="width:160px">보완사항</th></tr></thead><tbody>';
+    this.FALL_ZONES.forEach(z=>{
+      const rec=this.fallRec(z), m=qcChk(rec);
+      h+='<tr><td class="nm">'+esc(z)+'</td>';
+      this.FALL_ITEMS.forEach(it=>{
+        const cur=m[it[0]]||(rec[it[0]]?'양호':'');
+        const cls=cur==='양호'?'on':(cur==='보완'?'half':(cur==='불량'?'off':''));
+        h+='<td><button class="qc-cell '+cls+'" onclick="QC.fallSet(\''+esc(z)+'\',\''+it[0]+'\')">'+(cur||'·')+'</button></td>';
+      });
+      h+='<td class="rm">'+esc(rec.note||'')+'</td></tr>';
+    });
+    h+='</tbody></table></div>'+this.foot(mod)+'</div>';
+    return h;
+  },
+
+  /* ============================================================
+     ⑫ 감염·소독 — 종류·대상·방법 칩으로 즉시 기록
+     ============================================================ */
+  dst(){
+    const s=this.st.disinfect||(this.st.disinfect={});
+    if(!s.kind) s.kind='간호비품 소독';
+    if(!s.target) s.target='흡인 카테터·설압자';
+    if(!s.method) s.method='70% 알코올 소독';
+    if(!s.staff) s.staff=STAFF_NAMES[2];
+    if(s.contract===undefined) s.contract=1;
+    return s;
+  },
+  dSet(k,v){ const s=this.dst(); s[k]=v; this.dRerender(); },
+  dRerender(){
+    const el=document.getElementById('qc-dis-pick');
+    if(el) el.innerHTML=this.dPickerHTML();
+  },
+  dPickerHTML(){
+    const s=this.dst();
+    const KINDS=['간호비품 소독','전문소독','의료폐기물 배출','감염병 대응 점검'];
+    const TARGETS={'간호비품 소독':['흡인 카테터·설압자','욕창드레싱 세트','산소마스크','기도확보장치'],
+      '전문소독':['전 생활실·화장실','주방·식당','목욕실'],
+      '의료폐기물 배출':['전용용기 2개','전용용기 3개','날카로운 기구 전용용기'],
+      '감염병 대응 점검':['대응체계·비상연락망','격리실 비품','손소독제 비치']}[s.kind]||['대상'];
+    const METHODS={'간호비품 소독':['70% 알코올 소독','멸균·일회용 관리','자외선 소독'],
+      '전문소독':['전문업체 분무소독','전문업체 방역'],
+      '의료폐기물 배출':['전문업체 위탁 배출','보관냉장고 경유 배출'],
+      '감염병 대응 점검':['모의 점검','서면 점검']}[s.kind]||['방법'];
+    let h='';
+    h+='<div class="qc-lab">구분</div>'+this.chipRow(KINDS,s.kind,v=>'QC.dSet(\'kind\',\''+v+'\')','sm');
+    h+='<div class="qc-lab" style="margin-top:8px">대상</div>'+this.chipRow(TARGETS,s.target,v=>'QC.dSet(\'target\',\''+v+'\')','sm');
+    h+='<div class="qc-lab" style="margin-top:8px">방법</div>'+this.chipRow(METHODS,s.method,v=>'QC.dSet(\'method\',\''+v+'\')','sm');
+    h+='<div class="qc-lab" style="margin-top:8px">담당 · 계약·증명서</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+
+      this.chipRow(STAFF_NAMES.slice(1,6),s.staff,v=>'QC.dSet(\'staff\',\''+v+'\')','sm')+
+      '<button class="qc-chip sm '+(s.contract?'on':'')+'" onclick="QC.dSet(\'contract\','+(s.contract?0:1)+')">계약·증명서 보관</button></div>';
+    return h;
+  },
+  dSave(){
+    const s=this.dst(), d=this.date('disinfect');
+    this.up('disinfect',x=>false,{date:d,kind:s.kind,target:s.target,method:s.method,staff:s.staff,contract:s.contract,note:''});
+    toast(s.kind+' 기록 저장'); return true;
+  },
+  card_disinfect:function(){
+    const mod='disinfect', d=this.date(mod);
+    const today=(db.mods.disinfect||[]).filter(x=>x.date===d);
+    let h='<div class="qc card" id="qcg-disinfect">';
+    h+=this.head('감염·소독 — 칩으로 즉시 기록','구분 → 대상 → 방법 → 담당을 클릭하고 저장만 누르면 됩니다.',
+      '<div class="qc-date"><input type="date" class="flt" value="'+d+'" onchange="QC.setDate(\'disinfect\',this.value)">'+
+      '<button class="btn sm" onclick="QC.setDate(\'disinfect\',\''+this.today()+'\')">오늘</button></div>');
+    h+='<div class="qc-body">';
+    h+='<div id="qc-dis-pick">'+this.dPickerHTML()+'</div>';
+    h+='<div style="margin-top:10px"><button class="btn pri" onclick="QC.dSave()&&QC.refresh(\'disinfect\')">'+ic('ok')+'소독 기록 저장</button></div>';
+    h+='<div style="margin-top:14px"><div class="qc-lab">'+koDate(d)+' 기록 '+today.length+'건</div><table class="qcgrid"><thead><tr><th class="l">구분</th><th>대상</th><th>방법</th><th>담당</th><th style="width:50px"></th></tr></thead><tbody>'+
+      (today.length?today.map(x=>'<tr><td class="nm">'+esc(x.kind)+'</td><td>'+esc(x.target||'-')+'</td><td>'+esc(x.method||'-')+'</td><td class="rm">'+esc(x.staff||'-')+'</td>'+
+        '<td><button class="icon-btn" onclick="QC.del(\'disinfect\',y=>y._id===\''+x._id+'\');QC.refresh(\'disinfect\')">'+ic('trash')+'</button></td></tr>').join('')
+        :'<tr><td colspan="5" class="rm" style="text-align:center;padding:14px">오늘 기록이 없습니다.</td></tr>')+
+      '</tbody></table></div>';
+    h+='</div>'+this.foot(mod)+'</div>';
+    return h;
+  }
+});
+['program','med','nursing','env','fall','disinfect'].forEach(k=>{ if(QC['card_'+k]) QC.CARD[k]=QC['card_'+k]; });
+</script>
+<script>
+/* ============================================================
+   마우스 클릭 입력 (v1.2) — ④ 근무표 달력 클릭 입력
+                              ⑤ 면회·외출 보드 클릭 등록 / 상태 전환
+   ============================================================ */
+
+Object.assign(QC,{
+  /* ============================================================
+     근무표 — 달력 클릭 입력
+     ============================================================ */
+  sst(){
+    const s=this.st.shift||(this.st.shift={});
+    const first=(db.staff[0]||{}).name||'';
+    if(!s.staff) s.staff=first;
+    if(!(db.staff||[]).some(x=>x.name===s.staff)) s.staff=first;
+    if(!s.preset) s.preset='A';
+    if(!s.month) s.month=thisMonth();
+    if(s.leave===undefined) s.leave='';
+    if(!s.erase) s.erase=false;
+    if(!s.range) s.range={};
+    return s;
+  },
+  shiftStaff(nm){ const s=this.sst(); s.staff=nm; this.refresh('shift'); },
+  shiftMonth(n){
+    const s=this.sst(), p=s.month.split('-').map(Number);
+    s.month=ymd(new Date(p[0],p[1]-1+n,1)).slice(0,7);
+    this.refresh('shift');
+  },
+  shiftSel(code){ const s=this.sst(); s.preset=code; s.leave=''; this.refresh('shift'); },
+  shiftLeave(v){ const s=this.sst(); s.leave=(s.leave===v?'':v); this.refresh('shift'); },
+  shiftErase(){ const s=this.sst(); s.erase=!s.erase; this.refresh('shift'); },
+  shiftRange(k,v){
+    const s=this.sst(); s.preset='C'; s.range=s.range||{};
+    s.range[k]=(k==='b'?Number(v)||0:v);
+    this.refresh('shift');
+  },
+  shiftPreset(){
+    const s=this.sst(), r=s.range||{};
+    const p=SHIFT_PRESETS.find(x=>x.c===s.preset)||SHIFT_PRESETS[0];
+    return {c:p.c, tag:(p.c==='C'?'직접':p.tag), nm:p.nm,
+      s:r.s||p.s, e:r.e||p.e, b:(r.b!==undefined&&r.b!==''?Number(r.b):p.b)};
+  },
+  shiftArea(){ const stf=(db.staff||[]).find(x=>x.name===this.sst().staff)||{}; return stf.zone||stf.role||''; },
+  baseHours(ym){
+    const p=ym.split('-').map(Number), dim=new Date(p[0],p[1],0).getDate();
+    let n=0; for(let d=1;d<=dim;d++){ const w=new Date(p[0],p[1]-1,d).getDay(); if(w>=1&&w<=5) n++; }
+    return n*8;
+  },
+  shiftAdd(dateStr){
+    const s=this.sst();
+    if(s.erase){
+      const recs=(db.mods.shift||[]).filter(x=>x.staff===s.staff&&x.date===dateStr);
+      if(!recs.length){ toast('이 날짜에 지울 근무가 없습니다'); return; }
+      recs.forEach(r=>this.del('shift',x=>x._id===r._id));
+      toast(koDate(dateStr)+' 근무 '+recs.length+'건 삭제'); this.refresh('shift'); return;
+    }
+    const ok=this.shiftApply(dateStr);
+    if(!ok){ return; }
+    this.refresh('shift');
+  },
+  shiftApply(dateStr,silent){
+    const s=this.sst(), p=this.shiftPreset(), arr=db.mods.shift||[];
+    const area=this.shiftArea();
+    if(s.leave){
+      if(arr.some(x=>x.staff===s.staff&&x.date===dateStr&&x.leave===s.leave)){ if(!silent) toast('이미 '+s.leave+'이 등록되어 있습니다'); return false; }
+      arr.unshift({_id:'q'+Date.now()+Math.random().toString(36).slice(2,7),date:dateStr,staff:s.staff,shift:'휴',leave:s.leave,
+        start:'',end:'',brk:0,area:area,note:''});
+    } else {
+      if(arr.some(x=>x.staff===s.staff&&x.date===dateStr&&x.start===p.s&&x.end===p.e)){ if(!silent) toast('같은 근무가 이미 있습니다'); return false; }
+      arr.unshift({_id:'q'+Date.now()+Math.random().toString(36).slice(2,7),date:dateStr,staff:s.staff,shift:p.tag,leave:'',
+        start:p.s,end:p.e,brk:p.b,area:area,note:''});
+    }
+    ERP.setRows('shift',arr); ERP.save();
+    return true;
+  },
+  shiftDel(id){ this.del('shift',x=>x._id===id); this.refresh('shift'); },
+  shiftNote(id,v){
+    const rec=(db.mods.shift||[]).find(x=>x._id===id);
+    if(rec){ rec.note=v; ERP.save(); }
+  },
+  shiftBulk(scope,key){
+    const s=this.sst(), ym=s.month;
+    let dates=[];
+    if(scope==='wd'){
+      const p=ym.split('-').map(Number), dim=new Date(p[0],p[1],0).getDate();
+      for(let d=1;d<=dim;d++){ const w=new Date(p[0],p[1]-1,d).getDay(); if(w===Number(key)) dates.push(ym+'-'+String(d).padStart(2,'0')); }
+    } else {
+      const base=new Date(key+'T00:00:00'); base.setDate(base.getDate()-base.getDay());
+      for(let i=0;i<7;i++){ const dt=new Date(base); dt.setDate(base.getDate()+i); const ds=ymd(dt); if(monthKey(ds)===ym) dates.push(ds); }
+    }
+    if(s.erase){
+      let n=0;
+      dates.forEach(ds=>{
+        const recs=(db.mods.shift||[]).filter(x=>x.staff===s.staff&&x.date===ds);
+        n+=recs.length; recs.forEach(r=>this.del('shift',x=>x._id===r._id));
+      });
+      toast(dates.length+'일 근무 '+n+'건 삭제'); this.refresh('shift'); return;
+    }
+    let n=0;
+    dates.forEach(ds=>{ if(this.shiftApply(ds,true)) n++; });
+    toast((scope==='wd'?'해당 요일 ':'해당 주 ')+n+'일 일괄 입력'+(s.leave?' ('+s.leave+')':''));
+    this.refresh('shift');
+  },
+  shiftBlk(r){
+    const isLeave=!!r.leave;
+    const code=isLeave?'v':(r.shift==='E(오후)'?'e':(r.shift==='N(야간)'?'n':(r.shift==='직접'?'s':'')));
+    const t=isLeave? r.leave : ((r.start||'')+'~'+(r.end||''));
+    const hr=qcHours(r.start,r.end,r.brk);
+    const sub=isLeave? (r.leave==='반차'?'4시간 공제':(r.leave==='휴무'?'휴무 처리':'1일 공제'))
+                     : qcHM(hr)+' ('+(r.brk||0)+')';
+    return '<div class="blk '+code+'" onclick="event.stopPropagation()">'+
+      '<button class="x" title="삭제" onclick="event.stopPropagation();QC.shiftDel(\''+r._id+'\')">✕</button>'+
+      '<b>'+esc(t)+'</b><span>'+esc(sub)+'</span>'+
+      '<input class="nt" placeholder="비고" value="'+esc(r.note||'')+'" onchange="QC.shiftNote(\''+r._id+'\',this.value)">'+
+      '</div>';
+  },
+  shiftSide(s,recs){
+    const stf=(db.staff||[]).find(x=>x.name===s.staff)||{};
+    const yr=s.month.slice(0,4);
+    const usedLeave=(db.mods.shift||[]).filter(r=>r.staff===s.staff&&r.leave&&r.leave!=='휴무'&&String(r.date).slice(0,4)===yr).length;
+    const grant=Number(stf.leaveDays||15), remain=Math.max(0,grant-usedLeave);
+    const p=this.shiftPreset(), r=(s.range||{});
+    let h='<div class="shift-side">';
+    h+='<div class="box"><h5>'+esc(s.staff)+'<span>'+esc(stf.role||'')+'</span></h5><div class="bd"><div class="shift-info">'+
+      '<div class="k">입사일</div><div class="v">'+esc(stf.empDate||'-')+'</div>'+
+      '<div class="k">담당직종</div><div class="v">'+esc(stf.role||'-')+'</div>'+
+      '<div class="k">근무형태</div><div class="v">'+esc(stf.workType||'정규직')+'</div>'+
+      '<div class="k">잔여연차</div><div class="v">'+remain+'일 ('+(remain*8)+'시간) · 연 사용 '+usedLeave+'일</div>'+
+      '</div></div></div>';
+    h+='<div class="box"><h5>근무시간<span>클릭 후 날짜 클릭</span></h5><div class="bd"><div class="pal">';
+    SHIFT_PRESETS.forEach(pp=>{
+      const on=(s.preset===pp.c&&!s.leave);
+      const ss=(pp.c==='C'?(r.s||pp.s):pp.s), ee=(pp.c==='C'?(r.e||pp.e):pp.e), bb=(pp.c==='C'?(r.b!==undefined?r.b:pp.b):pp.b);
+      h+='<label class="'+(on?'on':'')+'"><input type="radio" name="shpreset" '+(on?'checked':'')+' onclick="QC.shiftSel(\''+pp.c+'\')">'+
+        '<span style="flex:1"><b>'+esc(pp.nm)+'<i style="font-style:normal;font-weight:600;color:var(--muted);font-size:10px;margin-left:4px">'+(pp.c==='C'?'':ss+'~'+ee)+'</i></b>'+
+        '<span>'+(pp.c==='C'?'시간을 직접 입력하세요':'근무 '+qcHM(qcHours(ss,ee,bb))+' · 휴게 '+bb+'분 · '+esc(pp.tag))+'</span></span></label>';
+    });
+    h+='</div>';
+    h+='<div class="rng">'+
+      '<input type="time" value="'+(r.s||SHIFT_PRESETS[5].s)+'" onchange="QC.shiftRange(\'s\',this.value)" title="시작">'+
+      '<input type="time" value="'+(r.e||SHIFT_PRESETS[5].e)+'" onchange="QC.shiftRange(\'e\',this.value)" title="종료">'+
+      '<input type="number" value="'+(r.b!==undefined?r.b:SHIFT_PRESETS[5].b)+'" onchange="QC.shiftRange(\'b\',this.value)" title="휴게(분)" style="width:58px">'+
+      '</div>';
+    h+='<div class="qc-note" style="margin:6px 0 0">선택: <b>'+esc(s.leave?s.leave:p.nm)+'</b>'+(s.leave?'':' '+p.s+'~'+p.e+' · 휴게 '+p.b+'분')+'</div>';
+    h+='</div></div>';
+    h+='<div class="box"><h5>휴가 · 근무 상세신고</h5><div class="bd"><div class="qc-chips">'+
+      LEAVE_TYPES.map(v=>'<button class="qc-chip sm '+(s.leave===v?'on amber':'')+'" onclick="QC.shiftLeave(\''+v+'\')">'+v+'</button>').join('')+
+      '</div>'+(s.leave?'<div class="qc-note" style="margin:6px 0 0">휴가 모드: 날짜를 누르면 <b>'+s.leave+'</b>이 등록됩니다.</div>':'')+
+      '</div></div>';
+    h+='<div class="box"><div class="bd">'+
+      '<button class="btn sm '+(s.erase?'danger':'')+'" style="width:100%" onclick="QC.shiftErase()">'+ic('trash')+'지우개 '+(s.erase?'ON · 날짜를 누르면 그날 근무가 지워짐':'OFF')+'</button></div></div>';
+    h+='</div>';
+    return h;
+  },
+  card_shift:function(){
+    const s=this.sst(), ym=s.month, [Y,M]=ym.split('-').map(Number);
+    const recs=(db.mods.shift||[]).filter(x=>x.staff===s.staff&&monthKey(x.date)===ym);
+    const byDate={}; recs.forEach(r=>{ (byDate[r.date]=byDate[r.date]||[]).push(r); });
+    const first=new Date(Y,M-1,1), sd=first.getDay(), dim=new Date(Y,M,0).getDate();
+    const cells=[];
+    for(let i=0;i<sd;i++) cells.push({other:true,num:new Date(Y,M-1,0).getDate()-sd+1+i});
+    for(let d=1;d<=dim;d++) cells.push({num:d,date:ym+'-'+String(d).padStart(2,'0')});
+    let nx=1; while(cells.length%7) cells.push({other:true,num:nx++});
+    const weeks=[]; for(let i=0;i<cells.length;i+=7) weeks.push(cells.slice(i,i+7));
+    const base=this.baseHours(ym), made=recs.reduce((a,r)=>a+qcHours(r.start,r.end,r.brk),0);
+    const pctH=base?Math.round(made/base*100):0;
+    let h='<div class="qc card" id="qcg-shift">';
+    h+=this.head('근무표 — 달력 클릭 입력','왼쪽에서 근무시간(또는 휴가)을 고르고, 달력의 날짜 칸을 마우스로 누르면 근무 블록이 그 자리에 추가됩니다.',
+      '<div class="qc-date"><button class="btn sm" onclick="QC.shiftMonth(-1)">◀</button>'+
+      '<b style="font-size:13px;padding:0 4px">'+Y+'년 '+M+'월</b>'+
+      '<button class="btn sm" onclick="QC.shiftMonth(1)">▶</button>'+
+      '<button class="btn sm" onclick="QC.sst().month=\''+thisMonth()+'\';QC.refresh(\'shift\')">당월</button></div>');
+    h+='<div class="qc-body">';
+    h+='<div class="qc-chips" style="margin-bottom:8px">'+
+      (db.staff||[]).map(st=>'<button class="qc-chip sm '+(st.name===s.staff?'on':'')+'" onclick="QC.shiftStaff(\''+esc(st.name)+'\')">'+esc(st.name)+'</button>').join('')+
+      '</div>';
+    h+='<div class="shift-sum"><div><span>당월 공단 기준근무시간</span><b>'+base+'시간</b></div>'+
+      '<div class="sep"></div><div><span>작성된 근무시간</span><b>'+qcHM(made)+'</b></div>'+
+      '<div class="bar"><i style="width:'+Math.min(100,pctH)+'%"></i></div><span class="pc">'+pctH+'%</span>'+
+      '<div class="sp">근무 '+recs.filter(r=>!r.leave).length+'건 · 휴가 '+recs.filter(r=>r.leave).length+'건</div></div>';
+    h+='<div class="qc-note" style="margin:0 0 8px">※ 왼쪽 근무시간을 선택 후 아래 일자를 클릭하세요. 요일·주 체크박스로 한 번에 채울 수도 있습니다.</div>';
+    h+='<div class="shift-lay">'+this.shiftSide(s,recs);
+    h+='<div class="cal-wrap'+(s.erase?' del-mode':'')+'"><table class="cal"><thead><tr><th style="width:26px" title="주 전체 일괄">주</th>'+
+      ['일','월','화','수','목','금','토'].map((w,i)=>'<th class="'+(i===0?'sun':i===6?'sat':'')+'"><div class="wd"><span>'+w+'일</span>'+
+        '<input type="checkbox" title="'+w+'요일 전체에 일괄 입력" onclick="QC.shiftBulk(\'wd\','+i+')"></div></th>').join('')+
+      '</tr></thead><tbody>';
+    weeks.forEach(wk=>{
+      const wkKey=(wk.find(c=>c.date)||{}).date||ym+'-01';
+      h+='<tr><td class="wk"><input type="checkbox" title="이 주 전체에 일괄 입력" onclick="QC.shiftBulk(\'wk\',\''+wkKey+'\')"></td>';
+      wk.forEach((c,ci)=>{
+        const dowCls=ci===0?' sun':(ci===6?' sat':'');
+        if(!c.date){ h+='<td class="other'+dowCls+'"><span class="dn">'+c.num+'</span></td>'; return; }
+        const list=(byDate[c.date]||[]).slice().sort((a,b)=>String(a.start||'').localeCompare(String(b.start||'')));
+        h+='<td class="add'+dowCls+(c.date===this.today()?' today':'')+'" data-date="'+c.date+'" onclick="QC.shiftAdd(\''+c.date+'\')">'+
+          '<span class="dn">'+c.num+'</span><div class="blocks">'+list.map(r=>this.shiftBlk(r)).join('')+'</div></td>';
+      });
+      h+='</tr>';
+    });
+    h+='</tbody></table></div></div>';
+    h+='<div class="qc-legend"><span class="lg d">주간 D·상근</span><span class="lg e">오후 E</span><span class="lg n">야간 N</span><span class="lg s">단축·직접</span><span class="lg v">휴가·휴무</span>'+
+      '<span class="sp">블록 안 ✕ = 삭제 · 비고 칸에 메모</span></div>';
+    h+='</div>'+this.foot('shift')+'</div>';
+    return h;
+  },
+  shiftTable:function(){
+    const s=this.sst(), ym=s.month, [Y,M]=ym.split('-').map(Number);
+    const dim=new Date(Y,M,0).getDate();
+    const staff=db.staff||[];
+    const abb=r=>{
+      if(!r) return '';
+      if(r.leave) return {'연차':'연','반차':'반','공가':'공','교육':'교','단축근무':'단','휴무':'휴'}[r.leave]||'휴';
+      return {'D(주간)':'D','E(오후)':'E','N(야간)':'N','직접':'직','휴':'휴','오프':'O'}[r.shift]||String(r.shift||'').slice(0,1);
+    };
+    let h='<div class="qc card" id="qcg-shift">';
+    h+=this.head('근무일정표 — 직원 × 31일','직원 이름을 누르면 그 직원의 달력 클릭 입력으로 바로 바뀝니다.',
+      '<div class="qc-date"><button class="btn sm" onclick="QC.shiftMonth(-1)">◀</button>'+
+      '<b style="font-size:13px;padding:0 4px">'+Y+'년 '+M+'월</b>'+
+      '<button class="btn sm" onclick="QC.shiftMonth(1)">▶</button>'+
+      '<button class="btn sm" onclick="QC.setMode(\'shift\',\'grid\')">달력 입력</button></div>');
+    h+='<div class="qc-body qc-scroll"><table class="qcgrid shifttbl"><thead><tr><th class="l" style="width:78px">성명</th><th style="width:70px">직종</th>'+
+      [...Array(dim)].map((_,i)=>{
+        const ds=ym+'-'+String(i+1).padStart(2,'0'), w=new Date(Y,M-1,i+1).getDay();
+        return '<th class="'+(w===0?'sun':w===6?'sat':'')+'">'+(i+1)+'</th>';
+      }).join('')+'<th style="width:64px">시간</th></tr></thead><tbody>';
+    staff.forEach(st=>{
+      let tot=0;
+      h+='<tr><td class="nm"><button class="qc-name" onclick="QC.shiftStaff(\''+esc(st.name)+'\');QC.setMode(\'shift\',\'grid\')">'+esc(st.name)+'</button></td><td class="rm">'+esc(st.role||'')+'</td>';
+      for(let d=1;d<=dim;d++){
+        const ds=ym+'-'+String(d).padStart(2,'0'), w=new Date(Y,M-1,d).getDay();
+        const list=(db.mods.shift||[]).filter(x=>x.staff===st.name&&x.date===ds);
+        list.forEach(r=>tot+=qcHours(r.start,r.end,r.brk));
+        h+='<td class="c'+(w===0?' sun':w===6?' sat':'')+'">'+(list.length?list.map(abb).join('/'):'')+'</td>';
+      }
+      h+='<td class="rm">'+qcHM(tot)+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+    h+='<div class="qc-legend"><span class="lg d">D 주간</span><span class="lg e">E 오후</span><span class="lg n">N 야간</span><span class="lg v">연·반·공·교·단·휴 = 휴가</span></div>';
+    h+='</div>';
+    return h;
+  },
+
+  /* ============================================================
+     면회·외출 — 시간대 보드 클릭 등록 / 카드 상태 전환
+     ============================================================ */
+  statusCycle:'예약,확정,외출중,복귀,완료,취소'.split(','),
+  normStatus(s){ return s==='신청'?'예약':(s||'예약'); },
+  visitStatus(id){
+    const arr=db.mods.resv||[], rec=arr.find(x=>x._id===id);
+    if(!rec) return;
+    const cur=this.normStatus(rec.status);
+    const i=this.statusCycle.indexOf(cur);
+    rec.status=this.statusCycle[(i+1)%this.statusCycle.length];
+    ERP.save(); toast(rec.elderName+' · '+rec.status);
+    this.visitRefresh();
+  },
+  visitDel(id){
+    this.del('resv',x=>x._id===id); this.visitRefresh();
+  },
+  visitRefresh(){
+    const el=document.getElementById('visit-top');
+    if(el && typeof vVisitTop==='function'){ el.innerHTML=vVisitTop(); return; }
+    ERP.route();
+  },
+  visitBoard(){
+    const d=UI.resvDate||ymd(TODAY);
+    const arr=db.mods.resv||[];
+    const slots=['10:30','11:00','13:30','14:00','15:00','16:00'];
+    const day=arr.filter(r=>r.date===d&&r.status!=='취소');
+    let h='<div class="slots">';
+    slots.forEach(t=>{
+      const list=day.filter(r=>r.time===t);
+      const visit=list.filter(r=>r.type==='면회').length;
+      h+='<div class="slot"><div class="sh">'+t+'<span>면회 '+visit+'/2</span></div><div class="sb">';
+      if(!list.length) h+='<div class="none">예약 없음</div>';
+      list.forEach(r=>{
+        const out=r.type!=='면회';
+        const st=this.normStatus(r.status);
+        h+='<div class="rs '+(out?'out':'')+' rs-clk" onclick="QC.visitStatus(\''+r._id+'\')" title="누르면 상태가 바뀝니다">'+
+          '<b>'+esc(r.elderName||'-')+'</b> · '+esc(r.type)+' '+
+          '<span class="stt">'+esc(st)+'</span>'+
+          '<i>'+esc(r.applicantName||'')+' ('+esc(r.relation||'-')+') '+esc(r.visitors||1)+'명'+(r.returnDate?' · 복귀 '+esc(r.returnDate):'')+'</i>'+
+          (r.purpose||r.note?'<i>'+esc(r.purpose||r.note)+'</i>':'')+
+          '<button class="rx" title="취소" onclick="event.stopPropagation();QC.visitDel(\''+r._id+'\')">✕</button></div>';
+      });
+      h+='</div><button class="add" onclick="QC.visitQuick(\''+t+'\')">+ 이 시간에 등록</button></div>';
+    });
+    h+='</div>';
+    return h;
+  },
+  visitQuick(time,date){
+    const rs=this.residents();
+    this.vq={date:date||UI.resvDate||ymd(TODAY),time:time||'10:30',type:'면회',
+      resident:(rs[0]||{}).name||'',room:'전체',purpose:'가족방문',visitors:2,ret:''};
+    this.visitModal();
+  },
+  visitModal(){
+    const v=this.vq, rs=this.residents();
+    const rooms=['전체'].concat(Array.from(new Set(rs.map(r=>r.room).filter(Boolean))));
+    const list=rs.filter(r=>v.room==='전체'||r.room===v.room);
+    const r=rs.find(x=>x.name===v.resident)||{};
+    const needRet=v.type!=='면회';
+    let h='<div class="modal-h"><div><b>면회·외출 빠른 등록</b><div class="sub">'+koDate(v.date)+' ('+(koDow(v.date)||'')+') · '+v.time+'</div></div>'+
+      '<button class="x" onclick="ERP.closeModal()">✕</button></div>';
+    h+='<div class="modal-b">';
+    h+='<div class="qc-lab">구분</div><div class="qc-chips">'+
+      ['면회','외출','외박','병원외출'].map(t=>'<button class="qc-chip '+(v.type===t?'on':'')+'" onclick="QC.vPick(\'type\',\''+t+'\')">'+t+'</button>').join('')+'</div>';
+    h+='<div class="qc-lab" style="margin-top:10px">수급자 — 생활실 선택 후 이름 클릭</div>';
+    h+='<div class="qc-chips">'+rooms.map(rm=>'<button class="qc-chip sm '+(v.room===rm?'on':'')+'" onclick="QC.vPick(\'room\',\''+rm+'\')">'+esc(rm)+'</button>').join('')+'</div>';
+    h+='<div class="qc-chips" style="margin-top:5px">'+list.map(x=>'<button class="qc-chip sm '+(v.resident===x.name?'on':'')+'" onclick="QC.vPick(\'resident\',\''+esc(x.name)+'\')">'+esc(x.name)+'</button>').join('')+'</div>';
+    h+='<div class="qc-lab" style="margin-top:10px">목적 · 동행</div><div class="qc-chips">'+
+      ['가족방문','병원진료','외식','종교활동','기타'].map(t=>'<button class="qc-chip sm '+(v.purpose===t?'on':'')+'" onclick="QC.vPick(\'purpose\',\''+t+'\')">'+t+'</button>').join('')+'</div>';
+    h+='<div class="qc-lab" style="margin-top:10px">인원</div><div class="qc-step">'+
+      '<button onclick="QC.vPick(\'visitors\','+Math.max(1,v.visitors-1)+')">−</button><span class="v">'+v.visitors+'명</span>'+
+      '<button onclick="QC.vPick(\'visitors\','+(v.visitors+1)+')">＋</button></div>';
+    if(needRet){
+      h+='<div class="qc-lab" style="margin-top:10px">복귀일시</div>'+
+        '<input type="text" value="'+esc(v.ret)+'" placeholder="예: 2026-12-15 18:00" oninput="QC.vq.ret=this.value" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px">'+
+        '<div class="qc-chips" style="margin-top:5px">'+
+        ['+3시간','+6시간','익일 18:00'].map(t=>'<button class="qc-chip sm" onclick="QC.vRet(\''+t+'\')">'+t+'</button>').join('')+'</div>';
+    }
+    h+='<div class="qc-note" style="margin-top:10px">신청자 <b>'+esc(r.guardian||'보호자')+'</b> ('+esc(r.relation||'-')+') · '+esc(r.mobile||'-')+' — 수급자 대장 정보로 자동 입력</div>';
+    h+='</div>';
+    h+='<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button>'+
+      '<button class="btn pri" onclick="QC.vSave()">'+ic('ok')+'예약 등록</button></div>';
+    ERP.openModal(h);
+  },
+  vPick(k,v){ this.vq[k]=v; this.visitModal(); },
+  vRet(t){
+    const v=this.vq, base=new Date(v.date+'T'+(v.time||'10:30')+':00');
+    if(t==='+3시간') base.setHours(base.getHours()+3);
+    else if(t==='+6시간') base.setHours(base.getHours()+6);
+    else { base.setDate(base.getDate()+1); base.setHours(18,0,0,0); }
+    const p=n=>String(n).padStart(2,'0');
+    v.ret=ymd(base)+' '+p(base.getHours())+':'+p(base.getMinutes());
+    this.visitModal();
+  },
+  vSave(){
+    const v=this.vq, r=this.residents().find(x=>x.name===v.resident)||{};
+    if(!v.resident){ toast('수급자를 선택하세요'); return; }
+    const arr=db.mods.resv||[];
+    if(v.type==='면회'){
+      const n=arr.filter(x=>x.date===v.date&&x.time===v.time&&x.type==='면회'&&x.status!=='취소').length;
+      if(n>=2){ toast('이 시간대 면회는 2건까지입니다'); return; }
+    }
+    arr.unshift({_id:'q'+Date.now()+Math.random().toString(36).slice(2,7),date:v.date,time:v.time,type:v.type,
+      elderName:v.resident,applicantName:r.guardian||'보호자',relation:r.relation||'기타',phone:r.mobile||'',
+      visitors:v.visitors,returnDate:v.ret||'',status:'예약',purpose:v.purpose,note:v.purpose});
+    ERP.setRows('resv',arr); ERP.save(); ERP.closeModal();
+    if(location.hash.indexOf('visit')<0) location.hash='#/visit';
+    ERP.route(); toast(v.type+' 예약 등록 — '+v.resident+' '+v.time);
+  }
+});
+['shift','shiftTable'].forEach(k=>{ if(QC['card_'+k]) QC.CARD[k]=QC['card_'+k]; });
+</script>
+<script>
+/* ============================================================
+   마우스 클릭 입력 (v1.2) — ⑥ 직원 대장(직종·근무형태·자격증·구역)
+   ============================================================ */
+
+const STAFF_ROLES=['시설장','사회복지사','간호사','간호조무사','요양보호사','물리치료사','영양사','조리원','사무원'];
+const STAFF_WORK=['정규직','계약직','단시간'];
+const STAFF_LIC=['요양보호사','간호조무사','간호사','사회복지사 1급','물리치료사','영양사','조리사','운전면허','전산회계'];
+const STAFF_ZONE=['1층 생활실','2층 생활실','3층 생활실','전체(관리)','사무실·상담실','조리실·식당','기능회복실'];
+const STAFF_EMP=['재직','휴직','퇴사'];
+
+Object.assign(QC,{
+  staffList2(){ return (db.staff||[]); },
+  staffSet(id,k,v){
+    const r=(db.staff||[]).find(x=>x._id===id);
+    if(!r) return;
+    r[k]=v; ERP.save(); this.refresh('staff');
+  },
+  staffEdit(id){
+    const rec=id? (db.staff||[]).find(x=>x._id===id) : null;
+    this.sed=Object.assign({
+      no:rec?rec.no:'S-'+String((db.staff||[]).length+1).padStart(2,'0'),
+      name:rec?rec.name:'', role:rec?rec.role:'요양보호사', employ:rec?rec.employ:'재직',
+      workType:rec?rec.workType:'정규직', licenses:rec?(rec.licenses||''):'요양보호사',
+      zone:rec?(rec.zone||''):'1층 생활실', empDate:rec?(rec.empDate||''):'',
+      phone:rec?(rec.phone||''):'', health:rec?(rec.health||''):'',
+      msk:rec?(rec.msk||''):'', insurance:rec?!!rec.insurance:1,
+      leaveDays:rec?(rec.leaveDays||15):15, note:rec?(rec.note||''):''
+    }, {_id:id||null});
+    this.staffModal();
+  },
+  staffModal(){
+    const s=this.sed;
+    const lic=String(s.licenses||'').split(',').map(x=>x.trim()).filter(Boolean);
+    const has=v=>lic.indexOf(v)>=0;
+    let h='<div class="modal-h"><div><b>'+(s._id?'직원 정보 수정':'새 직원 등록')+' — 마우스 클릭 입력</b>'+
+      '<div class="sub">직종·근무형태·자격증·층·담당구역은 버튼을 눌러 고릅니다.</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>';
+    h+='<div class="modal-b">';
+    h+='<div class="form" style="margin-bottom:10px">'+
+      '<div class="fld"><label>성명<span class="req">*</span></label><input type="text" id="st-name" value="'+esc(s.name)+'" oninput="QC.sed.name=this.value" placeholder="성명"></div>'+
+      '<div class="fld"><label>사번</label><input type="text" id="st-no" value="'+esc(s.no)+'" oninput="QC.sed.no=this.value"></div>'+
+      '<div class="fld"><label>연락처</label><input type="text" id="st-phone" value="'+esc(s.phone)+'" oninput="QC.sed.phone=this.value" placeholder="010-0000-0000"></div>'+
+      '<div class="fld"><label>입사일</label><div style="display:flex;gap:5px"><input type="date" id="st-emp" value="'+esc(s.empDate)+'" onchange="QC.sed.empDate=this.value">'+
+        '<button class="btn sm" onclick="QC.sed.empDate=QC.today();QC.staffModal()">오늘</button></div></div>'+
+      '</div>';
+    h+='<div class="qc-lab">직종</div>'+this.chipRow(STAFF_ROLES,s.role,v=>'QC.sPick(\'role\',\''+v+'\')');
+    h+='<div class="qc-lab" style="margin-top:9px">근무형태</div>'+this.chipRow(STAFF_WORK,s.workType,v=>'QC.sPick(\'workType\',\''+v+'\')');
+    h+='<div class="qc-lab" style="margin-top:9px">자격증 (다중 선택)</div><div class="qc-chips">'+
+      STAFF_LIC.map(v=>'<button class="qc-chip sm '+(has(v)?'on':'')+'" onclick="QC.sLic(\''+v+'\')">'+esc(v)+'</button>').join('')+'</div>';
+    h+='<div class="qc-lab" style="margin-top:9px">층 · 담당구역</div>'+this.chipRow(STAFF_ZONE,s.zone,v=>'QC.sPick(\'zone\',\''+v+'\')');
+    h+='<div class="qc-lab" style="margin-top:9px">재직 상태</div>'+this.chipRow(STAFF_EMP,s.employ,v=>'QC.sPick(\'employ\',\''+v+'\')');
+    h+='<div class="qc-lab" style="margin-top:9px">연차 일수 · 건강검진 · 근골격계 · 4대보험</div>';
+    h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
+      '<div class="qc-step"><button onclick="QC.sPick(\'leaveDays\','+Math.max(0,(Number(s.leaveDays)||0)-1)+')">−</button><span class="v">'+(s.leaveDays||15)+'일</span>'+
+      '<button onclick="QC.sPick(\'leaveDays\','+((Number(s.leaveDays)||15)+1)+')">＋</button></div>'+
+      '<button class="btn sm" onclick="QC.sPick(\'health\',QC.today())">건강검진 오늘</button><span class="rm" style="font-size:11px;color:var(--muted)">'+esc(s.health||'-')+'</span>'+
+      '<button class="btn sm" onclick="QC.sPick(\'msk\',QC.today())">근골격계 오늘</button><span class="rm" style="font-size:11px;color:var(--muted)">'+esc(s.msk||'-')+'</span>'+
+      '<button class="qc-chip sm '+(s.insurance?'on':'')+'" onclick="QC.sPick(\'insurance\','+(s.insurance?0:1)+')">4대보험 가입</button>'+
+      '</div>';
+    h+='<div class="qc-lab" style="margin-top:9px">비고</div><input type="text" value="'+esc(s.note)+'" oninput="QC.sed.note=this.value" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px">';
+    h+='</div>';
+    h+='<div class="modal-f">'+(s._id?'<button class="btn danger" onclick="QC.staffDel()">삭제</button>':'')+
+      '<button class="btn" onclick="ERP.closeModal()">취소</button>'+
+      '<button class="btn pri" onclick="QC.staffSave()">'+ic('ok')+'저장</button></div>';
+    ERP.openModal(h);
+  },
+  sPick(k,v){
+    const s=this.sed;
+    if(k==='leaveDays') v=Number(v)||0;
+    s[k]=v; this.staffModal();
+  },
+  sLic(v){
+    const s=this.sed;
+    const lic=String(s.licenses||'').split(',').map(x=>x.trim()).filter(Boolean);
+    const i=lic.indexOf(v);
+    if(i<0) lic.push(v); else lic.splice(i,1);
+    s.licenses=lic.join(', ');
+    this.staffModal();
+  },
+  staffSave(){
+    const s=this.sed;
+    const nm=document.getElementById('st-name');
+    if(nm) s.name=nm.value.trim();
+    if(!s.name){ toast('성명을 입력하세요'); return; }
+    if(s._id){
+      const r=(db.staff||[]).find(x=>x._id===s._id);
+      if(r) Object.assign(r,{no:s.no,name:s.name,role:s.role,employ:s.employ,workType:s.workType,
+        licenses:s.licenses,zone:s.zone,empDate:s.empDate,phone:s.phone,health:s.health,msk:s.msk,
+        insurance:s.insurance,leaveDays:s.leaveDays,note:s.note});
+    } else {
+      (db.staff||[]).push({_id:'q'+Date.now()+Math.random().toString(36).slice(2,6),no:s.no,name:s.name,role:s.role,
+        employ:s.employ,workType:s.workType,licenses:s.licenses,zone:s.zone,empDate:s.empDate,phone:s.phone,
+        health:s.health,msk:s.msk,insurance:s.insurance,leaveDays:s.leaveDays,note:s.note});
+    }
+    ERP.save(); ERP.closeModal();
+    if(location.hash.indexOf('staff')<0) location.hash='#/staff';
+    ERP.route(); toast(s.name+' 직원 정보를 저장했습니다');
+  },
+  staffDel(){
+    const s=this.sed;
+    ERP.ask('직원 삭제', (s.name||'')+' 직원을 명단에서 삭제합니다. 되돌릴 수 없습니다.','삭제',()=>{
+      db.staff=(db.staff||[]).filter(x=>x._id!==s._id);
+      ERP.save(); ERP.closeModal(); ERP.route(); toast('삭제했습니다');
+    },true);
+  },
+  card_staff:function(){
+    const arr=this.staffList2();
+    const cnt=k=>arr.filter(s=>(s.employ||'재직')===k).length;
+    let h='<div class="qc card" id="qcg-staff">';
+    h+=this.head('직원 대장 — 마우스 클릭 입력','직종·근무형태·자격증·층·담당구역은 클릭으로 고르고, 명단에서 상태·근무형태를 바로 바꿀 수 있습니다.',
+      '<button class="btn sm pri" onclick="QC.staffEdit()">'+ic('plus')+'새 직원 등록</button>',
+      '재직 <b>'+cnt('재직')+'</b> · 휴직 <b>'+cnt('휴직')+'</b> · 퇴사 <b>'+cnt('퇴사')+'</b> / 전체 '+arr.length+'명');
+    h+='<div class="qc-body qc-scroll"><table class="qcgrid"><thead><tr>'+
+      '<th class="l" style="width:150px">성명 · 사번</th><th style="width:110px">직종</th><th style="width:180px">근무형태</th>'+
+      '<th style="width:170px">재직 상태</th><th style="width:150px">자격증</th><th style="width:120px">층·담당구역</th>'+
+      '<th style="width:96px">입사일</th><th style="width:60px">연차</th><th style="width:46px"></th></tr></thead><tbody>';
+    arr.forEach(s=>{
+      h+='<tr><td class="nm" style="text-align:left">'+esc(s.name)+'<span class="rm"> '+esc(s.no||'')+'</span></td>';
+      h+='<td><button class="qc-chip sm" onclick="QC.staffEdit(\''+s._id+'\')" title="직종 변경">'+esc(s.role||'-')+' ▾</button></td>';
+      h+='<td>'+this.chipRow(STAFF_WORK,s.workType||'정규직',v=>'QC.staffSet(\''+s._id+'\',\'workType\',\''+v+'\')','sm')+'</td>';
+      h+='<td>'+this.chipRow(STAFF_EMP,s.employ||'재직',v=>'QC.staffSet(\''+s._id+'\',\'employ\',\''+v+'\')','sm')+'</td>';
+      h+='<td class="rm" style="white-space:normal">'+esc(s.licenses||'-')+'</td>';
+      h+='<td class="rm" style="white-space:normal">'+esc(s.zone||'-')+'</td>';
+      h+='<td class="rm">'+esc(s.empDate||'-')+'</td>';
+      h+='<td class="rm">'+(s.leaveDays||15)+'</td>';
+      h+='<td><button class="icon-btn" onclick="QC.staffEdit(\''+s._id+'\')" title="수정">'+ic('edit')+'</button></td></tr>';
+    });
+    h+='</tbody></table></div>'+this.foot('staff')+'</div>';
+    return h;
+  }
+});
+['staff'].forEach(k=>{ if(QC['card_'+k]) QC.CARD[k]=QC['card_'+k]; });
+
+/* 직원 대장의 '폼으로 직접 입력'도 칩 입력 모달로 연결 */
+(function(){
+  const orig=ERP.form;
+  ERP.form=function(mod,id){
+    if(mod==='staff') return QC.staffEdit(id);
+    return orig.call(ERP,mod,id);
+  };
+})();
+</script>
+<script>
+/* ============================================================
    시드 · 화면(대시보드·지표·메뉴·면회·수납·보고서) · 시작
    ============================================================ */
 /* ============================================================
@@ -2890,12 +4411,15 @@ function seedDailyCare(d){
   /* 월간 근무표(가상) — 이미 입력된 날짜는 건너뜀 */
   const dim=new Date(TODAY.getFullYear(), TODAY.getMonth()+1, 0).getDate();
   const pat=['D(주간)','D(주간)','E(오후)','E(오후)','N(야간)','휴','D(주간)','E(오후)','휴','오프'];
+  const TM={'D(주간)':['07:00','16:00',60],'E(오후)':['14:00','22:00',60],'N(야간)':['21:30','07:30',90]};
   (d.staff||[]).forEach((st,si)=>{
     for(let k=1;k<=dim;k++){
       const date=ym+'-'+String(k).padStart(2,'0');
       if((d.mods.shift||[]).some(x=>x.staff===st.name&&x.date===date)) continue;
       const sh=pat[(si*3+k)%pat.length];
-      add('shift',{date:date,staff:st.name,shift:sh,area:st.role,note:''});
+      const t=TM[sh]||['','',0];
+      add('shift',{date:date,staff:st.name,shift:sh,start:t[0],end:t[1],brk:t[2],
+        leave:(sh==='휴'?'휴무':''),area:st.zone||st.role,note:''});
     }
   });
 }
@@ -2982,9 +4506,12 @@ function vInd(){
       '<button class="btn" onclick="ERP.printInd(\'check\')">'+ic('clip')+'체크리스트 인쇄</button>'+
       '<button class="btn pri" onclick="ERP.printInd(\'result\')">'+ic('print')+'평가 결과표</button>');
   html+='<div class="card"><div class="ind-toolbar">'+chips+
-     '<select class="flt" style="margin-left:auto" onchange="ERP.indStatus(this.value)">'+
+     '<div style="margin-left:auto;display:flex;gap:6px;align-items:center">'+
+       '<button class="btn sm" onclick="ERP.indAll(\'Y\')">'+ic('ok')+'전체 충족 일괄</button>'+
+       '<button class="btn sm" onclick="ERP.indAll(\'\')">판정 비우기</button>'+
+     '<select class="flt" onchange="ERP.indStatus(this.value)">'+
        [['ALL','판정 전체'],['','미확인'],['Y','충족'],['P','부분충족'],['N','미충족'],['X','제외']].map(o=>'<option value="'+o[0]+'"'+(f===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+
-     '</select></div>';
+     '</select></div></div>';
   AREAS.forEach(a=>{
     const list=rows.filter(x=>x.a===a.c); if(!list.length) return;
     const sc=areaScore(a.c);
@@ -2999,14 +4526,15 @@ function vInd(){
           '<div class="no">'+x.n+'</div>'+
           '<div class="nm"><b>'+esc(x.nm)+'</b><span>'+esc(x.how)+' · 증빙: '+esc(x.doc)+'</span></div>'+
           '<div class="sc"><b id="sc-'+x.n+'">'+fmtScore(x.n)+'</b> / '+x.pts+'</div>'+
-          '<div class="st" onclick="event.stopPropagation()"><select class="'+stClass(s.st)+'" onchange="ERP.setInd('+x.n+',\'st\',this.value)">'+indStatusOptions(s.st)+'</select></div>'+
+          '<div class="st" onclick="event.stopPropagation()">'+indSeg(x.n,s.st)+'</div>'+
           '<div class="go" onclick="event.stopPropagation()"><button class="btn sm ghost" onclick="ERP.go(\''+x.mod+'\')">기록</button></div>'+
           '<div class="cv">'+ic('chev')+'</div>'+
         '</div>'+
         '<div class="ind-body">'+
-          '<div class="ind-meta"><span class="m">평가기준 '+x.c.length+'개</span><span class="m">배점 '+x.pts+'점</span><span class="m">'+esc(x.d)+'</span></div>'+
-          x.c.map((c,i)=>'<div class="crit"><div class="mk">'+(i+1)+'</div><div class="tx">'+esc(c)+'</div>'+
-            '<label class="ck"><input type="checkbox" '+(s.chk&&s.chk['c'+i]?'checked':'')+' onchange="ERP.setInd('+x.n+',\'chk\',this.checked,\'c'+i+'\')">확인</label></div>').join('')+
+          '<div class="ind-meta"><span class="m">평가기준 '+x.c.length+'개</span><span class="m">배점 '+x.pts+'점</span><span class="m">'+esc(x.d)+'</span>'+
+            '<button class="fchip" style="margin-left:auto" onclick="ERP.indChkAll('+x.n+')">'+ic('ok')+'평가기준 전체 확인</button></div>'+
+          x.c.map((c,i)=>'<div class="crit" onclick="ERP.indCrit('+x.n+','+i+')" title="클릭하면 확인 체크"><div class="mk">'+(i+1)+'</div><div class="tx">'+esc(c)+'</div>'+
+            '<label class="ck"><input type="checkbox" style="pointer-events:none" '+(s.chk&&s.chk['c'+i]?'checked':'')+'>확인</label></div>').join('')+
           '<div class="ind-note">'+
             '<textarea placeholder="증빙 위치·보완 메모" onchange="ERP.setInd('+x.n+',\'memo\',this.value)">'+esc(s.memo||'')+'</textarea>'+
             '<input type="text" placeholder="담당자" value="'+esc(s.owner||'')+'" onchange="ERP.setInd('+x.n+',\'owner\',this.value)">'+
@@ -3021,6 +4549,41 @@ function vInd(){
   return html;
 }
 function fmtScore(n){ const v=ERP.indScore(n); return v===null?'제외':(Math.round(v*100)/100); }
+/* 원클릭 판정 세그먼트 (select 대신 마우스 클릭) */
+function indSeg(n,st){
+  st=st||'';
+  const seg=[['Y','충족'],['P','부분'],['N','미충족'],['X','제외'],['','-']];
+  return '<div class="ind-seg">'+seg.map(o=>
+    '<button data-v="'+o[0]+'" class="'+(st===o[0]?'on '+o[0]:'')+'" onclick="ERP.indSeg('+n+',\''+o[0]+'\')" title="'+o[1]+'">'+o[1]+'</button>').join('')+'</div>';
+}
+ERP.indSeg=function(n,v){
+  const cur=(db.ind[n]||{}).st||'';
+  ERP.setInd(n,'st',cur===v?'':v);
+};
+ERP.indCrit=function(n,i){
+  const s=ERP.indState(n); s.chk=s.chk||{};
+  s.chk['c'+i]=s.chk['c'+i]?0:1;
+  ERP.save(); ERP.chip();
+  const crits=document.querySelectorAll('#indrow-'+n+' .crit');
+  const box=crits[i]&&crits[i].querySelector('input');
+  if(box) box.checked=!!s.chk['c'+i];
+};
+ERP.indChkAll=function(n){
+  const s=ERP.indState(n); s.chk=s.chk||{};
+  const all=IND_BY_NO[n].c.every((c,i)=>s.chk['c'+i]);
+  IND_BY_NO[n].c.forEach((c,i)=>{ s.chk['c'+i]=all?0:1; });
+  ERP.save(); toast(all?'평가기준 확인을 해제했습니다':'평가기준 전체 확인 완료');
+  const rowEl=document.getElementById('indrow-'+n);
+  if(rowEl) rowEl.querySelectorAll('.crit input').forEach((b,i)=>{ b.checked=!!s.chk['c'+i]; });
+};
+ERP.indAll=function(v){
+  const go=()=>{
+    IND.forEach(x=>{ const s=ERP.indState(x.n); s.st=v; if(v==='Y'){ s.chk=s.chk||{}; x.c.forEach((c,i)=>{ s.chk['c'+i]=1; }); } });
+    ERP.save(); ERP.chip(); ERP.route(); toast(v?'전체 45개 지표를 충족으로 일괄 처리':'판정을 모두 비웠습니다');
+  };
+  if(v) ERP.ask('지표 45개 일괄 판정','모든 지표를 충족(100%)으로 바꿉니다. 자체 점검 시연용이며 공단 평가 결과와는 무관합니다.','충족 일괄 적용',go);
+  else go();
+};
 ERP.openInd=function(n){
   UI.area=IND_BY_NO[n].a; UI.openInd[n]=true; UI.indFilter='ALL';
   location.hash='#/ind'; ERP.route();
@@ -3032,7 +4595,8 @@ ERP.indStatus=function(v){ UI.indFilter=v; document.getElementById('view').inner
 ERP.refreshInd=function(){
   const sum=document.getElementById('indSum'); if(sum) sum.innerHTML=sumInner();
   IND.forEach(x=>{ const el=document.getElementById('sc-'+x.n); if(el) el.textContent=fmtScore(x.n);
-    const sel=document.querySelector('#indrow-'+x.n+' .st select'); if(sel) sel.className=stClass((db.ind[x.n]||{}).st);
+    const seg=document.querySelector('#indrow-'+x.n+' .ind-seg');
+    if(seg){ const st=(db.ind[x.n]||{}).st||''; seg.querySelectorAll('button').forEach(b=>{ b.className=(b.dataset.v===st?'on '+st:''); }); }
   });
   AREAS.forEach(a=>{ const sc=areaScore(a.c); const b=document.getElementById('ap-'+a.c); const t=document.getElementById('apt-'+a.c);
     if(b) b.style.width=sc.pct+'%'; if(t) t.textContent=sc.pct+'%'; });
@@ -3056,6 +4620,13 @@ function vMenu(menuId){
   html+='<div class="tabs">'+tabs.map(t=>'<button class="tab '+(t.id===cur?'on':'')+'" onclick="ERP.go(\''+menuId+'\',\''+t.id+'\')">'+esc(t.nm)+(t.cnt!==null?'<span class="n">'+t.cnt+'</span>':'')+'</button>').join('')+'</div>';
   if(cur==='week') html+=vWeek();
   else if(cur==='tenure') html+=vTenure();
+  else if(typeof QC!=='undefined' && QC.CARD[cur]){
+    const mode=QC.modeOf(cur);
+    html+=QC.modeBar(cur);
+    if(mode==='list') html+=ERP.moduleView(cur);
+    else if(mode==='table' && QC.shiftTable) html+=QC.shiftTable();
+    else html+=QC.card(cur);
+  }
   else html+=ERP.moduleView(cur);
   return html;
 }
@@ -3071,13 +4642,13 @@ function vWeek(){
       '<div class="bar"><i style="width:'+Math.min(100,n/t*100)+'%"></i></div></div>';
   }).join('')+
   '<div class="kpi blue"><div class="lb">이번 주 총 실시</div><div class="vl">'+all.filter(p=>w.includes(p.date)).length+'<small>회</small></div><div class="dsc">참석 인원 합계 '+all.filter(p=>w.includes(p.date)).reduce((s,p)=>s+(Number(p.participants)||0),0)+'명</div></div></div>';
-  html+='<div class="card"><div class="card-h"><h2>이번 주 프로그램 편성</h2><span class="note">'+koDate(w[0])+' ~ '+koDate(w[4])+'</span>'+
+  html+='<div class="card"><div class="card-h"><h2>이번 주 프로그램 편성</h2><span class="note">'+koDate(w[0])+' ~ '+koDate(w[4])+' · <b>날짜 칸을 클릭</b>하면 그 날짜로 프로그램을 바로 추가합니다</span>'+
     '<div class="right"><button class="btn sm" onclick="ERP.printWeek()">'+ic('print')+'주간표 인쇄</button>'+
     '<button class="btn sm pri" onclick="ERP.form(\'program\')">'+ic('plus')+'실시 기록</button></div></div><div class="card-b"><div class="week">';
   w.forEach((d,i)=>{
     const evs=all.filter(p=>p.date===d);
     const nm=['월','화','수','목','금'][i];
-    html+='<div class="day"><h4 class="'+(d===ymd(TODAY)?'today':'')+'">'+nm+'요일 '+d.slice(5).replace('-','.')+'<span>'+evs.length+'건</span></h4>';
+    html+='<div class="day day-clk" onclick="QC.progQuick(\''+d+'\')" title="클릭하면 이 날짜로 프로그램을 바로 추가합니다"><h4 class="'+(d===ymd(TODAY)?'today':'')+'">'+nm+'요일 '+d.slice(5).replace('-','.')+'<span>'+evs.length+'건 ＋</span></h4>';
     evs.forEach(e=>{ const k=e.kind==='신체기능'?'k1':e.kind==='인지기능'?'k2':'k3';
       html+='<div class="ev '+k+'"><b>'+esc(e.name)+'</b><span>'+esc(e.kind)+' · '+esc(e.group||'-')+' · '+esc(e.leader||'')+(e.participants?' · '+e.participants+'명':'')+'</span></div>'; });
     if(!evs.length) html+='<div class="none" style="margin:10px 8px">편성 없음</div>';
@@ -3114,40 +4685,37 @@ function vTenure(){
 }
 
 /* ---------------- 면회·외출 ---------------- */
-function vVisit(){
+function vVisitTop(){
   const d=UI.resvDate||ymd(TODAY);
   const arr=db.mods.resv||[];
-  const slots=['10:30','11:00','13:30','14:00','15:00','16:00'];
-  const day=arr.filter(r=>r.date===d&&r.status!=='취소');
+  const norm=s=>s==='신청'?'예약':(s||'예약');
+  const day=arr.filter(r=>r.date===d&&norm(r.status)!=='취소');
   const cnt=t=>day.filter(r=>r.type===t).length;
-  let html=pageHead('면회·외출 예약',
-    '면회예약 앱과 같은 구조(면회·외출·외박·병원외출)로 기록합니다. 시간대별 면회 2건 제한은 앱과 동일하게 표시됩니다.',
-    '<button class="btn" onclick="ERP.printModule(\'resv\')">'+ic('print')+'예약대장 인쇄</button>'+
-    '<button class="btn pri" onclick="ERP.form(\'resv\')">'+ic('plus')+'새 예약</button>');
-  html+='<div class="kpis">'+
+  let h='<div class="kpis">'+
     '<div class="kpi"><div class="lb">'+koDate(d)+' 면회</div><div class="vl">'+cnt('면회')+'<small>건</small></div><div class="dsc">시간대별 2건까지</div></div>'+
     '<div class="kpi blue"><div class="lb">외출</div><div class="vl">'+cnt('외출')+'<small>건</small></div></div>'+
     '<div class="kpi amber"><div class="lb">외박·병원외출</div><div class="vl">'+(cnt('외박')+cnt('병원외출'))+'<small>건</small></div></div>'+
-    '<div class="kpi"><div class="lb">이번 주 전체</div><div class="vl">'+arr.filter(r=>weekDates().includes(r.date)&&r.status!=='취소').length+'<small>건</small></div></div></div>';
-  html+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>시간대별 예약 현황</h2>'+
-    '<div class="right"><input type="date" class="flt" value="'+d+'" onchange="ERP.setResvDate(this.value)">'+
-    '<button class="btn sm" onclick="ERP.setResvDate(\''+ymd(TODAY)+'\')">오늘</button></div></div><div class="card-b"><div class="slots">';
-  slots.forEach(t=>{
-    const list=day.filter(r=>r.time===t);
-    const visit=list.filter(r=>r.type==='면회').length;
-    html+='<div class="slot"><div class="sh">'+t+'<span>면회 '+visit+'/2</span></div><div class="sb">';
-    if(!list.length) html+='<div class="none">예약 없음</div>';
-    list.forEach(r=>{
-      const out=r.type!=='면회';
-      html+='<div class="rs '+(out?'out':'')+'"><b>'+esc(r.elderName||'-')+'</b> · '+esc(r.type)+'<i>'+esc(r.applicantName||'')+' ('+esc(r.relation||'-')+') '+esc(r.visitors||1)+'명'+(r.returnDate?' · 복귀 '+esc(r.returnDate):'')+'</i></div>';
-    });
-    html+='</div><button class="add" onclick="ERP.form(\'resv\')">+ 예약 추가</button></div>';
-  });
-  html+='</div></div></div>';
+    '<div class="kpi"><div class="lb">이번 주 전체</div><div class="vl">'+arr.filter(r=>weekDates().includes(r.date)&&norm(r.status)!=='취소').length+'<small>건</small></div></div></div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>시간대별 예약 현황</h2>'+
+    '<span class="note">빈 칸 클릭 = 그 시간으로 등록 · 카드 클릭 = 상태 전환</span>'+
+    '<div class="right"><button class="btn sm" onclick="ERP.resvStep(-1)">◀</button>'+
+    '<input type="date" class="flt" value="'+d+'" onchange="ERP.setResvDate(this.value)">'+
+    '<button class="btn sm" onclick="ERP.resvStep(1)">▶</button>'+
+    '<button class="btn sm" onclick="ERP.setResvDate(\''+ymd(TODAY)+'\')">오늘</button></div></div><div class="card-b"><div id="qcg-visit">'+QC.visitBoard()+'</div>'+
+    '<div class="qc-legend" style="padding-top:10px"><span>카드를 누를 때마다 예약 → 확정 → 외출중 → 복귀 → 완료 → 취소 순서로 상태가 바뀍니다</span><span class="sp">면회는 시간대별 2건까지</span></div></div></div>';
+  return h;
+}
+function vVisit(){
+  let html=pageHead('면회·외출 예약',
+    '시간대 보드의 빈 칸을 마우스로 누르면 그 날짜·시간으로 빠른 등록 창이 열립니다. 수급자·구분·목적을 칩으로 고르고, 등록된 카드를 누르면 상태가 한 번에 바뀍니다.',
+    '<button class="btn" onclick="ERP.printModule(\'resv\')">'+ic('print')+'예약대장 인쇄</button>'+
+    '<button class="btn pri" onclick="QC.visitQuick()">'+ic('plus')+'빠른 등록</button>');
+  html+='<div id="visit-top">'+vVisitTop()+'</div>';
   html+=ERP.moduleView('resv',true);
   return html;
 }
-ERP.setResvDate=function(v){ UI.resvDate=v; document.getElementById('view').innerHTML=vVisit(); };
+ERP.setResvDate=function(v){ UI.resvDate=v; const el=document.getElementById('visit-top'); if(el) el.innerHTML=vVisitTop(); else ERP.route(); };
+ERP.resvStep=function(n){ const d=new Date((UI.resvDate||ymd(TODAY))+'T00:00:00'); d.setDate(d.getDate()+n); ERP.setResvDate(ymd(d)); };
 
 /* ---------------- 수납·청구 ---------------- */
 function vBill(){
