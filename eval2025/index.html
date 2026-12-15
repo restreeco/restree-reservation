@@ -6729,7 +6729,7 @@ Object.assign(QC,{
     h+='<div class="modal-b">';
     h+='<div class="qc-chips" style="margin-bottom:10px">'+Object.keys(cnt).map(k=>'<span class="qc-chip sm">'+k+' '+cnt[k]+'일</span>').join('')+'</div>';
     h+='<table class="qcgrid" style="min-width:0"><thead><tr><th class="l">날짜</th><th>구분</th><th class="l">비고</th><th style="width:44px"></th></tr></thead><tbody>'+
-      (rows.length?rows.map(r=>'<tr><td class="nm">'+koDate(r.date)+'</td><td>'+(r.leave==='휴무'?'<span class="qc-chip sm">휴무</span>':esc(r.leave)+(recLeaveNoteHours(r)?' <span class="qc-chip sm">비고 '+noteHoursText(recLeaveNoteHours(r))+'</span>':''))+'</td>'+
+      (rows.length?rows.map(r=>'<tr><td class="nm">'+koDate(r.date)+'</td><td>'+(r.leave==='휴무'?'<span class="qc-chip sm">휴무</span>':esc(r.leave)+(recLeaveNoteHours(r)?' <span class="qc-chip sm">'+noteHoursText(recLeaveNoteHours(r))+' 인정</span>':''))+'</td>'+
         '<td class="rm" style="text-align:left">'+esc(r.note||'')+'</td>'+
         '<td><button class="btn sm" onclick="QC.shiftDel(\''+r._id+'\');ERP.closeModal()">삭제</button></td></tr>').join('')
         :'<tr><td colspan="4" class="rm">등록된 휴가가 없습니다.</td></tr>')+
