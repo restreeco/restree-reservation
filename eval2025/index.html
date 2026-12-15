@@ -577,6 +577,8 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
 .qc-body{padding:12px 15px}
 .qc-scroll{overflow-x:auto}
 .qc-date{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.qc-hr .gd24-btn{background:#eef4ec;border-color:#bcd0b4;color:#3f6a2e;font-weight:800}
+.qc-hr .gd24-btn:hover{background:#e2eddf}
 .qc-date .qc-dl{font-size:14.95px;color:var(--muted);font-weight:700;margin-left:2px}
 .qc-note{font-size:14.3px;color:var(--muted);line-height:1.5}
 .qc-note b{color:var(--primary-d)}
@@ -1360,22 +1362,22 @@ function weekDates(){
 function money(n){ return (Number(n)||0).toLocaleString('ko-KR'); }
 function pct(a,b){ return b? Math.round(a/b*1000)/10 : 0; }
 
-/* ---------------- 근무형태 기준 (케어포 「8-2.근무일정표」 · 2026-12-15 확인) ----------------
-   주간(상근)  09:00 ~ 18:00 (당일) · 휴게 주간 60분 / 야간 0분   → 실근무  8시간
-   조조(오전)  07:00 ~ 16:00 (당일) · 휴게 주간 60분 / 야간 0분   → 실근무  8시간
-   야간        18:00 ~ 09:00 (익일) · 휴게 주간 60분 / 야간 120분 → 실근무 12시간
-   전일야간    09:00 ~ 09:00 (익일) · 휴게 주간 120분 / 야간 240분 → 실근무 18시간
+/* ---------------- 근무형태 기준 (사용자 확정 4종 · 2026-12-15 23:42) ----------------
+   상근   09:00 ~ 18:00 (당일) · 휴게 주간  60분 / 야간   0분 → 실근무  8시간
+   주간   09:00 ~ 18:00 (당일) · 휴게 주간  60분 / 야간   0분 → 실근무  8시간
+   야간   18:00 ~ 09:00 (익일) · 휴게 주간  60분 / 야간 240분 → 실근무 10시간
+   퐁     09:00 ~ 09:00 (익일) · 휴게 주간 180분 / 야간 240분 → 실근무 17시간
    + 직접 설정(C) + 사용자가 저장한 슬롯 최대 6개(U0~U5) */
 const SHIFT_PRESETS=[
-  {c:'D', nm:'주간(상근)',       s:'09:00', e:'18:00', b:60,  b2:0,   next:false, tag:'주간'},
-  {c:'J', nm:'조조(오전)',       s:'07:00', e:'16:00', b:60,  b2:0,   next:false, tag:'조조'},
-  {c:'N', nm:'야간',             s:'18:00', e:'09:00', b:60,  b2:120, next:true,  tag:'야간'},
-  {c:'F', nm:'전일야간(24시간)',  s:'09:00', e:'09:00', b:120, b2:240, next:true,  tag:'전일야간'},
-  {c:'C', nm:'직접 설정',        s:'09:00', e:'18:00', b:60,  b2:0,   next:false, tag:'직접'}
+  {c:'S', nm:'상근',   s:'09:00', e:'18:00', b:60,  b2:0,   next:false, tag:'상근'},
+  {c:'D', nm:'주간',   s:'09:00', e:'18:00', b:60,  b2:0,   next:false, tag:'주간'},
+  {c:'N', nm:'야간',   s:'18:00', e:'09:00', b:60,  b2:240, next:true,  tag:'야간'},
+  {c:'P', nm:'퐁',     s:'09:00', e:'09:00', b:180, b2:240, next:true,  tag:'퐁'},
+  {c:'C', nm:'직접 설정', s:'09:00', e:'18:00', b:60, b2:0,   next:false, tag:'직접'}
 ];
 /* 근무 기록(shift)에 저장되는 값과 표 약어 */
-const SHIFT_TAGS=['주간','조조','야간','전일야간'];
-const SHIFT_ABB={'주간':'주','조조':'조','야간':'야','전일야간':'전','직접':'직','휴':'휴','휴무':'휴','오프':'O'};
+const SHIFT_TAGS=['상근','주간','야간','퐁'];
+const SHIFT_ABB={'상근':'상','주간':'주','야간':'야','퐁':'퐁','직접':'직','휴':'휴','휴무':'휴','오프':'O'};
 
 /* 휴가 25종 — 케어포 「--- 휴가종류 선택 ---」 목록 그대로 */
 const LEAVE_TYPES=['연차','병가(연 30일)','반차',
@@ -1406,9 +1408,12 @@ function shiftTagOf(r){
   if(r.detail) return r.detail;
   const t=String(r.shift||'');
   if(SHIFT_TAGS.indexOf(t)>=0) return t;
-  if(t==='D(주간)'||t==='상근 A') return String(r.start||'').slice(0,5)==='07:00'?'조조':'주간';
+  /* 예전 저장값 환산 — 조조(오전)는 주간, 전일야간(24시간)은 퐁으로 읽는다 */
+  if(t==='D(주간)'||t==='상근 A') return '상근';
+  if(t==='조조(오전)'||t==='조조'||t==='J') return '주간';
   if(t==='N(야간)') return '야간';
-  if(t==='E(오후)'||t==='단축 S'||t==='직접') return '직접';
+  if(t==='전일야간(24시간)'||t==='전일야간'||t==='F') return '퐁';
+  if(t==='E(오후)'||t==='단축 S'||t==='직접'||t==='C') return '직접';
   if(!r.start||!r.end) return '오프';
   return t||'직접';
 }
@@ -2050,7 +2055,7 @@ med:{menu:'health',nm:'투약·약품관리',desc:'수급자별 투약 기록(�
 /* ---------- 직원 ---------- */
 staff:{menu:'staff',nm:'직원 대장',desc:'직종·근무형태·자격증·담당구역·입사일·건강검진·4대보험 가입 현황',sign:false,key:'staff',
  f:[{k:'no',l:'사번',t:'text',w:65},{k:'name',l:'성명',t:'text',w:70,req:1},
-    {k:'role',l:'직종',t:'select',o:['시설장','사회복지사','간호사','간호조무사','요양보호사','물리치료사','영양사','조리원','사무원'],w:100},
+    {k:'birth',l:'생년월일',t:'text',w:98},{k:'role',l:'직종',t:'select',o:['시설장','사회복지사','간호사','간호조무사','요양보호사','물리치료사','영양사','조리원','사무원'],w:100},
     {k:'employ',l:'상태',t:'select',o:['재직','휴직','퇴사'],w:70},
     {k:'workType',l:'근무형태',t:'select',o:['정규직','계약직','단시간'],w:80,hid:1},
     {k:'licenses',l:'자격증',t:'text',w:150,hid:1},
@@ -2058,40 +2063,40 @@ staff:{menu:'staff',nm:'직원 대장',desc:'직종·근무형태·자격증·�
     {k:'empDate',l:'입사일',t:'date',w:100},{k:'phone',l:'연락처',t:'text',w:110,hid:1},
     {k:'health',l:'건강검진',t:'date',w:105},{k:'msk',l:'근골격계',t:'date',w:105},
     {k:'insurance',l:'4대보험',t:'check',w:80},{k:'leaveDays',l:'연차일수',t:'num',w:70,hid:1},{k:'note',l:'비고',t:'text',w:150}],
- sd:[['S-01','김도현','시설장','재직','정규직','사회복지사 1급','전체(관리)','2019-03-04','010-0000-3001','2026-09-10','2026-09-10',1,15,''],
-     ['S-02','박서연','사회복지사','재직','정규직','사회복지사 1급','사무실·상담실','2020-07-01','010-0000-3002','2026-08-21','2026-08-21',1,15,''],
-     ['S-03','정민수','간호사','재직','정규직','간호사','1층 생활실','2021-02-15','010-0000-3003','2026-07-14','2026-07-14',1,15,''],
-     ['S-04','이하늘','간호조무사','재직','정규직','간호조무사','1층 생활실','2022-05-09','010-0000-3004','2026-07-14','2026-08-04',1,15,''],
-     ['S-05','오세라','요양보호사','재직','정규직','요양보호사','1층 생활실','2019-11-18','010-0000-3005','2026-06-30','2026-06-30',1,15,''],
-     ['S-06','최지우','요양보호사','재직','정규직','요양보호사','2층 생활실','2023-01-16','010-0000-3006','2026-09-01','2026-09-01',1,15,''],
-     ['S-07','강민지','요양보호사','휴직','계약직','요양보호사','2층 생활실','2023-09-04','010-0000-3007','2026-08-12','2026-08-12',1,15,'육아휴직'],
-     ['S-08','윤태호','물리치료사','재직','계약직','물리치료사','3층 생활실','2024-03-11','010-0000-3008','2026-07-20','2026-07-20',1,15,''],
-     ['S-09','한소영','영양사','재직','단시간','영양사','조리실·식당','2025-02-03','010-0000-3009','2026-06-25','2026-06-25',1,10,'주 20시간'],
-     ['S-10','문경자','조리원','재직','계약직','조리사','조리실','2024-10-21','010-0000-3010','2026-06-25','2026-07-02',1,15,'']]},
+ sd:[['S-01','김도현','1979-05-12','시설장','재직','정규직','사회복지사 1급','전체(관리)','2019-03-04','010-0000-3001','2026-09-10','2026-09-10',1,15,''],
+     ['S-02','박서연','1986-03-08','사회복지사','재직','정규직','사회복지사 1급','사무실·상담실','2020-07-01','010-0000-3002','2026-08-21','2026-08-21',1,15,''],
+     ['S-03','정민수','1983-11-21','간호사','재직','정규직','간호사','1층 생활실','2021-02-15','010-0000-3003','2026-07-14','2026-07-14',1,15,''],
+     ['S-04','이하늘','1990-07-30','간호조무사','재직','정규직','간호조무사','1층 생활실','2022-05-09','010-0000-3004','2026-07-14','2026-08-04',1,15,''],
+     ['S-05','오세라','1975-02-14','요양보호사','재직','정규직','요양보호사','1층 생활실','2019-11-18','010-0000-3005','2026-06-30','2026-06-30',1,15,''],
+     ['S-06','최지우','1992-09-05','요양보호사','재직','정규직','요양보호사','2층 생활실','2023-01-16','010-0000-3006','2026-09-01','2026-09-01',1,15,''],
+     ['S-07','강민지','1994-12-11','요양보호사','휴직','계약직','요양보호사','2층 생활실','2023-09-04','010-0000-3007','2026-08-12','2026-08-12',1,15,'육아휴직'],
+     ['S-08','윤태호','1988-06-18','물리치료사','재직','계약직','물리치료사','3층 생활실','2024-03-11','010-0000-3008','2026-07-20','2026-07-20',1,15,''],
+     ['S-09','한소영','1991-04-23','영양사','재직','단시간','영양사','조리실·식당','2025-02-03','010-0000-3009','2026-06-25','2026-06-25',1,10,'주 20시간'],
+     ['S-10','문경자','1968-08-27','조리원','재직','계약직','조리사','조리실','2024-10-21','010-0000-3010','2026-06-25','2026-07-02',1,15,'']]},
 
-shift:{menu:'staff',nm:'근무표',desc:'케어포 기준 근무형태(주간·조조·야간·전일야간)로 편성하는 근무일정과 휴가·상세신고',sign:true,
+shift:{menu:'staff',nm:'근무표',desc:'기본 근무형태 4종(상근·주간·야간·퐁)으로 편성하는 근무일정과 휴가·상세신고',sign:true,
  f:[{k:'date',l:'근무일',t:'date',w:105,req:1},{k:'staff',l:'직원',t:'staff',w:80},
-    {k:'shift',l:'근무',t:'select',o:['주간','조조','야간','전일야간','직접','휴','상세','휴무','오프'],w:95},
+    {k:'shift',l:'근무',t:'select',o:['상근','주간','야간','퐁','직접','휴','상세','휴무','오프'],w:95},
     {k:'start',l:'시업',t:'time',w:80},{k:'end',l:'종업',t:'time',w:80},{k:'brk',l:'휴게(분)',t:'num',w:75},
     {k:'leave',l:'휴가구분',t:'select',o:[''].concat(LEAVE_TYPES),w:110},
     {k:'area',l:'담당',t:'text',w:110},{k:'note',l:'비고',t:'text',w:150}],
  sd:()=>{const w=weekDates(); const out=[];
-   const P={'주간':{s:'09:00',e:'18:00',b:60,b2:0,n:0},'조조':{s:'07:00',e:'16:00',b:60,b2:0,n:0},
-            '야간':{s:'18:00',e:'09:00',b:60,b2:120,n:1},'전일야간':{s:'09:00',e:'09:00',b:120,b2:240,n:1}};
+   const P={'상근':{s:'09:00',e:'18:00',b:60,b2:0,n:0},'주간':{s:'09:00',e:'18:00',b:60,b2:0,n:0},
+            '야간':{s:'18:00',e:'09:00',b:60,b2:240,n:1},'퐁':{s:'09:00',e:'09:00',b:180,b2:240,n:1}};
    const add=(d,i,tag,area,leave)=>{ const p=P[tag]||P['주간'];
      out.push({date:d,staff:i,shift:(leave?'휴':tag),start:(leave?'':p.s),end:(leave?'':p.e),
        brk:(leave?0:p.b),brk2:(leave?0:p.b2),next:(leave?0:p.n),leave:leave||'',detail:'',area:area,note:''}); };
    w.forEach((d,i)=>{
-     add(d,0,'주간','총괄');
+     add(d,0,'상근','총괄');
      add(d,1,'주간','상담·사례');
      add(d,2,'주간','간호');
-     add(d,3,(i===3?'전일야간':'조조'),'1층 생활실');
+     add(d,3,(i===3?'퐁':'주간'),'1층 생활실');
      add(d,4,(i===2?'야간':'주간'),'1층 생활실');
-     add(d,5,(i===4?'야간':'조조'),'2층 생활실');
+     add(d,5,(i===4?'야간':'주간'),'2층 생활실');
      if(i<2) add(d,6,'주간','2층 생활실'); else add(d,6,'휴','2층 생활실','휴무');
      add(d,7,'주간','기능회복');
      add(d,8,'주간','조리실·식당');
-     add(d,9,'조조','조리실');
+     add(d,9,'주간','조리실');
      if(i===3) out.push({date:d,staff:8,shift:'상세',detail:'교육',start:'',end:'',brk:0,brk2:0,next:0,leave:'',area:'교육장',note:'직무교육'});
    });
    return out; }},
@@ -2232,6 +2237,45 @@ load(){
       if(r.detail===undefined) r.detail='';
     });
     db.meta.shiftFix='v1.4';
+    this.save();
+  }
+  /* v1.5 마이그레이션 — 기본 근무형태를 사용자 확정 4종(상근·주간·야간·퐁)으로 전면 교체.
+     예전 기본값 그대로인 기록은 새 시간·휴게(8h·8h·10h·17h)로 옮기고,
+     시간을 손으로 고쳐 둔 기록은 시간을 지키기 위해 '직접'으로 남긴다. */
+  if(db.meta.shiftFix!=='v1.5'){
+    const OLD={'상근':{s:'09:00',e:'18:00',b:60,b2:0,next:0},'주간':{s:'09:00',e:'18:00',b:60,b2:0,next:0},
+               '조조':{s:'07:00',e:'16:00',b:60,b2:0,next:0},'야간':{s:'18:00',e:'09:00',b:60,b2:120,next:1},
+               '전일야간':{s:'09:00',e:'09:00',b:120,b2:240,next:1}};
+    const NEW={'상근':{s:'09:00',e:'18:00',b:60,b2:0,next:0},'주간':{s:'09:00',e:'18:00',b:60,b2:0,next:0},
+               '야간':{s:'18:00',e:'09:00',b:60,b2:240,next:1},'퐁':{s:'09:00',e:'09:00',b:180,b2:240,next:1}};
+    const RENAME={'조조':'주간','전일야간':'퐁','D(주간)':'주간','상근 A':'상근','N(야간)':'야간','J':'주간','F':'퐁'};
+    db.mods.shift.forEach(r=>{
+      if(r.leave||r.detail) return;
+      const t0=String(r.shift||'');
+      const t=RENAME[t0]||t0;
+      if(!NEW[t]) return;                 /* 직접·오프 등은 그대로 */
+      const old=OLD[t0];
+      const same=!!old && String(r.start||'').slice(0,5)===old.s && String(r.end||'').slice(0,5)===old.e
+        && (Number(r.brk)||0)===old.b && (Number(r.brk2)||0)===old.b2;
+      if(same){
+        r.shift=t; r.start=NEW[t].s; r.end=NEW[t].e; r.brk=NEW[t].b; r.brk2=NEW[t].b2; r.next=NEW[t].next;
+      } else if(old){
+        r.shift='직접';                    /* 시간을 직접 고친 기록은 시간을 지킨다 */
+        if(r.brk2===undefined||r.brk2===null) r.brk2=0;
+        if(r.next===undefined||r.next===null) r.next=(r.start&&r.end&&String(r.end)<=String(r.start))?1:0;
+      } else {
+        r.shift=t;
+      }
+    });
+    /* 직원 대장 생년월일 칸 — 공단 근무일정(24열) 출력에 쓰인다.
+       시드에 들어 있는 가상 직원은 시드의 생년월일을 채워 두고, 그 밖의 이름은 빈 칸으로 둔다(직접 입력). */
+    const SAMPLE_BIRTH={'김도현':'1979-05-12','박서연':'1986-03-08','정민수':'1983-11-21','이하늘':'1990-07-30',
+      '오세라':'1975-02-14','최지우':'1992-09-05','강민지':'1994-12-11','윤태호':'1988-06-18',
+      '한소영':'1991-04-23','문경자':'1968-08-27'};
+    (db.staff||[]).forEach(s=>{
+      if(s.birth===undefined||s.birth===null||s.birth==='') s.birth=SAMPLE_BIRTH[s.name]||'';
+    });
+    db.meta.shiftFix='v1.5';
     this.save();
   }
 },
@@ -2674,7 +2718,7 @@ function badge(v){
     '이상없음':'ok','보완완료':'ok','교체필요':'bad','정상':'ok','해결':'ok','진행중':'warn','미해결':'bad',
     '게시중':'ok','수정필요':'warn','보관중':'ok','이행':'ok','추진중':'warn','미이행':'bad',
     '양호':'ok','발적':'warn','상처':'bad','욕창':'bad','없음':'mute','1기':'warn','2기':'bad','3기':'bad','4기':'bad',
-    '주간':'ok','조조':'blue','야간':'warn','전일야간':'bad','직접':'mute','상세':'blue','휴':'mute','휴무':'mute','오프':'mute',
+    '상근':'blue','주간':'ok','야간':'warn','퐁':'bad','직접':'mute','상세':'blue','휴':'mute','휴무':'mute','오프':'mute',
     '접종완료':'ok','요관찰':'warn','치료중':'bad'};
   const c=map[v]||'mute';
   return '<span class="bdg '+c+'">'+esc(v||'-')+'</span>';
@@ -3060,7 +3104,7 @@ const MS_KW_T={
   healthchk:'건강진단 접종 결핵검진 예방접종 신규검진',
   nursing:'간호기록 활력징후 증상 간호조치 진찰 의료 연계',
   med:'투약 약품 잔량 아침 점심 저녁 취침전 보관 점검',
-  shift:'근무표 근무일정 교대 주간 상근 조조 오전 야간 전일야간 당직 24시간 직접설정 슬롯 휴가 연차 반차 병가 경조 대체휴일 공가 교육 단축 상세신고 달력 편성',
+  shift:'근무표 근무일정 교대 상근 주간 야간 퐁 당직 24시간 직접설정 슬롯 휴가 연차 반차 병가 경조 대체휴일 공가 교육 단축 상세신고 달력 편성 공단 엑셀 24열 업로드',
   resv:'면회 외출 외박 병원외출 예약 시간대 보드 10:30 11:00 13:30 14:00 15:00 16:00',
   bill:'수납 청구 급여비 본인부담 식사재료비 비급여 미납 수납률 월별',
   week:'주간편성표 주간표 프로그램 달력 이번주 편성',
@@ -5248,7 +5292,7 @@ function lfWork(){
     h:'<div class="pg lf lf-work">'+
       '<div class="lf-law">■ 「노인복지법」 시행규칙 제23조 · 장기요양기관 인력배치 기준 근무일정표</div>'+
       '<h1 class="lf-h1 lf-h1-s">'+esc(LF.org().name)+' 근무일정표</h1>'+
-      '<div class="lf16-sub">'+esc(LF.span(ym))+' · 케어포 기준 교대근무 (주 주간 · 조 조조 · 야 야간 · 전 전일야간 · 연·반·경·병·대 휴가 · 휴 휴무)</div>'+
+      '<div class="lf16-sub">'+esc(LF.span(ym))+' · 기본 교대근무 4종 (상 상근 · 주 주간 · 야 야간 · 퐁 퐁 · 연·반·경·병·대 휴가 · 휴 휴무)</div>'+
       '<table class="lf-t f16"><colgroup><col style="width:6%"><col style="width:9%"><col style="width:11%">'+
         [...Array(days)].map(()=>'<col>').join('')+'</colgroup>'+
         '<thead><tr><th rowspan="2">사번</th><th rowspan="2">성명</th><th rowspan="2">직종</th><th colspan="'+days+'">'+esc(LF.mlabel(ym))+'</th></tr>'+
@@ -5393,6 +5437,7 @@ const QC = {
       (typeof LF!=='undefined'?LF.moduleBtn(mod):'')+
       '<button class="btn sm" onclick="ERP.csv(\''+mod+'\')">'+ic('down')+'CSV</button>'+
       '<button class="btn sm" onclick="ERP.xls(\''+mod+'\')">'+ic('down')+'엑셀</button>'+
+      (mod==='shift'?'<button class="btn sm" onclick="GD24.download()">'+ic('down')+'공단 근무표 엑셀(.xlsx)</button>':'')+
       '<button class="btn sm pri" onclick="ERP.form(\''+mod+'\')">'+ic('plus')+'폼으로 직접 입력</button>'+
       '<span class="sp">'+esc(m.nm)+' · 클릭하면 바로 저장(localStorage)</span></div>';
   },
@@ -6425,7 +6470,7 @@ Object.assign(QC,{
     let h='<div class="modal-h"><div><b>근무시간 설정</b><div class="sub">직접 만든 근무형태를 최대 6개까지 저장해 근무시간 목록에 씁니다.</div></div>'+
       '<button class="x" onclick="ERP.closeModal()">✕</button></div>';
     h+='<div class="modal-b">';
-    h+='<div class="qc-note">기본 4종(주간·조조·야간·전일야간)은 케어포 기준으로 고정입니다. 아래는 직접 설정 슬롯입니다.</div>';
+    h+='<div class="qc-note">기본 4종(상근·주간·야간·퐁)은 고정입니다. 아래는 직접 설정 슬롯입니다.</div>';
     if(!v.list.length) h+='<div class="qc-note" style="margin-top:8px">저장한 슬롯이 없습니다. [+ 슬롯 추가]로 만들어 보세요.</div>';
     v.list.forEach((q,i)=>{
       h+='<div class="su-row"><div class="su-hd"><b>슬롯 '+(i+1)+'</b>'+
@@ -6552,7 +6597,7 @@ Object.assign(QC,{
     const off=!isLeave&&!isDetail&&(!r.start||!r.end);
     const nextFlag=!isLeave&&!isDetail&&!off&&((Number(r.next)||0)||String(r.end)<=String(r.start));
     const tag=shiftTagOf(r);
-    const code=isLeave?'v':(isDetail?'i':(off?'v':(tag==='조조'?'e':(tag==='야간'?'n':(tag==='전일야간'?'f':(tag==='직접'?'s':'d'))))));
+    const code=isLeave?'v':(isDetail?'i':(off?'v':(tag==='주간'?'e':(tag==='야간'?'n':(tag==='퐁'?'f':(tag==='직접'?'s':'d'))))));
     const t=isLeave?leaveShort(r.leave):(isDetail?r.detail:(off?'미지정':(shiftHHMM(r.start)+'~'+(nextFlag?'익일 ':'')+shiftHHMM(r.end))));
     const hr=recHours(r);
     const ldays=leaveDays(r.leave);
@@ -6788,6 +6833,7 @@ Object.assign(QC,{
     let h='<div class="qc card sh-card" id="qcg-shift">';
     h+=this.head('근무일정 등록 ('+Y+'년 '+M+'월)',
       '왼쪽에서 근무시간(또는 휴가)을 고른 뒤 오른쪽 달력의 일자를 클릭하면 그 자리에 근무가 등록됩니다.',
+      '<button class="btn sm gd24-btn" onclick="GD24.download()" title="건강보험공단 제출용 24열 직원근무일정 .xlsx">'+ic('down')+'공단 근무표 엑셀(.xlsx)</button>'+
       '<div class="qc-date"><button class="btn sm" onclick="QC.shiftMonth(-1)">◀</button>'+
       '<b style="font-size:16.9px;padding:0 4px">'+Y+'년 '+M+'월</b>'+
       '<button class="btn sm" onclick="QC.shiftMonth(1)">▶</button>'+
@@ -6830,7 +6876,7 @@ Object.assign(QC,{
       '</div>';
     /* 모바일 스티키 프리셋 바 */
     const cusPal=shiftCustom().map((q,i)=>({c:'U'+i, nm:q.nm||('직접'+String(i+1))}));
-    const shortOf=c=>({'D':'주간','J':'조조','N':'야간','F':'전일야간','C':'직접'}[c]);
+    const shortOf=c=>({'S':'상근','D':'주간','N':'야간','P':'퐁','C':'직접'}[c]);
     h+='<div class="sh-sticky"><div class="sh-sticky-in">'+
       '<span class="lb">근무시간</span>'+
       SHIFT_PRESETS.concat(cusPal).map(pp=>'<button class="qc-chip sm '+((s.preset===pp.c&&!s.leave&&!s.detail)?'on':'')+'" onclick="QC.shiftSel(\''+pp.c+'\')">'+
@@ -6861,7 +6907,7 @@ Object.assign(QC,{
     });
     h+='</tbody></table></div></div>';
     h+='<div class="cal-hint">◀ 옆으로 넘기면 나머지 요일이 보입니다 · 날짜 칸을 탭하면 근무가 등록됩니다</div>';
-    h+='<div class="qc-legend"><span class="lg d">주간(상근)</span><span class="lg e">조조(오전)</span><span class="lg n">야간</span><span class="lg f">전일야간</span><span class="lg s">직접</span><span class="lg i">상세신고</span><span class="lg v">휴가·휴무·미지정</span>'+
+    h+='<div class="qc-legend"><span class="lg d">상 상근</span><span class="lg e">주 주간</span><span class="lg n">야 야간</span><span class="lg f">퐁 퐁</span><span class="lg s">직접</span><span class="lg i">상세신고</span><span class="lg v">휴가·휴무·미지정</span>'+
       '<span class="sp">블록 <b>✕</b> 삭제 · <b>비고</b> 메모</span></div>';
     h+='</section></div>';
     /* 직원 요약 */
@@ -6917,6 +6963,7 @@ Object.assign(QC,{
     const abb=r=>shiftAbb(r);
     let h='<div class="qc card" id="qcg-shift">';
     h+=this.head('근무일정표 — 직원 × '+dim+'일','직원 이름을 누르면 그 직원의 케어포식 근무일정 등록 달력으로 바로 바뀝니다.',
+      '<button class="btn sm gd24-btn" onclick="GD24.download()" title="건강보험공단 제출용 24열 직원근무일정 .xlsx">'+ic('down')+'공단 근무표 엑셀(.xlsx)</button>'+
       '<div class="qc-date"><button class="btn sm" onclick="QC.shiftMonth(-1)">◀</button>'+
       '<b style="font-size:16.9px;padding:0 4px">'+Y+'년 '+M+'월</b>'+
       '<button class="btn sm" onclick="QC.shiftMonth(1)">▶</button>'+
@@ -6939,7 +6986,7 @@ Object.assign(QC,{
       h+='<td class="rm">'+qcHM(tot)+'</td></tr>';
     });
     h+='</tbody></table></div>';
-    h+='<div class="qc-legend"><span class="lg d">주 주간</span><span class="lg e">조 조조</span><span class="lg n">야 야간</span><span class="lg f">전 전일야간</span><span class="lg s">직 직접</span><span class="lg v">연·반·경·병·대·휴 = 휴가·휴무</span>'+
+    h+='<div class="qc-legend"><span class="lg d">상 상근</span><span class="lg e">주 주간</span><span class="lg n">야 야간</span><span class="lg f">퐁 퐁</span><span class="lg s">직 직접</span><span class="lg v">연·반·경·병·대·휴 = 휴가·휴무</span>'+
       '<span class="sp">이름 클릭 → 달력 입력</span></div>';
     h+=this.shiftSummary(ym);
     h+='</div>';
@@ -7321,6 +7368,302 @@ Object.assign(QC,{
 </script>
 <script>
 /* ============================================================
+   공단(국민건강보험공단) 업로드용 직원근무일정 .xlsx 출력
+   ─ 실제 공단 양식(2026년 10월_직원근무일정.xlsx)과 같은 구조
+       · 시트명 Sheet1 · 1행 머리글 24열 · 2행 빈 행 · 3행부터 직원 × 01~말일
+       · 생년월일 YYMMDD · 근무기간 입사일~9999-12-31 · 직종 공단 코드
+       · 익일근무(야간·퐁)는 24시에서 끊어 근무시작~2400 + 근무시작2 0000~근무종료2
+       · 휴게는 주간/야간 × 시/분 칸으로 분리 (180분 → 시 3, 240분 → 시 4)
+   ─ 외부 라이브러리(CDN) 없이 순수 JS OOXML + ZIP(무압축)으로 실제 .xlsx를 만든다.
+   ─ 공단 서버로 보내지 않는다. 이 브라우저의 근무일정 데이터만 쓴다.
+   ============================================================ */
+'use strict';
+
+const GD24_HEADERS=['성명','생년월일','근무기간','직종','일자','요일',
+  '근무시작','근무종료','주간휴식시','주간휴식분','야간휴식시','야간휴식분',
+  '근무시작2','근무종료2','주간휴식시2','주간휴식분2','야간휴식시2','야간휴식분2',
+  '휴가코드','휴가시간','휴일근무시간','근무상세구분','근무상세내용','근무휴일상세여부'];
+
+/* 직종 코드 — 실제 공단 양식에 찍히는 표기 그대로 */
+const GD24_JOB={
+  '시설장':'1.시설장(관리책임자)','관리책임자':'1.시설장(관리책임자)',
+  '사무국장':'2.사무국장','사회복지사':'3.사회복지사',
+  '의사':'4.의사','촉탁의사':'5.촉탁의사','간호사':'6.간호사','간호조무사':'7.간호조무사',
+  '치과위생사':'8.치과위생사','물리치료사':'9.물리치료사','작업치료사':'10.작업치료사',
+  '요양보호사':'11.요양보호사 1급','요양보호사 1급':'11.요양보호사 1급','요양보호사 2급':'12.요양보호사 2급',
+  '영양사':'14.영양사','사무원':'15.사무원','조리원':'16.조리원','조리사':'16.조리원',
+  '위생원':'17.위생원','관리인':'18.관리인','시설관리':'18.관리인',
+  '운전원':'19.보조원 운전사','보조원 운전사':'19.보조원 운전사','기타':'20.기타'
+};
+function gd24Job(role){ const r=String(role||'').trim(); return GD24_JOB[r]||'20.기타'; }
+
+/* 휴가 코드 — 공단 양식 기준. 하루 한 행이므로 휴가시간은 그날 인정 시간(8·반차 4) */
+function gd24Leave(v){
+  const t=String(v||'');
+  if(t==='반차') return {code:'02',h:'4'};
+  if(/대체휴일/.test(t)) return {code:'52',h:'8'};   /* 유급휴일 대체 */
+  if(/병가/.test(t)) return {code:'03',h:'8'};
+  if(/^\[/.test(t)) return {code:'04',h:'8'};        /* 경조사 */
+  return {code:'01',h:'8'};                          /* 연차 및 그 밖의 휴가 */
+}
+
+/* 근무 상세신고 — 근무상세구분 01 고정, 내용 코드는 실제 양식에 찍힌 값(공가 01·교육 06)만 넣는다.
+   단축근무는 공단 내용 코드가 확인되지 않아 코드를 비워 내보낸다(제출 전 확인). */
+const GD24_DETAIL={'공가':'01','교육':'06','단축근무':''};
+
+const GD24_WK=['일','월','화','수','목','금','토'];
+
+function gd24P2(n){ return String(n).padStart(2,'0'); }
+function gd24HM(t){
+  if(!t) return '';
+  const p=String(t).trim().split(':');
+  let h=Number(p[0]), m=Number(p[1]||0);
+  if(isNaN(h)||isNaN(m)) return '';
+  if(h>=24) return '2400';
+  return gd24P2(h)+gd24P2(m);
+}
+/* 분 → [시, 분] : 60→['1',''], 180→['3',''], 240→['4',''], 30→['','30'], 0→['',''] */
+function gd24Rest(min){
+  const n=Math.max(0,Number(min)||0);
+  const h=Math.floor(n/60), m=n%60;
+  return [h?String(h):'', m?String(m):''];
+}
+/* 생년월일 YYMMDD (1990-07-30 / 19900730 / 900730 모두) */
+function gd24Birth(v){
+  const d=String(v||'').replace(/[^0-9]/g,'');
+  if(d.length===8) return d.slice(2);
+  if(d.length===6) return d;
+  return '';
+}
+/* 근무기간 — 입사일~9999-12-31 (퇴사일을 넣지 않은 기록은 재직으로 본다) */
+function gd24Period(st){
+  const e=String((st&&st.empDate)||'').slice(0,10);
+  return (e||'2020-01-01')+'~9999-12-31';
+}
+
+/* ---------- 24열 한 행 ---------- */
+function gd24Row(meta,day,wd,o){
+  o=o||{};
+  return [
+    meta.name, meta.birth, meta.period, meta.job, gd24P2(day), wd,
+    o.s||'', o.e||'', o.dh||'', o.dm||'', o.nh||'', o.nm||'',
+    o.s2||'', o.e2||'', '', '', '', '',
+    o.lv||'', o.lvh||'', '',
+    o.dg||'', o.dc||'', o.flag||'근무'
+  ];
+}
+function gd24WorkRow(meta,day,wd,r){
+  const s=gd24HM(r.start), e=gd24HM(r.end);
+  const nx=!!(Number(r.next)||0)||(!!s&&!!e&&e<=s);
+  const a=gd24Rest(r.brk), b=gd24Rest(r.brk2);
+  const o={s:s,e:e,dh:a[0],dm:a[1],nh:b[0],nm:b[1],flag:'근무'};
+  /* 익일근무 — 24시에서 끊어 둘째 구간을 근무시작2·근무종료2에 넣는다 */
+  if(s&&e&&nx&&e!=='2400'){ o.e='2400'; o.s2='0000'; o.e2=e; }
+  return gd24Row(meta,day,wd,o);
+}
+function gd24LeaveRow(meta,day,wd,r){
+  const L=gd24Leave(r.leave);
+  return gd24Row(meta,day,wd,{lv:L.code,lvh:L.h,flag:'휴가'});
+}
+function gd24DetailRow(meta,day,wd,r){
+  return gd24Row(meta,day,wd,{dg:'01',dc:GD24_DETAIL[r.detail]||'',flag:'상세'});
+}
+
+/* ---------- 조회 월 → 24열 행 전체 ---------- */
+function gd24Data(ym){
+  const [Y,M]=String(ym).split('-').map(Number);
+  const dim=new Date(Y,M,0).getDate();
+  const list=(db.staff||[]).filter(s=>(s.employ||'재직')!=='퇴사')
+    .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
+  const rows=[];
+  list.forEach(st=>{
+    const meta={name:String(st.name||''),birth:gd24Birth(st.birth),period:gd24Period(st),job:gd24Job(st.role)};
+    for(let d=1; d<=dim; d++){
+      const ds=ym+'-'+gd24P2(d), wd=GD24_WK[new Date(Y,M-1,d).getDay()];
+      const recs=(db.mods.shift||[]).filter(r=>r.staff===st.name&&r.date===ds);
+      const work=recs.filter(r=>!r.leave&&!r.detail)
+        .sort((a,b)=>String(a.start||'zz').localeCompare(String(b.start||'zz')));
+      const det=recs.filter(r=>r.detail);
+      const lv=recs.filter(r=>r.leave&&r.leave!=='휴무');
+      /* 실제 양식 순서와 같게 근무 → 상세신고 → 휴가 (같은 날 반차+근무는 두 행) */
+      work.forEach(r=>rows.push(gd24WorkRow(meta,d,wd,r)));
+      det.forEach(r=>rows.push(gd24DetailRow(meta,d,wd,r)));
+      lv.forEach(r=>rows.push(gd24LeaveRow(meta,d,wd,r)));
+      if(!work.length&&!det.length&&!lv.length) rows.push(gd24Row(meta,d,wd,{flag:'근무'}));
+    }
+  });
+  return rows;
+}
+
+/* ============================================================
+   OOXML(.xlsx) — 외부 라이브러리 없이
+   ============================================================ */
+function gd24Esc(v){
+  return String(v==null?'':v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function gd24Col(i){
+  let n=i+1, s='';
+  while(n>0){ const r=(n-1)%26; s=String.fromCharCode(65+r)+s; n=Math.floor((n-1)/26); }
+  return s;
+}
+function gd24Cell(ref,val,st){
+  if(val===''||val==null) return '<c r="'+ref+'" s="'+st+'"/>';
+  return '<c r="'+ref+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+gd24Esc(val)+'</t></is></c>';
+}
+function gd24SheetXml(rows){
+  const lastCol=gd24Col(GD24_HEADERS.length-1), lastRow=2+rows.length;
+  const cols='<cols>'+
+    '<col min="1" max="1" width="11.5" customWidth="1"/>'+
+    '<col min="2" max="2" width="10" customWidth="1"/>'+
+    '<col min="3" max="3" width="21.5" customWidth="1"/>'+
+    '<col min="4" max="4" width="20.5" customWidth="1"/>'+
+    '<col min="5" max="6" width="5.5" customWidth="1"/>'+
+    '<col min="7" max="24" width="11" customWidth="1"/></cols>';
+  const head='<row r="1">'+GD24_HEADERS.map((h,i)=>gd24Cell(gd24Col(i)+'1',h,1)).join('')+'</row>';
+  const blank='<row r="2">'+GD24_HEADERS.map((_,i)=>gd24Cell(gd24Col(i)+'2','',2)).join('')+'</row>';
+  const body=rows.map((r,ri)=>{
+    const rr=ri+3;
+    return '<row r="'+rr+'">'+r.map((v,i)=>gd24Cell(gd24Col(i)+rr,v,2)).join('')+'</row>';
+  }).join('');
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<dimension ref="A1:'+lastCol+lastRow+'"/>'+
+    '<sheetViews><sheetView tabSelected="1" workbookViewId="0"/></sheetViews>'+
+    '<sheetFormatPr defaultRowHeight="13.5"/>'+cols+
+    '<sheetData>'+head+blank+body+'</sheetData>'+
+    '</worksheet>';
+}
+/* 스타일 0=기본 1=머리글 2=데이터(텍스트 서식 '@' — 실제 양식과 같게 01·0900이 그대로 보존됨) */
+const GD24_STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+  '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+  '<numFmts count="0"/>'+
+  '<fonts count="2">'+
+  '<font><sz val="10"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font>'+
+  '<font><b/><sz val="10"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font>'+
+  '</fonts>'+
+  '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFEEF3E3"/><bgColor indexed="64"/></patternFill></fill></fills>'+
+  '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'+
+  '<border><left style="thin"><color rgb="FFC9D3C0"/></left><right style="thin"><color rgb="FFC9D3C0"/></right>'+
+  '<top style="thin"><color rgb="FFC9D3C0"/></top><bottom style="thin"><color rgb="FFC9D3C0"/></bottom><diagonal/></border></borders>'+
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+  '<cellXfs count="3">'+
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+  '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'+
+  '<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'+
+  '</cellXfs>'+
+  '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'+
+  '<dxfs count="0"/><tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/>'+
+  '</styleSheet>';
+
+function gd24Files(rows){
+  const CT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+    '</Types>';
+  const RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'+
+    '</Relationships>';
+  const WB='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '+
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+    '<bookViews><workbookView xWindow="0" yWindow="0" windowWidth="24000" windowHeight="14000"/></bookViews>'+
+    '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>';
+  const WBR='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'+
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+
+    '</Relationships>';
+  return [
+    {name:'[Content_Types].xml',text:CT},
+    {name:'_rels/.rels',text:RELS},
+    {name:'xl/workbook.xml',text:WB},
+    {name:'xl/_rels/workbook.xml.rels',text:WBR},
+    {name:'xl/styles.xml',text:GD24_STYLES},
+    {name:'xl/worksheets/sheet1.xml',text:gd24SheetXml(rows)}
+  ];
+}
+
+/* ---------- ZIP (무압축 store) ---------- */
+const GD24_CRC=(function(){
+  const t=new Uint32Array(256);
+  for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); t[n]=c>>>0; }
+  return t;
+})();
+function gd24Crc32(b){ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=GD24_CRC[(c^b[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function gd24U16(v){ return new Uint8Array([v&255,(v>>>8)&255]); }
+function gd24U32(v){ return new Uint8Array([v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]); }
+function gd24Cat(a){
+  let n=0; a.forEach(p=>{n+=p.length;});
+  const out=new Uint8Array(n); let o=0;
+  a.forEach(p=>{ out.set(p,o); o+=p.length; });
+  return out;
+}
+function gd24Zip(files){
+  const enc=new TextEncoder();
+  const ent=files.map(f=>{
+    const data=typeof f.text==='string'?enc.encode(f.text):f.data;
+    return {name:enc.encode(f.name),data:data,crc:gd24Crc32(data)};
+  });
+  const d=new Date();
+  const tm=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF;
+  const dt=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  const parts=[], central=[];
+  let off=0;
+  ent.forEach(e=>{
+    const lh=gd24Cat([gd24U32(0x04034b50),gd24U16(20),gd24U16(0x0800),gd24U16(0),gd24U16(tm),gd24U16(dt),
+      gd24U32(e.crc),gd24U32(e.data.length),gd24U32(e.data.length),gd24U16(e.name.length),gd24U16(0),e.name]);
+    parts.push(lh,e.data);
+    central.push(gd24Cat([gd24U32(0x02014b50),gd24U16(20),gd24U16(20),gd24U16(0x0800),gd24U16(0),gd24U16(tm),gd24U16(dt),
+      gd24U32(e.crc),gd24U32(e.data.length),gd24U32(e.data.length),gd24U16(e.name.length),gd24U16(0),gd24U16(0),gd24U16(0),
+      gd24U16(0),gd24U32(0),gd24U32(off),e.name]));
+    off+=lh.length+e.data.length;
+  });
+  const cd=gd24Cat(central);
+  const end=gd24Cat([gd24U32(0x06054b50),gd24U16(0),gd24U16(0),gd24U16(ent.length),gd24U16(ent.length),
+    gd24U32(cd.length),gd24U32(off),gd24U16(0)]);
+  return gd24Cat(parts.concat([cd,end]));
+}
+
+/* ============================================================
+   공개 API — 버튼에서 GD24.download() 호출
+   ============================================================ */
+const GD24={
+  headers:GD24_HEADERS,
+  month(ym){
+    if(ym) return ym;
+    const s=(typeof QC!=='undefined'&&QC&&QC.st&&QC.st.shift)?QC.st.shift.month:'';
+    return s||thisMonth();
+  },
+  data(ym){ return gd24Data(this.month(ym)); },
+  filename(ym){
+    const m=this.month(ym), [Y,Mo]=m.split('-');
+    return Y+'년 '+Number(Mo)+'월_직원근무일정.xlsx';
+  },
+  xlsx(ym){ return gd24Zip(gd24Files(this.data(ym))); },
+  count(){ return (db.staff||[]).filter(s=>(s.employ||'재직')!=='퇴사').length; },
+  download(){
+    const ym=this.month(), name=this.filename(ym), rows=this.data(ym);
+    const bytes=gd24Zip(gd24Files(rows));
+    const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
+    const [Y,M]=ym.split('-');
+    toast(name+' 내려받음 · '+Y+'년 '+Number(M)+'월 '+this.count()+'명 '+rows.length+'행 · 공단 업로드용 24열');
+    return name;
+  }
+};
+</script>
+<script>
+/* ============================================================
    시드 · 화면(대시보드·지표·메뉴·면회·수납·보고서) · 시작
    ============================================================ */
 /* ============================================================
@@ -7354,10 +7697,10 @@ function seedDailyCare(d){
       if((k+ri)%2===0) add('rehab',{date,resident:r.name,kind:['신체기능훈련','기본동작훈련','일상생활동작훈련'][(ri+k)%3],content:'관절운동·보행훈련',minutes:20+((ri+k)%3)*10,staff:['이하늘','오세라'][(ri+k)%2],note:''});
     }
   });
-  /* 월간 근무표(가상) — 케어포 기준 4종(주간·조조·야간·전일야간) · 이미 입력된 날짜는 건너뜀 */
+  /* 월간 근무표(가상) — 기본 근무형태 4종(상근·주간·야간·퐁) · 이미 입력된 날짜는 건너뜀 */
   const dim=new Date(TODAY.getFullYear(), TODAY.getMonth()+1, 0).getDate();
-  const TM={'주간':['09:00','18:00',60,0,0],'조조':['07:00','16:00',60,0,0],
-            '야간':['18:00','09:00',60,120,1],'전일야간':['09:00','09:00',120,240,1]};
+  const TM={'상근':['09:00','18:00',60,0,0],'주간':['09:00','18:00',60,0,0],
+            '야간':['18:00','09:00',60,240,1],'퐁':['09:00','09:00',180,240,1]};
   (d.staff||[]).forEach((st,si)=>{
     for(let k=1;k<=dim;k++){
       const date=ym+'-'+String(k).padStart(2,'0');
@@ -7367,14 +7710,31 @@ function seedDailyCare(d){
       if(wd===0||wd===6){ sh=(roleOf(st)==='요양보호사'&&k%2===0)?'주간':'휴'; }
       else {
         sh='주간';
-        if((si*3+k)%11===0) sh='조조';
+        if((si*3+k)%7===0) sh='상근';
         if((si*5+k)%17===0) sh='야간';
-        if((si*7+k)%41===0) sh='전일야간';
+        if((si*7+k)%41===0) sh='퐁';
       }
       const t=TM[sh]||['','',0,0,0];
       add('shift',{date:date,staff:st.name,shift:sh,start:t[0],end:t[1],brk:t[2],brk2:t[3],next:t[4],
         leave:(sh==='휴'?'휴무':''),area:st.zone||st.role,note:''});
     }
+  });
+  /* 휴가·근무 상세신고 예시 — 공단 근무일정(24열)의 휴가·상세 행을 그대로 확인할 수 있게 넣는다.
+     반차는 그날 근무와 함께 두 줄(근무 → 휴가)로 나간다. */
+  const lvSeed=[['박서연',4,'연차'],['오세라',9,'반차'],['정민수',16,'반차'],
+                ['한소영',20,'대체휴일'],['문경자',23,'병가(연 30일)']];
+  lvSeed.forEach(([nm,day,type])=>{
+    if(day>dim) return;
+    const date=ym+'-'+String(day).padStart(2,'0');
+    if((d.mods.shift||[]).some(x=>x.staff===nm&&x.date===date&&x.leave)) return;
+    add('shift',{date:date,staff:nm,shift:'휴',start:'',end:'',brk:0,brk2:0,next:0,leave:type,detail:'',area:'',note:''});
+  });
+  const dtSeed=[['김도현',11,'공가'],['최지우',19,'교육']];
+  dtSeed.forEach(([nm,day,type])=>{
+    if(day>dim) return;
+    const date=ym+'-'+String(day).padStart(2,'0');
+    if((d.mods.shift||[]).some(x=>x.staff===nm&&x.date===date&&x.detail)) return;
+    add('shift',{date:date,staff:nm,shift:'상세',start:'',end:'',brk:0,brk2:0,next:0,leave:'',detail:type,area:'',note:''});
   });
 }
 
