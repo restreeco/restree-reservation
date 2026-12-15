@@ -623,7 +623,9 @@ table.qcgrid th.sat,table.qcgrid td.sat{color:var(--blue)}
 .qc-legend .lg:before{content:"";width:10px;height:10px;border-radius:3px;border:1px solid #c6e0d2;background:var(--primary-soft)}
 .qc-legend .lg.e:before{background:var(--blue-soft);border-color:#c9deea}
 .qc-legend .lg.n:before{background:#efeaf6;border-color:#ddd2ec}
-.qc-legend .lg.s:before{background:var(--amber-soft);border-color:var(--amber-line)}
+.qc-legend .lg.s:before{background:#fce0bd;border-color:#e2a864}
+.qc-legend .lg.y:before{background:#ffefa0;border-color:#d9ba1f}
+.qc-legend .lg.y2:before{background:#fff8cf;border-color:#e4d47a}
 .qc-legend .lg.v:before{background:#f4f5f4;border-color:#dfe3df}
 .qc-legend .lg.f:before{background:#ded9f2;border-color:#a493d6}
 .qc-legend .lg.i:before{background:#dff0f5;border-color:#8cc6d2}
@@ -765,8 +767,13 @@ table.qcgrid th.sat,table.qcgrid td.sat{color:var(--blue)}
 .cal .blk .ntb:hover{background:#fff;opacity:1}
 .cal .blk.e{background:#dcecfb;border-color:#8cc0e6;color:#14527d}
 .cal .blk.n{background:#e7e1f7;border-color:#b1a2dd;color:#4a3a86}
-.cal .blk.s{background:#fdeed2;border-color:#e6c483;color:#7a5212}
+.cal .blk.s{background:#fce0bd;border-color:#e2a864;color:#78470a}
 .cal .blk.v{background:#eef1f0;border-color:#cdd7d2;color:#56655e}
+/* 연차 노란색 · 반차 연한 노란색 — 휴무(회색 .v)·직접(주황 .s)과 구분 */
+.cal .blk.y{background:#ffefa0;border-color:#d9ba1f;color:#6a5000}
+.cal .blk.y b{color:#5c4500}
+.cal .blk.y>span{opacity:.95}
+.cal .blk.y2{background:#fff8cf;border-color:#e4d47a;color:#6f5a0a}
 .cal .blk.f{background:#ded9f2;border-color:#a493d6;color:#3c2d73}
 .cal .blk.i{background:#dff0f5;border-color:#8cc6d2;color:#124c58}
 .cal .blk.ovr{box-shadow:inset 3px 0 0 rgba(28,64,52,.42)}
@@ -795,6 +802,8 @@ table.sh-sumtbl{table-layout:auto}
 .sh-pb{display:inline-block;width:46px;height:5px;border-radius:4px;background:var(--line-2);overflow:hidden;vertical-align:middle;margin-right:4px}
 .sh-pb i{display:block;height:100%;background:var(--primary)}
 table.shifttbl td.c{font-size:13.65px;font-weight:700;color:var(--ink-2);padding:3px 1px;min-width:24px}
+table.shifttbl td.lvy{background:#ffefa0;color:#6a5000;font-weight:800}
+table.shifttbl td.lvy2{background:#fff8cf;color:#6f5a0a;font-weight:800}
 table.shifttbl th{padding:5px 1px;font-size:12.35px}
 /* 면회 보드 클릭 */
 .slot .rs{position:relative;cursor:pointer;transition:.12s}
@@ -1393,6 +1402,43 @@ function leaveDays(v){ const m=String(v||'').match(/\((\d+)\s*일\)/); return m?
 function leaveHours(v){ return v==='반차'?4:8; }
 /* 연차 잔여 계산에 차감되는 값 (연차 1일 · 반차 0.5일, 경조·병가·대체휴일은 연차에서 빼지 않음) */
 function leaveUnit(v){ return v==='연차'?1:(v==='반차'?0.5:0); }
+/* ---------- 비고에 적힌 시간(대체휴무 등) ----------
+   '8시간' · '대체 8시간' · '4시간 30분' · '8h' · '8hr' 처럼 숫자+시간 표기가 있으면 그 시간을 쓴다.
+   여러 개가 적혀 있으면 마지막 표기(가장 나중에 고친 값)를 쓰고, 하루 24시간을 넘는 숫자는 시간으로 보지 않는다. */
+function leaveNoteHours(note){
+  const s=String(note||'');
+  if(!s) return 0;
+  let h=0, m;
+  const kor=/(\d+(?:\.\d+)?)\s*시간(?:\s*(\d{1,2})\s*분)?/g;
+  while((m=kor.exec(s))!==null){ h=Number(m[1])+(Number(m[2]||0)/60); }
+  if(!h){
+    const en=/(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)(?![a-z])/gi;
+    while((m=en.exec(s))!==null){ h=Number(m[1]); }
+  }
+  if(!(h>0)||h>24) return 0;
+  return Math.round(h*100)/100;
+}
+/* 비고 시간 표기 — 8 → '8시간', 4.5 → '4시간 30분' */
+function noteHoursText(n){
+  const h=Math.round(Number(n||0)*100)/100;
+  const hh=Math.floor(h), mm=Math.round((h-hh)*60);
+  return hh+'시간'+(mm?' '+mm+'분':'');
+}
+/* 휴가 기록의 비고 시간 — 휴무(쉬는 날)는 시간을 세지 않는다 */
+function recLeaveNoteHours(r){
+  return (r&&r.leave&&r.leave!=='휴무')?leaveNoteHours(r.note):0;
+}
+/* 근무 기록 시간 합계 — 근무는 시업·종업, 휴가는 비고에 적힌 시간(대체 8시간 등)을 더한다 */
+function recTotalHours(r){ return recHours(r)+recLeaveNoteHours(r); }
+/* 휴가 기본 시간 — 비고에 시간이 없을 때 달력 카드에 보여 줄 값 */
+function leaveDefaultHours(v){
+  if(v==='반차') return 4;
+  if(v==='연차') return 8;
+  if(String(v||'').indexOf('대체')===0) return 8;
+  return 0;
+}
+/* 달력 블록 색 — 연차 노란색(.y) · 반차 연한 노란색(.y2) · 그 밖의 휴가·휴무 회색(.v) */
+function leaveBlkCls(v){ return v==='연차'?'y':(v==='반차'?'y2':'v'); }
 /* 사용자가 저장한 직접 설정 슬롯 (최대 6개) */
 const KEY_SHIFT_PRESET='restree.eval2025.shiftpresets.v1';
 function shiftCustom(){
@@ -6597,11 +6643,16 @@ Object.assign(QC,{
     const off=!isLeave&&!isDetail&&(!r.start||!r.end);
     const nextFlag=!isLeave&&!isDetail&&!off&&((Number(r.next)||0)||String(r.end)<=String(r.start));
     const tag=shiftTagOf(r);
-    const code=isLeave?'v':(isDetail?'i':(off?'v':(tag==='주간'?'e':(tag==='야간'?'n':(tag==='퐁'?'f':(tag==='직접'?'s':'d'))))));
+    const code=isLeave?leaveBlkCls(r.leave):(isDetail?'i':(off?'v':(tag==='주간'?'e':(tag==='야간'?'n':(tag==='퐁'?'f':(tag==='직접'?'s':'d'))))));
     const t=isLeave?leaveShort(r.leave):(isDetail?r.detail:(off?'미지정':(shiftHHMM(r.start)+'~'+(nextFlag?'익일 ':'')+shiftHHMM(r.end))));
     const hr=recHours(r);
     const ldays=leaveDays(r.leave);
-    const sub=isLeave?({'반차':'반차 · 4시간','휴무':'휴무 처리','연차':'연차 · 8시간'}[r.leave]||(String(r.leave).indexOf('병가')===0?'병가 · 연 30일':(ldays?ldays+'일 인정':'1일 인정')))
+    /* 휴가는 비고에 적힌 시간(대체 4시간 등)을 먼저 쓰고, 없으면 종류별 기본값(연차 8·반차 4·대체휴일 8) */
+    const nh=isLeave?recLeaveNoteHours(r):0;
+    const lh=isLeave?(nh||leaveDefaultHours(r.leave)):0;
+    const sub=isLeave?(r.leave==='휴무'?'휴무 처리'
+        :(lh?leaveShort(r.leave)+' · '+noteHoursText(lh)
+          :(String(r.leave).indexOf('병가')===0?'병가 · 연 30일':(ldays?ldays+'일 인정':'1일 인정'))))
       :(isDetail?'근무 상세신고':(off?'근무 미정':qcHM(hr)+' ('+(Number(r.brk)||0)+','+(Number(r.brk2)||0)+')'));
     return '<div class="blk '+code+(nextFlag?' ovr':'')+'" data-id="'+r._id+'" title="'+esc(r.staff+' · '+koDate(r.date)+' · '+t+' · '+sub+(nextFlag?' (익일근무)':'')+(r.note?' · 비고: '+r.note:''))+'">'+
       '<button class="x" title="삭제" onclick="event.stopPropagation();QC.shiftDel(\''+r._id+'\')">✕</button>'+
@@ -6614,7 +6665,8 @@ Object.assign(QC,{
     const rec=(db.mods.shift||[]).find(x=>x._id===id);
     if(!rec){ return; }
     this.snote={id:id,v:rec.note||''};
-    const quick=['조기퇴근','연장근무','대체근무','교육 참석','인수인계','병가'];
+    const isAlt=/대체/.test(String(rec.leave||''));
+    const quick=['조기퇴근','연장근무','대체근무','교육 참석','인수인계','병가'].concat(isAlt?['대체 8시간','대체 4시간']:[]);
     const info=rec.leave?rec.leave:(shiftHHMM(rec.start)+'~'+shiftHHMM(rec.end));
     let h='<div class="modal-h"><div><b>비고 입력</b><div class="sub">'+esc(rec.staff)+' · '+koDate(rec.date)+' · '+esc(info)+'</div></div>'+
       '<button class="x" onclick="ERP.closeModal()">✕</button></div>';
@@ -6624,7 +6676,8 @@ Object.assign(QC,{
     h+='<div class="qc-lab" style="margin-top:10px">비고 내용</div>'+
       '<textarea id="snTa" rows="3" style="width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:16.25px;outline:none;resize:vertical" '+
       'oninput="QC.snote.v=this.value" placeholder="예: 오후 2시 조기퇴근(병원 진료)">'+esc(this.snote.v)+'</textarea>';
-    h+='<div class="qc-note" style="margin-top:8px">비고는 근무일정표·A4 인쇄에 함께 표시됩니다.</div>';
+    h+='<div class="qc-note" style="margin-top:8px">비고는 근무일정표·A4 인쇄에 함께 표시됩니다.'+
+      (isAlt?'<br><b>대체휴무 시간</b>은 비고에 <b>8시간</b>·<b>4시간</b>처럼 숫자+시간으로 적으면 달력 카드·당월 합계·공단 엑셀 휴가시간(코드 52)에 그대로 반영됩니다.':(rec.leave?'<br>휴가 비고에 <b>4시간</b>처럼 시간을 적으면 당월 작성 근무시간과 공단 엑셀 휴가시간에 반영됩니다.':''))+'</div>';
     h+='</div>';
     h+='<div class="modal-f"><button class="btn" onclick="QC.snClear()">비고 지우기</button>'+
       '<button class="btn" onclick="ERP.closeModal()">취소</button>'+
@@ -6634,7 +6687,16 @@ Object.assign(QC,{
   snQuick(q){
     const el=document.getElementById('snTa');
     const cur=el?el.value:this.snote.v;
-    this.snote.v=(cur?cur.replace(/,\s*$/,'')+', ':'')+q;
+    /* 시간 칩('대체 8시간' 등)은 기존 시간 표기를 바꿔 쓴다 — 여러 시간이 쌓여 엑셀 휴가시간이 틀리지 않게 */
+    if(leaveNoteHours(q)>0){
+      const rest=String(cur||'')
+        .replace(/(?:대체\s*)?\d+(?:\.\d+)?\s*시간(?:\s*\d{1,2}\s*분)?/g,' ')
+        .replace(/(?:대체\s*)?\d+(?:\.\d+)?\s*(?:h|hr|hrs|hour|hours)(?![a-z])/gi,' ')
+        .replace(/\s*,\s*/g,', ').replace(/^(?:[\s,]+)|(?:[\s,]+)$/g,'');
+      this.snote.v=(rest?rest+', ':'')+q;
+    } else {
+      this.snote.v=(cur?cur.replace(/,\s*$/,'')+', ':'')+q;
+    }
     if(el){ el.value=this.snote.v; el.focus(); }
   },
   snSave(){
@@ -6657,15 +6719,17 @@ Object.assign(QC,{
     const used=rows.reduce((a,r)=>a+leaveUnit(r.leave),0);
     /* 이번 달 공단 기준근무시간 vs 작성된 근무시간 (직원별 일정 모달에서 바로 비교) */
     const mrecs=(db.mods.shift||[]).filter(r=>r.staff===s.staff&&monthKey(r.date)===s.month);
-    const made=mrecs.reduce((a,r)=>a+recHours(r),0), base=this.baseHours(s.month);
+    const made=mrecs.reduce((a,r)=>a+recTotalHours(r),0), base=this.baseHours(s.month);
+    const noteH=mrecs.reduce((a,r)=>a+recLeaveNoteHours(r),0);
     const pctH=base?Math.round(made/base*100):0;
     let h='<div class="modal-h"><div><b>휴가 이력 · '+esc(s.staff)+'</b><div class="sub">'+yr+'년 · 사용 '+used+'일 / 지급 '+
       ((db.staff||[]).find(x=>x.name===s.staff)||{}).leaveDays+'일</div>'+
-      '<div class="sub">'+s.month+' 공단 기준 <b>'+base+'시간</b> / 작성 <b>'+qcHM(made)+'</b> ('+pctH+'%)</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>';
+      '<div class="sub">'+s.month+' 공단 기준 <b>'+base+'시간</b> / 작성 <b>'+qcHM(made)+'</b> ('+pctH+'%)'+
+        (noteH?' <i>· 비고 휴가시간 +'+noteHoursText(noteH)+' 포함</i>':'')+'</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>';
     h+='<div class="modal-b">';
     h+='<div class="qc-chips" style="margin-bottom:10px">'+Object.keys(cnt).map(k=>'<span class="qc-chip sm">'+k+' '+cnt[k]+'일</span>').join('')+'</div>';
     h+='<table class="qcgrid" style="min-width:0"><thead><tr><th class="l">날짜</th><th>구분</th><th class="l">비고</th><th style="width:44px"></th></tr></thead><tbody>'+
-      (rows.length?rows.map(r=>'<tr><td class="nm">'+koDate(r.date)+'</td><td>'+(r.leave==='휴무'?'<span class="qc-chip sm">휴무</span>':esc(r.leave))+'</td>'+
+      (rows.length?rows.map(r=>'<tr><td class="nm">'+koDate(r.date)+'</td><td>'+(r.leave==='휴무'?'<span class="qc-chip sm">휴무</span>':esc(r.leave)+(recLeaveNoteHours(r)?' <span class="qc-chip sm">비고 '+noteHoursText(recLeaveNoteHours(r))+'</span>':''))+'</td>'+
         '<td class="rm" style="text-align:left">'+esc(r.note||'')+'</td>'+
         '<td><button class="btn sm" onclick="QC.shiftDel(\''+r._id+'\');ERP.closeModal()">삭제</button></td></tr>').join('')
         :'<tr><td colspan="4" class="rm">등록된 휴가가 없습니다.</td></tr>')+
@@ -6816,7 +6880,8 @@ Object.assign(QC,{
     for(let d=1;d<=dim;d++) cells.push({num:d,date:ym+'-'+String(d).padStart(2,'0')});
     let nx=1; while(cells.length%7) cells.push({other:true,num:nx++});
     const weeks=[]; for(let i=0;i<cells.length;i+=7) weeks.push(cells.slice(i,i+7));
-    const base=this.baseHours(ym), made=recs.reduce((a,r)=>a+recHours(r),0);
+    const base=this.baseHours(ym), made=recs.reduce((a,r)=>a+recTotalHours(r),0);
+    const noteH=recs.reduce((a,r)=>a+recLeaveNoteHours(r),0);
     const pctH=base?Math.round(made/base*100):0;
     const hol=this.monthHolidays(ym);
     /* 근무일정 필요여부 — 평일인데 근무·휴가 기록이 없는 날 */
@@ -6862,6 +6927,7 @@ Object.assign(QC,{
       '<div class="bar"><i style="width:'+Math.min(100,pctH)+'%"></i></div><span class="pc">'+pctH+'%</span>'+
       '<div class="sp">근무 '+recs.filter(r=>!r.leave&&!r.detail&&r.start&&r.end).length+'일 · 휴가 '+recs.filter(r=>r.leave&&r.leave!=='휴무').length+'일 · 휴무 '+recs.filter(r=>r.leave==='휴무').length+'일'+
       ' · 상세신고 '+recs.filter(r=>r.detail).length+'건'+
+      (noteH?' · 비고 휴가시간 +'+noteHoursText(noteH):'')+
       (hol.length?' · 공휴일 '+hol.join('·')+'일':'')+'</div></div>';
     /* 레이아웃 */
     h+='<div class="shift-lay">'+this.shiftSide(s,recs);
@@ -6907,7 +6973,7 @@ Object.assign(QC,{
     });
     h+='</tbody></table></div></div>';
     h+='<div class="cal-hint">◀ 옆으로 넘기면 나머지 요일이 보입니다 · 날짜 칸을 탭하면 근무가 등록됩니다</div>';
-    h+='<div class="qc-legend"><span class="lg d">상 상근</span><span class="lg e">주 주간</span><span class="lg n">야 야간</span><span class="lg f">퐁 퐁</span><span class="lg s">직접</span><span class="lg i">상세신고</span><span class="lg v">휴가·휴무·미지정</span>'+
+    h+='<div class="qc-legend"><span class="lg d">상 상근</span><span class="lg e">주 주간</span><span class="lg n">야 야간</span><span class="lg f">퐁 퐁</span><span class="lg s">직접</span><span class="lg i">상세신고</span><span class="lg y">연 연차</span><span class="lg y2">반 반차</span><span class="lg v">휴무·병가·경조·미지정</span>'+
       '<span class="sp">블록 <b>✕</b> 삭제 · <b>비고</b> 메모</span></div>';
     h+='</section></div>';
     /* 직원 요약 */
@@ -6922,7 +6988,7 @@ Object.assign(QC,{
     const staff=db.staff||[], all=db.mods.shift||[];
     const rows=staff.map(st=>{
       const list=all.filter(x=>x.staff===st.name&&monthKey(x.date)===ym);
-      const hr=list.reduce((a,r)=>a+recHours(r),0);
+      const hr=list.reduce((a,r)=>a+recTotalHours(r),0);
       const days=list.filter(r=>!r.leave&&!r.detail&&r.start&&r.end).length;
       const lv=list.filter(r=>r.leave&&r.leave!=='휴무').length;
       const off=list.filter(r=>r.leave==='휴무').length;
@@ -6980,13 +7046,14 @@ Object.assign(QC,{
       for(let d=1;d<=dim;d++){
         const ds=ym+'-'+String(d).padStart(2,'0'), w=new Date(Y,M-1,d).getDay();
         const list=(db.mods.shift||[]).filter(x=>x.staff===st.name&&x.date===ds);
-        list.forEach(r=>tot+=recHours(r));
-        h+='<td class="c'+(w===0?' sun':w===6?' sat':'')+'">'+(list.length?list.map(abb).join('/'):'')+'</td>';
+        list.forEach(r=>tot+=recTotalHours(r));
+        const lvcls=list.some(r=>r.leave==='연차')?' lvy':(list.some(r=>r.leave==='반차')?' lvy2':'');
+        h+='<td class="c'+(w===0?' sun':w===6?' sat':'')+lvcls+'">'+(list.length?list.map(abb).join('/'):'')+'</td>';
       }
       h+='<td class="rm">'+qcHM(tot)+'</td></tr>';
     });
     h+='</tbody></table></div>';
-    h+='<div class="qc-legend"><span class="lg d">상 상근</span><span class="lg e">주 주간</span><span class="lg n">야 야간</span><span class="lg f">퐁 퐁</span><span class="lg s">직 직접</span><span class="lg v">연·반·경·병·대·휴 = 휴가·휴무</span>'+
+    h+='<div class="qc-legend"><span class="lg d">상 상근</span><span class="lg e">주 주간</span><span class="lg n">야 야간</span><span class="lg f">퐁 퐁</span><span class="lg s">직 직접</span><span class="lg y">연 연차</span><span class="lg y2">반 반차</span><span class="lg v">경·병·대·휴 = 그 밖의 휴가·휴무</span>'+
       '<span class="sp">이름 클릭 → 달력 입력</span></div>';
     h+=this.shiftSummary(ym);
     h+='</div>';
@@ -7397,7 +7464,8 @@ const GD24_JOB={
 };
 function gd24Job(role){ const r=String(role||'').trim(); return GD24_JOB[r]||'20.기타'; }
 
-/* 휴가 코드 — 공단 양식 기준. 하루 한 행이므로 휴가시간은 그날 인정 시간(8·반차 4) */
+/* 휴가 코드 — 공단 양식 기준. 하루 한 행이므로 휴가시간은 그날 인정 시간(반차 4·기본 8)
+   비고에 시간이 적혀 있으면('대체 4시간' 등) 그 시간을 우선한다(gd24LeaveRow). */
 function gd24Leave(v){
   const t=String(v||'');
   if(t==='반차') return {code:'02',h:'4'};
@@ -7463,7 +7531,10 @@ function gd24WorkRow(meta,day,wd,r){
 }
 function gd24LeaveRow(meta,day,wd,r){
   const L=gd24Leave(r.leave);
-  return gd24Row(meta,day,wd,{lv:L.code,lvh:L.h,flag:'휴가'});
+  /* 비고에 적힌 시간(대체 4시간 · 8시간 등)이 있으면 그 시간을 휴가시간에 그대로 쓴다 */
+  const nh=recLeaveNoteHours(r);
+  const lvh=nh>0?String(Math.round(nh*100)/100):L.h;
+  return gd24Row(meta,day,wd,{lv:L.code,lvh:lvh,flag:'휴가'});
 }
 function gd24DetailRow(meta,day,wd,r){
   return gd24Row(meta,day,wd,{dg:'01',dc:GD24_DETAIL[r.detail]||'',flag:'상세'});
@@ -7722,12 +7793,14 @@ function seedDailyCare(d){
   /* 휴가·근무 상세신고 예시 — 공단 근무일정(24열)의 휴가·상세 행을 그대로 확인할 수 있게 넣는다.
      반차는 그날 근무와 함께 두 줄(근무 → 휴가)로 나간다. */
   const lvSeed=[['박서연',4,'연차'],['오세라',9,'반차'],['정민수',16,'반차'],
-                ['한소영',20,'대체휴일'],['문경자',23,'병가(연 30일)']];
-  lvSeed.forEach(([nm,day,type])=>{
+                ['한소영',20,'대체휴일','대체 4시간'],['문경자',23,'병가(연 30일)']];
+  lvSeed.forEach(([nm,day,type,note])=>{
     if(day>dim) return;
     const date=ym+'-'+String(day).padStart(2,'0');
+    /* 그 날 그 직원의 휴무가 있으면 예시 휴가로 바꿔 둔다(주말 대체휴일 등) */
+    d.mods.shift=(d.mods.shift||[]).filter(x=>!(x.staff===nm&&x.date===date&&x.leave==='휴무'));
     if((d.mods.shift||[]).some(x=>x.staff===nm&&x.date===date&&x.leave)) return;
-    add('shift',{date:date,staff:nm,shift:'휴',start:'',end:'',brk:0,brk2:0,next:0,leave:type,detail:'',area:'',note:''});
+    add('shift',{date:date,staff:nm,shift:'휴',start:'',end:'',brk:0,brk2:0,next:0,leave:type,detail:'',area:'',note:note||''});
   });
   const dtSeed=[['김도현',11,'공가'],['최지우',19,'교육']];
   dtSeed.forEach(([nm,day,type])=>{
