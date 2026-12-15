@@ -1426,6 +1426,26 @@ function shiftAbb(r){
   const t=shiftTagOf(r);
   return SHIFT_ABB[t]||String(t||'').slice(0,1);
 }
+/* 기록 목록·폼에서 저장할 때: 근무형태를 고르면 그 프리셋의 시간·휴게·익일 플래그를 비어 있는 칸에만 채운다 */
+function normalizeShiftRec(o){
+  if(!o) return o;
+  if(o.leave){ o.detail=''; return o; }
+  if(o.detail){ o.leave=''; return o; }
+  const tag=String(o.shift||'');
+  const p=SHIFT_PRESETS.find(x=>x.tag===tag);
+  const blank=v=>v===undefined||v===null||v==='';
+  if(p){
+    if(blank(o.start)) o.start=p.s;
+    if(blank(o.end)) o.end=p.e;
+    if(blank(o.brk)) o.brk=p.b;
+    if(blank(o.brk2)) o.brk2=p.b2;
+    o.next=p.next?1:0;
+  } else {
+    if(blank(o.brk2)) o.brk2=0;
+    if(o.next===undefined||o.next===null||o.next==='') o.next=(o.start&&o.end&&String(o.end)<=String(o.start))?1:0;
+  }
+  return o;
+}
 
 /* ---------------- 아이콘 ---------------- */
 const I={
@@ -2467,6 +2487,7 @@ saveForm(modId,id){
     toast('필수 항목을 입력하세요: '+bad.l); return;
   }
   const arr=this.rows(modId);
+  if(modId==='shift') normalizeShiftRec(rec);
   if(id){ const r=arr.find(x=>x._id===id); Object.assign(r,rec); }
   else { rec._id='r'+Date.now()+Math.random().toString(36).slice(2,6); arr.unshift(rec); }
   this.setRows(modId,arr); this.save(); this.closeModal(); this.route(); this.buildNav();
