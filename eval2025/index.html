@@ -626,6 +626,7 @@ table.qcgrid th.sat,table.qcgrid td.sat{color:var(--blue)}
 .qc-legend .lg.s:before{background:#fce0bd;border-color:#e2a864}
 .qc-legend .lg.y:before{background:#ffefa0;border-color:#d9ba1f}
 .qc-legend .lg.y2:before{background:#fff8cf;border-color:#e4d47a}
+.qc-legend .lg.g:before{background:#c6ebc7;border-color:#4e9d68}
 .qc-legend .lg.v:before{background:#f4f5f4;border-color:#dfe3df}
 .qc-legend .lg.f:before{background:#ded9f2;border-color:#a493d6}
 .qc-legend .lg.i:before{background:#dff0f5;border-color:#8cc6d2}
@@ -774,6 +775,10 @@ table.qcgrid th.sat,table.qcgrid td.sat{color:var(--blue)}
 .cal .blk.y b{color:#5c4500}
 .cal .blk.y>span{opacity:.95}
 .cal .blk.y2{background:#fff8cf;border-color:#e4d47a;color:#6f5a0a}
+/* 대체휴일 초록색 — 연차(노랑)·상근 민트(.blk 기본)·휴무(회색)와 구분 */
+.cal .blk.g{background:#c6ebc7;border-color:#4e9d68;color:#14532d}
+.cal .blk.g b{color:#0f4426}
+.cal .blk.g>span{opacity:.95}
 .cal .blk.f{background:#ded9f2;border-color:#a493d6;color:#3c2d73}
 .cal .blk.i{background:#dff0f5;border-color:#8cc6d2;color:#124c58}
 .cal .blk.ovr{box-shadow:inset 3px 0 0 rgba(28,64,52,.42)}
@@ -804,6 +809,7 @@ table.sh-sumtbl{table-layout:auto}
 table.shifttbl td.c{font-size:13.65px;font-weight:700;color:var(--ink-2);padding:3px 1px;min-width:24px}
 table.shifttbl td.lvy{background:#ffefa0;color:#6a5000;font-weight:800}
 table.shifttbl td.lvy2{background:#fff8cf;color:#6f5a0a;font-weight:800}
+table.shifttbl td.lvg{background:#c6ebc7;color:#14532d;font-weight:800}
 table.shifttbl th{padding:5px 1px;font-size:12.35px}
 /* 면회 보드 클릭 */
 .slot .rs{position:relative;cursor:pointer;transition:.12s}
@@ -1444,7 +1450,7 @@ function leaveDefaultHours(v){
   return 0;
 }
 /* 달력 블록 색 — 연차 노란색(.y) · 반차 연한 노란색(.y2) · 그 밖의 휴가·휴무 회색(.v) */
-function leaveBlkCls(v){ return v==='연차'?'y':(v==='반차'?'y2':'v'); }
+function leaveBlkCls(v){ return v==='연차'?'y':(v==='반차'?'y2':(v==='대체휴일'?'g':'v')); }
 /* 사용자가 저장한 직접 설정 슬롯 (최대 6개) */
 const KEY_SHIFT_PRESET='restree.eval2025.shiftpresets.v1';
 function shiftCustom(){
@@ -7023,7 +7029,7 @@ Object.assign(QC,{
     });
     h+='</tbody></table></div></div>';
     h+='<div class="cal-hint">◀ 옆으로 넘기면 나머지 요일이 보입니다 · 날짜 칸을 탭하면 근무가 등록됩니다</div>';
-    h+='<div class="qc-legend"><span class="lg d">상 상근</span><span class="lg e">주 주간</span><span class="lg n">야 야간</span><span class="lg f">퐁 퐁</span><span class="lg s">직접</span><span class="lg i">상세신고</span><span class="lg y">연 연차</span><span class="lg y2">반 반차</span><span class="lg v">휴무·병가·경조·미지정</span>'+
+    h+='<div class="qc-legend"><span class="lg d">상 상근</span><span class="lg e">주 주간</span><span class="lg n">야 야간</span><span class="lg f">퐁 퐁</span><span class="lg s">직접</span><span class="lg i">상세신고</span><span class="lg y">연 연차</span><span class="lg y2">반 반차</span><span class="lg g">대 대체휴일</span><span class="lg v">휴무·병가·경조·미지정</span>'+
       '<span class="sp">블록 <b>✕</b> 삭제 · <b>비고</b> 메모</span></div>';
     h+='</section></div>';
     /* 직원 요약 */
@@ -7097,13 +7103,13 @@ Object.assign(QC,{
         const ds=ym+'-'+String(d).padStart(2,'0'), w=new Date(Y,M-1,d).getDay();
         const list=(db.mods.shift||[]).filter(x=>x.staff===st.name&&x.date===ds);
         list.forEach(r=>tot+=recTotalHours(r));
-        const lvcls=list.some(r=>r.leave==='연차')?' lvy':(list.some(r=>r.leave==='반차')?' lvy2':'');
+        const lvcls=list.some(r=>r.leave==='연차')?' lvy':(list.some(r=>r.leave==='반차')?' lvy2':(list.some(r=>r.leave==='대체휴일')?' lvg':''));
         h+='<td class="c'+(w===0?' sun':w===6?' sat':'')+lvcls+'">'+(list.length?list.map(abb).join('/'):'')+'</td>';
       }
       h+='<td class="rm">'+qcHM(tot)+'</td></tr>';
     });
     h+='</tbody></table></div>';
-    h+='<div class="qc-legend"><span class="lg d">상 상근</span><span class="lg e">주 주간</span><span class="lg n">야 야간</span><span class="lg f">퐁 퐁</span><span class="lg s">직 직접</span><span class="lg y">연 연차</span><span class="lg y2">반 반차</span><span class="lg v">경·병·대·휴 = 그 밖의 휴가·휴무</span>'+
+    h+='<div class="qc-legend"><span class="lg d">상 상근</span><span class="lg e">주 주간</span><span class="lg n">야 야간</span><span class="lg f">퐁 퐁</span><span class="lg s">직 직접</span><span class="lg y">연 연차</span><span class="lg y2">반 반차</span><span class="lg g">대 대체휴일</span><span class="lg v">경·병·휴 = 그 밖의 휴가·휴무</span>'+
       '<span class="sp">이름 클릭 → 달력 입력</span></div>';
     h+=this.shiftSummary(ym);
     h+='</div>';
