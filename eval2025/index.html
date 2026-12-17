@@ -370,6 +370,50 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
 .slot .none{font-size:13.65px;color:var(--muted-2);padding:8px 2px;text-align:center}
 .slot .add{margin:0 7px 7px;font-size:13.65px;color:var(--primary);border:1px dashed #cfe0d7;border-radius:7px;padding:4px;background:#fcfdfc}
 
+/* ---------- 면회예약 관리자용 (주간 타임테이블·필터·상세) ---------- */
+.v-tabs{display:inline-flex;background:#f2f5f3;border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.v-tab{padding:5px 11px;border-radius:7px;font-size:13.65px;font-weight:600;color:var(--muted);cursor:pointer;border:0;background:transparent}
+.v-tab.on{background:#fff;color:var(--primary-d);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.vf-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line-2);background:#fafcfa}
+.vf-chip{padding:4px 10px;border-radius:20px;font-size:13.2px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.vf-chip.on{background:var(--primary-soft);border-color:#9dbdac;color:var(--primary-d)}
+.vf-chip .cnt{background:#b45309;color:#fff;font-size:11.5px;padding:0 6px;border-radius:10px;line-height:1.4}
+.vf-chk{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:13.2px;color:var(--muted);font-weight:600;cursor:pointer}
+.vf-chk input{accent-color:var(--primary)}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:12.6px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#94a3b8}
+.sync-dot.on{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+.sync-dot.err{background:#ef4444}
+.vtt-wrap{overflow-x:auto}
+.vtt-grid{display:grid;grid-template-columns:68px repeat(7,minmax(132px,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;min-width:960px}
+.vtt-th{background:#f7f9f5;border-bottom:1px solid var(--line);border-right:1px solid var(--line-2);padding:8px 6px;text-align:center;font-size:13.5px;font-weight:700;color:var(--ink)}
+.vtt-th.today{background:#e9f5ef;color:var(--primary-d)}
+.vtt-th.sun{color:#c0392b}
+.vtt-th.sat{color:#2563eb}
+.vtt-th .sub{display:block;font-size:11.8px;font-weight:600;color:var(--muted);margin-top:2px}
+.vtt-time{background:#fafcfa;border-right:1px solid var(--line);border-bottom:1px solid var(--line-2);padding:8px 6px;text-align:center;font-size:13.2px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;justify-content:center;gap:2px}
+.vtt-cell{border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2);padding:5px;min-height:72px;display:flex;flex-direction:column;gap:4px;background:#fff;position:relative}
+.vtt-cell.today{background:#f9fcfa}
+.vtt-cell:hover .vtt-add{opacity:1}
+.vtt-add{margin-top:auto;font-size:12px;color:var(--primary);border:1px dashed #d3e2da;border-radius:5px;padding:2px 4px;background:#fcfdfc;opacity:.65;cursor:pointer;text-align:center}
+.vtt-add:hover{opacity:1;background:var(--primary-soft)}
+.vtt-card{padding:5px 7px;border-radius:6px;font-size:12.6px;line-height:1.35;background:var(--primary-soft);color:#14503c;border:1px solid #cce3d6;cursor:pointer;position:relative;transition:.12s}
+.vtt-card:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.07)}
+.vtt-card.out{background:var(--amber-soft);color:#7a5212;border-color:var(--amber-line)}
+.vtt-card.pending{border-left:3px solid #d97706}
+.vtt-card.canceled{background:#fef2f2;color:#991b1b;border-color:#fecaca;text-decoration:line-through;opacity:.78}
+.vtt-card .top{display:flex;align-items:center;gap:4px;font-weight:700}
+.vtt-card .st{margin-left:auto;font-size:11px;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.78);font-weight:700;text-decoration:none;display:inline-block}
+.vtt-card .meta{font-size:11.6px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vd-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;background:#f8faf9;border:1px solid var(--line-2);border-radius:10px;padding:12px;margin-bottom:12px}
+.vd-item label{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.vd-item span{font-size:14.6px;font-weight:600;color:var(--ink)}
+.vd-st-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.vd-st-btn{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:600;cursor:pointer}
+.vd-st-btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.vd-st-btn.danger{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+.vd-st-btn.danger.on{background:#dc2626;color:#fff;border-color:#dc2626}
+
 /* ---------- 보고서 ---------- */
 .rep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:12px}
 .rep{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--sh);transition:.15s}
@@ -7248,22 +7292,23 @@ Object.assign(QC,{
   visitBoard(){
     const d=UI.resvDate||ymd(TODAY);
     const arr=db.mods.resv||[];
-    const slots=['10:30','11:00','13:30','14:00','15:00','16:00'];
+    const slots=this.visitTimeSlots(arr);
     const q=String(this.vqQ||'').trim();
-    const all=arr.filter(r=>r.date===d&&r.status!=='취소');
-    const day=q? all.filter(r=>String(r.elderName||'').indexOf(q)>=0) : all;
+    const all=arr.filter(r=>r.date===d&&(UI.resvShowCanceled||this.normStatus(r.status)!=='취소'));
+    const day=this.visitFilterArr(all);
     let h='';
     if(q) h+='<div class="vq-scope">「<b>'+esc(q)+'</b>」 — '+koDate(d)+' 면회·외출 <b>'+day.length+'</b>건 표시</div>';
     h+='<div class="slots">';
     slots.forEach(t=>{
       const list=day.filter(r=>r.time===t);
-      const visit=all.filter(r=>r.time===t&&r.type==='면회').length;
+      const visit=arr.filter(r=>r.date===d&&r.time===t&&r.type==='면회'&&this.normStatus(r.status)!=='취소').length;
       h+='<div class="slot"><div class="sh">'+t+'<span>면회 '+visit+'/2</span></div><div class="sb">';
       if(!list.length) h+='<div class="none">'+(q?'일치 없음':'예약 없음')+'</div>';
       list.forEach(r=>{
         const out=r.type!=='면회';
         const st=this.normStatus(r.status);
-        h+='<div class="rs '+(out?'out':'')+' rs-clk" onclick="QC.visitStatus(\''+r._id+'\')" title="누르면 상태가 바뀝니다">'+
+        const canc=st==='취소';
+        h+='<div class="rs '+(out?'out':'')+(canc?' canceled':'')+' rs-clk" style="'+(canc?'text-decoration:line-through;opacity:.75;background:#fef2f2;color:#991b1b;border-color:#fecaca':'')+'" onclick="QC.visitDetail(\''+r._id+'\')" title="누르면 상세 정보·수정·승인 창이 열립니다">'+
           '<b>'+esc(r.elderName||'-')+'</b> · '+esc(r.type)+' '+
           '<span class="stt">'+esc(st)+'</span>'+
           '<i>'+esc(r.applicantName||'')+' ('+esc(r.relation||'-')+') '+esc(r.visitors||1)+'명'+(r.returnDate?' · 복귀 '+esc(r.returnDate):'')+'</i>'+
@@ -7271,10 +7316,279 @@ Object.assign(QC,{
           '<button class="rx msg" title="카톡·문자 안내 보내기" onclick="event.stopPropagation();MSG.fromResv(\''+r._id+'\')">'+ic('chat')+'</button>'+
           '<button class="rx" title="취소" onclick="event.stopPropagation();QC.visitDel(\''+r._id+'\')">✕</button></div>';
       });
-      h+='</div><button class="add" onclick="QC.visitQuick(\''+t+'\')">+ 이 시간에 등록</button></div>';
+      h+='</div><button class="add" onclick="QC.visitQuick(\''+t+'\',\''+d+'\')">+ 이 시간에 등록</button></div>';
     });
     h+='</div>';
     return h;
+  },
+  /* ---- 면회예약 관리자용: 주간 타임테이블·필터·상세·시트 연동·CSV ---- */
+  visitApiUrl(){ try{ return (localStorage.getItem('restree.erp.resv.api')||'').trim(); }catch(_){ return ''; } },
+  visitSetApiUrl(u){ try{ if(u) localStorage.setItem('restree.erp.resv.api',String(u).trim()); else localStorage.removeItem('restree.erp.resv.api'); }catch(_){} },
+  visitWeekStartOf(dStr){
+    const d=new Date((dStr||ymd(TODAY))+'T00:00:00');
+    d.setDate(d.getDate()-d.getDay());
+    return ymd(d);
+  },
+  visitWeekDates(){
+    if(!UI.resvWeekStart) UI.resvWeekStart=this.visitWeekStartOf(UI.resvDate||ymd(TODAY));
+    const base=new Date(UI.resvWeekStart+'T00:00:00');
+    const out=[];
+    for(let i=0;i<7;i++){ const x=new Date(base); x.setDate(base.getDate()+i); out.push(ymd(x)); }
+    return out;
+  },
+  visitStepWeek(n){
+    if(n===0){ UI.resvWeekStart=this.visitWeekStartOf(ymd(TODAY)); UI.resvDate=ymd(TODAY); }
+    else {
+      const base=new Date((UI.resvWeekStart||this.visitWeekStartOf(ymd(TODAY)))+'T00:00:00');
+      base.setDate(base.getDate()+n);
+      UI.resvWeekStart=ymd(base);
+    }
+    this.visitRefresh();
+  },
+  visitSetView(v){ UI.resvView=v; this.visitRefresh(); },
+  visitSetFilter(f){ UI.resvFilter=f; this.visitRefresh(); },
+  visitToggleCanceled(chk){ UI.resvShowCanceled=!!chk; this.visitRefresh(); },
+  visitTimeSlots(arr){
+    const base=['10:30','11:00','13:30','14:00','15:00','16:00'];
+    const set=new Set(base);
+    (arr||[]).forEach(r=>{ if(r.time) set.add(String(r.time).slice(0,5)); });
+    return Array.from(set).sort();
+  },
+  visitFilterArr(list){
+    const q=String(this.vqQ||'').trim().toLowerCase();
+    const f=UI.resvFilter||'all';
+    return (list||[]).filter(r=>{
+      const st=this.normStatus(r.status);
+      if(!UI.resvShowCanceled && st==='취소') return false;
+      if(f==='visit' && r.type!=='면회') return false;
+      if(f==='outing' && r.type==='면회') return false;
+      if(f==='pending' && st!=='예약') return false;
+      if(q){
+        const hay=[r.elderName,r.applicantName,r.phone,r.purpose,r.note].join(' ').toLowerCase();
+        if(hay.indexOf(q)<0) return false;
+      }
+      return true;
+    });
+  },
+  visitWeekBoard(){
+    const days=this.visitWeekDates();
+    const arr=db.mods.resv||[];
+    const slots=this.visitTimeSlots(arr);
+    const todayStr=ymd(TODAY);
+    const dows=['일','월','화','수','목','금','토'];
+    const filtered=this.visitFilterArr(arr);
+    let h='<div class="vtt-wrap"><div class="vtt-grid">';
+    h+='<div class="vtt-th">시간<span class="sub">일정</span></div>';
+    days.forEach((d,idx)=>{
+      const cnt=filtered.filter(r=>r.date===d&&this.normStatus(r.status)!=='취소').length;
+      const cls=(d===todayStr?' today':'')+(idx===0?' sun':idx===6?' sat':'');
+      h+='<div class="vtt-th'+cls+'">'+d.slice(5).replace('-','/')+' ('+dows[idx]+')<span class="sub">'+cnt+'건</span></div>';
+    });
+    slots.forEach(t=>{
+      h+='<div class="vtt-time"><b>'+t+'</b></div>';
+      days.forEach(d=>{
+        const cellList=filtered.filter(r=>r.date===d&&r.time===t);
+        const isToday=d===todayStr;
+        h+='<div class="vtt-cell'+(isToday?' today':'')+'">';
+        cellList.forEach(r=>{
+          const st=this.normStatus(r.status);
+          const out=r.type!=='면회';
+          const canc=st==='취소';
+          const pend=st==='예약';
+          h+='<div class="vtt-card'+(out?' out':'')+(canc?' canceled':'')+(pend?' pending':'')+'" onclick="QC.visitDetail(\''+r._id+'\')" title="클릭해 상세·수정·승인">'+
+            '<div class="top"><span>'+esc(r.elderName||'-')+'</span><span class="st">'+esc(st)+'</span></div>'+
+            '<div class="meta">'+esc(r.type)+' · '+esc(r.applicantName||'-')+'('+(r.visitors||1)+'명)</div>'+
+          '</div>';
+        });
+        h+='<button class="vtt-add" onclick="QC.visitQuick(\''+t+'\',\''+d+'\')">+ 등록</button>';
+        h+='</div>';
+      });
+    });
+    h+='</div></div>';
+    return h;
+  },
+  visitDetail(id){
+    const r=(db.mods.resv||[]).find(x=>x._id===id);
+    if(!r) return;
+    const st=this.normStatus(r.status);
+    const cf=r.careforStatus||'대기';
+    let h='<div class="modal-h"><div><b>예약 상세 정보</b><div class="sub">'+esc(r.date)+' '+esc(r.time)+' · '+esc(r.type)+'</div></div>'+
+      '<button class="x" onclick="ERP.closeModal()">✕</button></div>';
+    h+='<div class="modal-b">';
+    h+='<div class="vd-grid">'+
+      '<div class="vd-item"><label>어르신 성함</label><span>'+esc(r.elderName||'-')+'</span></div>'+
+      '<div class="vd-item"><label>구분 / 인원</label><span>'+esc(r.type||'면회')+' · '+esc(r.visitors||1)+'명</span></div>'+
+      '<div class="vd-item"><label>신청자 (관계)</label><span>'+esc(r.applicantName||'-')+' ('+esc(r.relation||'-')+')</span></div>'+
+      '<div class="vd-item"><label>보호자 연락처</label><span>'+(r.phone?'<a href="tel:'+esc(r.phone)+'" style="color:var(--primary);text-decoration:underline">'+esc(r.phone)+'</a>':'-')+'</span></div>'+
+      '<div class="vd-item"><label>복귀예정일시</label><span>'+esc(r.returnDate||'-')+'</span></div>'+
+      '<div class="vd-item"><label>케어포 연동</label><span><button class="btn sm" onclick="QC.visitToggleCarefor(\''+r._id+'\')">'+esc(cf==='완료'?'✅ 연동 완료':'⏳ 연동 대기')+' (전환)</button></span></div>'+
+      '<div class="vd-item" style="grid-column:1/-1"><label>목적 · 요청사항</label><span>'+esc(r.purpose||'')+(r.note&&r.note!==r.purpose?' — '+esc(r.note):'')+'</span></div>'+
+    '</div>';
+    h+='<div class="qc-lab">진행 상태 변경 (누르면 즉시 반영)</div><div class="vd-st-btns">';
+    ['예약','확정','외출중','복귀','완료','취소'].forEach(s=>{
+      const dng=s==='취소'?' danger':'';
+      h+='<button class="vd-st-btn'+(st===s?' on':'')+dng+'" onclick="QC.visitSetStatus(\''+r._id+'\',\''+s+'\')">'+esc(s)+'</button>';
+    });
+    h+='</div></div>';
+    h+='<div class="modal-f">'+
+      '<button class="btn" onclick="MSG.fromResv(\''+r._id+'\')">'+ic('chat')+'카톡·문자 안내</button>'+
+      '<button class="btn" onclick="QC.visitEditModal(\''+r._id+'\')">✏️ 예약 변경·수정</button>'+
+      '<button class="btn" style="color:#b91c1c" onclick="QC.visitHardDel(\''+r._id+'\')">삭제</button>'+
+      '<button class="btn pri" onclick="ERP.closeModal()">닫기</button></div>';
+    ERP.openModal(h);
+  },
+  visitSetStatus(id,st){
+    const r=(db.mods.resv||[]).find(x=>x._id===id);
+    if(!r) return;
+    r.status=st; ERP.save();
+    if(this.visitApiUrl()&&r.sheetId){
+      const map={'예약':'pending','확정':'confirmed','외출중':'confirmed','복귀':'confirmed','완료':'confirmed','취소':'canceled'};
+      this.visitSyncPost({action:'status',id:r.sheetId,status:map[st]||'confirmed'});
+    }
+    toast(r.elderName+' · '+st);
+    this.visitDetail(id);
+    this.visitRefresh();
+  },
+  visitToggleCarefor(id){
+    const r=(db.mods.resv||[]).find(x=>x._id===id);
+    if(!r) return;
+    r.careforStatus=(r.careforStatus==='완료'?'대기':'완료');
+    ERP.save();
+    if(this.visitApiUrl()&&r.sheetId){
+      this.visitSyncPost({action:'markCareforSynced',id:r.sheetId,status:r.careforStatus});
+    }
+    toast('케어포 연동 상태: '+r.careforStatus);
+    this.visitDetail(id);
+    this.visitRefresh();
+  },
+  visitEditModal(id){
+    const r=(db.mods.resv||[]).find(x=>x._id===id);
+    if(!r) return;
+    const slots=this.visitTimeSlots(db.mods.resv||[]);
+    let h='<div class="modal-h"><div><b>예약 내용 변경 · 수정</b><div class="sub">'+esc(r.elderName)+'</div></div>'+
+      '<button class="x" onclick="QC.visitDetail(\''+r._id+'\')">✕</button></div>';
+    h+='<div class="modal-b"><div class="form">'+
+      '<div class="fld"><label>예약일</label><input id="ve_date" type="date" value="'+esc(r.date)+'"></div>'+
+      '<div class="fld"><label>시간</label><select id="ve_time">'+slots.map(t=>'<option value="'+t+'"'+(r.time===t?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
+      '<div class="fld"><label>구분</label><select id="ve_type">'+['면회','외출','외박','병원외출'].map(t=>'<option value="'+t+'"'+(r.type===t?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
+      '<div class="fld"><label>인원</label><input id="ve_vis" type="number" min="1" value="'+esc(r.visitors||1)+'"></div>'+
+      '<div class="fld"><label>신청자</label><input id="ve_app" type="text" value="'+esc(r.applicantName||'')+'"></div>'+
+      '<div class="fld"><label>관계</label><input id="ve_rel" type="text" value="'+esc(r.relation||'')+'"></div>'+
+      '<div class="fld"><label>연락처</label><input id="ve_tel" type="text" value="'+esc(r.phone||'')+'"></div>'+
+      '<div class="fld"><label>복귀일시</label><input id="ve_ret" type="text" value="'+esc(r.returnDate||'')+'" placeholder="예: 2026-12-17 18:00"></div>'+
+      '<div class="fld full"><label>목적 · 요청사항</label><textarea id="ve_note">'+esc(r.note||r.purpose||'')+'</textarea></div>'+
+    '</div></div>';
+    h+='<div class="modal-f"><button class="btn" onclick="QC.visitDetail(\''+r._id+'\')">취소</button>'+
+      '<button class="btn pri" onclick="QC.visitSaveEdit(\''+r._id+'\')">'+ic('ok')+'저장</button></div>';
+    ERP.openModal(h);
+  },
+  visitSaveEdit(id){
+    const r=(db.mods.resv||[]).find(x=>x._id===id);
+    if(!r) return;
+    const g=k=>(document.getElementById(k)||{}).value||'';
+    const nd=g('ve_date'), nt=g('ve_time'), ntype=g('ve_type');
+    if(ntype==='면회'){
+      const dup=(db.mods.resv||[]).filter(x=>x._id!==id&&x.date===nd&&x.time===nt&&x.type==='면회'&&this.normStatus(x.status)!=='취소').length;
+      if(dup>=2){ toast('이 시간대 면회는 2건까지입니다'); return; }
+    }
+    r.date=nd; r.time=nt; r.type=ntype;
+    r.visitors=Number(g('ve_vis')||1); r.applicantName=g('ve_app'); r.relation=g('ve_rel');
+    r.phone=g('ve_tel'); r.returnDate=g('ve_ret'); r.note=g('ve_note'); r.purpose=g('ve_note');
+    ERP.save();
+    if(this.visitApiUrl()&&r.sheetId){
+      this.visitSyncPost({action:'update',id:r.sheetId,date:r.date,time:r.time,type:r.type,applicantName:r.applicantName,relation:r.relation,phone:r.phone,visitors:r.visitors,returnDate:r.returnDate,note:r.note});
+    }
+    toast('예약 정보가 수정되었습니다');
+    this.visitDetail(id);
+    this.visitRefresh();
+  },
+  visitHardDel(id){
+    if(!confirm('이 예약을 삭제하시겠습니까?')) return;
+    const r=(db.mods.resv||[]).find(x=>x._id===id);
+    if(r&&this.visitApiUrl()&&r.sheetId){
+      this.visitSyncPost({action:'status',id:r.sheetId,status:'canceled'});
+    }
+    this.del('resv',x=>x._id===id);
+    ERP.closeModal();
+    this.visitRefresh();
+    toast('예약이 삭제되었습니다');
+  },
+  visitSyncModal(){
+    const cur=this.visitApiUrl();
+    let h='<div class="modal-h"><div><b>구글 시트 · Apps Script 실시간 연동</b><div class="sub">면회예약시스템 관리자용 시트(/exec)와 양방향 연결합니다</div></div>'+
+      '<button class="x" onclick="ERP.closeModal()">✕</button></div>';
+    h+='<div class="modal-b"><div class="fld full"><label>Apps Script 웹 앱 URL (/exec)</label>'+
+      '<input id="vs_url" type="url" value="'+esc(cur)+'" placeholder="https://script.google.com/macros/s/.../exec"></div>'+
+      '<p class="hint" style="margin-top:8px;color:var(--muted);font-size:13.5px;line-height:1.5">URL을 입력하고 연결하면 구글 시트의 면회·외출·외박 예약 목록을 실시간으로 불러오고, ERP에서 등록·확정·변경·취소할 때 시트에도 함께 반영됩니다. 비워 두면 내부 데모 데이터로 동작합니다.</p></div>';
+    h+='<div class="modal-f">'+(cur?'<button class="btn" style="color:#b91c1c" onclick="QC.visitDisconnect()">연동 해제</button>':'')+
+      '<button class="btn" onclick="ERP.closeModal()">닫기</button>'+
+      '<button class="btn pri" onclick="QC.visitSaveApi()">'+ic('ok')+'저장 및 동기화</button></div>';
+    ERP.openModal(h);
+  },
+  visitSaveApi(){
+    const u=(document.getElementById('vs_url')||{}).value||'';
+    this.visitSetApiUrl(u.trim());
+    ERP.closeModal();
+    if(u.trim()) this.visitSyncFetch(true);
+    else { this.visitRefresh(); toast('로컬 데모 모드로 전환했습니다'); }
+  },
+  visitDisconnect(){
+    this.visitSetApiUrl('');
+    ERP.closeModal();
+    this.visitRefresh();
+    toast('시트 연동을 해제했습니다');
+  },
+  visitSyncPost(payload){
+    const api=this.visitApiUrl(); if(!api) return Promise.resolve(null);
+    return fetch(api,{method:'POST',mode:'cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
+      .then(r=>r.json()).catch(()=>{});
+  },
+  visitSyncFetch(showToast){
+    const api=this.visitApiUrl();
+    if(!api){ if(showToast) toast('먼저 시트 연동 URL을 설정하세요'); return; }
+    fetch(api+'?action=list&t='+Date.now())
+      .then(r=>r.json())
+      .then(res=>{
+        if(!res||!res.ok) throw new Error((res&&res.error)||'응답 오류');
+        const tMap={visit:'면회',outing:'외출',overnight:'외박',hospital:'병원외출'};
+        const sMap={confirmed:'확정',pending:'예약',canceled:'취소'};
+        const rows=(res.bookings||[]).map((b,i)=>({
+          _id:'sh_'+(b.id||i),
+          sheetId:String(b.id||''),
+          date:String(b.date||'').replace(/\./g,'-').slice(0,10),
+          time:String(b.time||'10:30').slice(0,5),
+          type:tMap[b.type]||b.type||'면회',
+          elderName:String(b.elderName||''),
+          applicantName:String(b.applicantName||''),
+          relation:String(b.relation||''),
+          phone:String(b.phone||''),
+          visitors:Number(b.visitors||1),
+          returnDate:String(b.returnDate||'').slice(0,16),
+          status:sMap[b.status]||b.status||'예약',
+          purpose:String(b.note||''),
+          note:String(b.note||''),
+          careforStatus:String(b.careforStatus||'대기')
+        }));
+        ERP.setRows('resv',rows); ERP.save();
+        this.visitRefresh();
+        if(showToast) toast('시트에서 '+rows.length+'건 동기화했습니다');
+      })
+      .catch(err=>{ toast('시트 동기화 실패: '+err.message,true); });
+  },
+  visitExportCsv(){
+    const rows=this.visitFilterArr(db.mods.resv||[]);
+    const escCsv=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const head=['예약일','시간','구분','수급자','신청자','관계','연락처','인원','복귀예정일시','상태','케어포연동','목적·비고'];
+    const lines=[head.map(escCsv).join(',')];
+    rows.forEach(r=>{
+      lines.push([r.date,r.time,r.type,r.elderName,r.applicantName,r.relation,r.phone,r.visitors||1,r.returnDate||'',this.normStatus(r.status),r.careforStatus||'대기',r.note||r.purpose||''].map(escCsv).join(','));
+    });
+    const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='면회외출예약_'+ymd(TODAY)+'.csv';
+    a.click();
+    toast('CSV 파일('+rows.length+'건)을 내보냈습니다');
   },
   visitQuick(time,date,name){
     const rs=this.residents();
@@ -7337,10 +7651,15 @@ Object.assign(QC,{
       const n=arr.filter(x=>x.date===v.date&&x.time===v.time&&x.type==='면회'&&x.status!=='취소').length;
       if(n>=2){ toast('이 시간대 면회는 2건까지입니다'); return; }
     }
-    arr.unshift({_id:'q'+Date.now()+Math.random().toString(36).slice(2,7),date:v.date,time:v.time,type:v.type,
+    const rec={_id:'q'+Date.now()+Math.random().toString(36).slice(2,7),date:v.date,time:v.time,type:v.type,
       elderName:v.resident,applicantName:r.guardian||'보호자',relation:r.relation||'기타',phone:r.mobile||'',
-      visitors:v.visitors,returnDate:v.ret||'',status:'예약',purpose:v.purpose,note:v.purpose});
+      visitors:v.visitors,returnDate:v.ret||'',status:'예약',purpose:v.purpose,note:v.purpose,careforStatus:'대기'};
+    arr.unshift(rec);
     ERP.setRows('resv',arr); ERP.save(); ERP.closeModal();
+    if(this.visitApiUrl()){
+      const tMap={'면회':'visit','외출':'outing','외박':'overnight','병원외출':'hospital'};
+      this.visitSyncPost({action:'create',type:tMap[v.type]||'visit',date:rec.date,time:rec.time,elderName:rec.elderName,applicantName:rec.applicantName,relation:rec.relation,phone:rec.phone,visitors:rec.visitors,returnDate:rec.returnDate,note:rec.note});
+    }
     if(location.hash.indexOf('visit')<0) location.hash='#/visit';
     ERP.route(); toast(v.type+' 예약 등록 — '+v.resident+' '+v.time);
   }
@@ -8172,26 +8491,65 @@ function vTenure(){
   return html;
 }
 
-/* ---------------- 면회·외출 ---------------- */
+/* ---------------- 면회·외출 (면회예약시스템 관리자용 통합) ---------------- */
 function vVisitTop(){
   const d=UI.resvDate||ymd(TODAY);
+  const view=UI.resvView||'week';
+  const flt=UI.resvFilter||'all';
+  const showCanc=!!UI.resvShowCanceled;
   const arr=db.mods.resv||[];
   const norm=s=>s==='신청'?'예약':(s||'예약');
-  const day=arr.filter(r=>r.date===d&&norm(r.status)!=='취소');
-  const cnt=t=>day.filter(r=>r.type===t).length;
+  const activeAll=arr.filter(r=>norm(r.status)!=='취소');
+  const todayList=activeAll.filter(r=>r.date===ymd(TODAY));
+  const wDates=QC.visitWeekDates();
+  const weekList=activeAll.filter(r=>wDates.includes(r.date));
+  const pendCnt=activeAll.filter(r=>norm(r.status)==='예약').length;
+  const cfCnt=activeAll.filter(r=>(r.careforStatus||'대기')==='완료').length;
+  const hasApi=!!QC.visitApiUrl();
   let h='<div class="kpis">'+
-    '<div class="kpi"><div class="lb">'+koDate(d)+' 면회</div><div class="vl">'+cnt('면회')+'<small>건</small></div><div class="dsc">시간대별 2건까지</div></div>'+
-    '<div class="kpi blue"><div class="lb">외출</div><div class="vl">'+cnt('외출')+'<small>건</small></div></div>'+
-    '<div class="kpi amber"><div class="lb">외박·병원외출</div><div class="vl">'+(cnt('외박')+cnt('병원외출'))+'<small>건</small></div></div>'+
-    '<div class="kpi"><div class="lb">이번 주 전체</div><div class="vl">'+arr.filter(r=>weekDates().includes(r.date)&&norm(r.status)!=='취소').length+'<small>건</small></div></div></div>';
-  h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>시간대별 예약 현황</h2>'+
-    '<span class="note">빈 칸 클릭 = 그 시간으로 등록 · 카드 클릭 = 상태 전환</span>'+
-    '<div class="right"><button class="btn sm" onclick="ERP.resvStep(-1)">◀</button>'+
-    '<input type="date" class="flt" value="'+d+'" onchange="ERP.setResvDate(this.value)">'+
-    '<button class="btn sm" onclick="ERP.resvStep(1)">▶</button>'+
-    '<button class="btn sm" onclick="ERP.setResvDate(\''+ymd(TODAY)+'\')">오늘</button></div></div>'+
-    vVisitSearch(d)+'<div class="card-b"><div id="qcg-visit">'+QC.visitBoard()+'</div>'+
-    '<div class="qc-legend" style="padding-top:10px"><span>카드를 누를 때마다 예약 → 확정 → 외출중 → 복귀 → 완료 → 취소 순서로 상태가 바뀍니다</span><span class="sp">면회는 시간대별 2건까지</span></div></div></div>';
+    '<div class="kpi"><div class="lb">오늘 일정</div><div class="vl">'+todayList.length+'<small>건</small></div><div class="dsc">면회·외출·외박</div></div>'+
+    '<div class="kpi"><div class="lb">주간 총합계</div><div class="vl">'+weekList.length+'<small>건</small></div><div class="dsc">'+wDates[0].slice(5)+'~'+wDates[6].slice(5)+'</div></div>'+
+    '<div class="kpi blue"><div class="lb">원내 면회</div><div class="vl">'+weekList.filter(r=>r.type==='면회').length+'<small>건</small></div><div class="dsc">시간대별 2건까지</div></div>'+
+    '<div class="kpi amber"><div class="lb">원외 외출·병원</div><div class="vl">'+weekList.filter(r=>r.type!=='면회').length+'<small>건</small></div></div>'+
+    '<div class="kpi"><div class="lb">'+(hasApi?'케어포 연동 완료':'승인 대기')+'</div><div class="vl">'+(hasApi?cfCnt:pendCnt)+'<small>건</small></div></div></div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="card-h" style="flex-wrap:wrap;gap:8px">'+
+    '<div class="v-tabs">'+
+      '<button class="v-tab '+(view==='week'?'on':'')+'" onclick="QC.visitSetView(\'week\')">📅 주간 타임테이블</button>'+
+      '<button class="v-tab '+(view==='day'?'on':'')+'" onclick="QC.visitSetView(\'day\')">📆 일간 보드</button>'+
+      '<button class="v-tab '+(view==='table'?'on':'')+'" onclick="QC.visitSetView(\'table\')">📋 통합 목록</button>'+
+    '</div>'+
+    '<button class="sync-pill" onclick="QC.visitSyncModal()" title="구글 시트(/exec) 실시간 연동 설정">'+
+      '<span class="sync-dot '+(hasApi?'on':'')+'"></span>'+
+      '<span>'+(hasApi?'구글 시트 연동됨':'시트 연동 설정')+'</span>'+
+    '</button>'+
+    '<div class="right" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">';
+  if(view==='week'){
+    h+='<button class="btn sm" onclick="QC.visitStepWeek(-7)">◀ 이전 주</button>'+
+      '<button class="btn sm" onclick="QC.visitStepWeek(0)">이번 주</button>'+
+      '<button class="btn sm" onclick="QC.visitStepWeek(7)">다음 주 ▶</button>'+
+      '<span class="note" style="margin-left:4px">'+wDates[0]+' ~ '+wDates[6]+'</span>';
+  } else {
+    h+='<button class="btn sm" onclick="ERP.resvStep(-1)">◀</button>'+
+      '<input type="date" class="flt" value="'+d+'" onchange="ERP.setResvDate(this.value)">'+
+      '<button class="btn sm" onclick="ERP.resvStep(1)">▶</button>'+
+      '<button class="btn sm" onclick="ERP.setResvDate(\''+ymd(TODAY)+'\')">오늘</button>';
+  }
+  if(hasApi) h+='<button class="btn sm" onclick="QC.visitSyncFetch(true)">🔄 새로고침</button>';
+  h+='</div></div>';
+  /* 빠른 필터 바 */
+  h+='<div class="vf-bar">'+
+    '<button class="vf-chip '+(flt==='all'?'on':'')+'" onclick="QC.visitSetFilter(\'all\')">전체 ('+activeAll.length+')</button>'+
+    '<button class="vf-chip '+(flt==='visit'?'on':'')+'" onclick="QC.visitSetFilter(\'visit\')">🔵 대면 면회만</button>'+
+    '<button class="vf-chip '+(flt==='outing'?'on':'')+'" onclick="QC.visitSetFilter(\'outing\')">🟢 외출·외박·병원만</button>'+
+    '<button class="vf-chip '+(flt==='pending'?'on':'')+'" onclick="QC.visitSetFilter(\'pending\')">🟠 승인 대기 <span class="cnt">'+pendCnt+'</span></button>'+
+    '<label class="vf-chk"><input type="checkbox" '+(showCanc?'checked':'')+' onchange="QC.visitToggleCanceled(this.checked)"> 취소 건 포함</label>'+
+  '</div>';
+  h+=vVisitSearch(d);
+  if(view!=='table'){
+    h+='<div class="card-b"><div id="qcg-visit">'+(view==='week'?QC.visitWeekBoard():QC.visitBoard())+'</div>'+
+      '<div class="qc-legend" style="padding-top:10px"><span>예약 카드를 누르면 상세 정보·예약 변경·승인·취소·케어포 연동 관리 창이 열립니다</span><span class="sp">빈 칸 클릭 = 해당 날짜·시간 바로 등록</span></div></div>';
+  }
+  h+='</div>';
   return h;
 }
 /* 면회·외출 어르신 이름 검색 바 (2026-12-15 지시) */
@@ -8219,8 +8577,9 @@ function vVisitSearch(d){
   '</div>';
 }
 function vVisit(){
-  let html=pageHead('면회·외출 예약',
-    '시간대 보드의 빈 칸을 마우스로 누르면 그 날짜·시간으로 빠른 등록 창이 열립니다. 수급자·구분·목적을 칩으로 고르고, 등록된 카드를 누르면 상태가 한 번에 바뀍니다.',
+  let html=pageHead('면회·외출 예약 (관리자용)',
+    '주간 타임테이블과 일간 보드, 통합 예약 목록을 한 화면에서 관리합니다. 카드를 누르면 상세·수정·승인·취소 창이 열리며, 구글 시트(/exec) 실시간 연동과 CSV 내보내기를 지원합니다.',
+    '<button class="btn" onclick="QC.visitExportCsv()">📥 엑셀 CSV</button>'+
     '<button class="btn" onclick="ERP.printModule(\'resv\')">'+ic('print')+'예약대장 인쇄</button>'+
     '<button class="btn pri" onclick="QC.visitQuick()">'+ic('plus')+'빠른 등록</button>');
   html+='<div id="visit-top">'+vVisitTop()+'</div>';
