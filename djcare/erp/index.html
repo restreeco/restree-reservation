@@ -366,6 +366,7 @@
       <div class="grp">알림 · 연동</div>
       <button data-page="notify"><span class="ic">📮</span>카톡·문자 발송<span class="cnt" id="navNt">0</span></button>
       <div class="grp">평가 · 서식</div>
+      <button data-page="compliance"><span class="ic">⚖️</span>부당청구 예방<span class="cnt" id="navComp">0</span></button>
       <button data-page="eval"><span class="ic">✅</span>평가 자가점검<span class="cnt" id="navEval">36</span></button>
       <button data-page="forms"><span class="ic">📁</span>서식함<span class="cnt" id="navForms">19</span></button>
     </nav>
@@ -393,6 +394,7 @@
     <div class="content">
       <!-- ══════════ 대시보드 ══════════ -->
       <section class="page on" id="page-dash">
+        <div id="compBanner"></div>
         <div class="grid g4">
           <div class="card kpi dark"><div class="lbl">이번 달 급여비용</div><div class="val" id="kFee">—<small>원</small></div><div class="sub">공단부담 + 본인부담 · 가구별 이용일</div></div>
           <div class="card kpi"><div class="lbl">오늘 출석 / 결석</div><div class="val" id="kAttend">—</div><div class="sub" id="kAttendSub">보호자 앱 신고 실시간 반영</div></div>
@@ -824,6 +826,11 @@
           <div class="tbl-wrap"><table id="evalTbl"></table></div>
           <p class="hint">지표 행을 누르면 <b>평가기준별 충족 칩</b>이 열립니다. 매뉴얼의 기준 번호(①~⑥)와 배점, 확인방법(기록·현장·면담·시연·전산·유선)을 그대로 표시합니다.</p>
         </div>
+      </section>
+
+      <!-- ══════════ 부당청구 예방 · 현지조사 점검 ══════════ -->
+      <section class="page" id="page-compliance">
+        <div id="compHost"></div>
       </section>
 
       <!-- ══════════ 서식함 ══════════ -->
@@ -2770,6 +2777,495 @@ function buildAllForms() {
 
 </script>
 <script>
+/* ============================================================
+   부당청구 예방 · 현지조사 자동 점검 — 레스트리 주야간보호
+   근거: 보건복지부고시 제2026-189호(2026.10.1. 시행 일부개정; 공고 표기 제2026-198호)
+         · 2026.1.1. 시행 고시 제2025-247호 · 세부사항 요양기획실-제2025-33호
+         · 유형별 확인 판례 31건 · 2027년 세부사항 개정안 행정예고(2026-12-21, 의견수렴 ~2026-12-30)
+   ※ ERP에 입력된 데이터 기준의 자체 점검입니다(공단 통보·처분 아님).
+   ============================================================ */
+'use strict';
+var COMP = (function () {
+  var LSKEY = 'rcdj.compliance.v1';
+  var TITLE = '주야간보호';
+  var FILEBASE = '주야간보호';
+  var HOMEPAGE = 'compliance';
+  var PREC = [{"no":"2012두2658","ct":"대법원","dt":"2013-04-11","rs":"파기환송(공단 승)","ty":"24시간 이상 보호","cat":"주야간보호","sm":"주·야간보호시설에서 수급자를 24시간 이상 보호한 경우 일체의 주·야간보호 급여비용을 산정하지 않는 고시조항은 유효.","src":"https://lbox.kr/case/대법원/2012두2658"},{"no":"2010구합35531","ct":"서울행정법원","dt":"2011-04-01","rs":"원고 패","ty":"숙박·시간 부풀리기","cat":"주야간보호,허위청구","sm":"동거가족 요양보호사 1일 최대 120분 미만 위반, 주·야간보호기관 숙박 제공 후 주·야간보호 수가 청구, 병원 혈액투석 시간을 서비스 시간으로 부풀려 청구해 환수.","src":"https://casenote.kr/서울행정법원/2010구합35531"},{"no":"2011구합11020","ct":"서울행정법원","dt":"2012-04-12","rs":"원고 패","ty":"정원초과·인력·숙박","cat":"주야간보호,인력·근무","sm":"정원 초과, 인력배치기준 위반, 외박수가 산정기준 위반, 미등록 요양보호사 사용, 간호사 근무시간 허위 신고, 주·야간보호 숙박 후 청구, 입원기간 전액 청구, 병설기관 인력·침실 병용 — 206,693,090원 등 환수 적법.","src":"https://lfind.kr/cases/서울행정법원/2011구합11020"},{"no":"2013구합2754","ct":"서울행정법원","dt":"2013-11-29","rs":"원고 패","ty":"배상책임보험·급여종류","cat":"주야간보호","sm":"배상책임보험 미가입 10% 감산 누락, 인력배치기준 위반, 외박수가 부당 산정, 주·야간보호 제공 후 단기보호로 부당 청구 — 126,719,720원 환수 적법.","src":"https://www.nhis.or.kr/lm/lmxsrv/data/caseDataRoomView.do?seqJomun=0&seqJomunData=68627"},{"no":"2022구합75365","ct":"(법원 미확인·법률가이드 인용)","dt":"선고일 미확인","rs":"원고 패","ty":"근무시간 허위(69일)","cat":"주야간보호,인력·근무","sm":"주·야간보호기관이 야간 운영 종료시간을 실제보다 늦게 적고 토요일 근무를 월 기준 근무시간에 산입해 가산 청구 → 업무정지 69일. (원문·선고일 미확인)","src":"https://domolaw.co.kr/legal-guide/501f87ec-6ced-4624-8780-3f82b1999d44"},{"no":"2018구단10991","ct":"대구지방법원","dt":"2019-05-24","rs":"원고 패","ty":"인력·미등록·자택보호","cat":"주야간보호,인력·근무","sm":"노인주간보호센터: 사회복지사 근무 시작일 허위 신고로 인력추가배치 가산, 전산 미등록 수급자 서비스 후 청구, 자택 보호 후 기관 보호 청구, 일요일 주간보호 제공 — 11,022,030원 환수·업무정지 60일.","src":"https://lfind.kr/cases/대구지방법원/2018구단10991"},{"no":"2021누59009","ct":"서울고등법원","dt":"2022-08-24","rs":"원고 패","ty":"급여종류·정원","cat":"주야간보호","sm":"단기보호 대상 수급자 3명을 사실상 시설급여로 보호하고 단기보호로 청구, 요양원 정원(9명) 초과 — 12,204,000원 환수 적법.","src":"https://www.lawbahn.com/care/cases/case-20220824-1b21bd48bf26"},{"no":"2021누76370","ct":"서울고등법원","dt":"2022-08-18","rs":"원고 패","ty":"조리원·기록·차량","cat":"주야간보호,인력·근무","sm":"조리원·급식 위반, 급여제공기록지 기재와 다른 처분사유, 현지조사 사전통지 누락 주장, 미등록 차량 이용, 가족 수급자 숙박 — 25,988,770원 환수 유지.","src":"https://casenote.kr/서울고등법원/2021누76370"},{"no":"2014경기행심1140","ct":"경기도행정심판위원회","dt":"2015-01-13","rs":"기각","ty":"등외자·인력","cat":"주야간보호,인력·근무","sm":"등외자 2명을 입소등록하지 않고 청구, 현원 8명에 요양보호사 2명만 배치(3명 필요) → 업무정지 78일·경고. 등급외자도 입소자 수에 포함.","src":"https://www.law.go.kr/LSW/deccInfoP.do?deccSeq=264001"},{"no":"2017-00891","ct":"서울특별시행정심판위원회","dt":"2017-10-30","rs":"기각","ty":"미등록 운전원","cat":"주야간보호,인력·근무","sm":"인력 등록된 운전원이 퇴사하고 미등록자가 운전 업무를 대신 수행 → 신고 인력만 근무인원, 신고 인력이 근무한 것처럼 청구한 것은 거짓청구. 업무정지 106일.","src":"https://www.law.go.kr/LSW/deccInfoP.do?deccSeq=261417"},{"no":"군산시 현지조사(2023.7.17.)","ct":"언론(전북일보)","dt":"2023-07-17","rs":"14곳 적발(5년 17억)","ty":"인지활동형·급식·미이용일","cat":"주야간보호","sm":"군산 지역 노인복지센터 14곳 5년간 17억 원 부당청구 — 급식 일부위탁, 수급자 미출석일 청구, 5등급·인지지원 인지활동형 프로그램 미제공, 보조원 근무시간 미달 등.","src":"https://www.jjan.kr/article/20230717580008"},{"no":"2024두55723","ct":"대법원","dt":"2026-03-12","rs":"파기환송(환수 기속행위)","ty":"환수","cat":"공통","sm":"거짓·부정한 방법으로 청구한 급여비용 환수는 전액 징수하는 기속행위(재량 없음). 원심(서울고법 2023누55469)의 재량행위 판단을 파기했다.","src":"https://www.scourt.go.kr/sjudge/1773809042310_134402.pdf"},{"no":"2023두54105","ct":"대법원","dt":"2024-05-30","rs":"원고 패(상고기각)","ty":"겸직·인력","cat":"인력·근무","sm":"간호조무사를 노인요양시설과 재가노인복지시설(방문요양·방문목욕·주야간보호 등)에 겸직 신고. 2019.4.1. 시행규칙 개정 전에는 겸직 불허 — 수리를 요하는 신고라도 위법한 내용은 효력이 없어 실제 미근무 인력은 거짓청구.","src":"https://www.law.go.kr/LSW/precInfoP.do?precSeq=600525"},{"no":"2023구합21718","ct":"대구지방법원","dt":"2024-04-18","rs":"원고 패","ty":"방문요양 미제공","cat":"허위청구,방문요양","sm":"재가(주·야간보호·방문요양) 센터가 실제 미제공한 방문요양을 제공한 것처럼 일수·횟수·시간을 늘려 청구. \"태그만 찍고 반찬 심부름\" 증언·확인서 신빙성 인정, 형사 불송치여도 행정처분은 적법.","src":"https://lfind.kr/cases/대구지방법원/2023구합21718"},{"no":"2022구합72304","ct":"서울행정법원","dt":"2023-11-10","rs":"원고 패","ty":"미제공·가산·보험","cat":"허위청구,방문요양","sm":"방문요양 미제공·일수·횟수 부풀리기, 사회복지사 가정방문 허위(가산), 전문인 배상책임보험 미가입 감액 누락 — 84,659,930원 환수 적법. 급여제공기록지·사회복지사 업무일지는 서명만 한 경우 증거가치 없음.","src":"https://www.lawbahn.com/care/cases/case-20231110-b4044a904cd9"},{"no":"2020구합71994","ct":"서울행정법원","dt":"2021-04-30","rs":"원고 패","ty":"RFID 태그·가산","cat":"허위청구,방문요양","sm":"요양보호사가 수급자 집에 부착된 태그카드를 차량에 보관하며 실제 시간과 다르게 시작·종료를 입력. 사회복지사 배치·치매전문요양보호사 가산도 부당 — 기관의 관리·감독 과실이 없어도 27,868,990원 환수.","src":"https://www.law.go.kr/LSW/precInfoP.do?precSeq=421272"},{"no":"2022구합85454","ct":"서울행정법원","dt":"2024-10-24","rs":"일부 승(144,400원만 적법)","ty":"동일시간 중복","cat":"허위청구,주야간보호,방문목욕","sm":"주·야간보호 도중 방문목욕을 동시 제공. 같은 날 두 급여를 함께 운영하면 한 종류만 산정(고시 제32조②)이고 동일시간 중복급여 금지(제14조·규칙 제17조) 위반.","src":"https://www.lawbahn.com/care/cases/case-20241024-69180d17577e"},{"no":"2024구합74250","ct":"서울행정법원","dt":"2025-06-20","rs":"일부 승(2,931,720원만 적법)","ty":"일수·횟수(복지용구 포함)·가산","cat":"허위청구,복지용구,주야간보호","sm":"오산 주간보호센터 — J02 서비스 일수·횟수 늘려 청구(복지용구 포함)·J11 인력추가배치 가산·K12 배상책임보험 미가입은 적법, 방문간호지시서·K18 사회복지사 방문상담 가산은 증거 부족으로 취소.","src":"https://www.lawbahn.com/care/cases/case-20250620-055da434d950"},{"no":"2024구합64216","ct":"수원지방법원","dt":"2025-03-20","rs":"원고 패","ty":"급여일 변경·24시간·면제할인","cat":"허위청구,주야간보호","sm":"데이케어센터가 타 기관 중복을 피하려 급여일을 바꿔 청구, 급여시간 과다 청구, 근무시간 미달·겸직 인력 가산, 24시간 이상 보호 후 청구, 영리 목적 본인부담금 면제·감경 — 36,127,040원 환수·업무정지 75일.","src":"https://lfind.kr/cases/수원지방법원/2024구합64216"},{"no":"2023구합11962","ct":"광주지방법원","dt":"2025-02-13","rs":"원고 패","ty":"급식·보조원·가산","cat":"인력·근무,주야간보호","sm":"재가센터가 급식을 일부만 위탁하고 자체 조리(조리원 미근무), 보조원(운전사)이 송영업무 미수행, 인력추가배치·맞춤형 가산 부당 — 31,722,810원, 거짓청구 비율 34.03%, 업무정지 160일.","src":"https://www.lawbahn.com/care/cases/case-20250213-0f8cc5c11132"},{"no":"2023구합75066","ct":"수원지방법원","dt":"2025-06-11","rs":"원고 패","ty":"미제공·일수 부풀리기","cat":"허위청구","sm":"1차 현지조사에서 당월 서비스 미제공 후 청구, 일수·횟수 늘려 청구, 인력추가배치 가산 → 업무정지 91일. 2차 재적발로 지정취소 적법.","src":"https://lfind.kr/cases/수원지방법원/2023구합75066"},{"no":"2023누12381","ct":"수원고등법원","dt":"2024-04-19","rs":"원고 패","ty":"시간 부풀리기·연차","cat":"인력·근무,허위청구","sm":"실제보다 많은 시간 서비스를 제공한 것처럼 기록, 가불 연차 유급휴가를 근무시간에 산입 → 업무정지 50일 적법(감경 불가).","src":"https://www.lawbahn.com/care/cases/case-20240419-882c994461ef"},{"no":"2023구합68655","ct":"수원지방법원","dt":"2025-06-26","rs":"원고 패","ty":"휴게·연차 증빙","cat":"인력·근무","sm":"근로계약서상 1일 1시간 휴게시간을 근무시간에서 제외, 연차 사용일 객관적 증빙 없어 근무시간 불인정 → 업무정지 40일. 현지조사 사전통지 누락은 예외 사유 인정.","src":"https://lfind.kr/cases/수원지방법원/2023구합68655"},{"no":"2022구단11038","ct":"대구지방법원","dt":"2023-01-18","rs":"원고 패","ty":"출근부·정원초과","cat":"인력·근무,주야간보호","sm":"요양보호사 출근부 거짓 작성·근무시간 허위, 미신고 입소자 2명을 현원에서 누락해 정원 초과 운영 → 업무정지 78일 적법.","src":"https://www.scourt.go.kr/portal/dcboard/DcNewsViewAction.work?gubun=44&seqnum=24822"},{"no":"2021누54202","ct":"서울고등법원","dt":"2022-07-15","rs":"원고 패","ty":"시간 부풀리기·가산","cat":"허위청구,방문목욕,인력·근무","sm":"인력추가배치 가산기준 위반 청구, 요양보호사가 다른 수급자 집에서 목욕 서비스를 제공하면서 서비스 시간을 늘려 청구 — \"거짓·부정한 방법\"은 허위자료·은폐를 요하지 않는다.","src":"https://www.lawbahn.com/care/cases/case-20220715-f611de38de9f"},{"no":"2015누37756","ct":"서울고등법원","dt":"2016-01-15","rs":"일부 승","ty":"대상·자격","cat":"공통","sm":"장애인 공동생활가정(보조금 미지원) 입소자에게 방문요양을 제공 — \"타 법령 사회복지시설 입소자 급여 제한\" 고시 중 무보조금 시설 부분은 평등권 침해로 위헌·무효.","src":"https://www.law.go.kr/LSW/precInfoP.do?precSeq=181040"},{"no":"2014구합4931","ct":"서울행정법원","dt":"2015-01-15","rs":"원고 패","ty":"숙박·미제공(복지용구 포함)","cat":"허위청구,주야간보호,복지용구","sm":"주·야간보호 시설 숙박 제공 후 급여 청구, 당월 서비스 미제공(복지용구 포함), 가정이 아닌 기관에서 방문요양 수가 산정, 일수·횟수 부풀리기 — 79,428,290원 환수.","src":"https://www.lawbahn.com/care/cases/case-20150115-16b1f4ae5257"},{"no":"2019두52980","ct":"대법원","dt":"2020-06-25","rs":"법리(판결문 인용)","ty":"거짓·부정한 방법 정의","cat":"공통","sm":"\"거짓이나 그 밖의 부정한 방법\"은 허위자료 제출·은폐를 요하지 않고, 법령상 지급받을 수 없는 비용을 청구하는 행위 일체를 포함한다(이후 재가 판결 다수 인용).","src":""},{"no":"2019헌바73","ct":"헌법재판소","dt":"2021-08-31","rs":"합헌","ty":"위임입법","cat":"공통","sm":"노인장기요양보험법 제39조③ 급여비용 산정 위임은 법률유보·포괄위임금지 원칙에 위배되지 않는다.","src":"https://www.law.go.kr/LSW/detcInfoP.do?detcSeq=168169"},{"no":"2021누77724","ct":"서울고등법원","dt":"2022-11-24","rs":"원고 승(업무정지 76일 취소)","ty":"행정절차","cat":"공통","sm":"1,313회 97,767,220원 부정청구로 76일 업무정지 — 청문 주재자가 처분 부서 소속 공무원이어서 절차 하자로 취소(실체 판단 아님).","src":"https://www.law.go.kr/LSW/precInfoP.do?precSeq=234423"},{"no":"2025구합55855","ct":"서울행정법원","dt":"2026-03-12","rs":"상세 미확인","ty":"RFID 태그 조작","cat":"허위청구,방문요양","sm":"방문요양 요양보호사가 수급자 가정 RFID 태그 기록을 실제와 다르게 만들어 급여비용을 청구한 사안 — 재가급여전자관리시스템 전송 의무·태그 기록 관련 판단(원문 미확인, 참고 인용).","src":""}];
+  var CHK = [{"k":"ins","t":"전문인 배상책임보험 가입 (증권 확인)","d":"해당 일 수급자 또는 근무 종사자(요양보호사·간호(조무)사·물리(작업)치료사·사회복지사) 기준 가입. 미가입 시 급여비용 감액(고시 제68조), 영업배상책임보험은 불인정.","opts":[["Y","가입 확인"],["N","미가입"]]},{"k":"priv","t":"영리 목적의 본인부담금 면제·할인 없음","d":"수급자 본인부담금 면제·감경은 업무정지 사유(2024구합64216 · 법 제35조⑤).","opts":[["Y","이상 없음"],["N","면제·할인 있음"]]},{"k":"dup","t":"타 기관 겸직·중복 없음 (인력현황 신고 일치)","d":"겸직·미신고 인력은 근무인원 불인정·거짓청구(2023두54105 · 2024구합64216 · 2017-00891).","opts":[["Y","이상 없음"],["N","겸직·불일치"]]},{"k":"lic","t":"무자격자·미등록 종사자 없음 (자격증·신고 확인)","d":"미등록·무자격자 급여 청구는 환수·업무정지(2011구합11020 · 2017-00891). STAFF 데이터에 자격증 필드가 없어 증빙 확인으로 판정.","opts":[["Y","이상 없음"],["N","있음"]]},{"k":"protect","t":"24시간 이상 보호·24시 이후 보호 없음","d":"24시간 이상 또는 24시 이후 보호 시 일체 급여비용 미산정(고시 제32조① · 2012두2658 · 2024구합64216).","opts":[["Y","이상 없음"],["N","있음"]]},{"k":"carrep","t":"송영 차량·운전원 신고 일치 (신고 차량·보조원)","d":"신고되지 않은 차량·인력은 근무인원·이동서비스 불인정(고시 제34조①·제50조 · 2017-00891 · 2021누76370).","opts":[["Y","일치"],["N","불일치"]]},{"k":"meal","t":"급식 방식 (조리원 직접 조리 / 전량 위탁)","d":"조리원 미배치 시 급식은 전량 위탁이어야 하며 일부 위탁·다른 직종의 상시 취사는 불인정(2023구합11962 · 2021누76370).","opts":[["직접","직접 조리"],["위탁","전량 위탁"]]},{"k":"prog","t":"5등급·인지지원등급 인지활동형 프로그램 매회 제공","d":"제공하지 않으면 해당 일 일체 급여비용 미산정(고시 제30조⑥·제32조⑩ · 군산시 현지조사).","opts":[["Y","제공 확인"],["N","미제공"]]}];
+  var NOTICE = [{"b":"2026.10.1. 시행","cls":"blue","t":"보건복지부고시 제2026-189호(2026.10.1. 시행 일부개정; 공고 표기 제2026-198호·부칙 제2026-679호) — 장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시"},{"b":"2026.1.1. 시행","cls":"blue","t":"고시 제2025-247호 · 세부사항 요양기획실-제2025-33호 — 2026년 수가·인건비 지출비율·월 한도액 기준"},{"b":"행정예고","cls":"mute","t":"2026-12-21 「2027년 세부사항 개정안」 — 의견수렴 <b>~2026-12-30</b> (유급휴일 가산율 인상, 월 기준 근무시간 인정 사유 확대, 방문요양 사회복지사 등 배치가산 산정기준 개선 등)"},{"b":"표기 주의","cls":"warn","t":"2026.10.1. 시행 개정은 공고·배포 표기가 제2026-198호, 개정문 본문이 제2026-189호, 부칙이 제2026-679호로 달리 적혀 있어 원문 대조가 필요합니다(시행일·내용은 동일)."}];
+  var RULES = [{"t":"정원 운영 (고시 제47조·제65조)","b":"정원 초과 시 초과비율에 따라 수급자 전원 급여비용 감액(5% 미만 90% · 5~10% 80% · 10~20% 70% · 20~30% 60%). 인지지원등급은 월 한도 내 정원의 10%(소수점 반올림)까지 초과 운영 가능하며 그 인원은 입소자 수에서 제외."},{"t":"인력배치기준 (규칙 제23조·별표 9 · 고시 제48조)","b":"이용자 10명 이상 — 시설장 1명, 사회복지사 1명 이상, 간호사·간호조무사·물리치료사·작업치료사 중 1명 이상, 요양보호사 이용자 7명당 1명 이상(치매전담실 4명당 1명 이상), 조리원 1명, 보조원(운전사) 1명. 사무원은 이용자 25명 이상 1명. 위반 시 고시 제66조 감액."},{"t":"인력추가배치 가산 (고시 제55조)","b":"요양보호사 1인당 입소자 6.4명 미만(치매전담실 3.9명 미만), 간호(조무)사 1인당 19.0명 미만이면 가산. 급식 전량 위탁기관은 조리원 추가배치 가산 제외."},{"t":"인건비 지출비율 (고시 제11조의2)","b":"주·야간보호 급여비용의 <b>48.6% 이상</b>을 장기요양요원 인건비로 지출(1년 단위, 기본급·수당·사회보험 기관부담·퇴직적립금·장기근속장려금 포함). 매월 청구 시 전월 인건비 지출내역 제출(제11조의3)."},{"t":"월 기준 근무시간 (고시 제49조·제51조)","b":"공휴일·근로자의 날·토요일을 제외한 평일 × 8시간. 휴게시간 제외 실제 근무. 보조원(운전사)은 근무시간 합이 월 기준의 50% 이상이면 1명으로 인정(제51조⑤)."},{"t":"24시간 이상 보호 금지 (고시 제30조·제32조)","b":"24시 이후 보호 또는 24시간 이상 보호 시 일체의 급여비용 미산정(천재지변 등 부득이한 경우만 예외). 표준급여시간 08~22시, 13시간 초과 제공 시 동의·사유 기재."},{"t":"미이용일(결석) (고시 제32조③)","b":"월 15일 이상 이용 계약 + 전월 말일까지 급여계약통보 된 경우, 평일 기준 월 5일 범위에서 이용 예정 급여비용의 50%(라-3의 50% 한도) 산정. 사유를 급여제공기록지에 기재."},{"t":"5등급·인지지원등급 인지활동형 프로그램 (고시 제30조⑥·제32조⑩)","b":"이용할 때마다 1회 60분 이상 인지활동형 프로그램을 제공해야 하며, 미제공 시 해당 일 일체의 급여비용 미산정(프로그램관리자 퇴사 후 21일 이내 등 예외)."},{"t":"동일시간·같은 날 중복 (고시 제14조·제32조②)","b":"같은 날 주·야간보호와 방문목욕을 함께 운영하는 기관에서 모두 제공하면 한 종류만 산정. 동일 부지·동일 대표자 복수 기관도 같은 날 복수 급여 산정 불가(제32조⑨)."},{"t":"이동서비스·목욕서비스 (고시 제34조·제35조)","b":"이동서비스는 신고 차량 이용·최단거리 편도 기준, 1일 1회(편도만 50%), 이동서비스 일지 작성·보관. 목욕서비스 가산은 수급자당 주 1회 3,000원(요양보호사 몸 씻기, 제공일지)."},{"t":"전문인 배상책임보험 (고시 제10조·제68조)","b":"해당 일 수급자 또는 근무 종사자(요양보호사·간호(조무)사·물리(작업)치료사·사회복지사) 기준 가입. 미가입 시 급여비용 감액 — 영업배상책임보험은 인정되지 않음(2013구합2754·2014구합579)."},{"t":"치매전담실 (고시 제71조·제72조·제74조·제75조)","b":"대상: 치매상병 소견·최근 2년 치매진료 2~4등급, 5등급, 인지지원등급(주야간보호 한함). 치매전문교육 이수 시설장·프로그램관리자 없거나 업무 미수행 시 급여비용 90%. 치매전담실과 일반실 요양보호사 공동활용 금지."}];
+  var LABELS = {"title":"주야간보호","unit":"주·야간보호 (2026 평가매뉴얼 · 고시 제2026-189호 제30~35조·제47조·제65~68조)","file":"주야간보호"};
+  var ctx = { host: null, rerender: null, go: null, q: '', cat: 'all' };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function won(n) { return Number(Math.round(n || 0)).toLocaleString('ko-KR') + '원'; }
+  function ls(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function lss(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function stt() { var s = ls(LSKEY, {}); return (s && typeof s === 'object') ? s : {}; }
+  function cval(k) { return stt()[k] || ''; }
+  function setChk(k, v) {
+    var s = stt(); s[k] = (s[k] === v) ? '' : v; s._at = new Date().toISOString().slice(0, 10); lss(LSKEY, s);
+    if (ctx.rerender) ctx.rerender();
+  }
+  function setVal(k, v, silent) {
+    var s = stt(); s[k] = v; s._at = new Date().toISOString().slice(0, 10); lss(LSKEY, s);
+    if (!silent && ctx.rerender) ctx.rerender();
+  }
+
+  var CSS = [
+    '.cmp-wrap{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#1D2A20;line-height:1.5}',
+    '.cmp-wrap *{box-sizing:border-box}',
+    '.cmp-verdict{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid #E1E6DA;border-radius:14px;padding:14px 16px;background:#fff;margin-bottom:12px}',
+    '.cmp-verdict.risk{border-color:#EFC3B8;background:linear-gradient(180deg,#FFF7F5,#fff)}',
+    '.cmp-verdict.warn{border-color:#E8D194;background:linear-gradient(180deg,#FFFBEF,#fff)}',
+    '.cmp-verdict .vt{font-size:11px;color:#7A7168;font-weight:800}',
+    '.cmp-verdict .vv{font-size:19px;font-weight:800;letter-spacing:-.5px}',
+    '.cmp-verdict .vs{font-size:12px;color:#7A7168}',
+    '.cmp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}',
+    '.cmp-kpi{border:1px solid #E1E6DA;border-radius:13px;padding:12px 13px;background:#fff;min-width:0}',
+    '.cmp-kpi .lb{font-size:11px;color:#7A7168;font-weight:700}',
+    '.cmp-kpi .vl{font-size:24px;font-weight:800;letter-spacing:-.7px;line-height:1.25;font-variant-numeric:tabular-nums}',
+    '.cmp-kpi.red .vl{color:#A3221B}.cmp-kpi.amber .vl{color:#8A5A0B}.cmp-kpi.blue .vl{color:#1F5E8C}.cmp-kpi.green .vl{color:#2E5A2F}',
+    '.cmp-kpi .ds{font-size:10.5px;color:#8A9683;margin-top:2px;line-height:1.45}',
+    '.cmp-card{border:1px solid #E1E6DA;border-radius:14px;background:#fff;margin-bottom:12px;overflow:hidden}',
+    '.cmp-card>h3{margin:0;padding:11px 15px;font-size:14px;background:#F7F8F2;border-bottom:1px solid #ECEFE6;display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
+    '.cmp-card>h3 .nt{margin-left:auto;font-size:11px;color:#8A9683;font-weight:500}',
+    '.cmp-card .bd{padding:13px 15px}',
+    '.cmp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}',
+    '.cmp-tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}',
+    '.cmp-tbl th{background:#FBFBF7;border-bottom:1px solid #E1E6DA;text-align:left;padding:8px 8px;font-size:11px;color:#51604F;white-space:nowrap}',
+    '.cmp-tbl td{border-bottom:1px solid #EEF1E8;padding:8px 8px;vertical-align:top}',
+    '.cmp-tbl td.num{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}',
+    '.cmp-tbl td.nm{font-weight:800;min-width:150px}',
+    '.cmp-tbl td.wrap{min-width:220px;line-height:1.55}',
+    '.cmp-tbl td.basis{font-size:11px;color:#6C7A6E;min-width:140px;line-height:1.5}',
+    '.cmp-tbl tr.lv-risk td{background:#FFF9F8}',
+    '.cmp-bdg{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;white-space:nowrap}',
+    '.cmp-bdg.bad{background:#FBEAE8;color:#A3221B}.cmp-bdg.warn{background:#FBF1DC;color:#8A5A0B}',
+    '.cmp-bdg.ok{background:#EEF3E3;color:#33511B}.cmp-bdg.blue{background:#E6EFF7;color:#1F5E8C}.cmp-bdg.mute{background:#F1F2EC;color:#5D6757}.cmp-bdg.gold{background:#FBF4E2;color:#6E4F08}',
+    '.cmp-btn{border:1px solid #DCD8C8;background:#fff;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;color:#33402F;white-space:nowrap}',
+    '.cmp-btn:hover{background:#F1F5E9;border-color:#CBDCB4}',
+    '.cmp-btn.pri{background:#234625;border-color:#234625;color:#F5F3E7}',
+    '.cmp-btn.sm{padding:4px 8px;font-size:11px}',
+    '.cmp-btn.on{background:#234625;border-color:#234625;color:#F5F3E7}',
+    '.cmp-chk-item{display:flex;gap:10px;align-items:flex-start;border:1px solid #ECEFE6;border-radius:11px;padding:10px 11px;margin-bottom:8px;background:#FCFBF7;flex-wrap:wrap}',
+    '.cmp-chk-item .ct{flex:1;min-width:200px}',
+    '.cmp-chk-item b{font-size:12.5px;display:block}',
+    '.cmp-chk-item p{margin:2px 0 6px;font-size:11px;color:#6C7A6E;line-height:1.55}',
+    '.cmp-opts{display:flex;gap:5px;flex-wrap:wrap;align-items:center}',
+    '.cmp-ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.7;color:#33402F}',
+    '.cmp-ul li{margin:4px 0}',
+    '.cmp-nline{font-size:12px;line-height:1.65;padding:6px 0;border-bottom:1px dashed #EEF1E8;color:#33402F}',
+    '.cmp-nline:last-child{border-bottom:0}',
+    '.cmp-src{font-size:10.5px;color:#8A9683;word-break:break-all}',
+    '.cmp-search{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:9px}',
+    '.cmp-search input{border:1px solid #DCD8C8;border-radius:9px;padding:7px 10px;font-size:12.5px;font-family:inherit;min-width:180px;flex:1;max-width:420px}',
+    '.cmp-chips{display:flex;gap:5px;flex-wrap:wrap}',
+    '.cmp-case{border:1px solid #ECEFE6;border-radius:11px;padding:10px 12px;margin-bottom:8px;background:#fff}',
+    '.cmp-case .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}',
+    '.cmp-case .hd b{font-size:12.5px}',
+    '.cmp-case .hd .dt{font-size:11px;color:#7A7168}',
+    '.cmp-case .rs{font-size:11px;font-weight:800;color:#8A5A0B}',
+    '.cmp-case p{margin:3px 0 0;font-size:12px;line-height:1.6;color:#33402F}',
+    '.cmp-banner{display:flex;gap:10px;align-items:center;border:1px solid #EFC3B8;background:#FFF7F5;border-radius:12px;padding:10px 13px;margin-bottom:12px;flex-wrap:wrap}',
+    '.cmp-banner.warn{border-color:#E8D194;background:#FFFBEF}',
+    '.cmp-banner .ci{width:30px;height:30px;border-radius:9px;background:#FBEAE8;display:grid;place-items:center;font-size:15px;flex:0 0 auto}',
+    '.cmp-banner.warn .ci{background:#FBF1DC}',
+    '.cmp-banner .ct{flex:1;min-width:180px}',
+    '.cmp-banner b{display:block;font-size:12.5px}',
+    '.cmp-banner span{font-size:11.5px;color:#6C7A6E;display:block;line-height:1.5}',
+    '.cmp-banner button{margin-left:auto}',
+    '.cmp-mini{font-size:11px;color:#8A9683;line-height:1.6;margin-top:8px}',
+    '.cmp-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}',
+    '.cmp-fee-in{display:flex;gap:6px;flex-wrap:wrap;align-items:center}',
+    '.cmp-fee-in input,.cmp-fee-in select{border:1px solid #DCD8C8;border-radius:8px;padding:6px 8px;font-size:12.5px;font-family:inherit;max-width:180px}',
+    '@media(max-width:640px){.cmp-verdict .vv{font-size:16px}.cmp-kpi .vl{font-size:20px}.cmp-tbl{min-width:560px}}'
+  ].join('');
+
+  function ensureCss() {
+    if (document.getElementById('cmpCss')) return;
+    var s = document.createElement('style'); s.id = 'cmpCss'; s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  function badge(lv) { return lv === 'risk' ? '<span class="cmp-bdg bad">위험</span>' : lv === 'warn' ? '<span class="cmp-bdg warn">주의</span>' : '<span class="cmp-bdg ok">양호</span>'; }
+
+  function summary() {
+    var cs = checks(); var r = 0, w = 0, o = 0;
+    cs.forEach(function (c) { if (c.level === 'risk') r++; else if (c.level === 'warn') w++; else o++; });
+    return { risk: r, warn: w, ok: o, total: cs.length, level: r ? 'risk' : (w ? 'warn' : 'ok'), checks: cs };
+  }
+
+  function banner() {
+    var s = summary(); if (s.level === 'ok') return '';
+    var hit = s.checks.filter(function (c) { return c.level !== 'ok'; });
+    hit.sort(function (a, b) { return (a.level === 'risk' ? 0 : 1) - (b.level === 'risk' ? 0 : 1); });
+    var top = hit.slice(0, 3).map(function (c) { return esc(c.title) + (c.count ? ' ' + c.count + '건' : ''); }).join(' · ');
+    var cls = s.level === 'risk' ? '' : ' warn';
+    return '<div class="cmp-banner' + cls + '"><div class="ci">' + (s.level === 'risk' ? '⚖️' : '⚠️') + '</div>' +
+      '<div class="ct"><b>부당청구 예방 점검 — ' + (s.risk ? ('위험 ' + s.risk + '건 · ') : '') + '주의 ' + s.warn + '건</b><span>' + top + '</span></div>' +
+      '<button class="cmp-btn pri sm" onclick="COMP.goCompliance()">점검 화면 →</button></div>';
+  }
+
+  function catList() {
+    var seen = {}, out = [];
+    PREC.forEach(function (p) { (p.cat || '기타').split(',').forEach(function (x) { x = x.trim(); if (x && !seen[x]) { seen[x] = 1; out.push(x); } }); });
+    return out;
+  }
+
+  function precList() {
+    var q = (ctx.q || '').trim().toLowerCase();
+    return PREC.filter(function (p) {
+      if (ctx.cat !== 'all' && String(p.cat || '').indexOf(ctx.cat) < 0) return false;
+      if (!q) return true;
+      return (String(p.no) + ' ' + p.ct + ' ' + p.dt + ' ' + p.rs + ' ' + p.ty + ' ' + p.sm + ' ' + p.cat).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  function precHtml() {
+    var list = precList();
+    if (!list.length) return '<div class="cmp-mini">검색 결과가 없습니다.</div>';
+    return list.map(function (p) {
+      return '<div class="cmp-case"><div class="hd"><b>' + esc(p.ct) + ' ' + esc(p.no) + '</b><span class="dt">' + esc(p.dt) + '</span>' +
+        '<span class="cmp-bdg gold">' + esc(p.ty) + '</span><span class="rs">' + esc(p.rs) + '</span>' +
+        (p.src ? '<a class="cmp-src" href="' + esc(p.src) + '" target="_blank" rel="noopener" style="margin-left:auto">출처 보기 ↗</a>' : '<span class="cmp-src" style="margin-left:auto">출처 미확인</span>') +
+        '</div><p>' + esc(p.sm) + '</p></div>';
+    }).join('');
+  }
+
+  function fillPrec() {
+    var el = document.getElementById('cmpPrecList'); if (el) el.innerHTML = precHtml();
+    var cnt = document.getElementById('cmpPrecCnt'); if (cnt) cnt.textContent = precList().length + ' / ' + PREC.length + '건';
+  }
+
+  function checksHtml() {
+    var s = summary(); var order = { risk: 0, warn: 1, ok: 2 };
+    var cs = s.checks.slice().sort(function (a, b) { return order[a.level] - order[b.level] || (a.no - b.no); });
+    var h = '<div class="cmp-scroll"><table class="cmp-tbl"><thead><tr><th>위험도</th><th>점검 항목</th><th>건수</th><th>내용</th><th>근거 판례·기준</th><th>바로가기</th></tr></thead><tbody>';
+    cs.forEach(function (c) {
+      var act = '';
+      if (c.go) act += '<button class="cmp-btn sm" onclick="COMP.jump(\'' + c.id + '\')">' + esc(c.goLabel || '이동') + ' →</button>';
+      if (c.ck) act += '<button class="cmp-btn sm" onclick="COMP.scrollChk(\'' + c.ck + '\')">증빙 확인</button>';
+      h += '<tr class="lv-' + c.level + '"><td>' + badge(c.level) + '</td><td class="nm">' + esc(c.title) + '</td><td class="num">' + c.count + '</td>' +
+        '<td class="wrap">' + esc(c.desc) + '</td><td class="basis">' + esc(c.basis) + '</td><td>' + act + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<div class="cmp-mini">점검 결과는 입력된 ERP 데이터 기준의 자체 점검이며 공단 처분이 아닙니다. 증빙 확인 항목을 바꾸면 즉시 다시 계산됩니다.</div>';
+    return h;
+  }
+
+  function chkHtml() {
+    var h = '';
+    CHK.forEach(function (c) {
+      var cur = cval(c.k);
+      h += '<div class="cmp-chk-item" id="cmp-' + c.k + '"><div class="ct"><b>' + esc(c.t) + '</b><p>' + esc(c.d) + '</p><div class="cmp-opts">' +
+        c.opts.map(function (o) { return '<button class="cmp-btn sm' + (cur === o[0] ? ' on' : '') + '" onclick="COMP.set(\'' + c.k + '\',\'' + o[0] + '\')">' + esc(o[1]) + '</button>'; }).join('') +
+        (!cur ? '<span class="cmp-bdg mute">미확인</span>' : '') + '</div></div></div>';
+    });
+    return h;
+  }
+
+  function view() {
+    var s = summary();
+    var h = '<div class="cmp-wrap">';
+    h += '<div class="cmp-verdict ' + (s.level === 'risk' ? 'risk' : s.level === 'warn' ? 'warn' : '') + '">' +
+      '<div><div class="vt">종합 판정</div><div class="vv">' + (s.level === 'risk' ? '위험 — 즉시 보완' : s.level === 'warn' ? '주의 — 확인 필요' : '양호 — 위험 없음') + '</div>' +
+      '<div class="vs">자동 점검 ' + s.total + '개 항목 · 위험 ' + s.risk + ' · 주의 ' + s.warn + ' · 양호 ' + s.ok + ' · 확인 판례 ' + PREC.length + '건</div></div>' +
+      '<div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">' +
+      '<button class="cmp-btn" onclick="COMP.rerender()">점검 다시 실행</button>' +
+      '<button class="cmp-btn" onclick="COMP.exportJson()">점검표 JSON</button>' +
+      '<button class="cmp-btn pri" onclick="COMP.print()">A4 인쇄</button></div></div>';
+
+    h += '<div class="cmp-card"><h3>2026 고시 · 최신 기준 <span class="nt">' + esc(LABELS.unit) + '</span></h3><div class="bd">' +
+      NOTICE.map(function (n) { return '<div class="cmp-nline"><span class="cmp-bdg ' + n.cls + '">' + esc(n.b) + '</span> ' + n.t + '</div>'; }).join('') + '</div></div>';
+
+    h += '<div class="cmp-kpis">' +
+      '<div class="cmp-kpi ' + (s.risk ? 'red' : 'green') + '"><div class="lb">위험 (즉시 보완)</div><div class="vl">' + s.risk + '</div><div class="ds">환수·감액·업무정지 위험</div></div>' +
+      '<div class="cmp-kpi amber"><div class="lb">주의 (확인 필요)</div><div class="vl">' + s.warn + '</div><div class="ds">증빙·청구 확인 항목</div></div>' +
+      '<div class="cmp-kpi green"><div class="lb">양호</div><div class="vl">' + s.ok + '</div><div class="ds">기준 충족</div></div>' +
+      '<div class="cmp-kpi blue"><div class="lb">확인 판례</div><div class="vl">' + PREC.length + '</div><div class="ds">확인 사건·사례(미확인 별도 표기)</div></div></div>';
+
+    h += '<div class="cmp-card"><h3>자동 점검 결과 <span class="nt">ERP 입력 데이터 실시간 스캔 · 위험 항목부터 표시</span></h3><div class="bd" id="cmpChecks">' + checksHtml() + '</div></div>';
+
+    h += '<div class="cmp-card"><h3>증빙 · 확인 체크리스트 <span class="nt">해당 버튼을 눌러 확인 상태를 저장합니다 (다시 누르면 미확인)</span></h3><div class="bd">' + chkHtml() + '</div></div>';
+
+    h += '<div class="cmp-card"><h3>2026 고시 핵심 적용 기준 <span class="nt">' + esc(LABELS.unit) + '</span></h3><div class="bd"><ul class="cmp-ul">' +
+      RULES.map(function (r) { return '<li><b>' + esc(r.t) + '</b> — ' + r.b + '</li>'; }).join('') + '</ul>' +
+      (typeof feeHtml === 'function' ? feeHtml() : '') + '</div></div>';
+
+    h += '<div class="cmp-card"><h3>현지조사 · 부당청구 판례·사례 <span class="nt" id="cmpPrecCnt">' + PREC.length + ' / ' + PREC.length + '건</span></h3><div class="bd">' +
+      '<div class="cmp-search"><input id="cmpQ" type="search" placeholder="사건번호 · 법원 · 유형 · 요점 검색" value="' + esc(ctx.q) + '">' +
+      '<div class="cmp-chips">' + ['all'].concat(catList()).map(function (c) {
+        return '<button class="cmp-btn sm' + (ctx.cat === c ? ' on' : '') + '" data-cmpcat="' + esc(c) + '">' + esc(c === 'all' ? '전체' : c) + '</button>';
+      }).join('') + '</div></div>' +
+      '<div id="cmpPrecList">' + precHtml() + '</div>' +
+      '<div class="cmp-mini">출처가 비어 있는 항목은 공개 원문을 확인하지 못한 사건·사례입니다(미확인으로 표기). 판결 요지는 검색으로 확인된 원문 요약을 옮긴 것이며, 최종 판단은 원문을 확인하세요.</div>' +
+      '</div></div>';
+
+    h += '<div class="cmp-card"><h3>제재 수위 한눈에 <span class="nt">행정처분·환수 법리</span></h3><div class="bd"><ul class="cmp-ul">' +
+      '<li><b>급여비용 환수</b> — 거짓·부정한 방법으로 청구한 급여비용은 전액 징수하는 <b>기속행위</b>(대법원 2026.3.12. 2024두55723). 기관의 고의·과실이 없어도 환수(2020구합71994).</li>' +
+      '<li><b>업무정지·지정취소</b> — 거짓·부정청구는 1차 업무정지 → 2차 지정취소(최근 5년), 거짓으로 지정받은 경우는 기속적 취소(2019누2072). 부당비율·월평균 부당금액에 따라 정지일수가 정해지고 거짓청구는 감경 배제.</li>' +
+      '<li><b>형사책임</b> — 허위 종사자 등록·근무시간 허위·정원초과 미신고로 감산을 피해 급여비용을 편취하면 특경법상 사기(2018도5909). 복지용구 미제공·고가 청구는 검찰 고발 사례.</li>' +
+      '<li><b>절차</b> — 업무정지 전 청문 필수, 청문 주재자 독립성 등 절차 하자는 취소 사유(2021누77724). 현지조사 확인서는 강압이 아니면 증거가치 인정, 사전통지 누락은 증거인멸 우려 등 예외 인정(2023구합68655).</li>' +
+      '</ul></div></div>';
+    h += '</div>';
+    return h;
+  }
+
+  function bind() {
+    ensureCss();
+    var q = document.getElementById('cmpQ');
+    if (q) {
+      q.addEventListener('input', function () { ctx.q = q.value; fillPrec(); });
+      q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; ctx.q = ''; fillPrec(); } });
+    }
+    var chips = document.querySelectorAll('[data-cmpcat]');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].addEventListener('click', function (e) {
+        ctx.cat = e.currentTarget.getAttribute('data-cmpcat');
+        if (ctx.rerender) ctx.rerender();
+      });
+    }
+  }
+
+  function jump(id) {
+    var s = summary(); var c = null;
+    s.checks.forEach(function (x) { if (x.id === id) c = x; });
+    if (c && c.go && ctx.go) ctx.go(c.go);
+    else if (c && c.ck) scrollChk(c.ck);
+  }
+  function scrollChk(k) {
+    var el = document.getElementById('cmp-' + k);
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function goCompliance() { if (ctx.go) ctx.go(HOMEPAGE); }
+
+  function exportJson() {
+    var s = summary();
+    var data = {
+      generatedAt: new Date().toISOString(), system: TITLE,
+      basis: { fee: '보건복지부고시 제2026-189호(2026.10.1. 시행, 공고 표기 제2026-198호)', prior: '고시 제2025-247호(2026.1.1. 시행) · 세부사항 요양기획실-제2025-33호', draft: '2027년 세부사항 개정안 행정예고(2026-12-21, ~2026-12-30)' },
+      precedents: PREC.length,
+      summary: { risk: s.risk, warn: s.warn, ok: s.ok, total: s.total },
+      checklist: CHK.map(function (c) { return { key: c.k, item: c.t, value: cval(c.k) || '미확인', options: c.opts.map(function (o) { return o[1]; }) }; }),
+      checks: s.checks.map(function (c) { return { no: c.no, id: c.id, title: c.title, level: c.level, count: c.count, detail: c.desc, basis: c.basis }; })
+    };
+    var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = FILEBASE + '_부당청구예방점검_' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function print() {
+    var w = window.open('', '_blank', 'width=1020,height=1100'); if (!w) return;
+    w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(TITLE) + ' 부당청구 예방 점검</title><style>' + CSS + 'body{margin:0;padding:18px;background:#fff}.cmp-banner,.cmp-search input,.cmp-chips{display:none}</style></head><body>' + view() + '</body></html>');
+    w.document.close(); w.focus();
+    setTimeout(function () { try { w.print(); } catch (e) { } }, 350);
+  }
+
+  function init(rerender, go) {
+    ctx.rerender = rerender || null; ctx.go = go || null; ensureCss();
+  }
+
+  return {
+    init: init, view: view, bind: bind, banner: banner, summary: summary, checks: checks,
+    set: setChk, setVal: setVal, jump: jump, scrollChk: scrollChk, goCompliance: goCompliance, rerender: function () { if (ctx.rerender) ctx.rerender(); },
+    exportJson: exportJson, print: print, val: cval, out160: function () { if (typeof out160 === 'function') out160(); }
+  };
+})();
+
+
+/* ===== 주야간보호 자동 점검 규칙 (ERP 데이터: FAMILIES · STAFF · SUGA · SHIFT · dailyAll · getRoster) ===== */
+function checks() {
+  var out = [];
+  var res = FAMILIES, n = res.length, cap = CENTER.capacity || 0;
+  var C = (typeof COMP !== 'undefined' && COMP.val) ? { ins: COMP.val('ins'), priv: COMP.val('priv'), dup: COMP.val('dup'), lic: COMP.val('lic'), protect: COMP.val('protect'), carrep: COMP.val('carrep'), meal: COMP.val('meal'), prog: COMP.val('prog') } : {};
+  function cnt(roles) { return STAFF.filter(function (s) { return roles.indexOf(s.job) >= 0; }).length; }
+  function own(names) { return STAFF.filter(function (s) { return names.indexOf(s.name) >= 0; }); }
+  function push(o) { o.no = out.length + 1; out.push(o); }
+
+  /* 1) 정원 초과 */
+  var over = n - cap;
+  var demN = res.filter(function (f) { return f.dementia; }).length;
+  var cogN = res.filter(function (f) { return f.grade === '인지지원'; }).length;
+  var cogAllow = Math.round(cap * 0.1);
+  push({ id: 'cap', title: '정원 초과 운영', level: over > 0 ? 'risk' : 'ok', count: Math.max(0, over),
+    desc: '재원 ' + n + '명 / 정원 ' + cap + '명' + (over > 0 ? ' — 정원초과 ' + over + '명 → 초과비율별 급여비용 감액' : ' — 정원 이내') +
+      ' · 인지지원등급 ' + cogN + '명(10% 한도 ' + cogAllow + '명 내 별도 허용), 치매전담실 ' + demN + '명',
+    basis: '고시 제47조·제65조 · 2021누59009·2022구단11038·2014경기행심1140', go: 'suga', goLabel: '수급자·수가' });
+
+  /* 2) 시설장 */
+  var dirN = cnt(['시설장']);
+  push({ id: 'dir', title: '시설장 1명 상근 배치', level: dirN >= 1 ? 'ok' : 'risk', count: dirN >= 1 ? 0 : 1,
+    desc: '재직 시설장 ' + dirN + '명 (상근·신고 직종 근무 확인 필요)', basis: '규칙 제23조 별표9 · 고시 제6조④·제48조 · 2011구합11020', go: 'staff', goLabel: '직원' });
+
+  /* 3) 사회복지사 */
+  var socN = cnt(['사회복지사']);
+  push({ id: 'soc', title: '사회복지사 1명 이상 (이용자 10명 이상)', level: (n >= 10 ? (socN >= 1 ? 'ok' : 'risk') : 'ok'), count: socN >= 1 ? 0 : (n >= 10 ? 1 : 0),
+    desc: '이용자 ' + n + '명 · 재직 사회복지사 ' + socN + '명', basis: '규칙 제23조 별표9 · 고시 제48조 · 2011구합11020', go: 'staff', goLabel: '직원' });
+
+  /* 4) 간호(조무)사 등 */
+  var medN = cnt(['간호사', '간호조무사', '물리치료사', '작업치료사']);
+  push({ id: 'med', title: '간호사·간호조무사·물리(작업)치료사 중 1명 이상', level: (n >= 10 ? (medN >= 1 ? 'ok' : 'risk') : 'ok'), count: medN >= 1 ? 0 : 1,
+    desc: '이용자 ' + n + '명 · 간호사 ' + cnt(['간호사']) + ' · 간호조무사 ' + cnt(['간호조무사']) + ' · 물리치료사 ' + cnt(['물리치료사']) + ' · 작업치료사 ' + cnt(['작업치료사']),
+    basis: '규칙 제23조 별표9 비고 8 · 고시 제48조 · 2013구합2754', go: 'staff', goLabel: '직원' });
+
+  /* 5) 요양보호사 7:1 (치매전담실 4:1) */
+  var genN = n - demN;
+  var needCare = (function () { var a = Math.max(1, Math.round(genN / 7)); var b = demN ? Math.max(1, Math.round(demN / 4)) : 0; return a + b; })();
+  var careN = cnt(['요양보호사']);
+  var shortCare = Math.max(0, needCare - careN);
+  push({ id: 'care', title: '요양보호사 이용자 7명당 1명 (치매전담실 4명당 1명)', level: shortCare > 0 ? 'risk' : 'ok', count: shortCare,
+    desc: '일반 ' + genN + '명÷7 → ' + Math.max(1, Math.round(genN / 7)) + '명 + 치매전담실 ' + demN + '명÷4 → ' + (demN ? Math.max(1, Math.round(demN / 4)) : 0) + '명 = 필요 ' + needCare + '명 · 재직 요양보호사 ' + careN + '명' + (shortCare > 0 ? ' — 결원 ' + shortCare + '명(제66조 감액 위험)' : ' — 충족'),
+    basis: '규칙 제23조 별표9 · 고시 제48조·제66조 · 2023구합12717·2011구합11020', go: 'staff', goLabel: '직원' });
+
+  /* 6) 조리원 / 급식 */
+  var cookN = cnt(['조리원']);
+  var mealLv = 'ok', mealD = '';
+  if (cookN >= 1) mealD = '조리원 ' + cookN + '명 배치 확인';
+  else if (C.meal === '위탁') mealD = '조리원 없음 · 급식 전량 위탁 확인(계약서·세금계산서 확인 필요 — 일부 위탁·다른 직종의 상시 취사는 불인정)';
+  else if (C.meal === '직접') { mealLv = 'risk'; mealD = '조리원 없음 · 직접 조리 — 조리원 미배치(제66조 감액 · 2023구합11962)'; }
+  else { mealLv = 'warn'; mealD = '조리원 ' + cookN + '명 · 급식 방식 미확인 — 직접 조리/전량 위탁 증빙 확인 필요'; }
+  push({ id: 'cook', title: '조리원 1명 배치 / 급식 전량 위탁', level: mealLv, count: mealLv === 'ok' ? 0 : 1, desc: mealD,
+    basis: '규칙 제23조 별표9 비고7 · 고시 제55조③ · 2023구합11962·2021누76370', ck: 'meal' });
+
+  /* 7) 보조원(운전사) */
+  var drvN = cnt(['운전원']);
+  var vDrivers = {};
+  (typeof VEHICLES !== 'undefined' ? VEHICLES : []).forEach(function (v) { vDrivers[v.driver] = (vDrivers[v.driver] || 0) + 1; });
+  var sameDriver = Object.keys(vDrivers).filter(function (k) { return vDrivers[k] > 1; });
+  var drvLv = drvN < 1 ? 'risk' : (sameDriver.length ? 'risk' : 'ok');
+  push({ id: 'driver', title: '보조원(운전사) 1명 및 차량별 배정', level: drvLv, count: drvN < 1 ? 1 : sameDriver.length,
+    desc: '재직 운전원 ' + drvN + '명 · 차량 ' + (typeof VEHICLES !== 'undefined' ? VEHICLES.length : 0) + '대' + (sameDriver.length ? ' — 운전원 ' + sameDriver.join('·') + ' 1명이 차량 2대에 배정 → 차량별 동시 운행·송영 실시 여부를 이동서비스 일지로 확인(제51조⑤·2017-00891)' : '') + (C.carrep === 'N' ? ' · 신고 차량·운전원 불일치 확인됨' : (C.carrep === '' ? ' · 신고 차량·운전원 일치 미확인' : ' · 신고 일치 확인')),
+    basis: '규칙 제23조 별표9 · 고시 제50조·제51조⑤ · 2023구합11962·2017-00891', ck: 'carrep' });
+
+  /* 8) 인력추가배치 가산 */
+  var perCare = careN ? (n / careN) : 99;
+  var addlOk = [];
+  if (perCare < 6.4) addlOk.push('요양보호사 1인당 ' + perCare.toFixed(1) + '명(6.4명 미만 → 가산 가능)');
+  else addlOk.push('요양보호사 1인당 ' + perCare.toFixed(1) + '명(6.4명 미만 미충족)');
+  var perNur = cnt(['간호사', '간호조무사']) ? (n / cnt(['간호사', '간호조무사'])) : 99;
+  addlOk.push('간호(조무)사 1인당 ' + perNur.toFixed(1) + '명(19.0명 미만' + (perNur < 19 ? ' 충족)' : ' 미충족)'));
+  push({ id: 'addl', title: '인력추가배치 가산 기준 (요양보호사 6.4명·간호(조무)사 19.0명 미만)', level: 'ok', count: 0,
+    desc: addlOk.join(' · ') + ' — 가산 대상 인력의 월 기준 근무시간 충족(휴게 제외) 확인 필요', basis: '고시 제55조·제49조 · 2023구합11962·2022구단11038', go: 'shift', goLabel: '근무표' });
+
+  /* 9) 인건비 지출비율 48.6% */
+  var ratio = (typeof laborRatio === 'function') ? laborRatio() : 0;
+  push({ id: 'labor', title: '인건비 지출비율 48.6% 이상', level: ratio >= 48.6 ? 'ok' : 'risk', count: ratio >= 48.6 ? 0 : 1,
+    desc: '직접직종 인건비 ÷ 장기요양급여비용 = ' + ratio.toFixed(1) + '% (기준 48.6%' + (ratio >= 48.6 ? ' 충족' : ' 미달 — 시정 필요') + ') · 1년 단위 계산·매월 지출내역 제출(제11조의3)',
+    basis: '고시 제11조의2·제11조의3 · 2024구합64216', go: 'labor', goLabel: '인건비 비율' });
+
+  /* 10) 월 한도액 */
+  var overLim = [], nearLim = [];
+  res.forEach(function (f) { var u = (typeof feeOf === 'function' ? feeOf(f) : 0) * f.days / LIMIT[f.grade] * 100; if (u >= 100) overLim.push(f.name); else if (u >= 95) nearLim.push(f.name); });
+  var limLv = overLim.length ? 'risk' : (nearLim.length ? 'warn' : 'ok');
+  push({ id: 'limit', title: '월 한도액 초과·근접 사용', level: limLv, count: overLim.length || nearLim.length,
+    desc: '한도 100% 초과 ' + overLim.length + '명' + (overLim.length ? '(' + overLim.slice(0, 4).join(', ') + ')' : '') + ' · 95% 이상 근접 ' + nearLim.length + '명' + (nearLim.length ? '(' + nearLim.slice(0, 5).join(', ') + ' 외)' : '') + ' — 초과분은 수급자 전액 부담, 추가 이용일 조정 필요. 월 15일(8시간) 이상 이용 시 1·2등급 10%·3~5등급 20% 추가 한도(제13조⑦).',
+    basis: '고시 제13조 · 2024구합64216', go: 'copay', goLabel: '본인부담·한도' });
+
+  /* 11) 5등급·인지지원 인지활동형 프로그램 */
+  var days = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'];
+  var all = (typeof dailyAll === 'function') ? dailyAll() : {};
+  var progMiss = 0, progWho = [];
+  res.filter(function (f) { return f.grade === '5등급' || f.grade === '인지지원'; }).forEach(function (f) {
+    days.forEach(function (d) {
+      var rec = all[d] && all[d][f.id]; if (!rec) return;
+      if (rec.prog !== '인지') { progMiss++; if (progWho.indexOf(f.name) < 0) progWho.push(f.name); }
+    });
+  });
+  var progLv = (progMiss > 0 || C.prog === 'N') ? 'risk' : (C.prog === 'Y' ? 'ok' : 'warn');
+  push({ id: 'prog', title: '5등급·인지지원등급 인지활동형 프로그램 제공', level: progLv, count: progMiss || (progLv === 'ok' ? 0 : 1),
+    desc: '대상 ' + res.filter(function (f) { return f.grade === '5등급' || f.grade === '인지지원'; }).length + '명(5등급·인지지원) · 최근 5일(12/1~12/5) 일일기록 중 인지활동형이 아닌 프로그램 ' + progMiss + '건' + (progWho.length ? ' (' + progWho.join(', ') + ')' : '') + ' — 미제공 시 해당 일 일체 급여비용 미산정' + (C.prog === 'N' ? ' · 미제공 확인됨' : ''),
+    basis: '고시 제30조⑥·제32조⑩ · 군산시 현지조사(2023)', ck: 'prog' });
+
+  /* 12) 급여제공기록 누락 */
+  var recMiss = 0, recWho = [];
+  res.forEach(function (f) {
+    days.forEach(function (d) { if (!(all[d] && all[d][f.id])) { recMiss++; if (recWho.indexOf(f.name) < 0) recWho.push(f.name); } });
+  });
+  push({ id: 'rec', title: '급여제공기록 누락 (최근 5일)', level: recMiss ? 'warn' : 'ok', count: recMiss,
+    desc: recMiss ? ('일일기록 없는 수급자-일 ' + recMiss + '건 (' + recWho.slice(0, 5).join(', ') + (recWho.length > 5 ? ' 외' : '') + ') — 급여제공기록지는 월 1회 이상 수급자에게 제공(제7조②2)') : '최근 5일 기록 누락 없음',
+    basis: '고시 제7조 · 2011구합11020·2021누76370·2022구단11038', go: 'daily', goLabel: '일일기록' });
+
+  /* 13) 송영 출결·이동서비스 */
+  var r = (typeof getRoster === 'function') ? getRoster() : { status: {}, log: [] };
+  var pend = res.filter(function (f) { return !r.status[f.id] || r.status[f.id] === 'pending'; }).length;
+  var absN = res.filter(function (f) { return r.status[f.id] === 'absent'; }).length;
+  var vehOk = true;
+  (typeof VEHICLES !== 'undefined' ? VEHICLES : []).forEach(function (v) { if (!v.insurance || v.insurance.indexOf('2026') < 0) vehOk = false; });
+  push({ id: 'ride', title: '송영 출결·이동서비스 일지 (오늘)', level: (pend > 0 || !vehOk) ? 'warn' : 'ok', count: pend + (vehOk ? 0 : 1),
+    desc: '오늘 출석·송영 미확인 ' + pend + '명 · 결석 ' + absN + '명 · 이동서비스 일지(승하차 확인) 기록 필요(제34조④) · 차량 보험 ' + (vehOk ? '유효 확인' : '만료·미확인') + ' · 이동서비스는 신고 차량 최단거리 기준 1일 1회(편도 50%)',
+    basis: '고시 제34조 · 2021누76370(미등록 차량)·2017-00891', go: 'ride', goLabel: '송영·출결' });
+
+  /* 14) 미이용일(결석) */
+  push({ id: 'absent', title: '미이용일(결석) 50% 정산·월 5일 한도', level: absN > 5 ? 'risk' : 'ok', count: absN,
+    desc: '오늘 결석 ' + absN + '명' + (absN > 0 ? ' — 이용예정 급여비용의 50%(라-3의 50% 한도) 산정, 사유 기재' : '') + (absN > 5 ? ' · 월 5일 한도 초과' : ' · 평일 기준 월 5일 범위 내') + ' · 결석·미이용일을 이용한 것처럼 청구하면 거짓청구',
+    basis: '고시 제32조③ · 2024구합64216(급여일 변경·과다청구)', go: 'copay', goLabel: '본인부담·한도' });
+
+  /* 15) 치매전담실 대상 적격 */
+  var dOk = 0, dBad = [];
+  res.filter(function (f) { return f.dementia; }).forEach(function (f) {
+    var ok = (f.grade === '5등급' || f.grade === '인지지원' || f.grade === '2등급' || f.grade === '3등급' || f.grade === '4등급');
+    if (ok) dOk++; else dBad.push(f.name + '(' + f.grade + ')');
+  });
+  push({ id: 'dem', title: '치매전담실 이용 대상·프로그램관리자', level: dBad.length ? 'risk' : 'ok', count: dBad.length,
+    desc: '치매전담실 ' + demN + '명(적격 ' + dOk + '명' + (dBad.length ? ' · 부적격 ' + dBad.join(', ') : '') + ') — 대상: 치매상병 소견·최근 2년 치매진료 2~4등급, 5등급, 인지지원등급(주야간보호 한함). 치매전문교육 이수 시설장·프로그램관리자 없거나 업무 미수행 시 급여비용 90%(제75조).',
+    basis: '고시 제71조·제72조·제75조 · 2011구합11020', go: 'suga', goLabel: '수급자·수가' });
+
+  /* 16) 본인부담률 일치 */
+  var mis = res.filter(function (f) { return Math.abs(f.copayRate - COPAY[f.copay].rate) > 1e-9; }).length;
+  push({ id: 'copay', title: '본인부담률 적용 일치 (일반 15% · 40% 감경 9% · 60% 감경 6% · 기초 0%)', level: mis ? 'risk' : 'ok', count: mis,
+    desc: mis ? ('본인부담률 불일치 ' + mis + '명') : '수급자별 본인부담률 일치(24명) — 본인부담 면제·할인은 별도 확인', basis: '법 제40조 · 고시 제13조 · 2024구합64216', go: 'copay', goLabel: '본인부담' });
+
+  /* 17) 전문인 배상책임보험 */
+  var insLv = C.ins === 'N' ? 'risk' : (C.ins === 'Y' ? 'ok' : 'warn');
+  push({ id: 'ins', title: '전문인 배상책임보험 가입', level: insLv, count: insLv === 'ok' ? 0 : 1,
+    desc: insLv === 'ok' ? '가입 확인' : (insLv === 'risk' ? '미가입 — 급여비용 감액(제68조). 영업배상책임보험은 불인정' : '가입 여부 미확인 — 증권 확인 필요'), basis: '고시 제10조·제68조 · 2013구합2754·2014구합579', ck: 'ins' });
+
+  /* 18) 본인부담금 면제·할인 */
+  var pfLv = C.priv === 'N' ? 'risk' : (C.priv === 'Y' ? 'ok' : 'warn');
+  push({ id: 'priv', title: '본인부담금 면제·할인 없음', level: pfLv, count: pfLv === 'ok' ? 0 : 1,
+    desc: pfLv === 'ok' ? '이상 없음 확인' : (pfLv === 'risk' ? '영리 목적 면제·할인 확인됨 — 업무정지 사유' : '면제·할인 여부 미확인'), basis: '법 제35조⑤ · 2024구합64216', ck: 'priv' });
+
+  /* 19) 겸직·중복 */
+  var dupLv = C.dup === 'N' ? 'risk' : (C.dup === 'Y' ? 'ok' : 'warn');
+  push({ id: 'dup', title: '타 기관 겸직·중복 없음 (인력현황 신고 일치)', level: dupLv, count: dupLv === 'ok' ? 0 : 1,
+    desc: dupLv === 'ok' ? '이상 없음 확인' : (dupLv === 'risk' ? '겸직·불일치 확인됨 — 근무인원 불인정·거짓청구' : '겸직·인력현황 일치 미확인'), basis: '2023두54105 · 2024구합64216 · 2017-00891', ck: 'dup' });
+
+  /* 20) 무자격·미등록 */
+  var licLv = C.lic === 'N' ? 'risk' : (C.lic === 'Y' ? 'ok' : 'warn');
+  push({ id: 'lic', title: '무자격자·미등록 종사자 없음', level: licLv, count: licLv === 'ok' ? 0 : 1,
+    desc: licLv === 'ok' ? '이상 없음 확인' : (licLv === 'risk' ? '무자격·미등록 종사자 확인됨' : '자격증·신고 일치 미확인 (STAFF 데이터에 자격증 필드 없음)'), basis: '2011구합11020 · 2017-00891 · 2018도5909', ck: 'lic' });
+
+  /* 21) 24시간·24시 이후 */
+  var maxEnd = res.reduce(function (a, f) { return f.end > a ? f.end : a; }, '00:00');
+  var proLv = C.protect === 'N' ? 'risk' : (C.protect === 'Y' ? 'ok' : 'warn');
+  push({ id: 'protect', title: '24시간 이상·24시 이후 보호 없음', level: proLv, count: proLv === 'ok' ? 0 : 1,
+    desc: '이용 최대 종료시각 ' + maxEnd + ' (표준급여 08~22시)' + (proLv === 'ok' ? ' · 이상 없음 확인' : (proLv === 'risk' ? ' · 24시간 이상 보호 확인됨 — 일체 급여비용 미산정' : ' · 숙박·24시 이후 보호 여부 미확인')), basis: '고시 제30조②④·제32조① · 2012두2658·2024구합64216·2010구합35531', ck: 'protect' });
+
+  /* 22) 수가 구분·밴드 */
+  var badBand = [];
+  res.forEach(function (f) { if ((typeof bandOf === 'function') && bandOf(f.hours) !== f.band) badBand.push(f.name); });
+  push({ id: 'band', title: '수가 구분(라-1~라-5·사-1~사-5) 적용 일치', level: badBand.length ? 'risk' : 'ok', count: badBand.length,
+    desc: badBand.length ? ('밴드 불일치 ' + badBand.join(', ')) : '24명 모두 이용시간 밴드 일치 — 3시간 미만은 라-1의 80%, 18~22시 20% 가산, 공휴일 30% 가산(중복 불가)', basis: '고시 제31조·제33조·제74조 · 2024구합64216(급여시간 과다)', go: 'suga', goLabel: '수급자·수가' });
+
+  return out;
+}
+
+function feeHtml() {
+  var h = '<div style="margin-top:12px"><div style="font-weight:800;font-size:12.5px;margin-bottom:6px">2026년 주·야간보호 1일당 급여비용 (고시 제31조 · 단위 원)</div>';
+  h += '<div class="cmp-scroll"><table class="cmp-tbl"><thead><tr><th>분류</th><th>이용시간</th><th>1등급</th><th>2등급</th><th>3등급</th><th>4등급</th><th>5등급</th><th>인지지원</th></tr></thead><tbody>';
+  ['라-1', '라-2', '라-3', '라-4', '라-5'].forEach(function (k) {
+    var r = SUGA[k];
+    h += '<tr><td class="nm">' + k + '</td><td>' + r.label + '</td><td class="num">' + won(r['1등급']) + '</td><td class="num">' + won(r['2등급']) + '</td><td class="num">' + won(r['3등급']) + '</td><td class="num">' + won(r['4등급']) + '</td><td class="num">' + won(r['5등급']) + '</td><td class="num">' + won(r['인지지원']) + '</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  h += '<div class="cmp-mini">치매전담실(사-1~사-5, 제74조): 2등급 ' + won(SUGA_DEM['사-1']['2등급']) + '~' + won(SUGA_DEM['사-5']['2등급']) + ' / 3등급 ' + won(SUGA_DEM['사-1']['3등급']) + '~' + won(SUGA_DEM['사-5']['3등급']) + ' / 인지지원 ' + won(SUGA_DEM['사-1']['인지지원']) + '~' + won(SUGA_DEM['사-5']['인지지원']) + ' (1등급 없음)</div></div>';
+  return h;
+}
+
+</script>
+<script>
 /* =====================================================================
    간소화 ERP v2.0 — 평가중심 · 클릭 입력
    ===================================================================== */
@@ -2979,6 +3475,7 @@ const PAGES = {
   claim:['청구 · 수납','12월분 청구 · 법정 별지 제24호·제34호'],
   notify:['카톡·문자 발송','알림톡·문자 연동 설정 · 템플릿 매핑 · 발송 이력'],
   eval:['평가 자가점검','2026년 주·야간보호 36개 지표 · 공단 매뉴얼 기준'],
+  compliance:['부당청구 예방 · 현지조사 점검','판례·2026 고시 기반 자동 점검 · 현지조사 대응'],
   forms:['서식함','법정 별지 + 평가 서식 19종']
 };
 let CUR = 'dash';
@@ -2996,7 +3493,13 @@ function go(id){
 function renderPage(id){
   ({ dash:renderDash, suga:renderSuga, copay:renderCopay, ride:renderRide, dispatch:renderDispatch,
      daily:renderDaily, shift:renderShift, staff:renderStaff, labor:renderLabor, claim:renderClaim,
-     eval:renderEval, forms:renderForms, notify:renderNotify }[id] || (()=>{}))();
+     eval:renderEval, compliance:renderCompliance, forms:renderForms, notify:renderNotify }[id] || (()=>{}))();
+  if (id === 'dash' && typeof COMP !== 'undefined') { const cb=$('#compBanner'); if (cb) cb.innerHTML = COMP.banner(); }
+}
+function renderCompliance(){
+  const h = $('#compHost'); if (!h || typeof COMP === 'undefined') return;
+  h.innerHTML = COMP.view(); COMP.bind();
+  const s = COMP.summary(); const nb = $('#navComp'); if (nb) nb.textContent = s.risk ? (s.risk + '!') : String(s.warn || 0);
 }
 $$('#nav > button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 $$('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
@@ -3017,6 +3520,7 @@ const MENU = [
   { p:'labor', n:'인건비 지출비율', g:'인사', k:'48.6 인건비 비율 고시' },
   { p:'claim', n:'청구 · 수납', g:'재무', k:'청구 수납 명세서 영수증 수납대장 별지24 별지34 급여비용' },
   { p:'notify', n:'카톡·문자 발송', g:'알림', k:'알림톡 카톡 카카오 문자 SMS LMS 발송 연동 알리고 솔라피 솔라피 webhook 웹훅 발신번호 채널 템플릿 이력 명세서 알림장' },
+  { p:'compliance', n:'부당청구 예방', g:'평가', k:'현지조사 부당청구 환수 업무정지 판례 고시 감액 위험 점검' },
   { p:'eval', n:'평가 자가점검', g:'평가', k:'평가지표 36 100점 자가점검 충족 배점 매뉴얼 별지 점수판' },
   { p:'forms', n:'서식함', g:'평가', k:'양식 별지 서식 급여제공계획서 급여제공기록지 명세서 영수증 수납대장 위험도평가 사례관리 점검일지' }
 ];
@@ -3076,6 +3580,7 @@ function navHTML(){
     <div class="grp">알림 · 연동</div>
     <button data-page="notify"><span class="ic">📮</span>카톡·문자 발송<span class="cnt" id="navNt">0</span></button>
     <div class="grp">평가 · 서식</div>
+    <button data-page="compliance"><span class="ic">⚖️</span>부당청구 예방<span class="cnt" id="navComp">0</span></button>
     <button data-page="eval"><span class="ic">✅</span>평가 자가점검<span class="cnt" id="navEval">36</span></button>
     <button data-page="forms"><span class="ic">📁</span>서식함<span class="cnt" id="navForms">19</span></button>`;
 }
@@ -4217,6 +4722,7 @@ document.addEventListener('click', e=>{
   const b = e.target.closest('[data-form]');
   if (b){ openForm(b.dataset.form); }
 });
+if (typeof COMP !== 'undefined') COMP.init(renderCompliance, function(p){ go(p); });
 renderMenuSearch();
 renderDash(); renderSuga(); renderCopay(); renderRide(); renderDispatch(); renderDaily(); renderShift();
 renderStaff(); renderLabor(); renderClaim(); renderEval(); renderForms();
