@@ -1651,7 +1651,8 @@ const I={
   bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
   pill:'<path d="M10.5 20.5a6.4 6.4 0 0 1-9-9l7-7a6.4 6.4 0 0 1 9 9z"/><path d="M8.5 8.5l7 7"/>',
   food:'<path d="M3 2v7a3 3 0 0 0 6 0V2M6 2v20M18 2c-2 2-2 5-2 7s1 2 2 2 2-1 2-2V2h-2z"/>',
-  grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>'
+  grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+  pay:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>'
 };
 function ic(n,cls){ return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(I[n]||I.doc)+'</svg>'; }
 
@@ -1668,6 +1669,7 @@ const MENUS=[
   {id:'prog',  nm:'기능회복·프로그램',ic:'activity',grp:'돌봄',  sub:'프로그램 계획·실시·주간표·기능훈련'},
   {id:'health',nm:'건강·간호',      ic:'pill',     grp:'돌봄',   sub:'건강진단·간호기록·투약·접종'},
   {id:'staff', nm:'직원·근무',      ic:'users',    grp:'운영',   sub:'직원 대장·근무표·건강검진·장기근속'},
+  {id:'payroll', nm:'직원 급여',    ic:'pay',      grp:'운영',   sub:'급여대장·명세서·급여계약·근무형태·4대보험·퇴직적립금'},
   {id:'visit', nm:'면회·외출',      ic:'door',     grp:'운영',   sub:'면회·외출·외박·병원외출 예약'},
   {id:'bill',  nm:'수납·청구',      ic:'wallet',   grp:'운영',   sub:'월별 급여비·본인부담·수납관리'},
   {id:'report',nm:'보고서·출력',    ic:'doc',      grp:'평가',   sub:'A4 평가결과표·체크리스트·각종 대장'}
@@ -1781,6 +1783,16 @@ const IND=[
 ];
 
 const IND_BY_NO={}; IND.forEach(x=>IND_BY_NO[x.n]=x);
+
+/* ---------------- 직원 급여 상수 (v1.14 · 케어포 2027.01.05 개편 반영) ---------------- */
+const PAY_MIN_WAGE={2025:10030, 2026:10320, 2027:10700};   /* 2027년 10,700원은 케어포 예시값 — 고시 확인 필요 */
+const PAY_INS_DEFAULT={np:4.75, hi:3.595, ltc:13.14, ei:0.9, wc:0.6};   /* 국민연금·건강·장기요양(건강보험료×)·고용·산재(사업장별 입력) */
+const PAY_RETIRE_RATE=8.33333;        /* 퇴직적립금 적립비율 */
+const PAY_NONTAX_LIMIT=2400000;        /* 연장·야간·휴일근로수당 비과세 연 한도 */
+const PAY_NONTAX_MONTHLY=2600000;      /* 그 달 월정액급여 조건 */
+const PAY_NONTAX_PREV=37000000;        /* 작년 총급여 조건 */
+const PAY_STD_HOURS=209;               /* 월 소정근로시간(주휴 포함) */
+const PAY_IND_LINK={6:'payContract', 43:'paySubsidy'};   /* 급여 연계 평가 지표 — 6 직원권익향상(5대보험)·43 장기근속 현황 */
 </script>
 <script>
 /* ============================================================
@@ -2449,12 +2461,14 @@ load(){
     db.meta.shiftFix='v1.5';
     this.save();
   }
+  /* v1.14 직원 급여 모듈 — 설정·근무형태·계약·명세서·퇴직적립금 시드/마이그레이션 (05m-payroll) */
+  if(typeof PAY!=='undefined' && PAY.migrate) PAY.migrate();
 },
 save(){ db.meta.updated=new Date().toISOString(); try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast('저장 공간이 부족합니다'); } },
 reset(){
   this.ask('샘플 데이터로 초기화','이 브라우저에 저장된 모든 입력 내용이 지워지고 처음 샘플로 돌아갑니다.','초기화',()=>{
     try{ localStorage.removeItem(KEY); }catch(e){}
-    db=buildSeed(); this.save(); this.route(); toast('샘플 데이터로 초기화했습니다');
+    db=buildSeed(); if(typeof PAY!=='undefined'&&PAY.migrate) PAY.migrate(); this.save(); this.route(); toast('샘플 데이터로 초기화했습니다');
   });
 },
 backup(){
@@ -2468,7 +2482,7 @@ restore(){
     try{
       const d=JSON.parse(await f.text());
       if(!d||!d.v||!d.mods) throw new Error('bad');
-      db=d; if(!db.ind) db.ind={}; ERP.save(); ERP.buildNav(); ERP.route(); toast('백업에서 복원했습니다');
+      db=d; if(!db.ind) db.ind={}; if(typeof PAY!=='undefined'&&PAY.migrate) PAY.migrate(); ERP.save(); ERP.buildNav(); ERP.route(); toast('백업에서 복원했습니다');
     }catch(err){ toast('백업 파일을 읽을 수 없습니다'); }
   };
   inp.click();
@@ -2494,6 +2508,7 @@ route(){
   if(menu==='home') html=vHome();
   else if(menu==='ind') html=vInd();
   else if(menu==='compliance') html=vCompliance();
+  else if(menu==='payroll') html=vPayroll(h[1]||UI.tab.payroll||'payMonthly');
   else if(menu==='visit') html=vVisit();
   else if(menu==='bill') html=vBill();
   else if(menu==='report') html=vReport();
@@ -2524,6 +2539,7 @@ buildNav(){
     if(m.id==='ind'){ const n=IND.filter(x=>(db.ind[x.n]||{}).st).length; cnt='<span class="cnt">'+n+'/45</span>'; }
     if(m.id==='visit'){ const n=(db.mods.resv||[]).filter(r=>r.date===ymd(TODAY)&&r.status!=='취소').length; cnt=n?'<span class="cnt">'+n+'</span>':''; }
     if(m.id==='compliance' && typeof AUDIT!=='undefined'){ let rk=0; try{ rk=AUDIT.summary().risk; }catch(e){} cnt=rk?'<span class="cnt">'+rk+'</span>':''; }
+    if(m.id==='payroll' && typeof AUDIT!=='undefined' && AUDIT.paySummary){ let pv=0; try{ const ps=AUDIT.paySummary(); pv=(ps.risk||0)+(ps.warn||0); }catch(e){} cnt=pv?'<span class="cnt">'+pv+'</span>':''; }
     html+='<button class="nav-item" data-m="'+m.id+'" onclick="ERP.go(\''+m.id+'\')">'+ic(m.ic)+'<span>'+m.nm+'</span>'+cnt+'</button>';
   });
   nav.innerHTML=html;
@@ -3236,6 +3252,7 @@ const MS_KW_M={
   prog:'프로그램 기능회복 주간편성표 여가 인지 신체활동',
   health:'건강 간호 투약 약품 접종 건강진단 활력징후',
   staff:'직원 근무 근무표 장기근속 연차 휴가 교대 인사',
+  payroll:'직원급여 급여 급여대장 급여명세서 임금명세서 주휴수당 연차수당 시간외 4대보험 퇴직적립금 비과세 간이지급명세서 임금설정 기초설정 근무형태 공단지원금 두루누리 휴일대체',
   visit:'면회 외출 외박 병원외출 예약 보호자',
   bill:'수납 청구 급여비 본인부담 식사재료비 비급여 미납 영수증 수납대장 명세서 납부확인서',
   report:'보고서 출력 인쇄 A4 별지 서식 PDF 평가결과표 체크리스트 근무일정표 영수증 수납대장 명세서 납부확인서 제공기록지 제공계획서 욕구사정 낙상위험도 욕창위험도 인지선별 식사기록지 체위변경기록지 간호투약',
@@ -3282,7 +3299,12 @@ const MS_KW_T={
   resv:'면회 외출 외박 병원외출 예약 시간대 보드 10:30 11:00 13:30 14:00 15:00 16:00',
   bill:'수납 청구 급여비 본인부담 식사재료비 비급여 미납 수납률 월별',
   week:'주간편성표 주간표 프로그램 달력 이번주 편성',
-  tenure:'장기근속 근속 근속수당 근속현황 43번'
+  tenure:'장기근속 근속 근속수당 근속현황 43번',
+  payMonthly:'월별급여대장 급여대장 급여명세서 임금명세서 일괄생성 퇴직자 퇴직후지급 마감 마감해제 급여대장엑셀 간이지급명세서 리포트 연차 중복',
+  payContract:'직원급여계약 급여계약 설정 근로계약 월급제 시급제 주휴수당 가이드레일 법조항 일괄등록 비과세 일괄 4대보험 일괄 갱신',
+  payExtra:'월급제 시간외 근무관리 추가 연장 야간 휴일 예상금액 공휴일 근무일정 연동',
+  paySubsidy:'공단지원금 장기근속장려금 농어촌 선임요양보호사 퇴직적립금 변경이력 0원 사유 마감',
+  payBase:'급여기초 설정 임금설정 기초설정 근무형태 기관시급 최저시급 4대보험 요율 두루누리 휴일대체 서면합의 수당 공제항목 명세서 출력'
 };
 
 const MS_MAX=14;
@@ -3326,7 +3348,7 @@ const MS={
       const tabs=(typeof tabsFor==='function')?tabsFor(m.id):[];
       tabs.forEach(t=>{
         const mod=MODULES[t.id]||null;
-        const sub2=mod?(mod.desc||''):(t.id==='week'?'이번 주 프로그램 편성표 — 요일 × 프로그램, 날짜 칸 클릭으로 바로 기록':t.id==='tenure'?'장기근속 현황 — 근속 인원·장려금(평가 지표 43)':'');
+        const sub2=mod?(mod.desc||''):(t.id==='week'?'이번 주 프로그램 편성표 — 요일 × 프로그램, 날짜 칸 클릭으로 바로 기록':t.id==='tenure'?'장기근속 현황 — 근속 인원·장려금(평가 지표 43)':(t.sub||''));
         const fields=(mod&&mod.f)?mod.f.map(f=>f.l).join(' '):'';
         out.push({
           menu:m.id, tab:t.id, nm:t.nm, menuNm:m.nm, grp:m.grp||'', ic:(mod&&mod.ic)||m.ic||'doc', sub:sub2,
@@ -8541,9 +8563,48 @@ const AUDIT = {
       basis:'고시 제10조·제68조 · 2013구합2754 · 2014구합579', go:['safe','facility'],
       actions:'<button class="btn sm" onclick="AUDIT.jump(\'ins\')">증빙 확인</button>'});
 
+    /* 19~24) 직원 급여 연동 (v1.14) — 명시적 규칙 기반 자동 점검 (ML·추정 없음) */
+    if(typeof PAY!=='undefined'){
+      const pg=PAY.guardsAll();
+      push({id:'pay_weekly', cat:'급여', title:'주휴수당 설정 오류', level:pg.length?'risk':'ok', count:pg.length,
+        desc:pg.length?(pg.slice(0,3).map(g=>g.staff+' ('+g.msg+')').join(' · ')+(pg.length>3?' 외 '+(pg.length-3)+'명':'')):'시급제 계약의 주휴수당 설정이 주 15시간 기준과 모두 일치합니다',
+        basis:'근로기준법 제55조·시행령 제30조·제18조③', go:['payroll','payContract'],
+        actions:'<button class="btn sm" onclick="PAY.showGuide(\'pay_weekly\')">보완 가이드</button>'});
+      const pa=PAY.annualDuplicates();
+      push({id:'pay_annual', cat:'급여', title:'연차수당 중복지급', level:pa.length?'risk':'ok', count:pa.length,
+        desc:pa.length?(pa.map(x=>x.staff+' ('+x.days+'일 · 사전포함 '+money(x.annualIncludedAmt)+' + 사용수당 '+money(x.annualUseAmt)+')').join(' · ')):'연차수당과 연차사용수당을 함께 지급한 시급제 직원이 없습니다',
+        basis:'근로기준법 제60조 · 시급 연차수당 사전 포함 주의', go:['payroll','payMonthly'],
+        actions:'<button class="btn sm" onclick="PAY.showGuide(\'pay_annual\')">보완 가이드</button>'});
+      const pm=PAY.minWageIssues();
+      push({id:'pay_minwage', cat:'급여', title:'최저시급 미만', level:pm.length?'risk':'ok', count:pm.length,
+        desc:pm.length?pm.slice(0,3).join(' · '):'기관시급·계약 시급 모두 최저시급 이상 (2026년 10,320원 · 2027년 10,700원은 고시 확인 필요)',
+        basis:'최저임금법 · 최저시급 미만 저장 차단', go:['payroll','payBase'],
+        actions:'<button class="btn sm" onclick="PAY.showGuide(\'pay_minwage\')">보완 가이드</button>'});
+      const pn=PAY.nonTaxInfo();
+      push({id:'pay_nontax', cat:'급여', title:'비과세 한도 초과 (연 240만원)', level:pn.over.length?'warn':'ok', count:pn.over.length,
+        desc:pn.over.length?('한도 초과: '+pn.over.join(', ')):('비과세 대상 '+pn.eligible+'명 · 올해 최대 사용 '+money(pn.ytdMax)+'원 / 2,400,000원'+(pn.near.length?' · 한도 임박: '+pn.near.join(', '):'')),
+        basis:'소득세법 시행령 제12조 · 대상 직종·전년 총급여 3,700만·월정액 260만 이하·연 240만 한도', go:['payroll','payMonthly'],
+        actions:'<button class="btn sm" onclick="PAY.showGuide(\'pay_nontax\')">보완 가이드</button>'});
+      const pr=PAY.retireMissing(thisMonth());
+      push({id:'pay_retire', cat:'급여', title:'퇴직적립금 누락·0원 사유', level:pr.length?'warn':'ok', count:pr.length,
+        desc:pr.length?('이번 달 적립 누락 '+pr.length+'명: '+pr.slice(0,4).join(', ')):'이번 달 퇴직적립금 적립 누락 없음 (0원 사유: 15시간 미만·퇴직자·임금 0원·계약 설정)',
+        basis:'근로자퇴직급여보장법 · 적립비율 8.33333%', go:['payroll','paySubsidy'],
+        actions:'<button class="btn sm" onclick="PAY.showGuide(\'pay_retire\')">보완 가이드</button>'});
+      const pl=PAY.laborRatio();
+      push({id:'pay_labor', cat:'급여', title:'인건비 지출비율 (노인요양시설 62.6%)', level:pl.ok?'ok':'warn', count:pl.ok?0:1,
+        desc:'직접직종 인건비(급여+사회보험 기관부담 10.8%+퇴직적립) '+money(pl.labor)+'원 ÷ 장기요양급여비용 '+money(pl.benefit)+'원 ('+pl.useYm+') = '+pl.ratio+'% · 기준 '+pl.std+'% '+(pl.ok?'이상':'미달'),
+        basis:'고시 제11조의2 (2026년 노인요양시설 62.6%) · 제11조의3 인건비 지출내역 제출', go:['payroll','payMonthly'],
+        actions:'<button class="btn sm" onclick="PAY.showGuide(\'pay_labor\')">보완 가이드</button>'});
+    }
+
     /* id 순번 */
     out.forEach((x,i)=>{ x.no=i+1; });
     return out;
+  },
+
+  paySummary(){
+    if(typeof PAY!=='undefined' && PAY.paySummary) return PAY.paySummary();
+    return {risk:0, warn:0, checks:[]};
   },
 
   summary(){
@@ -8557,7 +8618,8 @@ const AUDIT = {
   banner(menu){
     if(typeof AUDIT==='undefined') return '';
     const map={ home:['care','hygiene','cap'], staff:['care','nurse','social','therapy','hygiene','cook','leave','hours','dup','license','staffcare'],
-      assess:['cap','admission','absence'], visit:['absence'], bill:['copay','absence','dup'] };
+      assess:['cap','admission','absence'], visit:['absence'], bill:['copay','absence','dup'],
+      payroll:['pay_weekly','pay_annual','pay_minwage','pay_nontax','pay_retire','pay_labor'] };
     const ids=map[menu]; if(!ids) return '';
     const s=this.summary();
     const hit=s.checks.filter(c=>ids.indexOf(c.id)>=0&&c.level!=='ok');
@@ -8728,6 +8790,2343 @@ function guiScroll(el){ try{ if(el){ el.scrollIntoView({block:'center',behavior:
 
 /* 첫 계산기 결과 채우기 — route 후 */
 window.addEventListener('hashchange',()=>{ if(location.hash.indexOf('compliance')>=0){ setTimeout(()=>{ try{ AUDIT.calc(); }catch(e){} },50); } });
+</script>
+<style>
+/* ============================================================
+   직원 급여 모듈 (v1.14) — 전용 스타일
+   ============================================================ */
+.pay-warn{background:#fdf1ef;border:1px solid #efc4bc;color:#8c2a20;border-radius:10px;padding:10px 12px;font-size:15.6px;line-height:1.65;margin:0 0 12px}
+.pay-warn b{color:#7a2018}
+.pay-warn .pw-list{margin:4px 0 0;padding-left:18px}
+.pay-warn .pw-list li{margin:1px 0}
+.pay-ok{background:#eef7f1;border:1px solid #c5e2d1;color:#175c40;border-radius:10px;padding:9px 12px;font-size:15.6px;line-height:1.6;margin:0 0 12px}
+.pay-note{background:#f7f9f6;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:8px 12px;font-size:14.95px;line-height:1.6;margin:10px 0 0}
+.pay-note b{color:var(--ink-2)}
+.pay-mini{font-size:14.3px;color:var(--muted)}
+.pay-mismatch{color:#b26a00;font-weight:700}
+.pay-mismatch-bg{background:#fff6e6}
+.pay-zero{color:var(--muted);font-size:14.3px}
+.pay-toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line-2);background:#fcfdfc}
+.pay-toolbar .pay-sp{margin-left:auto}
+.pay-subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.pay-subtabs .fchip{font-size:15.6px;padding:7px 13px}
+.pay-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pay-card{margin-bottom:14px}
+.pay-card .card-h{flex-wrap:wrap}
+.pay-card .card-h .right{flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+.pay-card .card-h .right .btn{white-space:nowrap}
+.pay-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pay-kv .it{background:#f8faf8;border:1px solid var(--line-2);border-radius:9px;padding:8px 10px;min-width:0}
+.pay-kv .it .k{font-size:13.65px;color:var(--muted);font-weight:600}
+.pay-kv .it .v{font-size:17.55px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pay-kv .it .v small{font-size:13.65px;color:var(--muted);font-weight:600;margin-left:2px}
+
+/* 급여계약 모달 */
+.pay-sec{border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin-bottom:10px;background:#fff}
+.pay-sec>.sh{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:15.6px;font-weight:700;color:var(--primary-d)}
+.pay-sec>.sh .no{width:20px;height:20px;border-radius:50%;background:var(--primary-soft);color:var(--primary-d);display:grid;place-items:center;font-size:13px;font-weight:800;flex:0 0 20px}
+.pay-sec>.sh .pay-mini{margin-left:auto;font-weight:500}
+.pay-grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
+.pay-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 10px}
+.pay-grid2 .fld,.pay-grid3 .fld{min-width:0}
+.pay-chkline{display:inline-flex;align-items:center;gap:6px;font-size:15.6px;color:var(--ink-2);margin:3px 10px 3px 0;white-space:normal;line-height:1.45;cursor:pointer;max-width:100%}
+.pay-chkline input{width:16px;height:16px;accent-color:var(--primary)}
+.pay-radios{display:flex;gap:8px;flex-wrap:wrap}
+.pay-radio{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:15.6px;cursor:pointer;background:#fff}
+.pay-radio input{accent-color:var(--primary)}
+.pay-radio.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-d);font-weight:700}
+
+/* 근무형태 편집기 */
+.pay-slot-row{display:grid;grid-template-columns:62px 1.1fr 98px 98px 70px 86px 86px 1.2fr 36px;gap:6px;align-items:center;margin-bottom:6px}
+.pay-slot-row .fld{gap:2px}
+.pay-slot-row .fld label{font-size:12.3px}
+.pay-slot-row input{padding:5px 6px;font-size:14.95px}
+.pay-slot-out{font-size:13.65px;color:var(--primary-d);font-weight:600;white-space:nowrap;line-height:1.35}
+.pay-slot-out small{display:block;color:var(--muted);font-weight:500}
+.pay-slot-head{display:grid;grid-template-columns:62px 1.1fr 98px 98px 70px 86px 86px 1.2fr 36px;gap:6px;font-size:12.3px;color:var(--muted);font-weight:700;margin-bottom:3px}
+.pay-day-row{display:flex;gap:5px;flex-wrap:wrap}
+.pay-day{display:flex;flex-direction:column;gap:3px;min-width:74px;flex:1 1 74px}
+.pay-day label{font-size:12.65px;color:var(--muted);font-weight:700;text-align:center}
+.pay-day select{padding:5px 4px;font-size:14.3px;border:1px solid var(--line);border-radius:7px;background:#fff;width:100%}
+.pay-calcbox{background:#f4f8f5;border:1px solid #cfe0d5;border-radius:10px;padding:9px 11px;font-size:15.6px;line-height:1.7}
+.pay-calcbox b{font-size:16.9px}
+
+/* 시간외 달력 */
+.pay-cal-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pay-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-width:560px}
+.pay-cal .hd{font-size:13px;color:var(--muted);font-weight:700;text-align:center;padding:2px 0}
+.pay-cal .hd.sun{color:#b3473a}
+.pay-cal .d{border:1px solid var(--line);border-radius:9px;min-height:72px;padding:5px 6px;background:#fff;cursor:pointer;position:relative;min-width:0}
+.pay-cal .d:hover{border-color:#a8c7b7;background:#fbfdfb}
+.pay-cal .d.out{background:#f7f8f6;opacity:.45;cursor:default}
+.pay-cal .d.today{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.pay-cal .d.has{background:#f3f9f5;border-color:#9dc5b2}
+.pay-cal .d .dn{font-size:14.3px;font-weight:700;color:var(--ink-2)}
+.pay-cal .d.sun .dn{color:#b3473a}
+.pay-cal .d .ex{font-size:11.7px;line-height:1.35;color:var(--primary-d);margin-top:2px;white-space:normal;word-break:break-all}
+.pay-cal .d .amt{font-size:11.7px;color:#176b4a;font-weight:700;margin-top:2px}
+.pay-extra-sum{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:15.6px;margin-top:10px}
+.pay-extra-sum b{font-size:17.55px}
+
+/* 급여명세서 문서 */
+.doc .pay-slip{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#111}
+.doc .pay-slip .ps-title{font-size:18pt;text-align:center;font-weight:700;letter-spacing:6px;margin:2mm 0 1mm}
+.doc .pay-slip .ps-sub{text-align:center;font-size:8pt;color:#444;margin-bottom:3mm}
+.doc .pay-slip table.ps-info{width:100%;table-layout:fixed;border-collapse:collapse;font-size:8.6pt;margin-bottom:2mm}
+.doc .pay-slip table.ps-info th,.doc .pay-slip table.ps-info td{border:1px solid #333;padding:2.2px 4px;text-align:left;vertical-align:middle}
+.doc .pay-slip table.ps-info th{background:#f1f3f1;font-weight:700;text-align:center;width:14%}
+.doc .pay-slip table.ps-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:8.8pt;margin-bottom:2mm}
+.doc .pay-slip table.ps-t th,.doc .pay-slip table.ps-t td{border:1px solid #333;padding:2.4px 5px;vertical-align:middle}
+.doc .pay-slip table.ps-t th{background:#eef1ee;font-weight:700;text-align:center}
+.doc .pay-slip table.ps-t td.r{text-align:right;font-variant-numeric:tabular-nums}
+.doc .pay-slip table.ps-t td.c{text-align:center}
+.doc .pay-slip table.ps-t tr.tot td{background:#f3f5f3;font-weight:700}
+.doc .pay-slip .ps-net{border:2px solid #16302a;border-radius:4px;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;font-size:11pt;font-weight:700;margin:2mm 0}
+.doc .pay-slip .ps-net b{font-size:13pt}
+.doc .pay-slip .ps-retired{display:inline-block;border:1.4px solid #b03a3a;color:#b03a3a;border-radius:4px;padding:1px 6px;font-size:8.6pt;font-weight:700;margin-left:4px}
+.doc .pay-slip .ps-note{font-size:7.8pt;color:#333;line-height:1.55;margin-top:1.5mm}
+.doc .pay-slip .ps-sign{display:flex;gap:26px;justify-content:flex-end;margin-top:4mm;font-size:8.6pt}
+.doc .pay-slip .ps-sign div{text-align:center}
+.doc .pay-slip .ps-sign i{display:block;width:110px;height:28px;border-bottom:1px solid #555;margin-bottom:2px}
+.pay-pgbreak{page-break-after:always;break-after:page}
+.pay-pgbreak:last-child{page-break-after:auto;break-after:auto}
+
+@media (max-width:760px){
+  .pay-grid2,.pay-grid3{grid-template-columns:1fr}
+  .pay-slot-row,.pay-slot-head{grid-template-columns:52px 1fr 82px 82px 54px 70px 70px 1fr 32px}
+  .pay-slot-head{display:none}
+  .pay-cal{min-width:520px}
+  .doc .pay-slip table.ps-info th{width:20%}
+}
+@media print{
+  .doc .pay-slip table.ps-info th,.doc .pay-slip table.ps-t th{background:#f1f3f1 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<script>
+/* ============================================================
+   직원 급여 모듈 (v1.14 · 2026-12-24)
+   - 케어포 「2026년 12월 직원 급여관리 개선 안내」(2027-01-05 17:00 적용 예정) 17개 항목 반영
+   - 메뉴: 월별 급여대장 · 직원 급여계약 설정 · 월급제 시간외 근무관리 · 공단지원금·퇴직적립금 · 급여기초 설정
+   - 원칙: 단일 HTML · localStorage · 외부 전송 없음 · 주민등록번호 필드 없음(생년월일만)
+           참고용 자동계산 · 최종 확인은 기관
+   - FTO: 규칙 기반 계산·점검·보완 안내만 사용 (ML/데이터마이닝·LLM 자동작성·외부 자동제출 없음)
+   ============================================================ */
+'use strict';
+
+const PAY_TABS=[
+  {id:'payMonthly', nm:'월별 급여대장',       sub:'월별 급여대장·급여명세서·엑셀·간이지급명세서'},
+  {id:'payContract',nm:'직원 급여계약 설정',  sub:'급여계약·근무형태 사용·주휴수당 가드레일·일괄 3종'},
+  {id:'payExtra',   nm:'월급제 시간외 근무관리',sub:'날짜별 추가·연장·야간·휴일 입력·예상 금액'},
+  {id:'paySubsidy', nm:'공단지원금·퇴직적립금', sub:'장기근속장려금·농어촌·선임 / 퇴직적립금 변경이력·0원 사유'},
+  {id:'payBase',    nm:'급여기초 설정',       sub:'임금설정(근무형태·기관시급)·기초설정(4대보험·퇴직·공휴일)'}
+];
+
+const PAYS={ym:null, baseTab:'wage', subTab:'subsidy', extraStaff:'', extraYm:null, report:false, reportStaff:'', sel:{}};
+
+/* 최저시급 — 2026년 확정 10,320원 · 2027년 10,700원은 케어포 예시값(고시 확인 필요) */
+const PAY_MINW_NOTE={2025:'2025년 최저시급 10,030원(확정)',2026:'2026년 최저시급 10,320원(확정)',2027:'2027년 10,700원 — 케어포 예시값 · 최저시급 고시 확인 필요'};
+/* 2026년 법정 공휴일(노동절 5/1 포함 — 2026년부터 법정공휴일) · 대체공휴일 반영 */
+const PAY_HOLIDAYS=['2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-01','2026-03-02','2026-05-01','2026-05-05','2026-05-24','2026-05-25','2026-06-06','2026-08-15','2026-08-17','2026-09-24','2026-09-25','2026-09-26','2026-10-03','2026-10-05','2026-10-09','2026-12-25'];
+/* 장기근속 장려금 지급 구간 — 고시 제11조의4 (2026년 · 입소형) */
+const PAY_TENURE_BANDS=[
+  {from:12, to:36, amt:50000, label:'12~36개월 미만'},
+  {from:36, to:60, amt:140000, label:'36~60개월 미만'},
+  {from:60, to:84, amt:160000, label:'60~84개월 미만'},
+  {from:84, to:9999, amt:180000, label:'84개월 이상'}
+];
+const PAY_TENURE_ROLES=['요양보호사','사회복지사','간호사','간호조무사','물리치료사','작업치료사','영양사','조리원','위생원'];
+const PAY_NONTAX_ROLES=['요양보호사','조리원','위생원','보조원','운전사','보조원(운전사)'];
+const PAY_LABOR_STD=62.6;   /* 고시 제11조의2 — 노인요양시설 인건비 지출비율 62.6% (2026) */
+
+/* ---------------- 숫자·올림 규칙 (2027.01 개편: 올림) ---------------- */
+function payCeil10(n){ const v=Number(n)||0; if(v<=0) return 0; return Math.ceil(v/10 - 1e-9)*10; }   /* 10원 미만 올림 */
+function payCeil1(n){ const v=Number(n)||0; if(v<=0) return 0; return Math.ceil(v - 1e-9); }           /* 1원 미만 올림 */
+function payFloor(n){ const v=Number(n)||0; if(v<=0) return 0; return Math.floor(v + 1e-9); }
+function payNum(v){ const n=Number(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isFinite(n)?n:0; }
+function payWon(n){ return money(Math.round(Number(n)||0))+'원'; }
+function payMonthLbl(ym){ if(!ym) return ''; const p=String(ym).split('-'); return p[0]+'년 '+Number(p[1])+'월'; }
+function payPrevYm(ym){ const [y,m]=String(ym||thisMonth()).split('-').map(Number); const d=new Date(y,m-2,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function payNextYm(ym){ const [y,m]=String(ym||thisMonth()).split('-').map(Number); const d=new Date(y,m,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function payMinWageOf(year){
+  const y=Number(year)||TODAY.getFullYear();
+  if(typeof PAY_MIN_WAGE!=='undefined' && PAY_MIN_WAGE[y]) return PAY_MIN_WAGE[y];
+  return 10320;
+}
+function payYearOf(ym){ return Number(String(ym||thisMonth()).slice(0,4)); }
+
+/* ---------------- PAY 객체 ---------------- */
+const PAY={
+
+/* ============ 설정·시드 ============ */
+defaultSettings(){
+  return {
+    rates:[
+      {id:'rt1', name:'2026년 기관시급', from:'2026-01', hourly:10320, annualIncluded:false, note:'2026년 최저시급 10,320원 기준'},
+      {id:'rt2', name:'2027년 기관시급', from:'2027-01', hourly:10700, annualIncluded:false, note:'2027년 예시값 · 최저시급 고시 확인 필요'}
+    ],
+    ins:{np:4.75, hi:3.595, ltc:13.14, ei:0.9, wc:0.6},
+    retireRate:8.33333, under15Retire:false,
+    dualNuri:false, payDay:15, holidaySub:false,
+    printBirth:true, printSign:true,
+    allowItems:[{name:'식대',amount:200000,nonTax:true},{name:'직책수당',amount:0,nonTax:false}],
+    deductItems:[{name:'학자금',amount:0},{name:'기타공제',amount:0}],
+    prevYear:{}, version:'1.14'
+  };
+},
+samplePatterns(){
+  return [
+    {id:'pt1', name:'주5일 40시간', kind:'weekly', cycleDays:7, sample:true, restDay:6,
+     slots:[{code:'주',label:'주간',s:'09:00',e:'18:00',brk:60,brkNight:0}],
+     days:['주','주','주','주','주','OFF','REST']},
+    {id:'pt2', name:'주주야야비비(8-8)', kind:'cycle', cycleDays:6, sample:true, restDay:-1,
+     slots:[{code:'주',label:'주간',s:'09:00',e:'18:00',brk:60,brkNight:0},
+            {code:'야',label:'야간',s:'18:00',e:'09:00',brk:120,brkNight:300}],
+     days:['주','주','야','야','OFF','OFF']},
+    {id:'pt3', name:'주주야야비비(8-9)', kind:'cycle', cycleDays:6, sample:true, restDay:-1,
+     slots:[{code:'주',label:'주간',s:'09:00',e:'18:00',brk:60,brkNight:0},
+            {code:'야',label:'야간',s:'18:00',e:'09:00',brk:120,brkNight:240}],
+     days:['주','주','야','야','OFF','OFF']},
+    {id:'pt4', name:'퐁당당(16)', kind:'cycle', cycleDays:3, sample:true, restDay:-1,
+     slots:[{code:'퐁',label:'종일',s:'09:00',e:'09:00',brk:180,brkNight:300}],
+     days:['퐁','OFF','OFF']},
+    {id:'pt5', name:'퐁당당(17)', kind:'cycle', cycleDays:3, sample:true, restDay:-1,
+     slots:[{code:'퐁',label:'종일',s:'09:00',e:'09:00',brk:180,brkNight:240}],
+     days:['퐁','OFF','OFF']}
+  ];
+},
+pat(id){ return (db.payPatterns||[]).find(p=>p.id===id)||null; },
+
+seedContracts(){
+  const pats=db.payPatterns||[];
+  const P=id=>pats.find(x=>x.id===id)||null;
+  const ins={np:1,hi:1,ltc:1,ei:1,wc:1};
+  const opt={retire:true, holidayWork:false, nightWork:false, holidayExcl:false, satHoliday:false, sunHoliday:false};
+  const mk=(id,staff,extra)=>{
+    const o=Object.assign({id, staff, from:'2026-01-01', to:'2026-12-31', kind:'월급제', usePattern:'사용', patternId:'pt1',
+      rateName:'2026년 기관시급', hourly:10320, base:0, baseHours:209, fixedOT:0, otHours:0, fixedNight:0, nightHours:0,
+      weeklyAllow:true, annualIncluded:false, nonTax:false, nonTaxPrev:true, nonTaxMonthly:true,
+      ins:Object.assign({},ins), options:Object.assign({},opt), retire:true, note:''}, extra||{});
+    return o;
+  };
+  const fromPat=(id,staff,patId,extra)=>{
+    const c=mk(id,staff,Object.assign({patternId:patId},extra||{}));
+    const cal=this.patternCalc(P(patId), c.hourly);
+    c.base=cal.base; c.baseHours=cal.baseHours; c.fixedOT=cal.ot; c.otHours=cal.otHours; c.fixedNight=cal.night; c.nightHours=cal.nightHours;
+    return c;
+  };
+  return [
+    mk('pc1','김도현',{base:2800000, baseHours:209, note:'관리책임자 · 기본급 직접 입력'}),
+    mk('pc2','박서연',{base:2300000, baseHours:209}),
+    mk('pc3','정민수',{base:2500000, baseHours:209}),
+    fromPat('pc4','이하늘','pt2'),
+    fromPat('pc5','오세라','pt3',{nonTax:true, nonTaxPrev:true, nonTaxMonthly:true, note:'요양보호사 · 비과세 대상(두 조건 충족)'}),
+    fromPat('pc6','최지우','pt4',{nonTax:true, nonTaxPrev:true, nonTaxMonthly:true, note:'요양보호사 · 비과세 대상(두 조건 충족)'}),
+    mk('pc7','윤태호',{base:2400000, baseHours:209}),
+    mk('pc8','한소영',{kind:'시급제', usePattern:'미사용', patternId:'', hourly:10320, base:0, baseHours:0, weeklyAllow:true,
+      options:Object.assign({},opt,{retire:true}), note:'단시간 시급제 · 주휴수당 사용'}),
+    mk('pc9','문경자',{base:2156880, baseHours:209, nonTax:true, nonTaxPrev:true, nonTaxMonthly:true, note:'조리원 · 비정과세 대상(두 조건 충족)'})
+  ];
+},
+seedExtras(){
+  return [
+    {id:'pe1', ym:'2026-12', staff:'오세라', date:'2026-12-25', add:0, ot:0, night:0, holiday:8, note:'성탄절 공휴일 근무'},
+    {id:'pe2', ym:'2026-12', staff:'정민수', date:'2026-12-19', add:4, ot:4, night:0, holiday:0, note:'토요일 추가·연장 근무'}
+  ];
+},
+seedSubsidy(){
+  return [
+    {staff:'오세라', monthsOverride:'', farm:false, seniorEdu:true, seniorDesig:true, seniorAmt:100000, note:'선임요양보호사 지원금'},
+    {staff:'최지우', monthsOverride:'', farm:false, seniorEdu:true, seniorDesig:false, seniorAmt:0, note:'승급교육 있음 · 선임 지정 없음 → 선임자격없음'},
+    {staff:'박서연', monthsOverride:'', farm:false, seniorEdu:false, seniorDesig:false, seniorAmt:0, note:''},
+    {staff:'정민수', monthsOverride:'', farm:false, seniorEdu:false, seniorDesig:false, seniorAmt:0, note:''},
+    {staff:'김도현', monthsOverride:'', farm:false, seniorEdu:false, seniorDesig:false, seniorAmt:0, note:''},
+    {staff:'이하늘', monthsOverride:'', farm:false, seniorEdu:false, seniorDesig:false, seniorAmt:0, note:''},
+    {staff:'윤태호', monthsOverride:'', farm:false, seniorEdu:false, seniorDesig:false, seniorAmt:0, note:''},
+    {staff:'한소영', monthsOverride:'', farm:false, seniorEdu:false, seniorDesig:false, seniorAmt:0, note:''},
+    {staff:'문경자', monthsOverride:'', farm:false, seniorEdu:false, seniorDesig:false, seniorAmt:0, note:''}
+  ];
+},
+seedPayslips(){
+  const out=[];
+  const active=(db.staff||[]).filter(s=>String(s.employ||'재직')==='재직');
+  const mkRec=(ym,staff)=>{
+    const lines=this.calc(ym, staff);
+    if(!lines) return null;
+    return {id:'pm_'+ym.replace('-','')+'_'+staff, ym, staff, retired:false, manual:false, created:ym+'-25', note:'', lines};
+  };
+  /* 2026-11(마감된 달) — 월급제 재직 직원 */
+  active.forEach(s=>{
+    const c=this.contractOf(s.name,'2026-11');
+    if(!c||c.kind!=='월급제') return;
+    const r=mkRec('2026-11', s.name); if(r) out.push(r);
+  });
+  /* 이번 달(2026-12) — 재직 직원 전체 */
+  active.forEach(s=>{
+    const c=this.contractOf(s.name,thisMonth());
+    if(!c) return;
+    const r=mkRec(thisMonth(), s.name); if(r) out.push(r);
+  });
+  return out;
+},
+seedRetire(){
+  /* 시드 퇴직적립금 — 명세서 총액 × 8.33333% */
+  if(!Array.isArray(db.payMonthly)) return [];
+  const list=[];
+  db.payMonthly.forEach(rec=>{
+    const r=this.retireCalcForRecord(rec);
+    list.push({ym:rec.ym, staff:rec.staff, amount:r.amount, reason:r.reason, base:(rec.lines?Number(rec.lines.gross)||0:0), rate:r.rate, source:'자동계산', changedAt:(rec.ym+'-25T09:00:00')});
+  });
+  return list;
+},
+migrate(){
+  let ch=false;
+  if(!db.paySettings){ db.paySettings=this.defaultSettings(); ch=true; }
+  if(!Array.isArray(db.payPatterns)||!db.payPatterns.length){ db.payPatterns=this.samplePatterns(); ch=true; }
+  if(!Array.isArray(db.payContracts)){ db.payContracts=this.seedContracts(); ch=true; }
+  if(!Array.isArray(db.payExtras)){ db.payExtras=this.seedExtras(); ch=true; }
+  if(!Array.isArray(db.payMonthly)){ db.payMonthly=this.seedPayslips(); ch=true; }
+  if(!Array.isArray(db.retireLedger)){ db.retireLedger=[]; ch=true; }
+  if(!Array.isArray(db.paySubsidy)){ db.paySubsidy=this.seedSubsidy(); ch=true; }
+  if(!db.payClosed||typeof db.payClosed!=='object'){ db.payClosed={'2026-11':{at:'2026-12-10T10:00:00', by:'관리자'}}; ch=true; }
+  if(!Array.isArray(db.payRetire)){ db.payRetire=this.seedRetire(); ch=true; }
+  /* 전년 총급여 — 비과세 조건1(3,700만원 이하) 판단용 (가상값) */
+  if(db.paySettings && !db.paySettings.prevYear) db.paySettings.prevYear={};
+  (db.staff||[]).forEach(s=>{
+    if(db.paySettings.prevYear[s.name]===undefined){
+      db.paySettings.prevYear[s.name]=(PAY_NONTAX_ROLES.indexOf(String(s.role||''))>=0)?35000000:45000000; ch=true;
+    }
+  });
+  /* 시드 퇴직적립금 변경이력 — 최초 적립 시점만 기록 */
+  if(db.retireLedger.length===0 && db.payRetire.length){
+    db.payRetire.forEach(r=>{
+      db.retireLedger.push({id:'rl'+Math.random().toString(36).slice(2,8), ym:r.ym, staff:r.staff, at:r.changedAt||(r.ym+'-25T09:00:00'), amount:r.amount, basis:'명세서 총액 '+payWon(r.base)+' × '+r.rate+'%', source:r.source||'자동계산'});
+    });
+    ch=true;
+  }
+  if(!db.payMeta){ db.payMeta={version:'1.14'}; ch=true; }
+  if(ch && typeof ERP!=='undefined') ERP.save();
+},
+st(){ if(!db.paySettings) db.paySettings=this.defaultSettings(); return db.paySettings; },
+patterns(){ if(!Array.isArray(db.payPatterns)) db.payPatterns=[]; return db.payPatterns; },
+contracts(){ if(!Array.isArray(db.payContracts)) db.payContracts=[]; return db.payContracts; },
+extras(){ if(!Array.isArray(db.payExtras)) db.payExtras=[]; return db.payExtras; },
+monthly(){ if(!Array.isArray(db.payMonthly)) db.payMonthly=[]; return db.payMonthly; },
+retires(){ if(!Array.isArray(db.payRetire)) db.payRetire=[]; return db.payRetire; },
+ledger(){ if(!Array.isArray(db.retireLedger)) db.retireLedger=[]; return db.retireLedger; },
+subsidies(){ if(!Array.isArray(db.paySubsidy)) db.paySubsidy=[]; return db.paySubsidy; },
+closedMap(){ if(!db.payClosed||typeof db.payClosed!=='object') db.payClosed={}; return db.payClosed; },
+closed(ym){ return !!this.closedMap()[ym]; },
+subOf(staff){ let r=this.subsidies().find(x=>x.staff===staff); if(!r){ r={staff, monthsOverride:'', farm:false, seniorEdu:false, seniorDesig:false, seniorAmt:0, note:''}; this.subsidies().push(r); } return r; },
+staff(name){ return (db.staff||[]).find(s=>s.name===name)||null; },
+activeStaff(){ return (db.staff||[]).filter(s=>String(s.employ||'재직')==='재직'); },
+roleOf(name){ const s=this.staff(name); return s?String(s.role||''):''; },
+contractOf(staff, ym){
+  ym=ym||thisMonth();
+  const first=ym+'-01', last=ym+'-31';
+  const list=this.contracts().filter(c=>c.staff===staff && (!c.from||c.from<=last) && (!c.to||c.to>=first));
+  if(!list.length) return null;
+  list.sort((a,b)=>String(a.from||'')<String(b.from||'')?1:-1);
+  return list[0];
+},
+contractsOf(staff){ return this.contracts().filter(c=>c.staff===staff).sort((a,b)=>String(a.from||'')<String(b.from||'')?1:-1); },
+
+/* ============ 기관 시급 (적용년월별) ============ */
+rates(){ return this.st().rates||[]; },
+rateByName(nm){ return this.rates().find(r=>r.name===nm)||null; },
+rateFor(ym){ const m=String(ym||thisMonth()); let best=null; this.rates().forEach(r=>{ if(String(r.from||'')<=m && (!best||String(r.from)>String(best.from))) best=r; }); return best||this.rates()[0]||{name:'기관시급', from:'2026-01', hourly:10320}; },
+minWageOfYm(ym){ return payMinWageOf(payYearOf(ym)); },
+
+/* ============ 근무형태(패턴) 계산 엔진 ============ */
+hmMin(t){ const p=String(t||'0:0').split(':'); return (Number(p[0])||0)*60+(Number(p[1])||0); },
+slotMins(sl){
+  const s0=this.hmMin(sl.s), e0=this.hmMin(sl.e);
+  let span=e0-s0; if(span<=0) span+=1440;
+  const brk=Math.max(0,Number(sl.brk)||0), brkN=Math.max(0,Number(sl.brkNight)||0);
+  const work=Math.max(0, span-brk-brkN)/60;
+  const ov=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+  let n=0; [-1,0,1].forEach(k=>{ n+=ov(s0,s0+span,1320+1440*k,1800+1440*k); });
+  const night=Math.max(0, n-brkN)/60;
+  return {work:Math.round(work*100)/100, night:Math.round(night*100)/100, span:Math.round(span/60*100)/100, next:(e0<=s0)};
+},
+patternCalc(pat, hourly){
+  hourly=Number(hourly)||0;
+  if(!pat||!pat.slots||!pat.slots.length||!pat.days||!pat.days.length)
+    return {baseHours:0, base:0, otHours:0, ot:0, nightHours:0, night:0, total:0, weeklyHours:0, weeks:[]};
+  const sm={}; pat.slots.forEach(sl=>{ sm[sl.code]=this.slotMins(sl); });
+  const dlen=pat.days.length;
+  const wh=[], nh=[];
+  for(let i=0;i<42;i++){
+    const d=pat.days[i%dlen];
+    if(d==='OFF'||d==='REST'||!sm[d]){ wh.push(0); nh.push(0); }
+    else { wh.push(sm[d].work); nh.push(sm[d].night); }
+  }
+  let total42=0, night42=0; wh.forEach(x=>total42+=x); nh.forEach(x=>night42+=x);
+  let ot42=0;
+  for(let b=0;b<3;b++){ let block=0; for(let i=b*14;i<(b+1)*14;i++) block+=wh[i]; ot42+=Math.max(0, block-80); }
+  const basic42=total42-ot42;
+  const weeklyBasic=basic42/6;
+  const rest42=48*Math.min(1, weeklyBasic/40);     /* 주휴 = 8h × (주 소정/40) */
+  const baseHours=payCeil1((basic42+rest42)*4.345/6);
+  const otHours=payCeil1(ot42*4.345/6);
+  const nightHours=payCeil1(night42*4.345/6);
+  const base=baseHours*hourly;
+  const ot=payCeil10(hourly*otHours*1.5);
+  const night=payCeil10(hourly*nightHours*0.5);
+  const weeks=[]; for(let w=0;w<6;w++){ let s=0; for(let i=w*7;i<w*7+7;i++) s+=wh[i]; weeks.push(Math.round(s*100)/100); }
+  return {baseHours, base, otHours, ot, nightHours, night, total:base+ot+night,
+    weeklyHours:Math.round((total42/6)*100)/100, weeklyBasic:Math.round(weeklyBasic*100)/100, restHours:Math.round(rest42*10)/10, weeks};
+},
+/* 패턴의 주 소정근로시간(주간 합계 기준 — 주휴수당 가드레일 판정) */
+patternWeeklyHours(pat){
+  if(!pat) return 0;
+  const c=this.patternCalc(pat, 0);
+  return c.weeklyHours;
+},
+
+/* ============ 주휴수당 가드레일 (근로기준법 제55조·시행령 제30조·제18조③) ============ */
+weeklyHoursOf(c){
+  if(!c) return 0;
+  if(c.usePattern==='사용' && c.patternId){ const p=this.pat(c.patternId); if(p) return this.patternWeeklyHours(p); }
+  if(c.weeklyHours!=null && c.weeklyHours!=='') return Number(c.weeklyHours)||0;
+  return this.shiftWeeklyHours(c.staff, thisMonth());
+},
+guardFor(c){
+  const out=[];
+  if(!c||c.kind!=='시급제') return out;
+  const wh=this.weeklyHoursOf(c);
+  const use=!!c.weeklyAllow;
+  if(wh>=15 && !use) out.push({code:'off_ge15', msg:'주 15시간 이상('+Math.round(wh*10)/10+'시간)인데 주휴수당이 꺼져 있음 — 주휴수당을 안 준 것이 될 수 있습니다', guide:'주휴수당을 [사용]으로 바꾸거나 주 소정근로시간을 확인하세요.'});
+  if(wh<15 && use) out.push({code:'on_lt15', msg:'주 15시간 미만('+Math.round(wh*10)/10+'시간)인데 주휴수당이 켜져 있음 — 법에서 정한 것보다 더 주고 있을 수 있습니다', guide:'주 15시간 미만이면 주휴수당 [사용]을 해제할 수 있습니다(기관 최종 판단).'});
+  return out;
+},
+guardsAll(){
+  const out=[]; const ym=thisMonth();
+  this.contracts().forEach(c=>{
+    let active=false;
+    if(!c.from||c.from<=ym+'-31'){ if(!c.to||c.to>=ym+'-01') active=true; }
+    if(!active) return;
+    this.guardFor(c).forEach(g=>out.push({staff:c.staff, code:g.code, msg:g.msg, guide:g.guide}));
+  });
+  return out;
+},
+/* 한 달 평균 주 근무시간 — 근무표 기준 */
+shiftWeeklyHours(staff, ym){
+  ym=ym||thisMonth();
+  const recs=(db.mods.shift||[]).filter(r=>r.staff===staff && String(r.date||'').slice(0,7)===ym && !r.leave && !r.detail && !['휴','휴무','오프'].includes(String(r.shift||'')));
+  let h=0; recs.forEach(r=>{ h+=(typeof recHours==='function'?recHours(r):0); });
+  const [Y,M]=ym.split('-').map(Number);
+  const dim=new Date(Y,M,0).getDate();
+  let weeks=0; const seen={};
+  for(let d=1; d<=dim; d++){
+    const dt=new Date(Y,M-1,d); const ws=new Date(dt); const wd=(dt.getDay()+6)%7; ws.setDate(dt.getDate()-wd);
+    const k=ws.getFullYear()+'-'+ws.getMonth()+'-'+ws.getDate(); if(!seen[k]){ seen[k]=1; weeks++; }
+  }
+  return weeks? Math.round(h/weeks*10)/10 : 0;
+},
+/* 근무일수 — 근무표 '근무일' 기준(간이지급명세서 근로일수와 통일) */
+workDays(ym, staff){
+  const recs=(db.mods.shift||[]).filter(r=>r.staff===staff && String(r.date||'').slice(0,7)===ym && !r.leave && !r.detail && !['휴','휴무','오프'].includes(String(r.shift||'')));
+  let n=0;
+  recs.forEach(r=>{ const h=(typeof recHours==='function'?recHours(r):0); if(h>0) n++; });
+  if(!n && recs.length) n=recs.length;
+  return n;
+},
+/* 한 달 근무시간 합(시급제) · 연차 사용일 */
+shiftWork(ym, staff){
+  const recs=(db.mods.shift||[]).filter(r=>r.staff===staff && String(r.date||'').slice(0,7)===ym);
+  let work=0, annualDays=0, holidayWork=0, nightWork=0;
+  recs.forEach(r=>{
+    if(r.leave){
+      if(r.leave==='연차') annualDays+=1;
+      else if(r.leave==='반차') annualDays+=0.5;
+      return;
+    }
+    if(r.detail) return;
+    if(['휴','휴무','오프'].includes(String(r.shift||''))) return;
+    const h=(typeof recHours==='function'?recHours(r):0);
+    if(h>0){ work+=h; if(PAY_HOLIDAYS.indexOf(r.date)>=0) holidayWork+=h; }
+    /* 야간 근무시간 — 22:00~06:00 겹침 − 야간 휴게 */
+    if(r.start && r.end){
+      const s0=this.hmMin(r.start); let span=this.hmMin(r.end)-s0; if(span<=0) span+=1440;
+      const ov=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+      let n=0; [-1,0,1].forEach(k=>{ n+=ov(s0,s0+span,1320+1440*k,1800+1440*k); });
+      const nn=Math.max(0,n-(Number(r.brk2)||0))/60;
+      nightWork+=nn;
+    }
+  });
+  return {work:Math.round(work*100)/100, annualDays, holidayWork:Math.round(holidayWork*100)/100, nightWork:Math.round(nightWork*100)/100};
+},
+/* 시급제 주휴수당 — 월~일 주 단위, 주 15시간 이상: (주 근무/40)×8h (상한 8h) */
+weeklyAllowCalc(ym, staff, hourly){
+  const recs=(db.mods.shift||[]).filter(r=>r.staff===staff && String(r.date||'').slice(0,7)===ym && !r.leave && !r.detail && !['휴','휴무','오프'].includes(String(r.shift||'')));
+  const buckets={};
+  recs.forEach(r=>{
+    const d=new Date(r.date+'T00:00:00'); if(isNaN(d)) return;
+    const wd=(d.getDay()+6)%7; d.setDate(d.getDate()-wd);
+    const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    buckets[k]=(buckets[k]||0)+(typeof recHours==='function'?recHours(r):0);
+  });
+  let hours=0;
+  Object.keys(buckets).forEach(k=>{ const h=buckets[k]; if(h>=15) hours+=Math.min(8, 8*h/40); });
+  return {hours:Math.round(hours*100)/100, amount:payCeil10(hourly*hours)};
+},
+
+/* ============ 급여 자동계산 엔진 ============ */
+/* 통상시급: 월급제 = 기본급 ÷ 209 (1원 미만 올림) · 시급제 = 시급 */
+commuteHourly(c){
+  if(!c) return 0;
+  if(c.kind==='월급제') return payCeil1((Number(c.base)||0)/209);
+  return Number(c.hourly)||0;
+},
+nonTaxEligible(c, staffName){
+  if(!c || !c.nonTax) return false;
+  const role=this.roleOf(staffName);
+  if(PAY_NONTAX_ROLES.indexOf(role)<0) return false;
+  const py=this.st().prevYear||{};
+  const prev=Number(py[staffName]!=null?py[staffName]:0);
+  const monthly=this.monthlyFixed(c);
+  return (c.nonTaxPrev!==false) && (c.nonTaxMonthly!==false) && prev<=PAY_NONTAX_PREV && monthly<=PAY_NONTAX_MONTHLY;
+},
+monthlyFixed(c){
+  if(!c) return 0;
+  if(c.kind==='월급제') return (Number(c.base)||0)+(Number(c.fixedOT)||0)+(Number(c.fixedNight)||0);
+  return 0;
+},
+ageAt(birth, ym){
+  if(!birth) return 0;
+  const [Y,M]=String(ym||thisMonth()).split('-').map(Number);
+  const b=new Date(birth+'T00:00:00'); if(isNaN(b)) return 0;
+  let a=Y-b.getFullYear(); if((M-1)<b.getMonth()) a--;
+  return a;
+},
+/* 그 달 시간외 입력 합계 */
+extraHours(ym, staff){
+  const out={add:0, ot:0, night:0, holiday:0, rows:[]};
+  this.extras().filter(e=>e.ym===ym && e.staff===staff).forEach(e=>{
+    out.add+=Number(e.add)||0; out.ot+=Number(e.ot)||0; out.night+=Number(e.night)||0; out.holiday+=Number(e.holiday)||0; out.rows.push(e);
+  });
+  return out;
+},
+/* 월 급여 계산 — 명세서 생성 전 미리보기/생성 공용 */
+calc(ym, staff, opts){
+  opts=opts||{};
+  const c=this.contractOf(staff, ym);
+  if(!c) return null;
+  const st=this.st();
+  const rate=this.commuteHourly(c);
+  const s=this.staff(staff)||{};
+  const sw=this.shiftWork(ym, staff);
+  const L={};
+  /* --- 지급 항목 --- */
+  if(c.kind==='월급제'){
+    L.base=Number(c.base)||0;
+    L.baseHours=Number(c.baseHours)||209;
+    L.weeklyAllow=0; L.weeklyIncluded=true;
+    L.fixedOT=Number(c.fixedOT)||0;
+    L.fixedNight=Number(c.fixedNight)||0;
+    L.annualUseDays=0; L.annualUseAmt=0;
+    L.workHours=0;
+  } else {
+    const wh=c.weeklyAllow?this.weeklyAllowCalc(ym, staff, Number(c.hourly)||0):{hours:0, amount:0};
+    L.base=payCeil10((Number(c.hourly)||0)*sw.work);
+    L.baseHours=0;
+    L.workHours=sw.work;
+    L.weeklyAllow=wh.amount;
+    L.weeklyIncluded=false;
+    L.weeklyHours=wh.hours;
+    L.fixedOT=0; L.fixedNight=0;
+    L.annualUseDays=sw.annualDays;
+    L.annualUseAmt=payCeil10((Number(c.hourly)||0)*8*sw.annualDays);
+  }
+  const ex=this.extraHours(ym, staff);
+  L.addHours=ex.add; L.otHours=ex.ot; L.nightHours=ex.night; L.holidayHours=ex.holiday;
+  L.add=payCeil10(rate*ex.add);
+  L.ot=payCeil10(rate*ex.ot*0.5);
+  L.night=payCeil10(rate*ex.night*0.5);
+  const holAdd=payCeil10(rate*ex.holiday);
+  const holExtra=payCeil10(rate*Math.min(8,ex.holiday)*0.5);
+  const holOver=payCeil10(rate*Math.max(0,ex.holiday-8)*1.0);
+  L.holidayPay=holAdd;
+  L.holidayExtra=holExtra;
+  L.holidayOver=holOver;
+  L.holiday=holAdd+holExtra+holOver;
+  L.rate=rate;
+  L.otherAllow=Number(opts.otherAllow)||0;
+  L.gross=L.base+L.weeklyAllow+L.fixedOT+L.fixedNight+L.add+L.ot+L.night+L.holiday+L.annualUseAmt+L.otherAllow;
+  /* --- 비과세 (연장·야간·휴일, 연 240만원 한도) --- */
+  const annInc=(c.annualIncluded || !!(this.rateByName(c.rateName)||{}).annualIncluded) && c.kind==='시급제';
+  L.annualIncluded=annInc;
+  L.annualIncludedAmt=annInc?payCeil10((Number(c.hourly)||0)*8*L.annualUseDays):0;
+  L.nonTaxCand=L.fixedOT+L.fixedNight+L.ot+L.night+L.holiday;
+  const elig=this.nonTaxEligible(c, staff);
+  L.nonTaxEligible=elig;
+  let ytd=0;
+  if(elig){
+    this.monthly().forEach(r=>{ if(r.staff===staff && r.ym!==ym && String(r.ym).slice(0,4)===String(ym).slice(0,4) && r.lines) ytd+=Number(r.lines.nonTax)||0; });
+  }
+  const remain=Math.max(0, PAY_NONTAX_LIMIT-ytd);
+  L.nonTaxYtdBefore=ytd;
+  L.nonTax=elig?Math.min(L.nonTaxCand, remain):0;
+  L.nonTaxCapped=elig && L.nonTaxCand>remain;
+  L.taxable=Math.max(0, L.gross-L.nonTax);
+  /* --- 4대보험 (근로자 부담) — 비과세 제외 급여 기준 --- */
+  const insBase=L.taxable;
+  const ins=Object.assign({}, PAY_INS_DEFAULT, st.ins||{});
+  const j=c.ins||{};
+  const age=this.ageAt(s.birth, ym);
+  L.np=(j.np&&insBase>0&&age<60)?payFloor(insBase*(Number(ins.np)||0)/100):0;
+  L.npExcluded=(j.np&&age>=60);
+  L.hi=(j.hi&&insBase>0)?payFloor(insBase*(Number(ins.hi)||0)/100):0;
+  L.ltc=(j.hi&&L.hi>0)?payFloor(L.hi*(Number(ins.ltc)||0)/100):0;
+  L.ei=(j.ei&&insBase>0)?payFloor(insBase*(Number(ins.ei)||0)/100):0;
+  L.wcEmp=(j.wc&&L.gross>0)?payFloor(L.gross*(Number(ins.wc)||0)/100):0;   /* 사업주 부담 참고 */
+  /* 소득세·지방소득세 — 간이세액표 미탑재 → 직접 입력 */
+  L.incomeTax=Number(opts.incomeTax)||0;
+  L.localTax=opts.localTax!=null&&opts.localTax!==''?Number(opts.localTax)||0:payCeil10(L.incomeTax*0.1);
+  L.otherDed=Number(opts.otherDed)||0;
+  L.deduct=L.np+L.hi+L.ltc+L.ei+L.incomeTax+L.localTax+L.otherDed;
+  L.net=L.gross-L.deduct;
+  /* --- 퇴직적립금 --- */
+  const rr=this.retireReason(c, staff, L.gross, ym);
+  L.retireReason=rr.reason;
+  L.retire=rr.amount;
+  L.retireRate=Number(st.retireRate)||PAY_RETIRE_RATE;
+  /* --- 근로일수(근무표 근무일 기준) --- */
+  L.workDays=this.workDays(ym, staff);
+  L.ym=ym; L.staff=staff; L.kind=c.kind;
+  return L;
+},
+
+/* ============ 퇴직적립금 ============ */
+retireReason(c, staff, gross, ym){
+  const st=this.st();
+  const rate=Number(st.retireRate)||PAY_RETIRE_RATE;
+  const s=this.staff(staff)||{};
+  if(String(s.employ||'재직')==='퇴사') return {reason:'퇴직자', amount:0, rate};
+  if(!c) return {reason:'계약 설정', amount:0, rate};
+  if(c.retire===false) return {reason:'계약 설정', amount:0, rate};
+  if(c.usePattern==='미사용' && c.options && c.options.retire===false) return {reason:'계약 설정', amount:0, rate};
+  const wh=this.weeklyHoursOf(c);
+  if(wh<15 && !st.under15Retire) return {reason:'15시간 미만', amount:0, rate};
+  if(!(gross>0)) return {reason:'임금 0원', amount:0, rate};
+  return {reason:'', amount:payFloor(gross*rate/100), rate};
+},
+retireCalcForRecord(rec){
+  const c=this.contractOf(rec.staff, rec.ym);
+  return this.retireReason(c, rec.staff, rec.lines?rec.lines.gross:0, rec.ym);
+},
+retireRow(ym, staff){
+  const st=this.st();
+  const rate=Number(st.retireRate)||PAY_RETIRE_RATE;
+  const payslip=this.monthly().find(r=>r.ym===ym && r.staff===staff);
+  let gross=0, c=this.contractOf(staff, ym);
+  if(payslip) gross=Number(payslip.lines.gross)||0;
+  else { const L=this.calc(ym, staff); gross=L?Number(L.gross)||0:0; }
+  const rr=this.retireReason(c, staff, gross, ym);
+  let saved=this.retires().find(r=>r.ym===ym && r.staff===staff);
+  if(!saved){ saved={ym, staff, amount:rr.amount, reason:rr.reason, base:gross, rate, source:'자동계산', changedAt:new Date().toISOString()}; this.retires().push(saved); }
+  const calc=rr.amount;
+  return {ym, staff, gross, rate, calc, saved:Number(saved.amount)||0, reason:saved.reason||rr.reason, autoReason:rr.reason,
+    source:saved.source||'자동계산', changedAt:saved.changedAt||'', mismatch:(Math.abs((Number(saved.amount)||0)-calc)>0),
+    locked:this.closed(ym), base:saved.base};
+},
+retireSet(ym, staff, amount, note){
+  if(this.closed(ym)){ toast('마감한 달은 수정할 수 없습니다 — 월별 급여대장에서 [마감 해제] 후 진행'); return false; }
+  const row=this.retireRow(ym, staff);
+  const old=row.saved;
+  let rec=this.retires().find(r=>r.ym===ym && r.staff===staff);
+  if(!rec){ rec={ym, staff}; this.retires().push(rec); }
+  rec.ym=ym; rec.staff=staff; rec.amount=payNum(amount); rec.base=row.gross; rec.rate=row.rate;
+  rec.reason=row.autoReason; rec.source='직접수정'; rec.changedAt=new Date().toISOString();
+  this.ledger().push({id:'rl'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), ym, staff,
+    at:rec.changedAt, amount:rec.amount, basis:(note||('직접 수정 — 재계산 금액 '+payWon(row.calc)+' (명세서 총액 '+payWon(row.gross)+' × '+row.rate+'%)')), source:'직접수정'});
+  if(typeof ERP!=='undefined') ERP.save();
+  toast(old!==rec.amount?'퇴직적립금을 수정했습니다 — 변경이력에 기록했습니다':'퇴직적립금을 저장했습니다');
+  return true;
+},
+/* 명세서 기준 퇴직적립금 자동 동기화 (마감월 제외) */
+syncRetire(ym){
+  if(this.closed(ym)) return;
+  this.monthly().filter(r=>r.ym===ym).forEach(rec=>{
+    const rr=this.retireReason(this.contractOf(rec.staff, ym), rec.staff, rec.lines?rec.lines.gross:0, ym);
+    let cur=this.retires().find(r=>r.ym===ym && r.staff===rec.staff);
+    if(!cur){
+      cur={ym, staff:rec.staff, amount:rr.amount, reason:rr.reason, base:rec.lines?rec.lines.gross:0, rate:Number(this.st().retireRate)||PAY_RETIRE_RATE, source:'자동계산', changedAt:new Date().toISOString()};
+      this.retires().push(cur);
+      this.ledger().push({id:'rl'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), ym, staff:rec.staff, at:cur.changedAt, amount:cur.amount,
+        basis:'명세서 총액 '+payWon(cur.base)+' × '+cur.rate+'%'+(rr.reason?' · ('+rr.reason+')':''), source:'자동계산'});
+    } else {
+      cur.base=rec.lines?rec.lines.gross:0; cur.reason=rr.reason; cur.rate=Number(this.st().retireRate)||PAY_RETIRE_RATE;
+      if(cur.source==='자동계산' && Number(cur.amount)!==rr.amount){
+        cur.amount=rr.amount; cur.changedAt=new Date().toISOString();
+        this.ledger().push({id:'rl'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), ym, staff:rec.staff, at:cur.changedAt, amount:cur.amount,
+          basis:'명세서 생성·재계산 — 총액 '+payWon(cur.base)+' × '+cur.rate+'%'+(rr.reason?' · ('+rr.reason+')':''), source:'자동계산'});
+      }
+    }
+  });
+},
+retireMissing(ym){
+  const out=[];
+  this.activeStaff().forEach(s=>{
+    const c=this.contractOf(s.name, ym); if(!c) return;
+    const L=this.calc(ym, s.name); if(!L) return;
+    if(L.retire>0){
+      const r=this.retires().find(x=>x.ym===ym && x.staff===s.name);
+      if(!r || !(Number(r.amount)>0)) out.push(s.name);
+    }
+  });
+  return out;
+},
+
+/* ============ 최저시급·연차 중복·비과세·인건비 비율 점검용 ============ */
+minWageIssues(){
+  const out=[];
+  this.rates().forEach(r=>{
+    const mw=payMinWageOf(payYearOf(r.from));
+    const hv=Number(r.hourly)||0;
+    if(hv<mw) out.push((r.name||'기관시급')+' '+money(r.hourly)+'원 < 최저시급 '+money(mw)+'원');
+  });
+  const ym=thisMonth();
+  this.contracts().forEach(c=>{
+    const end=c.to||'9999-12-31'; if(end<ym+'-01' || (c.from&&c.from>ym+'-31')) return;
+    const mw=payMinWageOf(payYearOf(c.from||ym));
+    const h=c.kind==='시급제'?Number(c.hourly)||0:(c.hourly?Number(c.hourly)||0:0);
+    if(h>0 && h<mw) out.push(c.staff+' 계약 시급 '+money(h)+'원 < 최저시급 '+money(mw)+'원');
+  });
+  return out;
+},
+annualDuplicates(ym){
+  ym=ym||thisMonth();
+  const out=[];
+  this.monthly().filter(r=>r.ym===ym).forEach(r=>{
+    const L=r.lines||{};
+    if(L.kind==='시급제' && L.annualIncluded && (Number(L.annualUseDays)||0)>0){
+      out.push({staff:r.staff, days:L.annualUseDays, annualIncludedAmt:L.annualIncludedAmt||0, annualUseAmt:L.annualUseAmt||0});
+    }
+  });
+  /* 명세서가 아직 없으면 계약의 연차수당 포함 여부 × 이번 달 연차 사용일로도 점검 */
+  if(!out.length){
+    this.activeStaff().forEach(s=>{
+      const c=this.contractOf(s.name, ym); if(!c||c.kind!=='시급제') return;
+      const inc=c.annualIncluded || !!(this.rateByName(c.rateName)||{}).annualIncluded;
+      if(!inc) return;
+      const sw=this.shiftWork(ym, s.name);
+      if(sw.annualDays>0) out.push({staff:s.name, days:sw.annualDays, annualIncludedAmt:payCeil10((Number(c.hourly)||0)*8*sw.annualDays), annualUseAmt:payCeil10((Number(c.hourly)||0)*8*sw.annualDays)});
+    });
+  }
+  return out;
+},
+nonTaxInfo(ym){
+  ym=ym||thisMonth();
+  const info={eligible:0, ytdMax:0, over:[], near:[]};
+  this.activeStaff().forEach(s=>{
+    const c=this.contractOf(s.name, ym); if(!c||!this.nonTaxEligible(c, s.name)) return;
+    info.eligible++;
+    let ytd=0;
+    this.monthly().forEach(r=>{ if(r.staff===s.name && r.lines && String(r.ym).slice(0,4)===String(ym).slice(0,4)) ytd+=Number(r.lines.nonTax)||0; });
+    if(ytd>info.ytdMax) info.ytdMax=ytd;
+    if(ytd>PAY_NONTAX_LIMIT) info.over.push(s.name+' '+payWon(ytd));
+    else if(ytd>PAY_NONTAX_LIMIT*0.9) info.near.push(s.name+' '+payWon(ytd));
+  });
+  return info;
+},
+laborRatio(ym){
+  ym=ym||thisMonth();
+  /* 직접직종(간호·간호조무·물리/작업치료·사회복지·요양보호) 인건비 + 사회보험 기관부담 10.8% + 퇴직적립 8.33% */
+  const directRoles=['요양보호사','사회복지사','간호사','간호조무사','물리치료사','작업치료사'];
+  let pay=0, retire=0;
+  this.activeStaff().forEach(s=>{
+    if(directRoles.indexOf(this.roleOf(s.name))<0) return;
+    const L=this.calc(ym, s.name);
+    if(L){ pay+=L.gross; retire+=L.retire; }
+  });
+  const empIns=Math.round(pay*0.108);
+  const labor=Math.round((pay+empIns+retire));
+  /* 장기요양급여비용 — 청구 중인 가장 최근 달의 공단부담+본인부담 합계 */
+  const bills=db.mods.bill||[];
+  const months=Array.from(new Set(bills.map(b=>b.month))).sort();
+  const useYm=months.length?months[months.length-1]:ym;
+  let benefit=0;
+  bills.filter(b=>b.month===useYm).forEach(b=>{ benefit+=(Number(b.benefit)||0)+(Number(b.self)||0); });
+  const ratio=benefit>0?Math.round(labor/benefit*10000)/100:0;
+  return {ratio, labor, benefit, useYm, std:PAY_LABOR_STD, ok:benefit>0 && ratio>=PAY_LABOR_STD};
+},
+paySummary(){
+  const cs=[];
+  try{
+    const g=this.guardsAll();
+    cs.push({id:'pay_weekly', level:g.length?'risk':'ok', count:g.length});
+    const ad=this.annualDuplicates();
+    cs.push({id:'pay_annual', level:ad.length?'risk':'ok', count:ad.length});
+    const mw=this.minWageIssues();
+    cs.push({id:'pay_minwage', level:mw.length?'risk':'ok', count:mw.length});
+    const nt=this.nonTaxInfo();
+    cs.push({id:'pay_nontax', level:nt.over.length?'warn':'ok', count:nt.over.length});
+    const rm=this.retireMissing(thisMonth());
+    cs.push({id:'pay_retire', level:rm.length?'warn':'ok', count:rm.length});
+    const lb=this.laborRatio();
+    cs.push({id:'pay_labor', level:lb.ok?'ok':'warn', count:lb.ok?0:1});
+  }catch(e){}
+  return {checks:cs, risk:cs.filter(c=>c.level==='risk').length, warn:cs.filter(c=>c.level==='warn').length};
+},
+
+/* ============ 급여명세서 생성·수정·마감 ============ */
+recompute(rec){
+  const L=rec.lines||{};
+  const gross=(Number(L.base)||0)+(Number(L.weeklyAllow)||0)+(Number(L.fixedOT)||0)+(Number(L.fixedNight)||0)+(Number(L.add)||0)+(Number(L.ot)||0)+(Number(L.night)||0)+(Number(L.holiday)||0)+(Number(L.annualUseAmt)||0)+(Number(L.otherAllow)||0);
+  L.gross=gross;
+  L.taxable=Math.max(0, gross-(Number(L.nonTax)||0));
+  L.deduct=(Number(L.np)||0)+(Number(L.hi)||0)+(Number(L.ltc)||0)+(Number(L.ei)||0)+(Number(L.incomeTax)||0)+(Number(L.localTax)||0)+(Number(L.otherDed)||0);
+  L.net=gross-L.deduct;
+  const c=this.contractOf(rec.staff, rec.ym);
+  const rr=this.retireReason(c, rec.staff, gross, rec.ym);
+  L.retireReason=rr.reason; L.retire=rr.amount;
+  return L;
+},
+generate(ym){
+  if(this.closed(ym)){ toast('마감된 달은 명세서를 생성할 수 없습니다 — [마감 해제] 후 진행'); return 0; }
+  let n=0;
+  this.activeStaff().forEach(s=>{
+    if(this.monthly().some(r=>r.ym===ym && r.staff===s.name)) return;
+    const c=this.contractOf(s.name, ym); if(!c) return;
+    const L=this.calc(ym, s.name); if(!L) return;
+    /* 시급제 직원은 근무일정표에 근무일정이 없으면 명세서가 만들어지지 않음 */
+    if(c.kind==='시급제' && !(L.workHours>0) && !(L.weeklyAllow>0)) return;
+    this.monthly().push({id:'pm_'+String(ym).replace('-','')+'_'+s.name+'_'+Date.now().toString(36), ym, staff:s.name, retired:false, manual:false, created:ymd(TODAY), note:'', lines:L});
+    n++;
+  });
+  if(n){ this.syncRetire(ym); if(typeof ERP!=='undefined') ERP.save(); }
+  return n;
+},
+deleteMonth(ym){
+  if(this.closed(ym)){ toast('마감된 달은 삭제할 수 없습니다 — [마감 해제] 후 진행'); return 0; }
+  const before=this.monthly().length;
+  db.payMonthly=this.monthly().filter(r=>r.ym!==ym);
+  db.payRetire=this.retires().filter(r=>!(r.ym===ym && (r.source||'자동계산')!=='직접수정'));
+  const n=before-this.monthly().length;
+  if(n && typeof ERP!=='undefined') ERP.save();
+  return n;
+},
+closeMonth(ym){
+  if(!this.monthly().some(r=>r.ym===ym)){ toast('그 달에 생성된 급여명세서가 없습니다'); return; }
+  this.closedMap()[ym]={at:new Date().toISOString(), by:'관리자'};
+  this.syncRetire(ym);
+  if(typeof ERP!=='undefined'){ ERP.save(); ERP.route(); }
+  toast(payMonthLbl(ym)+' 급여대장을 마감했습니다 — 명세서·퇴직적립금 수정이 잠깁니다');
+},
+openMonth(ym){
+  const c=this.closedMap()[ym]; if(!c) return;
+  ERP.ask('마감 해제', payMonthLbl(ym)+' 급여대장의 마감을 해제합니다. 명세서와 퇴직적립금을 다시 수정할 수 있습니다.', '마감 해제', ()=>{
+    delete this.closedMap()[ym]; ERP.save(); ERP.route(); toast('마감을 해제했습니다');
+  });
+},
+addRetiredPayslip(ym, name, amount, note){
+  if(this.closed(ym)){ toast('마감된 달은 명세서를 추가할 수 없습니다'); return false; }
+  name=String(name||'').trim(); amount=payNum(amount);
+  if(!name){ toast('성명을 입력하세요'); return false; }
+  if(this.monthly().some(r=>r.ym===ym && r.staff===name)){ toast('이미 그 달 명세서가 있는 직원입니다'); return false; }
+  const staff=this.staff(name)||{};
+  const L={manual:true, kind:'퇴직 후 지급', base:amount, gross:amount, weeklyAllow:0, fixedOT:0, fixedNight:0, add:0, ot:0, night:0, holiday:0, annualUseAmt:0, annualUseDays:0, otherAllow:0, nonTax:0, taxable:amount, np:0, hi:0, ltc:0, ei:0, wcEmp:0, incomeTax:0, localTax:0, otherDed:0, deduct:0, net:amount, retire:0, retireReason:'퇴직자', workDays:0, workHours:0};
+  const rec={id:'pm_'+String(ym).replace('-','')+'_'+name+'_r'+Date.now().toString(36), ym, staff:name, retired:true, manual:true, created:ymd(TODAY), note:note||'', retiredAt:(staff.empDate?'':''), lines:L};
+  this.monthly().push(rec);
+  this.retires().push({ym, staff:name, amount:0, reason:'퇴직자', base:amount, rate:Number(this.st().retireRate)||PAY_RETIRE_RATE, source:'자동계산', changedAt:new Date().toISOString()});
+  if(typeof ERP!=='undefined') ERP.save();
+  return true;
+},
+savePayslipEdit(ym, staff, vals){
+  if(this.closed(ym)){ toast('마감한 달은 수정할 수 없습니다 — [마감 해제] 후 진행'); return false; }
+  const rec=this.monthly().find(r=>r.ym===ym && r.staff===staff); if(!rec) return false;
+  const L=rec.lines||(rec.lines={});
+  if(vals.otherAllow!==undefined) L.otherAllow=payNum(vals.otherAllow);
+  if(vals.incomeTax!==undefined) L.incomeTax=payNum(vals.incomeTax);
+  if(vals.localTax!==undefined) L.localTax=payNum(vals.localTax);
+  if(vals.otherDed!==undefined) L.otherDed=payNum(vals.otherDed);
+  rec.note=vals.note!==undefined?String(vals.note||''):rec.note;
+  if(rec.manual){ L.gross=payNum(vals.manualAmount!==undefined?vals.manualAmount:L.base); L.base=L.gross; L.net=L.gross-(Number(L.deduct)||0); }
+  else this.recompute(rec);
+  this.syncRetire(ym);
+  if(typeof ERP!=='undefined'){ ERP.save(); ERP.route(); }
+  toast('급여명세서를 수정했습니다');
+  return true;
+},
+totals(ym){
+  const rows=this.monthly().filter(r=>r.ym===ym);
+  let gross=0, deduct=0, net=0, nonTax=0;
+  rows.forEach(r=>{ const L=r.lines||{}; gross+=Number(L.gross)||0; deduct+=Number(L.deduct)||0; net+=Number(L.net)||0; nonTax+=Number(L.nonTax)||0; });
+  return {count:rows.length, gross, deduct, net, nonTax};
+},
+record(ym, staff){ return this.monthly().find(r=>r.ym===ym && r.staff===staff)||null; },
+
+/* ============ 급여명세서 문서 (근로기준법 시행령 별지 제17호의2서식 참고) ============ */
+payslipDoc(rec){
+  const L=rec.lines||{};
+  const s=this.staff(rec.staff)||{};
+  const c=this.contractOf(rec.staff, rec.ym)||{};
+  const st=this.st();
+  const ym=rec.ym;
+  const payDate=ym+'-'+String(Math.min(28, Number(st.payDay)||15)).padStart(2,'0');
+  const nil=v=>(Number(v)||0);
+  const payRows=[
+    ['기본급'+(L.kind==='월급제'?' (주휴수당 포함)':''), nil(L.base)],
+    ['주휴수당', nil(L.weeklyAllow)],
+    ['고정 연장근로수당', nil(L.fixedOT)],
+    ['고정 야간근로수당', nil(L.fixedNight)],
+    ['추가근무수당', nil(L.add)],
+    ['연장근로수당', nil(L.ot)],
+    ['야간근로수당', nil(L.night)],
+    ['휴일근로수당', nil(L.holiday)],
+    ['연차사용수당', nil(L.annualUseAmt)],
+    ['기타수당', nil(L.otherAllow)]
+  ];
+  const dedRows=[
+    ['국민연금', nil(L.np)], ['건강보험', nil(L.hi)], ['장기요양보험', nil(L.ltc)], ['고용보험', nil(L.ei)],
+    ['소득세', nil(L.incomeTax)], ['지방소득세', nil(L.localTax)], ['기타공제', nil(L.otherDed)],
+    ['', 0], ['', 0], ['', 0]
+  ];
+  let rows='';
+  const n=Math.max(payRows.length, dedRows.length);
+  for(let i=0;i<n;i++){
+    const p=payRows[i]; const d=dedRows[i]||['',0];
+    rows+='<tr>'+(p?('<td>'+esc(p[0])+'</td><td class="r">'+(p[1]?money(p[1])+'원':'-')+'</td>'):'<td></td><td></td>')+
+      (d?('<td>'+esc(d[0])+'</td><td class="r">'+(d[0]?(d[1]?money(d[1])+'원':'-'):'')+'</td>'):'<td></td><td></td>')+'</tr>';
+  }
+  rows+='<tr class="tot"><td>지급 합계</td><td class="r">'+money(nil(L.gross))+'원</td><td>공제 합계</td><td class="r">'+money(nil(L.deduct))+'원</td></tr>';
+  const period=(c.from||'')+(c.to?' ~ '+c.to:'');
+  let h='<div class="pay-slip">';
+  h+='<div class="ps-title">임금 명세서</div>';
+  h+='<div class="ps-sub">근로기준법 시행령 [별지 제17호의2서식] 참고 · '+esc(payMonthLbl(ym))+'분'+(rec.retired?'<span class="ps-retired">퇴직 후 지급'+(rec.note?' · '+esc(rec.note):'')+'</span>':'')+'</div>';
+  h+='<table class="ps-info"><tr><th>사업장</th><td colspan="3">'+esc(db.org.name)+'</td><th>지급일</th><td>'+esc(payDate)+'</td></tr>'+'<tr><th>성명</th><td>'+esc(rec.staff)+'</td><th>생년월일</th><td>'+esc((st.printBirth!==false && s.birth)?s.birth:'')+'</td><th>직종</th><td>'+esc(s.role||'')+'</td></tr>'+'<tr><th>입사일</th><td>'+esc(s.empDate||'')+'</td><th>근로계약기간</th><td colspan="3">'+esc(period)+'</td></tr>'+'<tr><th>통상시급</th><td>'+(L.manual?'-':money(nil(L.rate))+'원')+'</td><th>근로일수</th><td>'+(L.manual?'-':esc(String(nil(L.workDays)))+'일')+'</td><th>급여구분</th><td>'+esc(L.kind||(c.kind||''))+'</td></tr></table>';
+  h+='<table class="ps-t"><thead><tr><th colspan="2">지급 항목</th><th colspan="2">공제 항목</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  h+='<div class="ps-net"><span>차인지급액</span><b>'+money(nil(L.net))+'원</b></div>';
+  h+='<div class="ps-note">';
+  if(L.manual){ h+='ㆍ 퇴직 후 지급으로 직접 입력한 명세서입니다 ('+esc(payMonthLbl(ym))+' · '+esc(rec.note||'퇴직 후 지급')+').<br>'; }
+  h+='ㆍ 비과세(연장·야간·휴일근로수당, 연 240만원 한도): '+(L.nonTax?money(L.nonTax)+'원':'0원')+(L.nonTaxEligible?' · 대상':' · 비대상')+(L.nonTaxCapped?' (한도 도달)':'')+'<br>';
+  h+='ㆍ 퇴직적립금: '+(L.retire?money(L.retire)+'원':'0원')+(L.retireReason?' ('+esc(L.retireReason)+')':'')+' · 적립비율 '+(L.retireRate||st.retireRate)+'%<br>';
+  h+='ㆍ 고정 연장·야간수당은 근무형태 기준 월 평균으로 계산되고, 추가·연장·야간·휴일 수당은 10원 미만 올림 규칙으로 계산했습니다.<br>';
+  h+='ㆍ 소득세·지방소득세는 간이세액표 미탑재로 직접 입력값입니다. 참고용 자동계산 · 최종 확인은 기관.<br>';
+  if(st.printSign!==false) h+='ㆍ 위 금액을 정히 영수함. '+(rec.retired?'수령인':'근로자')+' 서명: ________________________';
+  h+='</div>';
+  if(st.printSign!==false) h+='<div class="ps-sign"><div><i></i>근로자 (서명)</div><div><i></i>사업주 (교부확인)</div></div>';
+  h+='</div>';
+  return h;
+},
+payslipDocById(ym, staff){ const rec=this.record(ym, staff); return rec?this.payslipDoc(rec):''; },
+printPayslip(ym, staff){
+  const rec=this.record(ym, staff);
+  if(!rec){ toast('그 직원의 급여명세서가 없습니다 — [급여명세서 일괄생성] 먼저 실행하세요'); return; }
+  const h=this.payslipDoc(rec);
+  if(typeof ERP!=='undefined' && ERP.showDoc) ERP.showDoc(h, '임금명세서 · '+staff+' · '+payMonthLbl(ym));
+},
+printAllPayslips(ym){
+  const recs=this.monthly().filter(r=>r.ym===ym);
+  if(!recs.length){ toast('그 달에 생성된 급여명세서가 없습니다'); return; }
+  let h=recs.map(r=>'<div class="pg">'+this.payslipDoc(r)+'</div>').join('');
+  if(typeof ERP!=='undefined' && ERP.print) ERP.print(h);
+},
+printLedger(ym){
+  const rows=this.monthly().filter(r=>r.ym===ym);
+  let h=ERP.docHead('월별 급여대장', payMonthLbl(ym)+(this.closed(ym)?' · 마감':' · 작성')+' · '+rows.length+'명');
+  const cols=[{l:'성명',k:'staff',w:'10%'},{l:'직종',k:'role',w:'11%'},{l:'급여구분',k:'kind',w:'8%'},{l:'근로일수',k:'wd',w:'7%'},{l:'지급 합계',k:'gross',t:'num'},{l:'공제 합계',k:'deduct',t:'num'},{l:'차인지급액',k:'net',t:'num'},{l:'비고',k:'note',w:'12%'}];
+  const data=rows.map(r=>{ const L=r.lines||{}; return {staff:r.staff, role:this.roleOf(r.staff), kind:L.kind||'', wd:L.workDays||0, gross:L.gross||0, deduct:L.deduct||0, net:L.net||0, note:r.retired?'퇴직 후 지급':(r.note||'')}; });
+  h+=ERP.docTable(cols, data);
+  const t=data.reduce((s,r)=>{s.gross+=Number(r.gross)||0;s.deduct+=Number(r.deduct)||0;s.net+=Number(r.net)||0;return s;},{gross:0,deduct:0,net:0});
+  h+='<div class="sum"><div>지급 합계 <b>'+money(t.gross)+'원</b></div><div>공제 합계 <b>'+money(t.deduct)+'원</b></div><div>차인지급액 <b>'+money(t.net)+'원</b></div></div>';
+  h+='<div class="note">※ 참고용 자동계산 · 최종 확인은 기관. 소득세·지방소득세는 직접 입력값입니다.</div>';
+  h+='<div class="sig"><div><i></i>작성자</div><div><i></i>확인자(시설장)</div></div>'+ERP.docFoot();
+  ERP.print(h, 'dense');
+},
+
+/* ============ 엑셀(.xlsx) 내보내기 — 시간외 수당 항목 분리 ============ */
+xlsxFiles(sheetName, headers, rows){
+  const escv=gd24Esc;
+  const col=i=>gd24Col(i);
+  const cell=(ref,val,st)=>{
+    if(val===''||val==null) return '<c r="'+ref+'" s="'+st+'"/>';
+    if(typeof val==='number' && isFinite(val)) return '<c r="'+ref+'" s="'+st+'"><v>'+val+'</v></c>';
+    return '<c r="'+ref+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+escv(val)+'</t></is></c>';
+  };
+  const lastCol=col(headers.length-1), lastRow=rows.length+1;
+  const head='<row r="1">'+headers.map((h,i)=>cell(col(i)+'1',h,1)).join('')+'</row>';
+  const body=rows.map((r,ri)=>'<row r="'+(ri+2)+'">'+r.map((v,i)=>cell(col(i)+(ri+2),v,2)).join('')+'</row>').join('');
+  const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<dimension ref="A1:'+lastCol+lastRow+'"/>'+
+    '<sheetViews><sheetView tabSelected="1" workbookViewId="0"/></sheetViews>'+
+    '<sheetFormatPr defaultRowHeight="13.5"/>'+
+    '<sheetData>'+head+body+'</sheetData></worksheet>';
+  const safe=String(sheetName||'급여').replace(/[\[\]\*\/\\\?:]/g,' ').slice(0,28)||'급여';
+  const CT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+  const RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const WB='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+    '<bookViews><workbookView xWindow="0" yWindow="0" windowWidth="24000" windowHeight="14000"/></bookViews>'+
+    '<sheets><sheet name="'+escv(safe)+'" sheetId="1" r:id="rId1"/></sheets></workbook>';
+  const WBR='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'+
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  return gd24Zip([
+    {name:'[Content_Types].xml', text:CT}, {name:'_rels/.rels', text:RELS},
+    {name:'xl/workbook.xml', text:WB}, {name:'xl/_rels/workbook.xml.rels', text:WBR},
+    {name:'xl/styles.xml', text:GD24_STYLES}, {name:'xl/worksheets/sheet1.xml', text:sheet}
+  ]);
+},
+dlXlsx(name, bytes){
+  const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1200);
+},
+LEDGER_HEADERS:['성명','직종','급여구분','근무년월','근로일수','기본급','주휴수당','고정연장수당','고정야간수당','추가근무수당','연장수당','야간수당','휴일수당','연차사용수당','기타수당','비과세','지급합계','국민연금','건강보험','장기요양','고용보험','소득세','지방소득세','기타공제','공제합계','차인지급액','퇴직적립금','비고'],
+ledgerRow(rec){
+  const L=rec.lines||{};
+  const n=v=>Number(v)||0;
+  return [rec.staff, this.roleOf(rec.staff), L.kind||'', rec.ym, n(L.workDays), n(L.base), n(L.weeklyAllow), n(L.fixedOT), n(L.fixedNight), n(L.add), n(L.ot), n(L.night), n(L.holiday), n(L.annualUseAmt), n(L.otherAllow), n(L.nonTax), n(L.gross), n(L.np), n(L.hi), n(L.ltc), n(L.ei), n(L.incomeTax), n(L.localTax), n(L.otherDed), n(L.deduct), n(L.net), n(L.retire), rec.retired?'퇴직 후 지급':(rec.note||'')];
+},
+ledgerXlsx(ym){
+  const recs=this.monthly().filter(r=>r.ym===ym);
+  if(!recs.length){ toast('그 달에 생성된 급여명세서가 없습니다'); return; }
+  const rows=recs.map(r=>this.ledgerRow(r));
+  const bytes=this.xlsxFiles('급여대장_'+ym, this.LEDGER_HEADERS, rows);
+  const name='레스트리ERP_급여대장_'+ym+'.xlsx';
+  this.dlXlsx(name, bytes);
+  toast(name+' 내려받음 · '+recs.length+'명 · 추가·연장·야간·휴일 수당 분리');
+  return name;
+},
+reportRows(){
+  const out=[];
+  this.monthly().slice().sort((a,b)=>String(a.ym)===String(b.ym)?(a.staff>b.staff?1:-1):(a.ym>b.ym?1:-1)).forEach(rec=>{
+    const L=rec.lines||{};
+    const n=v=>Number(v)||0;
+    const wd=this.workDays(rec.ym, rec.staff);
+    out.push({ym:rec.ym, staff:rec.staff, birth:(this.staff(rec.staff)||{}).birth||'', workDays:wd>0?wd:n(L.workDays), gross:n(L.gross), nonTax:n(L.nonTax), np:n(L.np), hi:n(L.hi), ltc:n(L.ltc), ei:n(L.ei), incomeTax:n(L.incomeTax), localTax:n(L.localTax), deduct:n(L.deduct), net:n(L.net), note:rec.retired?'퇴직 후 지급':(rec.note||'')});
+  });
+  return out;
+},
+reportXlsx(){
+  const rows=this.reportRows();
+  if(!rows.length){ toast('급여명세서가 없습니다'); return; }
+  const headers=['성명','생년월일','근무년월','근로일수','급여총액','비과세','국민연금','건강보험','장기요양','고용보험','소득세','지방소득세','공제합계','차인지급액','비고'];
+  const data=rows.map(r=>[r.staff, r.birth, r.ym, r.workDays, r.gross, r.nonTax, r.np, r.hi, r.ltc, r.ei, r.incomeTax, r.localTax, r.deduct, r.net, r.note]);
+  const name='레스트리ERP_간이지급명세서_'+ymd(TODAY)+'.xlsx';
+  this.dlXlsx(name, this.xlsxFiles('간이지급명세서', headers, data));
+  toast(name+' 내려받음 · 근로일수 = 근무표 근무일 기준');
+  return name;
+},
+employeeXlsx(staff){
+  staff=staff||PAYS.reportStaff;
+  if(!staff){ toast('직원을 선택하세요'); return; }
+  const recs=this.monthly().filter(r=>r.staff===staff).sort((a,b)=>a.ym>b.ym?1:-1);
+  if(!recs.length){ toast('그 직원의 급여대장 데이터가 없습니다'); return; }
+  const rows=recs.map(r=>this.ledgerRow(r));
+  const name='레스트리ERP_직원별급여대장_'+staff+'_'+ymd(TODAY)+'.xlsx';
+  this.dlXlsx(name, this.xlsxFiles('직원별급여대장', this.LEDGER_HEADERS, rows));
+  toast(name+' 내려받음 · '+recs.length+'개월 · '+staff);
+  return name;
+},
+
+/* ============ 급여계약 저장·일괄 3종 ============ */
+normalizeContract(c){
+  c.hourly=payNum(c.hourly); c.base=payNum(c.base); c.fixedOT=payNum(c.fixedOT); c.fixedNight=payNum(c.fixedNight);
+  c.baseHours=payNum(c.baseHours)||(c.kind==='월급제'?209:0); c.otHours=payNum(c.otHours); c.nightHours=payNum(c.nightHours);
+  c.weeklyAllow=!!c.weeklyAllow; c.annualIncluded=!!c.annualIncluded; c.nonTax=!!c.nonTax;
+  c.retire=c.retire!==false;
+  c.ins=c.ins||{np:1,hi:1,ltc:1,ei:1,wc:1};
+  c.options=c.options||{retire:true, holidayWork:false, nightWork:false, holidayExcl:false, satHoliday:false, sunHoliday:false};
+  if(c.kind==='월급제'){ if(!c.weeklyAllow) c.weeklyAllow=true; c.base=c.base||0; }
+  return c;
+},
+saveContract(c){
+  this.normalizeContract(c);
+  const arr=this.contracts();
+  if(c.id){ const i=arr.findIndex(x=>x.id===c.id); if(i>=0) arr[i]=c; else arr.push(c); }
+  else { c.id='pc'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); arr.push(c); }
+  if(typeof ERP!=='undefined') ERP.save();
+  return c;
+},
+batchContracts(base, staffList){
+  const out={added:[], skipped:[]};
+  staffList.forEach(st=>{
+    const dup=this.contracts().some(c=>c.staff===st && String(c.from||'')===String(base.from||'') && String(c.to||'')===String(base.to||''));
+    if(dup){ out.skipped.push(st); return; }
+    const c=JSON.parse(JSON.stringify(base));
+    delete c.id; c.staff=st;
+    this.saveContract(c);
+    out.added.push(st);
+  });
+  return out;
+},
+batchNonTax(staffList, target){
+  let n=0;
+  staffList.forEach(st=>{
+    const c=this.contractOf(st, thisMonth());
+    if(!c){ return; }
+    c.nonTax=!!target; n++;
+  });
+  if(n && typeof ERP!=='undefined') ERP.save();
+  return n;
+},
+batchInsurance(staffList, insKey, applyYm, joined){
+  let n=0;
+  staffList.forEach(st=>{
+    const c=this.contractOf(st, thisMonth());
+    if(!c) return;
+    c.ins=c.ins||{np:1,hi:1,ltc:1,ei:1,wc:1};
+    c.ins[insKey]=joined?1:0;
+    if(insKey==='hi'){ c.ins.ltc=joined?1:0; }
+    c.insApply=c.insApply||{}; c.insApply[insKey]=applyYm||'';
+    n++;
+  });
+  if(n && typeof ERP!=='undefined') ERP.save();
+  return n;
+},
+
+/* ============ 시간외 근무 ============ */
+extraCalc(rate, v){
+  rate=Number(rate)||0;
+  const add=Number(v.add)||0, ot=Number(v.ot)||0, night=Number(v.night)||0, hol=Number(v.holiday)||0;
+  const a=payCeil10(rate*add), o=payCeil10(rate*ot*0.5), n=payCeil10(rate*night*0.5);
+  const h=payCeil10(rate*hol)+payCeil10(rate*Math.min(8,hol)*0.5)+payCeil10(rate*Math.max(0,hol-8)*1.0);
+  return {add:a, ot:o, night:n, holiday:h, total:a+o+n+h};
+},
+extraUpsert(ym, staff, date, v){
+  if(this.closed(ym)){ toast('마감한 달은 수정할 수 없습니다'); return false; }
+  const arr=this.extras();
+  let rec=arr.find(e=>e.ym===ym && e.staff===staff && e.date===date);
+  const vals={add:payNum(v.add), ot:payNum(v.ot), night:payNum(v.night), holiday:payNum(v.holiday), note:String(v.note||'')};
+  if(!vals.add && !vals.ot && !vals.night && !vals.holiday){
+    if(rec){ db.payExtras=arr.filter(e=>e!==rec); if(typeof ERP!=='undefined') ERP.save(); toast('입력 내용이 없어 삭제했습니다'); }
+    return false;
+  }
+  if(!rec){ rec={id:'pe'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), ym, staff, date}; arr.push(rec); }
+  Object.assign(rec, vals);
+  if(typeof ERP!=='undefined') ERP.save();
+  return true;
+},
+extraDelete(id){
+  db.payExtras=this.extras().filter(e=>e.id!==id);
+  if(typeof ERP!=='undefined'){ ERP.save(); ERP.route(); }
+  toast('시간외 근무 기록을 삭제했습니다');
+},
+/* 공휴일 근무일정 연동 — 월급제는 자동 계산되지 않아 버튼으로 반영 */
+syncHolidayExtras(ym, staff){
+  if(this.closed(ym)){ toast('마감한 달은 수정할 수 없습니다'); return 0; }
+  const recs=(db.mods.shift||[]).filter(r=>r.staff===staff && String(r.date||'').slice(0,7)===ym && PAY_HOLIDAYS.indexOf(r.date)>=0 && !r.leave && !r.detail && !['휴','휴무','오프'].includes(String(r.shift||'')));
+  let n=0;
+  recs.forEach(r=>{
+    const h=typeof recHours==='function'?recHours(r):0; if(!(h>0)) return;
+    let e=this.extras().find(x=>x.ym===ym && x.staff===staff && x.date===r.date);
+    if(!e){ e={id:'pe'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), ym, staff, date:r.date, add:0, ot:0, night:0, holiday:0, note:''}; this.extras().push(e); }
+    e.holiday=h; e.note=(e.note?e.note+' · ':'')+'공휴일 근무일정 연동'; n++;
+  });
+  if(n && typeof ERP!=='undefined') ERP.save();
+  return n;
+},
+
+/* ============ 공단지원금 ============ */
+tenureMonths(empDate, ym){
+  if(!empDate) return 0;
+  const [Y,M]=String(ym||thisMonth()).split('-').map(Number);
+  const d=new Date(empDate+'T00:00:00'); if(isNaN(d)) return 0;
+  let m=(Y-d.getFullYear())*12+((M-1)-d.getMonth());
+  if(ym && d.getDate()>new Date(Y,M,0).getDate()) m--;
+  return Math.max(0,m);
+},
+tenureBand(months){
+  for(let i=0;i<PAY_TENURE_BANDS.length;i++){ const b=PAY_TENURE_BANDS[i]; if(months>=b.from && months<b.to) return b; }
+  return null;
+},
+subsidyCalc(staff, ym){
+  ym=ym||thisMonth();
+  const s=this.staff(staff)||{};
+  const sub=this.subOf(staff);
+  const autoM=this.tenureMonths(s.empDate, ym);
+  const months=(sub.monthsOverride!=='' && sub.monthsOverride!=null && isFinite(Number(sub.monthsOverride)))?Number(sub.monthsOverride):autoM;
+  const roleOk=PAY_TENURE_ROLES.indexOf(String(s.role||''))>=0;
+  const band=roleOk?this.tenureBand(months):null;
+  const tenureAmt=band?band.amt:0;
+  const farmAmt=sub.farm?50000:0;
+  const isCare=String(s.role||'')==='요양보호사';
+  const seniorOk=isCare && !!sub.seniorEdu && !!sub.seniorDesig;
+  const seniorAmt=seniorOk?(Number(sub.seniorAmt)||0):0;
+  return {staff, role:s.role||'', empDate:s.empDate||'', months, autoMonths:autoM, override:(months!==autoM), band, tenureAmt, farmAmt, isCare, seniorOk, seniorAmt, total:tenureAmt+farmAmt+seniorAmt};
+},
+subSet(staff, k, v){ const sub=this.subOf(staff); sub[k]=v; if(typeof ERP!=='undefined') ERP.save(); },
+
+/* ============ 규칙 기반 보완 가이드 (FTO 준수 — 정적 규칙·서식 안내만, LLM 생성 없음) ============ */
+guides(){
+  return {
+    pay_weekly:{title:'주휴수당 설정 오류 — 보완 가이드',
+      items:['주 15시간 이상 소정근로자는 유급주휴일(주휴수당) 대상입니다 — [급여계약 설정]에서 주휴수당 [사용]을 확인하세요.','주 15시간 미만이면 주휴수당을 해제할 수 있습니다(기관 최종 판단).','주휴수당 = (1주 소정근로시간 ÷ 40) × 8시간 × 시급 (40시간 상한·주 15시간 이상).'],
+      forms:['근로계약서(소정근로시간 기재)','임금대장','임금명세서(별지 제17호의2서식 참고)']},
+    pay_annual:{title:'연차수당 중복지급 — 보완 가이드',
+      items:['시급에 연차수당을 미리 포함한 경우 연차 사용일에 연차사용수당까지 지급되면 중복입니다.','[급여기초 설정]의 기관시급 또는 [급여계약]에서 연차수당 포함 여부를 빼고 명세서를 삭제 후 다시 생성하세요.','연차수당과 연차사용수당 중 하나만 지급되도록 급여계약을 정리하세요.'],
+      forms:['연차유급휴가 대장','근로계약서','임금명세서']},
+    pay_minwage:{title:'최저시급 미만 — 보완 가이드',
+      items:['기관시급·계약 시급이 해당 연도 최저시급 이상인지 확인하세요(2026년 10,320원 · 2027년 10,700원은 고시 확인 필요).','최저시급 미만 시급은 저장이 차단됩니다 — [급여기초 설정 > 기관시급]에서 수정하세요.'],
+      forms:['최저임금 고시 확인자료','근로계약서','임금대장']},
+    pay_nontax:{title:'비과세 한도 초과 — 보완 가이드',
+      items:['연장·야간·휴일근로수당 비과세는 대상 직종(요양보호사·조리원·위생원·보조원(운전사))이며 작년 총급여 3,700만원 이하·월정액급여 260만원 이하·연 240만원 한도입니다.','한도를 넘은 달은 비과세가 한도까지만 반영됩니다 — 다음 달부터 비과세 [비대상] 전환을 검토하세요.'],
+      forms:['비과세 근로소득 신청서(근로자 서명)','임금대장','원천징수 이행상황신고서']},
+    pay_retire:{title:'퇴직적립금 누락 — 보완 가이드',
+      items:['주 15시간 이상 직원은 월 급여 총액 × 8.33333%를 퇴직적립금으로 적립합니다.','0원 사유(15시간 미만·퇴직자·임금 0원·계약 설정)를 확인하고, 누락된 지급 대상은 [퇴직적립금 관리]에서 적립하세요.','마감한 달은 수정할 수 없습니다 — [월별 급여대장]에서 마감 해제 후 진행하세요.'],
+      forms:['퇴직적립금 적립대장','통장 거래내역','퇴직연금/퇴직금 규정']},
+    pay_labor:{title:'인건비 지출비율 — 보완 가이드',
+      items:['고시 제11조의2 — 노인요양시설 인건비 지출비율 62.6% 이상(2026년).','직접직종(요양보호사·사회복지사·간호(조무)사·물리(작업)치료사) 인건비에 사회보험 기관부담·퇴직적립금을 포함해 산정합니다.','부족하면 간접직종 조정·근무시간 조정·인건비 반영 내역을 점검하세요.'],
+      forms:['인건비 지출내역서','급여대장','사회보험 납부확인서','퇴직적립금 적립내역']}
+  };
+},
+showGuide(kind){
+  const g=this.guides()[kind];
+  if(!g){ toast('해당하는 보완 가이드가 없습니다'); return; }
+  let h='<div class="modal-h"><b>'+esc(g.title)+'</b><button class="x" onclick="ERP.closeModal()">✕</button></div><div class="modal-b">';
+  h+='<div class="pay-warn"><b>규칙 기반 자동 점검 결과</b>에 따른 보완 안내입니다 (법령·고시 기준 정적 규칙).</div>';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">1</span>보완 조치 체크리스트</div><ul class="pw-list" style="margin:0;padding-left:18px;font-size:15.6px;line-height:1.7;color:var(--ink-2)">'+g.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">2</span>필요 서식·증빙</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+g.forms.map(x=>'<span class="bdg line">'+esc(x)+'</span>').join('')+'</div></div>';
+  h+='<div class="pay-note">본 안내는 ERP에 입력된 데이터와 명시적 규칙에 따른 자체 점검 보완 안내입니다 · 최종 판단은 기관·관할 공단 확인.</div>';
+  h+='</div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">닫기</button><button class="btn pri" onclick="ERP.go(\'payroll\')">직원 급여 화면 →</button></div>';
+  ERP.openModal(h);
+},
+
+/* ============ 기초설정 저장 ============ */
+saveSettings(patch){
+  const st=this.st();
+  Object.keys(patch||{}).forEach(k=>{
+    if(k==='ins') st.ins=Object.assign({}, st.ins||{}, patch.ins);
+    else st[k]=patch[k];
+  });
+  if(typeof ERP!=='undefined') ERP.save();
+  toast('기초설정을 저장했습니다 — 이미 만든 명세서는 바뀌지 않습니다');
+},
+rateSave(r){
+  const from=String(r.from||'').trim(); const hourly=payNum(r.hourly);
+  if(!/^\d{4}-\d{2}$/.test(from)){ return {ok:false, msg:'적용년월은 YYYY-MM 형식으로 입력하세요'}; }
+  const mw=payMinWageOf(payYearOf(from));
+  if(hourly<mw) return {ok:false, msg:'최저시급('+money(mw)+'원) 미만은 저장할 수 없습니다', min:mw};
+  const arr=this.rates();
+  const rec={id:r.id||('rt'+Date.now().toString(36)), name:String(r.name||'').trim()||(payYearOf(from)+'년 기관시급'), from, hourly, annualIncluded:!!r.annualIncluded, note:String(r.note||'')};
+  if(r.id){ const i=arr.findIndex(x=>x.id===r.id); if(i>=0) arr[i]=rec; else arr.push(rec); }
+  else arr.push(rec);
+  if(typeof ERP!=='undefined') ERP.save();
+  return {ok:true, rec};
+},
+
+/*__PART4__*/
+};
+
+/* ============================================================
+   화면 조각 — 월별 급여대장 · 급여명세서 · 간이지급명세서
+   ============================================================ */
+function payYmList(){
+  const set={};
+  set[thisMonth()]=1; set[lastMonth()]=1;
+  (db.payMonthly||[]).forEach(r=>{ if(r.ym) set[r.ym]=1; });
+  Object.keys(db.payClosed||{}).forEach(k=>{ set[k]=1; });
+  return Object.keys(set).sort().reverse();
+}
+function payMonthBar(){
+  const ym=PAYS.ym||thisMonth();
+  const list=payYmList();
+  let h='<div class="pay-chips">';
+  h+='<button class="btn sm" onclick="PAY.setYm(\''+payPrevYm(ym)+'\')">◀ 이전 달</button>';
+  h+='<input type="month" class="flt" id="payYmInput" value="'+esc(ym)+'" onchange="PAY.setYm(this.value)">';
+  h+='<button class="btn sm" onclick="PAY.setYm(\''+payNextYm(ym)+'\')">다음 달 ▶</button>';
+  h+='<span style="width:6px"></span>';
+  list.slice(0,6).forEach(m=>{ h+='<button class="fchip '+(m===ym?'on':'')+'" onclick="PAY.setYm(\''+m+'\')">'+esc(payMonthLbl(m))+(PAY.closed(m)?' <span class="c">마감</span>':'')+'</button>'; });
+  h+='</div>';
+  return h;
+}
+
+function payMonthlyView(){
+  const ym=PAYS.ym||thisMonth();
+  const rows=PAY.monthly().filter(r=>r.ym===ym).slice().sort((a,b)=>a.staff>b.staff?1:-1);
+  const t=PAY.totals(ym);
+  const closed=PAY.closed(ym);
+  const dups=PAY.annualDuplicates(ym);
+  const guards=PAY.guardsAll();
+  let h=payMonthBar();
+  h+='<div class="kpis">'+
+    '<div class="kpi"><div class="lb">급여명세서</div><div class="vl">'+t.count+'<small>명</small></div><div class="dsc">'+esc(payMonthLbl(ym))+' · '+(closed?'마감':'작성')+'</div></div>'+
+    '<div class="kpi"><div class="lb">지급 합계</div><div class="vl">'+money(t.gross)+'<small>원</small></div></div>'+
+    '<div class="kpi blue"><div class="lb">공제 합계</div><div class="vl">'+money(t.deduct)+'<small>원</small></div><div class="dsc">4대보험·소득세·지방소득세</div></div>'+
+    '<div class="kpi '+(closed?'amber':'')+'"><div class="lb">차인지급액</div><div class="vl">'+money(t.net)+'<small>원</small></div><div class="dsc">비과세 '+money(t.nonTax)+'원</div></div></div>';
+  if(closed) h+='<div class="pay-ok"><b>마감된 달입니다.</b> 명세서·퇴직적립금 수정이 잠겨 있습니다. 수정하려면 아래 <b>[마감 해제]</b>를 누른 뒤 진행하세요.</div>';
+  if(dups.length){
+    h+='<div class="pay-warn"><b>연차수당 중복지급 확인 안내 — '+dups.length+'명</b> <button class="btn sm" onclick="PAY.showAnnualDup()">상세보기</button><div class="pw-list" style="margin-top:4px">'+
+      dups.map(d=>esc(d.staff)+' · 연차 '+d.days+'일 (연차수당 사전 포함 '+payWon(d.annualIncludedAmt)+' + 연차사용수당 '+payWon(d.annualUseAmt)+')').join('<br>')+'</div>'+
+      '<div style="margin-top:4px;font-size:14.3px">중복지급이면 시급 설정에서 연차수당을 빼거나 급여계약의 연차수당 포함을 해제한 뒤 명세서를 삭제하고 다시 생성하세요. · 중복지급인지는 기관에서 최종 판단해 주세요.</div></div>';
+  }
+  if(guards.length){
+    h+='<div class="pay-warn"><b>주휴수당 설정 확인 필요 — '+guards.length+'건</b> <button class="btn sm" onclick="PAY.showLaw()">근거 보기</button><div class="pw-list" style="margin-top:4px">'+
+      guards.slice(0,4).map(g=>esc(g.staff)+' — '+esc(g.msg)).join('<br>')+(guards.length>4?'<br>외 '+(guards.length-4)+'건':'')+'</div>'+
+      '<div style="margin-top:4px"><button class="btn sm" onclick="ERP.go(\'payroll\',\'payContract\')">급여계약 설정에서 확인 →</button></div></div>';
+  }
+  h+='<div class="card pay-card"><div class="card-h"><h2>'+esc(payMonthLbl(ym))+' 월별 급여대장</h2>'+
+    '<span class="note">급여명세서는 생성 시점의 설정으로 고정됩니다 — 설정을 바꿔도 이미 만든 명세서는 바뀌지 않습니다</span>'+
+    '<div class="right"><button class="btn sm" onclick="PAY.printLedger(\''+ym+'\')">'+ic('print')+'A4 인쇄</button></div></div>';
+  h+='<div class="pay-toolbar">'+
+    '<button class="btn sm pri" id="payGenBtn" onclick="PAY.doGenerate()"'+(closed?' disabled':'')+'>'+ic('spark')+'급여명세서 일괄생성</button>'+
+    '<button class="btn sm" id="payRetiredBtn" onclick="PAY.retiredModal()"'+(closed?' disabled':'')+'>'+ic('plus')+'퇴직자 급여명세서 생성</button>'+
+    '<button class="btn sm" id="payAllPrintBtn" onclick="PAY.printAllPayslips(\''+ym+'\')">'+ic('print')+'명세서 일괄 인쇄</button>'+
+    '<button class="btn sm" id="payXlsxBtn" onclick="PAY.dlLedgerXlsx()">'+ic('down')+'급여대장 엑셀 다운로드</button>'+
+    '<button class="btn sm" id="payRepBtn" onclick="PAY.toggleReport()">'+ic('doc')+'간이지급명세서 리포트</button>'+
+    '<button class="btn sm danger" id="payDelBtn" onclick="PAY.doDeleteMonth()"'+(closed?' disabled':'')+'>'+ic('trash')+'급여명세서 삭제(생성취소)</button>'+
+    '<span class="pay-sp"></span>'+
+    (closed?'<button class="btn sm pri" id="payCloseBtn" onclick="PAY.doToggleClose()">마감 해제</button>':'<button class="btn sm" id="payCloseBtn" onclick="PAY.doToggleClose()">'+ic('ok')+'마감</button>')+
+    '</div>';
+  if(!rows.length){
+    h+='<div class="empty"><div class="em">'+ic('wallet')+'</div>'+esc(payMonthLbl(ym))+'에는 생성된 급여명세서가 없습니다.<br><span style="font-size:14.95px">[급여명세서 일괄생성]을 누르면 재직 직원 명세서가 생성됩니다.</span></div>';
+  } else {
+    h+='<div class="tbl-wrap"><table class="tbl" id="payLedgerTable"><thead><tr><th>성명</th><th>직종</th><th>급여구분</th><th>근무형태</th><th>근로일수</th><th style="text-align:right">지급합계</th><th style="text-align:right">공제합계</th><th style="text-align:right">차인지급액</th><th>상태</th><th style="text-align:right;width:150px">관리</th></tr></thead><tbody>';
+    rows.forEach(r=>{
+      const L=r.lines||{}; const c=PAY.contractOf(r.staff, ym)||{};
+      const pat=c.usePattern==='사용' && c.patternId?(PAY.pat(c.patternId)||{}).name||'':(c.usePattern==='미사용'?'미사용':'');
+      h+='<tr data-staff="'+esc(r.staff)+'"><td class="name">'+esc(r.staff)+(r.retired?' <span class="bdg bad">퇴직 후 지급</span>':'')+'</td><td>'+esc(PAY.roleOf(r.staff)||'-')+'</td><td>'+esc(L.kind||c.kind||'-')+'</td><td>'+esc(pat||'-')+'</td>'+
+        '<td class="num">'+(Number(L.workDays)||0)+'일</td><td class="num">'+money(L.gross)+'</td><td class="num">'+money(L.deduct)+'</td><td class="num"><b>'+money(L.net)+'</b></td>'+
+        '<td>'+(closed?'<span class="bdg amber">마감</span>':'<span class="bdg ok">작성</span>')+'</td>'+
+        '<td><div class="rowact">'+
+          '<button class="btn sm" onclick="PAY.printPayslip(\''+ym+'\',\''+esc(r.staff)+'\')">명세서</button>'+
+          '<button class="icon-btn" title="명세서 수정(소득세·기타)" onclick="PAY.editPayslip(\''+ym+'\',\''+esc(r.staff)+'\')"'+(closed?' disabled style="opacity:.4"':'')+'>'+ic('edit')+'</button>'+
+          '<button class="icon-btn" title="명세서 삭제" onclick="PAY.delPayslip(\''+ym+'\',\''+esc(r.staff)+'\')"'+(closed?' disabled style="opacity:.4"':'')+'>'+ic('trash')+'</button>'+
+        '</div></td></tr>';
+    });
+    h+='</tbody></table></div>';
+  }
+  h+='<div class="tbl-foot">지급 합계 '+money(t.gross)+'원 · 공제 합계 '+money(t.deduct)+'원 · 차인지급액 '+money(t.net)+'원 · 참고용 자동계산 · 최종 확인은 기관</div></div>';
+  if(PAYS.report) h+=payReportView();
+  return h;
+}
+
+/* ---------- 간이지급명세서 리포트 ---------- */
+function payReportView(){
+  const rows=PAY.reportRows();
+  const staffList=Array.from(new Set((db.payMonthly||[]).map(r=>r.staff)));
+  if(!PAYS.reportStaff && staffList.length) PAYS.reportStaff=staffList[0];
+  let h='<div class="card pay-card" id="payReport"><div class="card-h"><h2>간이지급명세서 리포트</h2>'+
+    '<span class="note">근로일수 = 근무일정표의 ‘근무일’과 동일 기준(통일) · 지급항목은 급여명세서 생성 시점 기준</span>'+
+    '<div class="right"><button class="btn sm" onclick="PAY.reportXlsx()">'+ic('down')+'간이지급명세서 엑셀</button><button class="btn sm" onclick="PAY.toggleReport()">닫기</button></div></div>';
+  h+='<div class="pay-toolbar"><span class="pay-mini">직원별 급여대장 엑셀(여러 달) — 직원 선택:</span>'+
+    '<select class="flt" id="payRepStaff" onchange="PAY.setReportStaff(this.value)">'+staffList.map(s=>'<option'+(s===PAYS.reportStaff?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select>'+
+    '<button class="btn sm" onclick="PAY.employeeXlsx()">'+ic('down')+'직원별 급여대장 엑셀 다운로드</button>'+
+    '<span class="pay-sp"></span><span class="pay-mini">총 '+rows.length+'건</span></div>';
+  h+='<div class="tbl-wrap"><table class="tbl" id="payReportTable"><thead><tr><th>성명</th><th>생년월일</th><th>근무년월</th><th>근로일수</th><th style="text-align:right">급여총액</th><th style="text-align:right">비과세</th><th style="text-align:right">국민연금</th><th style="text-align:right">건강보험</th><th style="text-align:right">고용보험</th><th style="text-align:right">소득세</th><th style="text-align:right">지방소득세</th><th style="text-align:right">차인지급액</th><th>비고</th></tr></thead><tbody>'+
+    (rows.length?rows.map(r=>'<tr><td class="name">'+esc(r.staff)+'</td><td>'+esc(r.birth||'-')+'</td><td>'+esc(r.ym)+'</td><td class="num">'+r.workDays+'일</td><td class="num">'+money(r.gross)+'</td><td class="num">'+money(r.nonTax)+'</td><td class="num">'+money(r.np)+'</td><td class="num">'+money(r.hi)+'</td><td class="num">'+money(r.ei)+'</td><td class="num">'+money(r.incomeTax)+'</td><td class="num">'+money(r.localTax)+'</td><td class="num"><b>'+money(r.net)+'</b></td><td>'+esc(r.note||'')+'</td></tr>').join(''):'<tr><td colspan="13" class="c">급여명세서가 없습니다</td></tr>')+
+    '</tbody></table></div>';
+  h+='<div class="tbl-foot">간이지급명세서 제출은 공단·홈택스 외부 전송 없이 엑셀 내려받기까지만 진행합니다 · 참고용 자동계산 · 최종 확인은 기관</div></div>';
+  return h;
+}
+
+/* ---------- 이벤트 핸들러 ---------- */
+PAY.setYm=function(v){ if(!v) return; PAYS.ym=v; if(PAYS.extraYm) PAYS.extraYm=v; ERP.route(); };
+PAY.doGenerate=function(){
+  const ym=PAYS.ym||thisMonth();
+  const n=PAY.generate(ym);
+  ERP.route();
+  toast(n?payMonthLbl(ym)+' 급여명세서 '+n+'건을 생성했습니다':'새로 생성할 명세서가 없습니다(시급제는 근무일정 필요)');
+};
+PAY.doDeleteMonth=function(){
+  const ym=PAYS.ym||thisMonth();
+  if(PAY.closed(ym)){ toast('마감된 달은 삭제할 수 없습니다 — [마감 해제] 후 진행'); return; }
+  if(!PAY.monthly().some(r=>r.ym===ym)){ toast('삭제할 급여명세서가 없습니다'); return; }
+  ERP.ask('급여명세서 삭제(생성취소)', payMonthLbl(ym)+'에 생성된 급여명세서를 모두 삭제합니다. 직접 수정한 퇴직적립금은 남습니다. 되돌릴 수 없습니다.', '모두 삭제', ()=>{
+    const n=PAY.deleteMonth(ym); ERP.route(); toast(payMonthLbl(ym)+' 급여명세서 '+n+'건을 삭제했습니다');
+  }, true);
+};
+PAY.doToggleClose=function(){
+  const ym=PAYS.ym||thisMonth();
+  if(PAY.closed(ym)) PAY.openMonth(ym); else PAY.closeMonth(ym);
+};
+PAY.dlLedgerXlsx=function(){ PAY.ledgerXlsx(PAYS.ym||thisMonth()); };
+PAY.toggleReport=function(){ PAYS.report=!PAYS.report; ERP.route(); };
+PAY.setReportStaff=function(v){ PAYS.reportStaff=v; };
+PAY.showAnnualDup=function(){
+  const dups=PAY.annualDuplicates(PAYS.ym||thisMonth());
+  let h='<div class="modal-h"><b>연차수당 중복지급 상세</b><button class="x" onclick="ERP.closeModal()">✕</button></div><div class="modal-b">';
+  h+='<div class="pay-warn"><b>연차수당</b> = 시간당 급여에 미리 넣어 준 금액 · <b>연차사용수당</b> = 연차를 쓴 날의 급여입니다. 둘이 함께 지급되면 중복지급일 수 있습니다.</div>';
+  h+='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>성명</th><th>연차 사용일</th><th style="text-align:right">연차수당(시급 포함)</th><th style="text-align:right">연차사용수당</th></tr></thead><tbody>'+
+    dups.map(d=>'<tr><td class="name">'+esc(d.staff)+'</td><td class="num">'+d.days+'일</td><td class="num">'+money(d.annualIncludedAmt)+'원</td><td class="num">'+money(d.annualUseAmt)+'원</td></tr>').join('')+'</tbody></table></div>';
+  h+='<div class="pay-note">기관시급을 쓰는 직원 → [급여기초 설정]의 기관시급 · 시급을 직원별로 넣은 직원 → [급여계약 설정]의 급여계약에서 연차수당 포함 여부를 빼고 명세서를 삭제 후 다시 생성하세요.</div>';
+  h+='</div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">닫기</button><button class="btn pri" onclick="PAY.showGuide(\'pay_annual\')">보완 가이드</button></div>';
+  ERP.openModal(h);
+};
+PAY.delPayslip=function(ym, staff){
+  if(PAY.closed(ym)){ toast('마감한 달은 삭제할 수 없습니다'); return; }
+  ERP.ask('급여명세서 삭제', staff+' · '+payMonthLbl(ym)+' 급여명세서를 삭제합니다. 되돌릴 수 없습니다.', '삭제', ()=>{
+    db.payMonthly=PAY.monthly().filter(r=>!(r.ym===ym && r.staff===staff));
+    db.payRetire=PAY.retires().filter(r=>!(r.ym===ym && r.staff===staff && (r.source||'자동계산')!=='직접수정'));
+    ERP.save(); ERP.route(); toast('급여명세서를 삭제했습니다');
+  }, true);
+};
+PAY.editPayslip=function(ym, staff){
+  if(PAY.closed(ym)){ toast('마감한 달은 수정할 수 없습니다 — [마감 해제] 후 진행'); return; }
+  const rec=PAY.record(ym, staff); if(!rec){ toast('급여명세서가 없습니다'); return; }
+  const L=rec.lines||{};
+  let h='<div class="modal-h"><div><b>급여명세서 수정 · '+esc(staff)+'</b><div class="sub">'+esc(payMonthLbl(ym))+' · '+esc(L.kind||'')+' · 소득세·지방소득세는 직접 입력</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>';
+  h+='<div class="modal-b"><div class="form" id="payEditForm">';
+  if(rec.manual){
+    h+='<div class="fld full"><label>지급액(퇴직 후 지급)</label><input type="number" id="pe_manualAmount" value="'+(Number(L.gross)||0)+'"></div>';
+  } else {
+    h+='<div class="fld"><label>기타수당(원)</label><input type="number" id="pe_otherAllow" value="'+(Number(L.otherAllow)||0)+'"></div>';
+    h+='<div class="fld"><label>기타공제(원)</label><input type="number" id="pe_otherDed" value="'+(Number(L.otherDed)||0)+'"></div>';
+    h+='<div class="fld"><label>소득세(원) — 직접 입력</label><input type="number" id="pe_incomeTax" value="'+(Number(L.incomeTax)||0)+'" oninput="PAY.editTaxSync()"></div>';
+    h+='<div class="fld"><label>지방소득세(원)</label><input type="number" id="pe_localTax" value="'+(Number(L.localTax)||0)+'"></div>';
+  }
+  h+='<div class="fld full"><label>비고</label><input type="text" id="pe_note" value="'+esc(rec.note||'')+'" placeholder="예: 12월분 추가지급"></div></div>';
+  h+='<div class="pay-note">수정하면 지급·공제 합계·차인지급액·퇴직적립금(자동)이 다시 계산됩니다. 비과세 한도 계산은 명세서 생성 시점 기준입니다.</div></div>';
+  h+='<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button><button class="btn pri" onclick="PAY.saveEdit()">저장</button></div>';
+  ERP.openModal(h);
+};
+PAY.editTaxSync=function(){
+  const it=document.getElementById('pe_incomeTax'); const lt=document.getElementById('pe_localTax');
+  if(it&&lt){ lt.value=payCeil10((Number(it.value)||0)*0.1); }
+};
+PAY.saveEdit=function(){
+  const ym=PAYS.ym||thisMonth(); const staff=PAYS._editStaff||null;
+  const vals={};
+  ['otherAllow','otherDed','incomeTax','localTax','note','manualAmount'].forEach(k=>{ const el=document.getElementById('pe_'+k); if(el) vals[k]=el.value; });
+  if(staff) PAY.savePayslipEdit(ym, staff, vals);
+};
+PAY._openEdit=PAY.editPayslip;
+/* 수정 모달에서 대상 직원을 기억 */
+(function(){
+  const orig=PAY.editPayslip;
+  PAY.editPayslip=function(ym, staff){ PAYS._editStaff=staff; orig.call(PAY, ym, staff); };
+})();
+PAY.saveEdit=function(){
+  const ym=PAYS.ym||thisMonth(); const staff=PAYS._editStaff||null;
+  if(!staff){ toast('대상 직원을 찾을 수 없습니다'); return; }
+  const vals={};
+  ['otherAllow','otherDed','incomeTax','localTax','note','manualAmount'].forEach(k=>{ const el=document.getElementById('pe_'+k); if(el) vals[k]=el.value; });
+  PAY.savePayslipEdit(ym, staff, vals);
+};
+
+/* ---------- 퇴직자 급여명세서 생성 모달 ---------- */
+PAY.retiredModal=function(){
+  const ym=PAYS.ym||thisMonth();
+  if(PAY.closed(ym)){ toast('마감된 달은 명세서를 추가할 수 없습니다'); return; }
+  const retired=(db.staff||[]).filter(s=>String(s.employ||'')==='퇴사');
+  const noSlip=retired.filter(s=>!PAY.monthly().some(r=>r.ym===ym && r.staff===s.name));
+  let h='<div class="modal-h"><div><b>퇴직자 급여명세서 생성</b><div class="sub">'+esc(payMonthLbl(ym))+' · 퇴사 후 지급분 · 명세서에 ‘퇴직 후 지급’ 표시</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div><div class="modal-b">';
+  if(noSlip.length){
+    h+='<div class="pay-sec"><div class="sh"><span class="no">1</span>퇴사 직원 선택</div><div class="pay-radios">'+noSlip.map(s=>'<button class="pay-radio" type="button" onclick="document.getElementById(\'payRetName\').value=\''+esc(s.name)+'\';PAY.retHint()">'+esc(s.name)+' <span class="pay-mini">'+esc(s.role||'')+'</span></button>').join('')+'</div></div>';
+  } else {
+    h+='<div class="pay-note">'+esc(payMonthLbl(ym))+'에 명세서가 없는 퇴사 직원이 없습니다. 아래에 성명을 직접 입력해 퇴직 후 지급 명세서를 만들 수 있습니다.</div>';
+  }
+  h+='<div class="pay-sec"><div class="sh"><span class="no">2</span>지급 정보 입력</div><div class="pay-grid2">'+
+    '<div class="fld"><label>성명 <span class="req">*</span></label><input type="text" id="payRetName" placeholder="퇴사 직원 성명" oninput="PAY.retHint()"></div>'+
+    '<div class="fld"><label>지급액(원) <span class="req">*</span></label><input type="number" id="payRetAmt" placeholder="예: 850000"></div>'+
+    '<div class="fld full"><label>비고(지급 사유)</label><input type="text" id="payRetNote" placeholder="예: 2026-12-20 퇴사 · 미지급 연차수당 정산"></div>'+
+    '</div></div>';
+  h+='<div class="pay-note">'+(retired.length?('<b>퇴사 상태 직원:</b> '+retired.map(s=>esc(s.name)).join(', ')+' · '):'')+'퇴직 후 지급 명세서는 지급액을 직접 입력하며, 지급항목은 ‘퇴직 후 지급액’으로 표시됩니다.</div>';
+  h+='</div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button><button class="btn pri" onclick="PAY.retiredSave()">명세서 생성</button></div>';
+  ERP.openModal(h);
+};
+PAY.retHint=function(){ const el=document.getElementById('payRetName'); if(el&&!el.value) el.focus(); };
+PAY.retiredSave=function(){
+  const ym=PAYS.ym||thisMonth();
+  const name=(document.getElementById('payRetName')||{}).value||'';
+  const amt=(document.getElementById('payRetAmt')||{}).value||'';
+  const note=(document.getElementById('payRetNote')||{}).value||'퇴직 후 지급';
+  if(!String(name).trim()){ toast('성명을 입력하세요'); return; }
+  if(!(payNum(amt)>0)){ toast('지급액을 입력하세요'); return; }
+  if(PAY.addRetiredPayslip(ym, name, amt, note)){ ERP.closeModal(); ERP.route(); toast('퇴직 후 지급 명세서를 생성했습니다 — ‘퇴직 후 지급’으로 표시됩니다'); }
+};
+/* ============================================================
+   직원 급여계약 설정 · 주휴수당 가드레일 · 일괄 3종
+   ============================================================ */
+function payContractPatternLabel(c){
+  if(c.usePattern!=='사용') return '미사용';
+  const p=PAY.pat(c.patternId); return p?p.name:'(근무형태 없음)';
+}
+function payContractRow(c){
+  const ym=PAYS.ym||thisMonth();
+  const pat=payContractPatternLabel(c);
+  const ins=c.ins||{};
+  const insTxt=['np','hi','ei','wc'].filter(k=>ins[k]).length+'/4';
+  return '<tr data-id="'+esc(c.id)+'"><td class="name">'+esc(c.staff)+'</td><td>'+esc(PAY.roleOf(c.staff)||'-')+'</td>'+
+    '<td>'+esc((c.from||'')+(c.to?' ~ '+c.to:''))+'</td><td>'+esc(c.kind)+'</td><td>'+esc(pat)+'</td>'+
+    '<td class="num">'+(c.kind==='시급제'?money(c.hourly):money(PAY.commuteHourly(c)))+'</td>'+
+    '<td class="num">'+money(c.kind==='월급제'?c.base:0)+'</td><td class="num">'+money(c.fixedOT)+'</td><td class="num">'+money(c.fixedNight)+'</td>'+
+    '<td>'+(c.weeklyAllow?'<span class="bdg ok">사용</span>':'<span class="bdg mute">미사용</span>')+'</td>'+
+    '<td>'+(c.nonTax?'<span class="bdg blue">대상</span>':'<span class="bdg mute">비대상</span>')+'</td>'+
+    '<td>'+esc(insTxt)+'</td><td>'+(c.retire!==false?'<span class="bdg ok">자동</span>':'<span class="bdg mute">해제</span>')+'</td>'+
+    '<td><div class="rowact"><button class="icon-btn" title="수정" onclick="PAY.contractForm(\''+esc(c.id)+'\')">'+ic('edit')+'</button>'+
+    '<button class="icon-btn" title="삭제" onclick="PAY.contractDel(\''+esc(c.id)+'\')">'+ic('trash')+'</button></div></td></tr>';
+}
+function payContractView(){
+  const all=PAY.contracts().slice().sort((a,b)=>(a.staff>b.staff?1:-1)||(String(a.from||'')<String(b.from||'')?1:-1));
+  const ym=PAYS.ym||thisMonth();
+  const activeNow=all.filter(c=>(!c.from||c.from<=ym+'-31')&&(!c.to||c.to>=ym+'-01'));
+  const guards=PAY.guardsAll();
+  const nonTaxCnt=activeNow.filter(c=>c.nonTax).length;
+  let h='<div class="kpis">'+
+    '<div class="kpi"><div class="lb">급여계약</div><div class="vl">'+all.length+'<small>건</small></div><div class="dsc">'+esc(payMonthLbl(ym))+' 적용 '+activeNow.length+'건</div></div>'+
+    '<div class="kpi blue"><div class="lb">월급제 / 시급제</div><div class="vl">'+activeNow.filter(c=>c.kind==='월급제').length+'<small>/ '+activeNow.filter(c=>c.kind==='시급제').length+'명</small></div></div>'+
+    '<div class="kpi '+(guards.length?'red':'')+'"><div class="lb">주휴수당 확인 필요</div><div class="vl">'+guards.length+'<small>건</small></div><div class="dsc">주 15시간 기준 가드레일</div></div>'+
+    '<div class="kpi amber"><div class="lb">비과세 대상</div><div class="vl">'+nonTaxCnt+'<small>명</small></div><div class="dsc">연 240만원 한도</div></div></div>';
+  h+='<div class="lfbar"><div class="lb"><b>주휴수당 설정 확인</b><span>주 15시간 이상인데 주휴수당을 끈 계약 / 15시간 미만인데 켠 계약을 빨간 안내로 보여줍니다 (저장은 가능 · 최종 판단은 기관)</span></div>'+
+    '<div class="btns"><button class="btn sm" onclick="PAY.showLaw()">근거 보기(법 조항)</button></div></div>';
+  if(guards.length){
+    h+='<div class="pay-warn"><b>주휴수당 확인 안내 — '+guards.length+'건</b><ul class="pw-list">'+
+      guards.map(g=>'<li><b>'+esc(g.staff)+'</b> — '+esc(g.msg)+' <span class="pay-mini">→ '+esc(g.guide)+'</span></li>').join('')+'</ul></div>';
+  }
+  h+='<div class="card pay-card"><div class="card-h"><h2>직원 급여계약 목록</h2><span class="note">근무형태 [사용 (권장)] 시 주휴일·주 15시간 미만을 자동 판단합니다 · 설정을 바꿔도 이미 만든 명세서는 바뀌지 않습니다</span></div>'+
+    '<div class="pay-toolbar">'+
+    '<button class="btn sm pri" onclick="PAY.contractForm()">'+ic('plus')+'직원 급여계약 신규등록</button>'+
+    '<button class="btn sm" id="payBatchContractBtn" onclick="PAY.batchContractModal()">'+ic('users')+'직원 급여계약 일괄 등록</button>'+
+    '<button class="btn sm" id="payBatchNonTaxBtn" onclick="PAY.batchNonTaxModal()">'+ic('wallet')+'연장·야간·휴일 비과세 일괄 관리</button>'+
+    '<button class="btn sm" id="payBatchInsBtn" onclick="PAY.batchInsModal()">'+ic('shield')+'4대보험 일괄 갱신</button>'+
+    '<span class="pay-sp"></span><span class="pay-mini">기관시급 '+PAY.rates().map(r=>esc(r.name)+' '+money(r.hourly)+'원').join(' · ')+'</span></div>';
+  h+='<div class="tbl-wrap"><table class="tbl" id="payContractTable"><thead><tr><th>성명</th><th>직종</th><th>근로계약기간</th><th>급여구분</th><th>근무형태</th><th style="text-align:right">기준시급</th><th style="text-align:right">기본급(주휴 포함)</th><th style="text-align:right">고정연장</th><th style="text-align:right">고정야간</th><th>주휴수당</th><th>비과세</th><th>4대보험</th><th>퇴직적립금</th><th style="text-align:right;width:86px">관리</th></tr></thead><tbody>'+
+    (all.length?all.map(payContractRow).join(''):'<tr><td colspan="14" class="c">등록된 급여계약이 없습니다</td></tr>')+'</tbody></table></div>';
+  h+='<div class="tbl-foot">참고용 자동계산 · 최종 확인은 기관 · 새 계약은 비과세 ‘비대상’으로 시작합니다 — 대상 직원은 [비과세 일괄 관리]에서 바꿔 저장하세요</div></div>';
+  return h;
+}
+
+/* ---------- 계약 수정/신규 모달 ---------- */
+PAY.contractForm=function(id){
+  const rec=id?PAY.contracts().find(c=>c.id===id):null;
+  const rate=PAY.rateFor(thisMonth());
+  const c=rec?JSON.parse(JSON.stringify(rec)):{
+    staff:'', from:thisMonth().slice(0,4)+'-01-01', to:thisMonth().slice(0,4)+'-12-31', kind:'월급제', usePattern:'사용',
+    patternId:(PAY.patterns()[0]||{}).id||'', rateName:(rate||{}).name||'', hourly:(rate||{}).hourly||10320,
+    base:0, baseHours:209, fixedOT:0, otHours:0, fixedNight:0, nightHours:0, weeklyAllow:true, annualIncluded:false,
+    nonTax:false, nonTaxPrev:true, nonTaxMonthly:true, ins:{np:1,hi:1,ltc:1,ei:1,wc:1},
+    options:{retire:true,holidayWork:false,nightWork:false,holidayExcl:false,satHoliday:false,sunHoliday:false}, retire:true, note:''
+  };
+  PAYS._contractId=id||null;
+  const staffOpts=(db.staff||[]).filter(s=>String(s.employ||'재직')!=='퇴사').map(s=>'<option'+(s.name===c.staff?' selected':'')+'>'+esc(s.name)+'</option>').join('');
+  const patOpts=PAY.patterns().map(p=>'<option value="'+esc(p.id)+'"'+(p.id===c.patternId?' selected':'')+'>'+esc(p.name)+' ('+(p.kind==='weekly'?'주별':'반복 '+p.cycleDays+'일')+')</option>').join('');
+  const rateOpts=PAY.rates().map(r=>'<option value="'+esc(r.name)+'"'+(r.name===c.rateName?' selected':'')+'>'+esc(r.name)+' · '+money(r.hourly)+'원</option>').join('');
+  const ins=c.ins||{}; const o=c.options||{};
+  let h='<div class="modal-h"><div><b>'+(rec?'급여계약 수정':'직원 급여계약 신규등록')+'</b><div class="sub">‘근무형태 사용’으로 주휴일·주 15시간 미만을 자동 판단합니다 · 참고용 자동계산 · 최종 확인은 기관</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>';
+  h+='<div class="modal-b" id="pcForm">';
+  /* ① 기본정보 */
+  h+='<div class="pay-sec"><div class="sh"><span class="no">1</span>기본정보</div><div class="pay-grid2">'+
+    '<div class="fld"><label>직원 <span class="req">*</span></label><select id="pc_staff">'+staffOpts+'</select></div>'+
+    '<div class="fld"><label>급여 구분</label><select id="pc_kind" onchange="PAY.pcLive()"><option'+(c.kind==='월급제'?' selected':'')+'>월급제</option><option'+(c.kind==='시급제'?' selected':'')+'>시급제</option></select></div>'+
+    '<div class="fld"><label>근로계약 시작일</label><input type="date" id="pc_from" value="'+esc(c.from||'')+'"></div>'+
+    '<div class="fld"><label>근로계약 종료일</label><input type="date" id="pc_to" value="'+esc(c.to||'')+'"></div>'+
+    '</div></div>';
+  /* ② 근무형태 */
+  h+='<div class="pay-sec"><div class="sh"><span class="no">2</span>근무형태 사용 <span class="pay-mini">사용(권장) = 주휴일·주 15시간 미만 자동 판단 · 미사용 = 계산 옵션 직접 체크</span></div>'+
+    '<div class="pay-radios">'+
+    '<label class="pay-radio'+(c.usePattern==='사용'?' on':'')+'" id="pc_up_사용"><input type="radio" name="pc_usePattern" value="사용"'+(c.usePattern==='사용'?' checked':'')+' onchange="PAY.pcUsePattern()">사용 (권장)</label>'+
+    '<label class="pay-radio'+(c.usePattern==='미사용'?' on':'')+'" id="pc_up_미사용"><input type="radio" name="pc_usePattern" value="미사용"'+(c.usePattern==='미사용'?' checked':'')+' onchange="PAY.pcUsePattern()">미사용</label></div>'+
+    '<div id="pc_patWrap" style="margin-top:8px;'+(c.usePattern==='사용'?'':'display:none')+'"><div class="fld"><label>근무형태 (사용 시 필수)</label><select id="pc_patternId" onchange="PAY.pcLive()">'+patOpts+'</select></div>'+
+    '<div class="pay-mini" style="margin-top:3px">반복 근무는 계약 시작월 1일을 1일차로 계산 · 2주 단위 탈력적 근로시간제(취업규칙 필요)</div></div>'+
+    '<div id="pc_optWrap" style="margin-top:8px;'+(c.usePattern==='미사용'?'':'display:none')+'">'+
+    '<div class="pay-mini" style="margin-bottom:4px">계산 옵션 — 체크한 대로만 계산합니다</div>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_opt_retire"'+(o.retire!==false?' checked':'')+'>퇴직적립금 자동생성</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_opt_holidayWork"'+(o.holidayWork?' checked':'')+'>공휴일 근무 연동(월급제)</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_opt_nightWork"'+(o.nightWork?' checked':'')+'>야간 근무 연동(월급제)</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_opt_holidayExcl"'+(o.holidayExcl?' checked':'')+'>공휴일 유급수당 제외(주 15시간 미만·시급제)</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_opt_satHoliday"'+(o.satHoliday?' checked':'')+'>토요일 휴일가산(시급제)</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_opt_sunHoliday"'+(o.sunHoliday?' checked':'')+'>일요일 휴일가산(시급제)</label></div></div>';
+  /* ③ 시급·수당 */
+  h+='<div class="pay-sec"><div class="sh"><span class="no">3</span>시급·수당 정보 <span class="pay-mini">통상시급 = 월급제 기본급 ÷ 209 (1원 미만 올림)</span></div><div class="pay-grid3">'+
+    '<div class="fld"><label>기관 시급명</label><select id="pc_rateName" onchange="PAY.pcRatePick()">'+rateOpts+'</select></div>'+
+    '<div class="fld"><label>기준시급(원)</label><input type="number" id="pc_hourly" value="'+esc(c.hourly)+'"></div>'+
+    '<div class="fld"><label>&nbsp;</label><button type="button" class="btn sm" onclick="PAY.pcCalc()">'+ic('spark')+'계산</button></div>'+
+    '<div class="fld"><label>기본급(주휴수당 포함)</label><input type="number" id="pc_base" value="'+esc(c.base)+'"></div>'+
+    '<div class="fld"><label>기본급 시간</label><input type="number" id="pc_baseHours" value="'+esc(c.baseHours)+'"></div>'+
+    '<div class="fld"><label>고정 연장근로수당</label><input type="number" id="pc_fixedOT" value="'+esc(c.fixedOT)+'"></div>'+
+    '<div class="fld"><label>고정 연장 시간</label><input type="number" id="pc_otHours" value="'+esc(c.otHours)+'"></div>'+
+    '<div class="fld"><label>고정 야간근로수당</label><input type="number" id="pc_fixedNight" value="'+esc(c.fixedNight)+'"></div>'+
+    '<div class="fld"><label>고정 야간 시간</label><input type="number" id="pc_nightHours" value="'+esc(c.nightHours)+'"></div>'+
+    '</div>'+
+    '<div style="margin-top:8px"><label class="pay-chkline"><input type="checkbox" id="pc_weeklyAllow"'+(c.weeklyAllow?' checked':'')+' onchange="PAY.pcLive()">주휴수당 사용</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_annualIncluded"'+(c.annualIncluded?' checked':'')+'>시급에 연차수당 포함 (연차사용수당과 중복 주의)</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_retire"'+(c.retire!==false?' checked':'')+'>퇴직적립금 자동생성</label></div>'+
+    '<div id="pcGuard" style="margin-top:8px"></div></div>';
+  /* ④ 비과세·4대보험 */
+  h+='<div class="pay-sec"><div class="sh"><span class="no">4</span>비과세·4대보험</div>'+
+    '<div><label class="pay-chkline"><input type="checkbox" id="pc_nonTax"'+(c.nonTax?' checked':'')+'>비과세 대상 (연장·야간·휴일근로수당)</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_prevOk"'+(c.nonTaxPrev!==false?' checked':'')+'>작년 총급여 3,700만원 이하</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_monthlyOk"'+(c.nonTaxMonthly!==false?' checked':'')+'>그 달 월정액급여 260만원 이하</label></div>'+
+    '<div class="pay-mini" style="margin-top:4px">대상 직종: 요양보호사·조리원·위생원·보조원(운전사) · 두 조건 모두 만족 · 1년 240만원 한도 · 새 계약은 ‘비대상’으로 시작합니다</div>'+
+    '<div style="margin-top:8px"><label class="pay-chkline"><input type="checkbox" id="pc_ins_np"'+(ins.np?' checked':'')+'>국민연금</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_ins_hi"'+(ins.hi?' checked':'')+'>건강보험</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_ins_ltc"'+(ins.ltc?' checked':'')+'>장기요양</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_ins_ei"'+(ins.ei?' checked':'')+'>고용보험</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pc_ins_wc"'+(ins.wc?' checked':'')+'>산재보험</label></div>'+
+    '<div class="fld" style="margin-top:8px"><label>비고</label><input type="text" id="pc_note" value="'+esc(c.note||'')+'" placeholder="예: 주 20시간 단시간"></div></div>';
+  h+='<div class="pay-note">안내가 떠도 저장은 할 수 있습니다 — 주휴수당을 줄지는 기관이 최종 판단합니다. 이미 만든 급여명세서는 바뀌지 않습니다(명세서 삭제 후 재생성).</div>';
+  h+='</div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button><button class="btn pri" onclick="PAY.contractSave()">저장</button></div>';
+  ERP.openModal(h);
+  PAY.pcLive();
+};
+PAY.pcRatePick=function(){ const nm=document.getElementById('pc_rateName'); const r=PAY.rateByName(nm&&nm.value); if(r){ const h=document.getElementById('pc_hourly'); if(h) h.value=r.hourly; const ai=document.getElementById('pc_annualIncluded'); if(ai) ai.checked=!!r.annualIncluded; } PAY.pcLive(); };
+PAY.pcUsePattern=function(){
+  const v=(document.querySelector('input[name=pc_usePattern]:checked')||{}).value||'사용';
+  const pw=document.getElementById('pc_patWrap'), ow=document.getElementById('pc_optWrap');
+  if(pw) pw.style.display=v==='사용'?'':'none';
+  if(ow) ow.style.display=v==='미사용'?'':'none';
+  ['사용','미사용'].forEach(x=>{ const el=document.getElementById('pc_up_'+x); if(el) el.classList.toggle('on', x===v); });
+  PAY.pcLive();
+};
+PAY.pcRead=function(){
+  const g=id=>{ const el=document.getElementById(id); return el?el.value:''; };
+  const ck=id=>{ const el=document.getElementById(id); return !!(el&&el.checked); };
+  const up=(document.querySelector('input[name=pc_usePattern]:checked')||{}).value||'사용';
+  return {
+    id:PAYS._contractId||'', staff:g('pc_staff'), kind:g('pc_kind'), from:g('pc_from'), to:g('pc_to'), usePattern:up, patternId:g('pc_patternId'),
+    rateName:g('pc_rateName'), hourly:payNum(g('pc_hourly')), base:payNum(g('pc_base')), baseHours:payNum(g('pc_baseHours')),
+    fixedOT:payNum(g('pc_fixedOT')), otHours:payNum(g('pc_otHours')), fixedNight:payNum(g('pc_fixedNight')), nightHours:payNum(g('pc_nightHours')),
+    weeklyAllow:ck('pc_weeklyAllow'), annualIncluded:ck('pc_annualIncluded'), nonTax:ck('pc_nonTax'), nonTaxPrev:ck('pc_prevOk'), nonTaxMonthly:ck('pc_monthlyOk'),
+    ins:{np:ck('pc_ins_np')?1:0, hi:ck('pc_ins_hi')?1:0, ltc:ck('pc_ins_ltc')?1:0, ei:ck('pc_ins_ei')?1:0, wc:ck('pc_ins_wc')?1:0},
+    options:{retire:ck('pc_opt_retire'), holidayWork:ck('pc_opt_holidayWork'), nightWork:ck('pc_opt_nightWork'), holidayExcl:ck('pc_opt_holidayExcl'), satHoliday:ck('pc_opt_satHoliday'), sunHoliday:ck('pc_opt_sunHoliday')},
+    retire:ck('pc_retire'), note:g('pc_note')
+  };
+};
+PAY.pcLive=function(){
+  const el=document.getElementById('pcGuard'); if(!el) return;
+  const c=PAY.pcRead();
+  const gs=PAY.guardFor(c);
+  if(!gs.length){ el.innerHTML=''; return; }
+  el.innerHTML='<div class="pay-warn" style="margin:0"><b>주휴수당 확인 안내</b><ul class="pw-list">'+gs.map(g=>'<li>'+esc(g.msg)+' <span class="pay-mini">→ '+esc(g.guide)+'</span></li>').join('')+'</ul><div style="margin-top:5px"><button type="button" class="btn sm" onclick="PAY.showLaw()">근거 보기(법 조항)</button></div></div>';
+};
+PAY.pcCalc=function(){
+  const c=PAY.pcRead();
+  if(c.kind!=='월급제'){ toast('근무형태 계산은 월급제에서 사용합니다 — 시급제는 근무표의 근무시간으로 계산합니다'); return; }
+  const p=PAY.pat(c.patternId);
+  if(!p){ toast('근무형태를 먼저 선택하세요'); return; }
+  const cal=PAY.patternCalc(p, c.hourly);
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
+  set('pc_base',cal.base); set('pc_baseHours',cal.baseHours); set('pc_fixedOT',cal.ot); set('pc_otHours',cal.otHours); set('pc_fixedNight',cal.night); set('pc_nightHours',cal.nightHours);
+  toast('계산 완료 — 기본급 '+money(cal.base)+'원 · 고정연장 '+money(cal.ot)+'원 · 고정야간 '+money(cal.night)+'원 (기본급은 직접 수정할 수 있습니다)');
+};
+PAY.contractDel=function(id){
+  const rec=PAY.contracts().find(c=>c.id===id); if(!rec) return;
+  ERP.ask('급여계약 삭제', rec.staff+' · '+rec.kind+' 계약을 삭제합니다. 이미 만든 명세서는 남습니다.', '삭제', ()=>{
+    db.payContracts=PAY.contracts().filter(c=>c.id!==id); ERP.save(); ERP.route(); toast('급여계약을 삭제했습니다');
+  }, true);
+};
+PAY.contractSave=function(){
+  const c=PAY.pcRead();
+  if(!c.staff){ toast('직원을 선택하세요'); return; }
+  if(!c.from){ toast('근로계약 시작일을 입력하세요'); return; }
+  if(c.usePattern==='사용' && c.kind==='월급제' && !c.patternId){ toast('근무형태를 선택하세요 — 사용 시 필수입니다'); return; }
+  const saved=PAY.saveContract(c);
+  ERP.closeModal(); ERP.route();
+  toast(c.staff+' 급여계약을 저장했습니다'+(PAY.guardFor(saved).length?' — 주휴수당 확인 안내는 목록에서 확인하세요':''));
+};
+
+/* ---------- 법 조항 근거 모달/패널 ---------- */
+PAY._lawInner=function(){
+  let h='<div class="pay-sec"><div class="sh"><span class="no">1</span>근로기준법 제55조(휴일)</div><div style="font-size:15.6px;line-height:1.75;color:var(--ink-2)">사용자는 1주간 소정근로일을 개근한 근로자에게 1주에 평균 1회 이상의 유급휴일을 주어야 합니다. <b>공휴일·대체공휴일도 유급휴일</b>입니다.</div></div>';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">2</span>근로기준법 시행령 제30조(유급휴일의 부여)</div><div style="font-size:15.6px;line-height:1.75;color:var(--ink-2)">유급휴일은 1주간 소정근로일을 개근한 근로자에게 지급하며, 주휴수당은 (1주 소정근로시간 ÷ 40시간) × 8시간 × 시급으로 계산합니다(주 15시간 이상, 40시간 상한).</div></div>';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">3</span>근로기준법 제18조 제3항</div><div style="font-size:15.6px;line-height:1.75;color:var(--ink-2)">4주 동안(1개월)을 평균하여 1주 동안의 소정근로시간이 <b>15시간 미만</b>인 근로자에 대하여는 제55조와 제60조(연차유급휴가)를 적용하지 않습니다.</div></div>';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">4</span>근로기준법 제56조(연장·야간 및 휴일 근로)</div><div style="font-size:15.6px;line-height:1.75;color:var(--ink-2)">연장근로(1일 8시간·1주 40시간 초과)와 야간근로(22:00~06:00)는 통상임금의 100분의 50 이상, 휴일근로는 8시간 이내 100분의 50 이상·8시간 초과분은 100분의 100 이상을 가산하여 지급합니다.</div></div>';
+  h+='<div class="pay-note">출처: 국가법령정보센터 법령 원문 기준 · 본 화면은 설정 확인을 위한 안내이며 최종 판단은 기관입니다.</div>';
+  return h;
+};
+PAY.showLaw=function(){
+  const mb=document.querySelector('#modalBox .modal-b');
+  if(document.getElementById('pcForm') && mb){
+    let box=document.getElementById('pcLawBox');
+    if(box){ box.remove(); return; }
+    box=document.createElement('div'); box.id='pcLawBox'; box.className='pay-sec'; box.style.marginTop='10px';
+    box.innerHTML='<div class="sh"><span class="no">법</span>근거 법조항 <button class="btn sm" style="margin-left:auto" type="button" onclick="PAY.showLaw()">닫기</button></div>'+PAY._lawInner();
+    mb.appendChild(box); box.scrollIntoView({block:'nearest'});
+    return;
+  }
+  let h='<div class="modal-h"><b>주휴수당·연장·야간·휴일 수당 근거 법조항</b><button class="x" onclick="ERP.closeModal()">✕</button></div><div class="modal-b">'+PAY._lawInner()+'</div><div class="modal-f"><button class="btn pri" onclick="ERP.closeModal()">확인</button></div>';
+  ERP.openModal(h);
+};
+
+/* ---------- 일괄 1: 직원 급여계약 일괄 등록 ---------- */
+PAY.batchContractModal=function(){
+  const rate=PAY.rateFor(thisMonth());
+  const patOpts=PAY.patterns().map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
+  const rateOpts=PAY.rates().map(r=>'<option value="'+esc(r.name)+'"'+(r.name===(rate||{}).name?' selected':'')+'>'+esc(r.name)+' · '+money(r.hourly)+'원</option>').join('');
+  const staff=(db.staff||[]).filter(s=>String(s.employ||'재직')==='재직');
+  let h='<div class="modal-h"><div><b>직원 급여계약 일괄 등록</b><div class="sub">기간·급여 구분·금액이 같은 직원을 모아 한 번에 계약을 등록합니다 (새해 계약 등록용)</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div><div class="modal-b">';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">1</span>기본정보</div><div class="pay-grid2">'+
+    '<div class="fld"><label>근로계약기간 시작</label><input type="date" id="bc_from" value="'+(thisMonth().slice(0,4)+'-01-01')+'" onchange="PAY.bcStatus()"></div>'+
+    '<div class="fld"><label>근로계약기간 종료</label><input type="date" id="bc_to" value="'+(thisMonth().slice(0,4)+'-12-31')+'" onchange="PAY.bcStatus()"></div>'+
+    '<div class="fld"><label>급여 구분</label><select id="bc_kind"><option>월급제</option><option>시급제</option></select></div>'+
+    '<div class="fld"><label>근무형태 사용</label><select id="bc_usePattern"><option value="사용">사용 (권장)</option><option value="미사용">미사용</option></select></div>'+
+    '<div class="fld"><label>근무형태</label><select id="bc_patternId">'+patOpts+'</select></div>'+
+    '<div class="fld"><label>기관 시급명</label><select id="bc_rateName">'+rateOpts+'</select></div></div></div>';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">2</span>수당정보 <span class="pay-mini">기준시급을 넣고 [계산]을 누르면 기본급·고정 연장·고정 야간이 채워집니다(직접 수정 가능)</span></div><div class="pay-grid3">'+
+    '<div class="fld"><label>기준시급(원)</label><input type="number" id="bc_hourly" value="'+esc((rate||{}).hourly||10320)+'"></div>'+
+    '<div class="fld"><label>&nbsp;</label><button type="button" class="btn sm" onclick="PAY.bcCalc()">'+ic('spark')+'계산</button></div><div></div>'+
+    '<div class="fld"><label>기본급(주휴 포함)</label><input type="number" id="bc_base" value="0"></div>'+
+    '<div class="fld"><label>고정 연장근로수당</label><input type="number" id="bc_fixedOT" value="0"></div>'+
+    '<div class="fld"><label>고정 야간근로수당</label><input type="number" id="bc_fixedNight" value="0"></div>'+
+    '<div class="fld"><label>기본급 시간</label><input type="number" id="bc_baseHours" value="209"></div>'+
+    '<div class="fld"><label>연장 시간</label><input type="number" id="bc_otHours" value="0"></div>'+
+    '<div class="fld"><label>야간 시간</label><input type="number" id="bc_nightHours" value="0"></div></div>'+
+    '<div style="margin-top:6px"><label class="pay-chkline"><input type="checkbox" id="bc_weeklyAllow" checked>주휴수당 사용</label><label class="pay-chkline"><input type="checkbox" id="bc_retire" checked>퇴직적립금 자동생성</label></div></div>';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">3</span>직원선택 <span class="pay-mini">이미 같은 기간에 계약이 있는 직원은 ‘등록완료’로 표시됩니다</span></div>'+
+    '<div class="tbl-wrap"><table class="tbl" style="min-width:420px"><thead><tr><th style="width:32px"><input type="checkbox" onclick="document.querySelectorAll(\'.bc_st\').forEach(c=>c.checked=this.checked)"></th><th>성명</th><th>직종</th><th>기간 상태</th></tr></thead><tbody>'+
+    staff.map(s=>'<tr><td><input type="checkbox" class="bc_st" value="'+esc(s.name)+'"'+(PAY.contracts().some(c=>c.staff===s.name&&String(c.from||'')===thisMonth().slice(0,4)+'-01-01')?' disabled':'')+'></td><td class="name">'+esc(s.name)+'</td><td>'+esc(s.role||'')+'</td><td class="bc_stt pay-mini" data-st="'+esc(s.name)+'">—</td></tr>').join('')+
+    '</tbody></table></div></div>';
+  h+='<div class="pay-note">등록한 계약은 비과세 ‘비대상’·4대보험 가입·퇴직적립금 자동으로 시작합니다(필요 시 [비과세 일괄 관리]·[4대보험 일괄 갱신]에서 변경). 이미 만든 명세서는 바뀌지 않습니다.</div>';
+  h+='</div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button><button class="btn pri" onclick="PAY.batchContractSave()">등록</button></div>';
+  ERP.openModal(h);
+  PAY.bcStatus();
+};
+PAY.bcCalc=function(){
+  const g=id=>(document.getElementById(id)||{}).value||'';
+  const p=PAY.pat(g('bc_patternId')); const hourly=payNum(g('bc_hourly'));
+  if(!p){ toast('근무형태를 선택하세요'); return; }
+  const cal=PAY.patternCalc(p, hourly);
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
+  set('bc_base',cal.base); set('bc_baseHours',cal.baseHours); set('bc_fixedOT',cal.ot); set('bc_otHours',cal.otHours); set('bc_fixedNight',cal.night); set('bc_nightHours',cal.nightHours);
+  toast('계산 완료 — 기본급 '+money(cal.base)+'원 · 고정연장 '+money(cal.ot)+'원 · 고정야간 '+money(cal.night)+'원');
+};
+PAY.bcStatus=function(){
+  const from=(document.getElementById('bc_from')||{}).value||''; const to=(document.getElementById('bc_to')||{}).value||'';
+  document.querySelectorAll('.bc_stt').forEach(td=>{
+    const st=td.dataset.st;
+    const dup=PAY.contracts().some(c=>c.staff===st && String(c.from||'')===from && String(c.to||'')===to);
+    td.innerHTML=dup?'<span class="bdg ok">등록완료</span>':'<span class="bdg mute">미등록</span>';
+  });
+  document.querySelectorAll('.bc_st').forEach(cb=>{ cb.disabled=false; });
+};
+PAY.batchContractSave=function(){
+  const g=id=>(document.getElementById(id)||{}).value||''; const ck=id=>{ const el=document.getElementById(id); return !!(el&&el.checked); };
+  const staffs=Array.from(document.querySelectorAll('.bc_st:checked')).map(c=>c.value);
+  if(!staffs.length){ toast('직원을 한 명 이상 체크하세요'); return; }
+  const base={from:g('bc_from'), to:g('bc_to'), kind:g('bc_kind'), usePattern:g('bc_usePattern'), patternId:g('bc_patternId'),
+    rateName:g('bc_rateName'), hourly:payNum(g('bc_hourly')), base:payNum(g('bc_base')), baseHours:payNum(g('bc_baseHours')), fixedOT:payNum(g('bc_fixedOT')), otHours:payNum(g('bc_otHours')), fixedNight:payNum(g('bc_fixedNight')), nightHours:payNum(g('bc_nightHours')),
+    weeklyAllow:ck('bc_weeklyAllow'), annualIncluded:false, nonTax:false, nonTaxPrev:true, nonTaxMonthly:true,
+    ins:{np:1,hi:1,ltc:1,ei:1,wc:1}, options:{retire:ck('bc_retire'),holidayWork:false,nightWork:false,holidayExcl:false,satHoliday:false,sunHoliday:false}, retire:ck('bc_retire'), note:''};
+  const out=PAY.batchContracts(base, staffs);
+  ERP.closeModal(); ERP.route();
+  toast('급여계약 일괄 등록 — 등록 '+out.added.length+'명'+(out.skipped.length?' · 이미 등록 '+out.skipped.length+'명 건너뜀':''));
+};
+
+/* ---------- 일괄 2: 연장·야간·휴일 비과세 일괄 관리 ---------- */
+PAY.batchNonTaxModal=function(){
+  const py=PAY.st().prevYear||{};
+  const list=(db.staff||[]).filter(s=>String(s.employ||'재직')==='재직' && PAY_NONTAX_ROLES.indexOf(String(s.role||''))>=0);
+  let h='<div class="modal-h"><div><b>연장·야간·휴일 비과세 일괄 관리</b><div class="sub">대상 직종만 표시됩니다 — 2026년 기준: 작년 총급여 3,700만원 이하 · 월정액급여 260만원 이하 · 연 240만원 한도</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div><div class="modal-b">';
+  h+='<div class="pay-note" style="margin:0 0 10px">대상 직종: 요양보호사 · 조리원 · 위생원 · 보조원(운전사) · 두 조건을 모두 만족해야 ‘대상’으로 지정할 수 있습니다. 기준 초과 직원은 ‘비대상’으로 지정하세요.</div>';
+  h+='<div class="tbl-wrap"><table class="tbl" style="min-width:620px"><thead><tr><th style="width:32px"><input type="checkbox" onclick="document.querySelectorAll(\'.bn_chk\').forEach(c=>c.checked=this.checked)"></th><th>성명</th><th>직종</th><th style="text-align:right">월정액급여</th><th>작년 총급여(원)</th><th>조건 판정</th><th>비과세</th></tr></thead><tbody>'+
+    (list.length?list.map((s,i)=>{
+      const c=PAY.contractOf(s.name, thisMonth())||{kind:'월급제'};
+      const monthly=PAY.monthlyFixed(c);
+      const prev=Number(py[s.name]!=null?py[s.name]:0);
+      const ok1=prev<=PAY_NONTAX_PREV, ok2=monthly<=PAY_NONTAX_MONTHLY;
+      return '<tr><td><input type="checkbox" class="bn_chk" value="'+esc(s.name)+'" checked></td><td class="name">'+esc(s.name)+'</td><td>'+esc(s.role||'')+'</td>'+
+        '<td class="num">'+money(monthly)+'</td><td><input type="number" class="flt bn_prev" data-st="'+esc(s.name)+'" value="'+prev+'" style="width:120px" oninput="PAY.bnJudge()"></td>'+
+        '<td class="bn_j" data-st="'+esc(s.name)+'">'+((ok1&&ok2)?'<span class="bdg ok">조건 충족</span>':'<span class="bdg bad">기준 초과</span>')+'</td>'+
+        '<td><select class="flt bn_val" data-st="'+esc(s.name)+'"><option value="1"'+(c.nonTax?' selected':'')+'>대상</option><option value="0"'+(!c.nonTax?' selected':'')+'>비대상</option></select></td></tr>';
+    }).join(''):'<tr><td colspan="7" class="c">대상 직종 재직 직원이 없습니다</td></tr>')+'</tbody></table></div>';
+  h+='<div class="pay-note">새 계약은 비과세 ‘비대상’으로 시작합니다 — 대상 직원은 ‘대상’으로 바꿔 저장하세요. 이미 만든 급여명세서는 바뀌지 않습니다(삭제 후 재생성 시 반영).</div>';
+  h+='</div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button><button class="btn pri" onclick="PAY.batchNonTaxSave()">저장</button></div>';
+  ERP.openModal(h);
+};
+PAY.bnJudge=function(){
+  const cOf=st=>PAY.contractOf(st, thisMonth())||{};
+  document.querySelectorAll('.bn_j').forEach(td=>{
+    const st=td.dataset.st; const inp=document.querySelector('.bn_prev[data-st="'+st+'"]');
+    const prev=payNum(inp?inp.value:0); const monthly=PAY.monthlyFixed(cOf(st));
+    td.innerHTML=(prev<=PAY_NONTAX_PREV&&monthly<=PAY_NONTAX_MONTHLY)?'<span class="bdg ok">조건 충족</span>':'<span class="bdg bad">기준 초과</span>';
+  });
+};
+PAY.batchNonTaxSave=function(){
+  const py=PAY.st().prevYear||(PAY.st().prevYear={});
+  let n=0, changed=0;
+  document.querySelectorAll('.bn_chk:checked').forEach(cb=>{
+    const st=cb.value;
+    const prevInp=document.querySelector('.bn_prev[data-st="'+st+'"]');
+    if(prevInp){ py[st]=payNum(prevInp.value); }
+    const sel=document.querySelector('.bn_val[data-st="'+st+'"]');
+    const target=sel && sel.value==='1';
+    const c=PAY.contractOf(st, thisMonth());
+    if(c){ if(!!c.nonTax!==!!target) changed++; c.nonTax=!!target; n++; }
+  });
+  ERP.save(); ERP.closeModal(); ERP.route();
+  toast('비과세 일괄 관리 — '+n+'명 저장'+(changed?' · '+changed+'명 변경':''));
+};
+
+/* ---------- 일괄 3: 4대보험 일괄 갱신 ---------- */
+PAY.batchInsModal=function(){
+  const staff=(db.staff||[]).filter(s=>String(s.employ||'재직')==='재직');
+  let h='<div class="modal-h"><div><b>4대보험 일괄 갱신</b><div class="sub">국민연금은 7월 · 건강·고용·산재보험은 4월에 갱신합니다</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div><div class="modal-b">';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">1</span>보험 선택·갱신 값</div><div class="pay-grid3">'+
+    '<div class="fld"><label>보험</label><select id="bi_key" onchange="PAY.biRefresh()"><option value="np">국민연금 (7월)</option><option value="hi">건강보험 (4월)</option><option value="ei">고용보험 (4월)</option><option value="wc">산재보험 (4월)</option></select></div>'+
+    '<div class="fld"><label>연도</label><select id="bi_year" onchange="PAY.biRefresh()"><option>2026</option><option>2027</option></select></div>'+
+    '<div class="fld"><label>적용년월</label><input type="month" id="bi_ym" value="'+(thisMonth().slice(0,4)+'-07')+'"></div>'+
+    '<div class="fld"><label>가입 여부</label><select id="bi_joined"><option value="1">가입</option><option value="0">미가입</option></select></div>'+
+    '<div class="fld"><label>보험료 계산</label><select id="bi_calc"><option>급여 × 요율</option><option>직접 입력</option></select></div>'+
+    '<div class="fld"><label>&nbsp;</label><button type="button" class="btn sm" onclick="PAY.biApply()">'+ic('check')+'선택 적용</button></div></div>'+
+    '<div class="pay-mini" style="margin-top:4px">‘급여 × 요율’을 고르면 급여에 맞춰 보험료가 자동 계산됩니다 (한 달 급여는 비과세를 뺀 급여)</div></div>';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">2</span>직원 선택 <span class="pay-mini">상태 칸에서 등록·미등록을 확인합니다</span></div>'+
+    '<div class="tbl-wrap"><table class="tbl" style="min-width:480px"><thead><tr><th style="width:32px"><input type="checkbox" onclick="document.querySelectorAll(\'.bi_chk\').forEach(c=>c.checked=this.checked)"></th><th>성명</th><th>직종</th><th>상태</th></tr></thead><tbody>'+
+    staff.map(s=>'<tr><td><input type="checkbox" class="bi_chk" value="'+esc(s.name)+'" checked></td><td class="name">'+esc(s.name)+'</td><td>'+esc(s.role||'')+'</td><td class="bi_stt pay-mini" data-st="'+esc(s.name)+'">—</td></tr>').join('')+'</tbody></table></div></div>';
+  h+='<div class="pay-note">[선택 적용]을 누르면 체크한 직원에게 같은 내용이 들어가고, [저장]하면 계약에 반영됩니다. 이미 만든 급여명세서는 바뀌지 않습니다.</div>';
+  h+='</div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button><button class="btn pri" onclick="PAY.biSave()">저장</button></div>';
+  ERP.openModal(h);
+  PAY.biRefresh();
+};
+PAY.biRefresh=function(){
+  const key=(document.getElementById('bi_key')||{}).value||'np';
+  document.querySelectorAll('.bi_stt').forEach(td=>{
+    const st=td.dataset.st; const c=PAY.contractOf(st, thisMonth())||{};
+    const on=!!(c.ins&&c.ins[key]); const ym=(c.insApply||{})[key]||'';
+    td.innerHTML=on?'<span class="bdg ok">등록</span>'+(ym?' '+esc(ym):''):'<span class="bdg mute">미등록</span>';
+  });
+};
+PAY.biApply=function(){
+  const key=(document.getElementById('bi_key')||{}).value||'np';
+  const ym=(document.getElementById('bi_ym')||{}).value||'';
+  const joined=(document.getElementById('bi_joined')||{}).value==='1';
+  const staffs=Array.from(document.querySelectorAll('.bi_chk:checked')).map(c=>c.value);
+  PAYS._insPending={key, ym, joined, staffs};
+  document.querySelectorAll('.bi_stt').forEach(td=>{
+    if(staffs.indexOf(td.dataset.st)>=0) td.innerHTML='<span class="bdg blue">적용 예정</span> '+esc(ym);
+  });
+  toast('선택 적용 — '+staffs.length+'명 · '+(joined?'가입':'미가입')+' · '+ym+' (저장을 눌러 반영)');
+};
+PAY.biSave=function(){
+  const p=PAYS._insPending;
+  if(!p){ toast('[선택 적용]을 먼저 누르세요'); return; }
+  const n=PAY.batchInsurance(p.staffs, p.key, p.ym, p.joined);
+  PAYS._insPending=null;
+  ERP.closeModal(); ERP.route();
+  toast('4대보험 일괄 갱신 — '+n+'명 저장');
+};
+/* ============================================================
+   월급제 시간외 근무관리
+   ============================================================ */
+function payExtraView(){
+  const ym=PAYS.extraYm||PAYS.ym||thisMonth();
+  PAYS.extraYm=ym;
+  const list=PAY.activeStaff().map(s=>({s, c:PAY.contractOf(s.name, ym)})).filter(x=>x.c && x.c.kind==='월급제');
+  if(!PAYS.extraStaff || !list.some(x=>x.s.name===PAYS.extraStaff)) PAYS.extraStaff=list.length?list[0].s.name:'';
+  const staff=PAYS.extraStaff;
+  const recs=PAY.extras().filter(e=>e.ym===ym && e.staff===staff).sort((a,b)=>a.date>b.date?1:-1);
+  const c=staff?PAY.contractOf(staff, ym):null;
+  const rate=c?PAY.commuteHourly(c):0;
+  const total={add:0,ot:0,night:0,holiday:0};
+  recs.forEach(e=>{ total.add+=Number(e.add)||0; total.ot+=Number(e.ot)||0; total.night+=Number(e.night)||0; total.holiday+=Number(e.holiday)||0; });
+  const calc=PAY.extraCalc(rate, total);
+  let h='<div class="pay-chips">'+
+    '<span class="pay-mini">직원(월급제)</span><select class="flt" id="payExtraStaff" onchange="PAY.setExtraStaff(this.value)">'+list.map(x=>'<option'+(x.s.name===staff?' selected':'')+'>'+esc(x.s.name)+'</option>').join('')+'</select>'+
+    '<button class="btn sm" onclick="PAY.setExtraYm(\''+payPrevYm(ym)+'\')">◀ 이전 달</button>'+
+    '<input type="month" class="flt" value="'+esc(ym)+'" onchange="PAY.setExtraYm(this.value)">'+
+    '<button class="btn sm" onclick="PAY.setExtraYm(\''+payNextYm(ym)+'\')">다음 달 ▶</button>'+
+    '<span class="pay-sp" style="margin-left:auto"></span>'+
+    '<button class="btn sm" id="payHolidaySyncBtn" onclick="PAY.syncHoliday()">'+ic('spark')+'공휴일 근무일정 연동</button></div>';
+  h+='<div class="kpis">'+
+    '<div class="kpi"><div class="lb">통상시급</div><div class="vl">'+money(rate)+'<small>원</small></div><div class="dsc">월급제 = 기본급 ÷ 209 (1원 미만 올림)</div></div>'+
+    '<div class="kpi"><div class="lb">입력 건수</div><div class="vl">'+recs.length+'<small>건</small></div><div class="dsc">'+esc(payMonthLbl(ym))+'</div></div>'+
+    '<div class="kpi blue"><div class="lb">추가·연장·야간·휴일</div><div class="vl">'+total.add.toFixed(0)+'<small>/ '+total.ot.toFixed(0)+' / '+total.night.toFixed(0)+' / '+total.holiday.toFixed(0)+'h</small></div></div>'+
+    '<div class="kpi amber"><div class="lb">예상 수당 합계</div><div class="vl">'+money(calc.total)+'<small>원</small></div><div class="dsc">수당마다 10원 미만 올림</div></div></div>';
+  h+='<div class="card pay-card"><div class="card-h"><h2>'+esc(staff||'—')+' · '+esc(payMonthLbl(ym))+' 시간외 근무</h2>'+
+    '<span class="note">날짜를 누르면 추가·연장·야간·휴일 시간을 입력합니다 (명세서 생성 전 입력) · 공휴일 근무는 [공휴일 근무일정 연동]으로 반영하세요</span></div>';
+  /* 달력 */
+  const [Y,M]=ym.split('-').map(Number);
+  const dim=new Date(Y,M,0).getDate(); const firstDow=new Date(Y,M-1,1).getDay();
+  const byDate={}; recs.forEach(e=>{ byDate[e.date]=e; });
+  h+='<div class="card-b"><div class="pay-cal-wrap"><div class="pay-cal" id="payExtraCal">';
+  ['일','월','화','수','목','금','토'].forEach((w,i)=>{ h+='<div class="hd'+(i===0?' sun':'')+'">'+w+'</div>'; });
+  for(let i=0;i<firstDow;i++) h+='<div class="d out"></div>';
+  for(let d=1;d<=dim;d++){
+    const ds=ym+'-'+String(d).padStart(2,'0');
+    const e=byDate[ds]; const dow=new Date(Y,M-1,d).getDay();
+    let inner='<div class="dn">'+d+(PAY_HOLIDAYS.indexOf(ds)>=0?' <span style="font-size:10.5px;color:#b3473a">공휴일</span>':'')+'</div>';
+    if(e){
+      const ec=PAY.extraCalc(rate, e);
+      const parts=[];
+      if(Number(e.add)) parts.push('추가 '+e.add+'h');
+      if(Number(e.ot)) parts.push('연장 '+e.ot+'h');
+      if(Number(e.night)) parts.push('야간 '+e.night+'h');
+      if(Number(e.holiday)) parts.push('휴일 '+e.holiday+'h');
+      inner+='<div class="ex">'+parts.join(' · ')+'</div><div class="amt">'+money(ec.total)+'원</div>';
+    }
+    h+='<div class="d'+(e?' has':'')+(dow===0?' sun':'')+(ds===ymd(TODAY)?' today':'')+'" data-date="'+ds+'" onclick="PAY.extraForm(\''+ds+'\')">'+inner+'</div>';
+  }
+  h+='</div></div>';
+  h+='<div class="pay-extra-sum"><span>추가근무 <b>'+money(calc.add)+'</b>원</span><span>연장가산 <b>'+money(calc.ot)+'</b>원</span><span>야간가산 <b>'+money(calc.night)+'</b>원</span><span>휴일가산 <b>'+money(calc.holiday)+'</b>원</span><span style="margin-left:auto">합계 <b>'+money(calc.total)+'</b>원</span></div></div>';
+  h+='<div class="tbl-wrap"><table class="tbl" id="payExtraTable"><thead><tr><th>날짜</th><th class="num">추가</th><th class="num">연장</th><th class="num">야간</th><th class="num">휴일</th><th class="num">예상금액</th><th>비고</th><th style="text-align:right;width:60px">삭제</th></tr></thead><tbody>'+
+    (recs.length?recs.map(e=>{ const ec=PAY.extraCalc(rate, e); return '<tr><td class="name"><button class="lnk" onclick="PAY.extraForm(\''+e.date+'\')">'+esc(e.date)+'</button></td><td class="num">'+(Number(e.add)||0)+'h</td><td class="num">'+(Number(e.ot)||0)+'h</td><td class="num">'+(Number(e.night)||0)+'h</td><td class="num">'+(Number(e.holiday)||0)+'h</td><td class="num"><b>'+money(ec.total)+'</b></td><td>'+esc(e.note||'')+'</td><td><div class="rowact"><button class="icon-btn" title="삭제" onclick="PAY.extraDel(\''+esc(e.id)+'\')">'+ic('trash')+'</button></div></td></tr>'; }).join(''):'<tr><td colspan="8" class="c">입력한 시간외 근무가 없습니다 — 달력 날짜를 눌러 입력하세요</td></tr>')+'</tbody></table></div>';
+  h+='<div class="tbl-foot">예시: 09:00~18:00 근무일 23:00까지 5시간 더 일한 경우 통상시급 10,320원 → 추가 51,600 + 연장가산 25,800 + 야간가산 5,160 = 82,560원 · 휴일 10시간 = 추가 103,200 + 휴일가산 51,600 + 연장가산 10,320 = 165,120원</div></div>';
+  h+='<div class="pay-note">시급제 직원은 이 메뉴에 나오지 않습니다 — 시급제는 근무일정표의 근무일정으로 계산합니다. 월급제는 공휴일 근무가 자동 계산되지 않으므로 [공휴일 근무일정 연동]을 누르거나, 근무형태 [미사용] 계약은 ‘공휴일 근무 연동’ 옵션을 체크해 두세요. 참고용 자동계산 · 최종 확인은 기관.</div>';
+  return h;
+}
+PAY.setExtraStaff=function(v){ PAYS.extraStaff=v; ERP.route(); };
+PAY.setExtraYm=function(v){ if(!v) return; PAYS.extraYm=v; PAYS.ym=v; ERP.route(); };
+PAY.syncHoliday=function(){
+  const ym=PAYS.extraYm||PAYS.ym||thisMonth(); const staff=PAYS.extraStaff;
+  if(!staff){ toast('직원을 선택하세요'); return; }
+  const n=PAY.syncHolidayExtras(ym, staff);
+  ERP.route();
+  toast(n?('공휴일 근무일정 '+n+'일을 연동했습니다'):'연동할 공휴일 근무일정이 없습니다 (또는 이미 반영)');
+};
+PAY.extraForm=function(date){
+  const ym=PAYS.extraYm||PAYS.ym||thisMonth(); const staff=PAYS.extraStaff;
+  if(!staff){ toast('월급제 직원을 선택하세요'); return; }
+  if(PAY.closed(ym)){ toast('마감한 달은 수정할 수 없습니다'); return; }
+  const c=PAY.contractOf(staff, ym); const rate=c?PAY.commuteHourly(c):0;
+  const e=PAY.extras().find(x=>x.ym===ym && x.staff===staff && x.date===date)||{add:0,ot:0,night:0,holiday:0,note:''};
+  let h='<div class="modal-h"><div><b>'+esc(staff)+' · '+esc(date)+' 시간외 근무</b><div class="sub">통상시급 '+money(rate)+'원 · 수당마다 10원 미만 올림 · 추가=통상시급×h · 연장·야간=×0.5 · 휴일=×1.5(8h 초과 ×2)</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div><div class="modal-b">';
+  h+='<div class="pay-grid2">'+
+    '<div class="fld"><label>추가근무(시간)</label><input type="number" step="0.5" id="pe_add" value="'+(Number(e.add)||0)+'" oninput="PAY.extraPreview()"></div>'+
+    '<div class="fld"><label>연장가산(시간)</label><input type="number" step="0.5" id="pe_ot" value="'+(Number(e.ot)||0)+'" oninput="PAY.extraPreview()"></div>'+
+    '<div class="fld"><label>야간가산(시간)</label><input type="number" step="0.5" id="pe_night" value="'+(Number(e.night)||0)+'" oninput="PAY.extraPreview()"></div>'+
+    '<div class="fld"><label>휴일근무(시간)</label><input type="number" step="0.5" id="pe_holiday" value="'+(Number(e.holiday)||0)+'" oninput="PAY.extraPreview()"></div>'+
+    '<div class="fld full"><label>비고</label><input type="text" id="pe_note" value="'+esc(e.note||'')+'" placeholder="예: 공휴일 근무"></div></div>';
+  h+='<div class="pay-calcbox" id="pePrev" style="margin-top:10px"></div>';
+  h+='</div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button>'+(e&&e.id?'<button class="btn danger" onclick="PAY.extraDel(\''+esc(e.id)+'\')">삭제</button>':'')+'<button class="btn pri" onclick="PAY.extraSave(\''+date+'\')">저장</button></div>';
+  ERP.openModal(h);
+  PAYS._extraRate=rate; PAYS._extraDate=date;
+  PAY.extraPreview();
+};
+PAY.extraPreview=function(){
+  const el=document.getElementById('pePrev'); if(!el) return;
+  const v={add:(document.getElementById('pe_add')||{}).value, ot:(document.getElementById('pe_ot')||{}).value, night:(document.getElementById('pe_night')||{}).value, holiday:(document.getElementById('pe_holiday')||{}).value};
+  const c=PAY.extraCalc(PAYS._extraRate||0, v);
+  el.innerHTML='<b>예상 금액</b> — 추가근무 '+money(c.add)+'원 · 연장가산 '+money(c.ot)+'원 · 야간가산 '+money(c.night)+'원 · 휴일가산 '+money(c.holiday)+'원 → <b>합계 '+money(c.total)+'원</b>';
+};
+PAY.extraSave=function(date){
+  const ym=PAYS.extraYm||PAYS.ym||thisMonth(); const staff=PAYS.extraStaff;
+  const v={add:(document.getElementById('pe_add')||{}).value, ot:(document.getElementById('pe_ot')||{}).value, night:(document.getElementById('pe_night')||{}).value, holiday:(document.getElementById('pe_holiday')||{}).value, note:(document.getElementById('pe_note')||{}).value};
+  const ok=PAY.extraUpsert(ym, staff, date, v);
+  ERP.closeModal(); ERP.route();
+  if(ok) toast(date+' 시간외 근무를 저장했습니다');
+};
+PAY.extraDel=function(id){ PAY.extraDelete(id); };
+
+/* ============================================================
+   공단지원금 · 퇴직적립금
+   ============================================================ */
+function paySubsidyView(){
+  const ym=PAYS.ym||thisMonth();
+  const sub=PAYS.subTab||'subsidy';
+  let h=payMonthBar();
+  h+='<div class="pay-subtabs"><button class="fchip '+(sub==='subsidy'?'on':'')+'" onclick="PAY.subTab(\'subsidy\')">공단지원금 관리</button><button class="fchip '+(sub==='retire'?'on':'')+'" onclick="PAY.subTab(\'retire\')">퇴직적립금 관리</button></div>';
+  if(sub==='subsidy') h+=paySubsidyCard(ym); else h+=payRetireCard(ym);
+  return h;
+}
+function paySubsidyCard(ym){
+  const rows=PAY.activeStaff().map(s=>({s, sub:PAY.subOf(s.name), cal:PAY.subsidyCalc(s.name, ym)}));
+  const tenureCnt=rows.filter(r=>r.cal.tenureAmt>0).length;
+  const total=rows.reduce((a,r)=>a+r.cal.total,0);
+  const noSenior=rows.filter(r=>r.cal.isCare && r.cal.seniorEdu && !r.cal.seniorDesig).length;
+  const farmCnt=rows.filter(r=>r.sub.farm).length;
+  let h='<div class="kpis">'+
+    '<div class="kpi"><div class="lb">장기근속장려금 대상</div><div class="vl">'+tenureCnt+'<small>명</small></div><div class="dsc">계속근무 12개월 이상 · 월 120시간 이상</div></div>'+
+    '<div class="kpi blue"><div class="lb">이 달 지원금 합계</div><div class="vl">'+money(total)+'<small>원</small></div></div>'+
+    '<div class="kpi amber"><div class="lb">농어촌 지원금</div><div class="vl">'+farmCnt+'<small>명</small></div><div class="dsc">월 50,000원</div></div>'+
+    '<div class="kpi '+(noSenior?'amber':'')+'"><div class="lb">선임요양보호사 자격 없음</div><div class="vl">'+noSenior+'<small>명</small></div><div class="dsc">승급교육+지정 모두 필요</div></div></div>';
+  h+='<div class="card pay-card"><div class="card-h"><h2>공단지원금 관리 · '+esc(payMonthLbl(ym))+'</h2><span class="note">장기근속장려금 지급 구간은 계속근무 개월로 자동 산정됩니다 (고시 제11조의4 입소형: 12~36월 5만 · 36~60월 14만 · 60~84월 16만 · 84월 이상 18만)</span></div>'+
+    '<div class="pay-toolbar"><button class="btn sm pri" id="paySubSaveBtn" onclick="PAY.subsidySave()">'+ic('ok')+'지원금 저장</button><span class="pay-mini">계속근무 개월 직접 입력란을 비우면 입사일 기준 자동 계산 · 휴직·재입사·과거근무 기간은 직접 입력하세요</span></div>';
+  h+='<div class="tbl-wrap"><table class="tbl" id="paySubsidyTable"><thead><tr><th>성명</th><th>직종</th><th>입사일</th><th>계속근무 개월</th><th>장기근속장려금 구간</th><th>농어촌</th><th>선임요양보호사</th><th style="text-align:right">월 지원금</th></tr></thead><tbody>'+
+    rows.map(r=>{
+      const s=r.s, sub=r.sub, cal=r.cal;
+      const monCell='<input type="number" class="flt ps_months" data-st="'+esc(s.name)+'" value="'+(sub.monthsOverride!==''&&sub.monthsOverride!=null?esc(sub.monthsOverride):'')+'" placeholder="자동 '+cal.autoMonths+'" style="width:84px" onchange="PAY.subsidyRecalcRow(\''+esc(s.name)+'\')"> <span class="pay-mini">개월'+(cal.override?' (직접)':' (자동)')+'</span>';
+      const band=cal.band?('<b>'+esc(cal.band.label)+'</b> · '+money(cal.band.amt)+'원'):(PAY_TENURE_ROLES.indexOf(String(s.role||''))<0?'<span class="pay-mini">대상 직종 아님</span>':'<span class="pay-mini">12개월 미만 — 대상 아님</span>');
+      const senior=cal.isCare?('<label class="pay-chkline"><input type="checkbox" class="ps_edu" data-st="'+esc(s.name)+'"'+(sub.seniorEdu?' checked':'')+'>승급교육</label><label class="pay-chkline"><input type="checkbox" class="ps_des" data-st="'+esc(s.name)+'"'+(sub.seniorDesig?' checked':'')+'>선임지정</label>'+
+        (cal.seniorOk?('<input type="number" class="flt ps_samt" data-st="'+esc(s.name)+'" value="'+(Number(sub.seniorAmt)||0)+'" style="width:90px">원'):'<span class="bdg mute">선임자격없음</span>')):'<span class="pay-mini">-</span>';
+      return '<tr data-st="'+esc(s.name)+'"><td class="name">'+esc(s.name)+'</td><td>'+esc(s.role||'')+'</td><td>'+esc(s.empDate||'')+'</td><td>'+monCell+'</td><td>'+band+'</td>'+
+        '<td><label class="pay-chkline"><input type="checkbox" class="ps_farm" data-st="'+esc(s.name)+'"'+(sub.farm?' checked':'')+'>대상</label></td>'+
+        '<td>'+senior+'</td><td class="num" data-caltot="'+esc(s.name)+'"><b>'+money(cal.total)+'</b>원</td></tr>';
+    }).join('')+'</tbody></table></div>';
+  h+='<div class="tbl-foot">선임요양보호사 지원금은 승급교육 등록과 선임 지정이 모두 있어야 입력할 수 있습니다 — 하나라도 없으면 ‘선임자격없음’. · 참고용 자동계산 · 최종 확인은 기관</div></div>';
+  return h;
+}
+PAY.subTab=function(t){ PAYS.subTab=t; ERP.route(); };
+PAY.subsidyRecalcRow=function(staff){
+  const inp=document.querySelector('.ps_months[data-st="'+staff+'"]');
+  const sub=PAY.subOf(staff); sub.monthsOverride=inp?String(inp.value||''):'';
+  PAY.saveSilent();
+  ERP.route();
+};
+PAY.saveSilent=function(){ try{ if(typeof ERP!=='undefined'&&ERP.save) ERP.save(); }catch(e){} };
+PAY.subsidySave=function(){
+  document.querySelectorAll('#paySubsidyTable tbody tr').forEach(tr=>{
+    const st=tr.dataset.st; if(!st) return;
+    const sub=PAY.subOf(st);
+    const m=tr.querySelector('.ps_months'); if(m) sub.monthsOverride=String(m.value||'');
+    const f=tr.querySelector('.ps_farm'); if(f) sub.farm=!!f.checked;
+    const e=tr.querySelector('.ps_edu'); if(e) sub.seniorEdu=!!e.checked;
+    const d=tr.querySelector('.ps_des'); if(d) sub.seniorDesig=!!d.checked;
+    const a=tr.querySelector('.ps_samt'); if(a) sub.seniorAmt=payNum(a.value);
+  });
+  ERP.save(); ERP.route();
+  toast('공단지원금을 저장했습니다');
+};
+
+/* ---------- 퇴직적립금 ---------- */
+function payRetireCard(ym){
+  const closed=PAY.closed(ym);
+  const rows=PAY.activeStaff().map(s=>({s, r:PAY.retireRow(ym, s.name)}));
+  const total=rows.reduce((a,x)=>a+x.r.saved,0);
+  const zero=rows.filter(x=>x.r.saved===0).length;
+  const mism=rows.filter(x=>x.r.mismatch).length;
+  let h='<div class="kpis">'+
+    '<div class="kpi"><div class="lb">이 달 적립</div><div class="vl">'+rows.length+'<small>명</small></div><div class="dsc">'+(closed?'마감':'작성')+'</div></div>'+
+    '<div class="kpi blue"><div class="lb">적립 합계</div><div class="vl">'+money(total)+'<small>원</small></div><div class="dsc">적립비율 '+(PAY.st().retireRate||PAY_RETIRE_RATE)+'%</div></div>'+
+    '<div class="kpi amber"><div class="lb">0원 사유</div><div class="vl">'+zero+'<small>명</small></div><div class="dsc">15시간 미만·퇴직자·임금 0원·계약 설정</div></div>'+
+    '<div class="kpi '+(mism?'amber':'')+'"><div class="lb">재계산 불일치</div><div class="vl">'+mism+'<small>명</small></div><div class="dsc">저장값 ≠ 재계산값 색 구분</div></div></div>';
+  if(closed) h+='<div class="pay-warn"><b>마감한 달입니다.</b> 퇴직적립금을 수정할 수 없습니다 — <button class="btn sm" onclick="ERP.go(\'payroll\',\'payMonthly\')">월별 급여대장에서 [마감 해제]</button> 후 진행하세요.</div>';
+  h+='<div class="card pay-card"><div class="card-h"><h2>퇴직적립금 관리 · '+esc(payMonthLbl(ym))+'</h2><span class="note">월 급여 총액 × 8.33333% (원단위) · 저장 금액과 재계산 금액이 다르면 주황색으로 표시합니다</span>'+
+    '<div class="right"><button class="btn sm" id="payRetireHistBtn" onclick="PAY.retireHistory()">변경이력</button></div></div>';
+  h+='<div class="tbl-wrap"><table class="tbl" id="payRetireTable"><thead><tr><th>성명</th><th style="text-align:right">임금(급여총액)</th><th class="num">적립비율</th><th style="text-align:right">재계산 금액</th><th style="text-align:right">저장 금액</th><th>사유(0원)</th><th>상태</th></tr></thead><tbody>'+
+    rows.map(x=>{
+      const r=x.r;
+      const stTxt=r.mismatch?'<span class="pay-mismatch">재계산 불일치</span>':(r.saved===0?'<span class="bdg mute">0원</span>':'<span class="bdg ok">일치</span>');
+      return '<tr data-st="'+esc(x.s.name)+'" class="'+(r.mismatch?'pay-mismatch-bg':'')+'"><td class="name">'+esc(x.s.name)+'</td>'+
+        '<td class="num">'+money(r.gross)+'</td><td class="num">'+r.rate+'%</td><td class="num"'+(r.mismatch?' style="color:#b26a00"':'')+'>'+money(r.calc)+'</td>'+
+        '<td class="num"><input type="number" class="flt pr_amt" data-st="'+esc(x.s.name)+'" value="'+r.saved+'" style="width:110px;text-align:right"'+(closed?' disabled':'')+' onchange="PAY.retireEdit(\''+esc(x.s.name)+'\',this.value)"></td>'+
+        '<td>'+(r.saved===0&&r.reason?'<span class="pay-zero">('+esc(r.reason)+')</span>':(r.reason?'('+esc(r.reason)+')':'-'))+'</td><td>'+stTxt+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+  h+='<div class="tbl-foot">0원 사유: (15시간 미만) · (퇴직자) · (임금 0원) · (계약 설정) · 마감월 수정 불가 · 참고용 자동계산 · 최종 확인은 기관</div></div>';
+  return h;
+}
+PAY.retireEdit=function(staff, val){
+  const ym=PAYS.ym||thisMonth();
+  if(PAY.closed(ym)){ toast('마감한 달은 수정할 수 없습니다'); ERP.route(); return; }
+  PAY.retireSet(ym, staff, val, '');
+  ERP.route();
+};
+PAY.retireHistory=function(){
+  const led=PAY.ledger().slice().sort((a,b)=>String(b.at)>String(a.at)?1:-1);
+  const ym=PAYS.ym||thisMonth();
+  const cur=PAY.activeStaff().map(s=>({s, r:PAY.retireRow(ym, s.name)}));
+  const mism=cur.filter(x=>x.r.mismatch);
+  let h='<div class="modal-h"><div><b>퇴직적립금 변경이력</b><div class="sub">변경 시점·금액·계산 근거 · 저장 금액과 재계산 금액이 다르면 다른 색으로 표시</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div><div class="modal-b">';
+  if(mism.length){
+    h+='<div class="pay-warn" style="margin-bottom:10px"><b>재계산 불일치 — '+mism.length+'명</b> <span style="color:#b26a00;font-weight:700">'+mism.map(x=>esc(x.s.name)+' (저장 '+money(x.r.saved)+' / 재계산 '+money(x.r.calc)+')').join(' · ')+'</span></div>';
+  }
+  h+='<div class="tbl-wrap"><table class="tbl" id="payRetireHistTable"><thead><tr><th>변경 시점</th><th>성명</th><th>근무년월</th><th style="text-align:right">금액</th><th>계산 근거</th><th>구분</th></tr></thead><tbody>'+
+    (led.length?led.slice(0,80).map(e=>'<tr><td>'+esc(String(e.at||'').replace('T',' ').slice(0,16))+'</td><td class="name">'+esc(e.staff)+'</td><td>'+esc(e.ym)+'</td><td class="num">'+money(e.amount)+'</td><td class="wrap">'+esc(e.basis||'')+'</td><td>'+(e.source==='직접수정'?'<span class="bdg warn">직접수정</span>':'<span class="bdg mute">'+esc(e.source||'자동계산')+'</span>')+'</td></tr>').join(''):'<tr><td colspan="6" class="c">변경이력이 없습니다</td></tr>')+'</tbody></table></div>';
+  h+='<div class="pay-note">과거에 만든 명세서는 바뀌지 않습니다. 마감한 달은 수정할 수 없습니다 — 월별 급여대장에서 [마감 해제] 후 진행하세요.</div>';
+  h+='</div><div class="modal-f"><button class="btn pri" onclick="ERP.closeModal()">닫기</button></div>';
+  ERP.openModal(h);
+};
+
+/* ============================================================
+   급여기초 설정 — 임금설정 · 기초설정
+   ============================================================ */
+function payBaseView(){
+  const bt=PAYS.baseTab||'wage';
+  let h='<div class="pay-subtabs"><button class="fchip '+(bt==='wage'?'on':'')+'" id="payBaseTabWage" onclick="PAY.baseTab(\'wage\')">임금설정 <span class="c">근무형태·기관시급</span></button><button class="fchip '+(bt==='base'?'on':'')+'" id="payBaseTabBase" onclick="PAY.baseTab(\'base\')">기초설정 <span class="c">4대보험·퇴직·지급일·휴일대체·수당</span></button></div>';
+  h+= (bt==='wage')?payWageSettings():payBaseSettings();
+  h+='<div class="pay-note">근무형태·기관시급·기초설정을 바꿔도 <b>이미 만든 급여명세서는 바뀌지 않습니다</b> — 명세서를 삭제하고 다시 생성해야 반영됩니다. 참고용 자동계산 · 최종 확인은 기관.</div>';
+  return h;
+}
+PAY.baseTab=function(t){ PAYS.baseTab=t; ERP.route(); };
+
+function payWageSettings(){
+  const rate=PAY.rateFor(thisMonth());
+  const hourly=Number((rate||{}).hourly)||10320;
+  const pats=PAY.patterns();
+  let h='<div class="card pay-card"><div class="card-h"><h2>근무형태</h2><span class="note">주5일 40시간부터 주주야야비비·퐁당당까지 등록 · 주휴일·야간 휴게 분리 · 월 임금 자동 계산 (현재 시급 '+money(hourly)+'원 기준)</span>'+
+    '<div class="right"><button class="btn sm" id="payPatSampleBtn" onclick="PAY.patSamples()">'+ic('spark')+'근무형태 샘플 불러오기</button><button class="btn sm pri" id="payPatNewBtn" onclick="PAY.patForm()">'+ic('plus')+'근무형태 신규등록</button></div></div>';
+  h+='<div class="tbl-wrap"><table class="tbl" id="payPatternTable"><thead><tr><th>근무형태명</th><th>유형</th><th>근무시간</th><th>근무일정</th><th style="text-align:right">기본급(주휴 포함)</th><th style="text-align:right">고정연장</th><th style="text-align:right">고정야간</th><th style="text-align:right">월 임금 합계</th><th style="text-align:right;width:86px">관리</th></tr></thead><tbody>'+
+    (pats.length?pats.map(p=>{
+      const cal=PAY.patternCalc(p, hourly);
+      const slotTxt=(p.slots||[]).map(sl=>{ const m=PAY.slotMins(sl); return esc(sl.code)+' '+esc(sl.s)+'~'+esc(sl.e)+(m.next?'(익일)':'')+' '+m.work+'h/야간'+m.night+'h'; }).join(' · ');
+      const dayNames=p.kind==='weekly'?['월','화','수','목','금','토','일']:null;
+      const dayTxt=(p.days||[]).map((d,i)=>(dayNames?dayNames[i%7]:('D'+(i+1)))+':'+(d==='OFF'?'비번':(d==='REST'?'주휴':d))).join(' ');
+      return '<tr data-id="'+esc(p.id)+'"><td class="name">'+esc(p.name)+(p.sample?' <span class="bdg line">샘플</span>':'')+'</td><td>'+(p.kind==='weekly'?'주별 근무':'반복 '+p.cycleDays+'일')+'</td><td class="wrap">'+slotTxt+'</td><td class="wrap">'+esc(dayTxt)+'</td>'+
+        '<td class="num">'+money(cal.base)+'</td><td class="num">'+money(cal.ot)+'</td><td class="num">'+money(cal.night)+'</td><td class="num"><b>'+money(cal.total)+'</b></td>'+
+        '<td><div class="rowact"><button class="icon-btn" title="수정" onclick="PAY.patForm(\''+esc(p.id)+'\')">'+ic('edit')+'</button><button class="icon-btn" title="삭제" onclick="PAY.patDel(\''+esc(p.id)+'\')">'+ic('trash')+'</button></div></td></tr>';
+    }).join(''):'<tr><td colspan="9" class="c">등록된 근무형태가 없습니다</td></tr>')+'</tbody></table></div>';
+  h+='<div class="tbl-foot">기본급 = 주휴 포함 월 평균 근로시간 × 시급 · 반복 근무는 계약 시작월 1일을 1일차로 6주(42일) 펼쳐 2주 평균 주 40시간 초과분을 연장으로 계산 · 월 평균 시간은 1시간 단위 올림 · 2주 단위 탈력적 근로시간제(취업규칙 필요)</div></div>';
+  /* 기관 시급 */
+  h+='<div class="card pay-card"><div class="card-h"><h2>기관 시급 (적용년월별)</h2><span class="note">이름을 붙여 적용년월별로 관리 · 계약에서 시급명을 선택 · 시급이 해당 연도 최저시급보다 적으면 저장되지 않습니다</span>'+
+    '<div class="right"><button class="btn sm pri" id="payRateNewBtn" onclick="PAY.rateForm()">'+ic('plus')+'시급 신규등록</button></div></div>';
+  h+='<div class="tbl-wrap"><table class="tbl" id="payRateTable"><thead><tr><th>시급명</th><th>적용년월</th><th style="text-align:right">시급</th><th>연차수당 포함</th><th style="text-align:right">최저시급</th><th>상태</th><th>비고</th><th style="text-align:right;width:86px">관리</th></tr></thead><tbody>'+
+    PAY.rates().map(r=>{
+      const mw=payMinWageOf(payYearOf(r.from));
+      const ok=(Number(r.hourly)||0)>=mw;
+      return '<tr data-id="'+esc(r.id)+'"><td class="name">'+esc(r.name)+'</td><td>'+esc(r.from)+'</td><td class="num">'+money(r.hourly)+'</td><td>'+(r.annualIncluded?'<span class="bdg warn">포함</span>':'<span class="bdg mute">미포함</span>')+'</td><td class="num">'+money(mw)+'</td><td>'+(ok?'<span class="bdg ok">적용 가능</span>':'<span class="bdg bad">최저시급 미만</span>')+'</td><td class="wrap">'+esc(r.note||'')+'</td>'+
+        '<td><div class="rowact"><button class="icon-btn" title="수정" onclick="PAY.rateForm(\''+esc(r.id)+'\')">'+ic('edit')+'</button><button class="icon-btn" title="삭제" onclick="PAY.rateDel(\''+esc(r.id)+'\')">'+ic('trash')+'</button></div></td></tr>';
+    }).join('')+'</tbody></table></div>';
+  h+='<div class="tbl-foot">최저시급: 2026년 10,320원(확정) · 2027년 10,700원은 케어포 예시값(고시 확인 필요) · 최저시급 미만은 저장 차단</div></div>';
+  return h;
+}
+
+function payBaseSettings(){
+  const st=PAY.st(); const ins=st.ins||{};
+  let h='<div class="card pay-card"><div class="card-h"><h2>기초설정</h2><span class="note">4대보험 요율 · 퇴직적립금 · 급여 지급일 · 두루누리 · 휴일대체 서면합의 · 명세서 출력</span>'+
+    '<div class="right"><button class="btn sm pri" id="payBaseSaveBtn" onclick="PAY.baseSave()">'+ic('ok')+'기초설정 저장</button></div></div><div class="card-b">';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">1</span>4대보험 요율 (근로자 부담)</div><div class="pay-grid3">'+
+    '<div class="fld"><label>국민연금 %</label><input type="number" step="0.001" id="pst_np" value="'+(Number(ins.np)||0)+'"></div>'+
+    '<div class="fld"><label>건강보험 %</label><input type="number" step="0.001" id="pst_hi" value="'+(Number(ins.hi)||0)+'"></div>'+
+    '<div class="fld"><label>장기요양(% of 건강보험료)</label><input type="number" step="0.001" id="pst_ltc" value="'+(Number(ins.ltc)||0)+'"></div>'+
+    '<div class="fld"><label>고용보험 % (실업급여)</label><input type="number" step="0.001" id="pst_ei" value="'+(Number(ins.ei)||0)+'"></div>'+
+    '<div class="fld"><label>산재보험료율 % (사업장별 입력·사업주 부담)</label><input type="number" step="0.001" id="pst_wc" value="'+(Number(ins.wc)||0)+'"></div>'+
+    '<div class="fld"><label>&nbsp;</label><div class="pay-mini">기본: 국민연금 4.75% · 건강 3.595% · 장기요양 = 건강보험료 × 13.14% · 고용 0.9%<br>60세 이상은 국민연금 계산 안 함 · 중도입사자 규정 반영</div></div></div></div>';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">2</span>퇴직적립금 · 급여 지급일 · 두루누리</div><div class="pay-grid3">'+
+    '<div class="fld"><label>퇴직적립금 적립비율 %</label><input type="number" step="0.00001" id="pst_retireRate" value="'+(Number(st.retireRate)||PAY_RETIRE_RATE)+'"></div>'+
+    '<div class="fld"><label>급여 지급일 (매월)</label><input type="number" min="1" max="28" id="pst_payDay" value="'+(Number(st.payDay)||15)+'"></div>'+
+    '<div class="fld"><label>&nbsp;</label><label class="pay-chkline"><input type="checkbox" id="pst_under15"'+(st.under15Retire?' checked':'')+'>주 15시간 미만 직원 퇴직적립금 적립</label></div>'+
+    '<div class="fld" style="grid-column:1/-1"><label class="pay-chkline"><input type="checkbox" id="pst_dualNuri"'+(st.dualNuri?' checked':'')+'>두루누리 사회보험 지원 대상 (10인 미만 사업장 · 기관 단위)</label></div></div>'+
+    '<div class="pay-mini" style="margin-top:4px">두루누리는 10인 미만 사업장만 대상입니다 — 대상이 아니면 모든 직원에게 적용되지 않습니다. 근무형태를 사용하는 계약은 주 15시간 미만 직원의 퇴직적립금 적립 여부를 여기서 정합니다.</div></div>';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">3</span>휴일대체 서면합의 · 명세서 출력</div>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pst_holidaySub"'+(st.holidaySub?' checked':'')+'>휴일대체 서면합의 적용 기관</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pst_printBirth"'+(st.printBirth!==false?' checked':'')+'>명세서에 생년월일 표시</label>'+
+    '<label class="pay-chkline"><input type="checkbox" id="pst_printSign"'+(st.printSign!==false?' checked':'')+'>명세서 교부확인 서명란 포함</label>'+
+    '<div class="pay-mini" style="margin-top:4px">근로자대표와 시설장이 서면으로 합의해 공휴일 대신 다른 근무일에 쉬기로 한 기관만 설정합니다. 설정하지 않으면 공휴일 근무 시 휴일가산이 자동 계산됩니다. 유급휴일수당은 설정과 무관하게 계산됩니다(월급제는 월급에 포함 · 주 소정근로 15시간 미만 시급제는 미발생). 2026년부터 노동절(5/1)도 법정 공휴일입니다.</div></div>';
+  h+='<div class="pay-sec"><div class="sh"><span class="no">4</span>월 수당·공제 항목 설정</div>'+
+    '<div class="pay-grid2"><div><div class="pay-mini" style="margin-bottom:4px"><b>수당 항목</b> <button class="btn sm" onclick="PAY.itemAdd(\'allow\')">+ 추가</button></div>'+
+    '<div class="tbl-wrap"><table class="tbl" style="min-width:320px"><thead><tr><th>수당명</th><th class="num">기본금액</th><th>비과세</th><th style="width:44px"></th></tr></thead><tbody>'+
+    (st.allowItems||[]).map((a,i)=>'<tr><td>'+esc(a.name)+'</td><td class="num">'+money(a.amount)+'</td><td>'+(a.nonTax?'<span class="bdg blue">비과세</span>':'<span class="bdg mute">과세</span>')+'</td><td><button class="icon-btn" title="삭제" onclick="PAY.itemDel(\'allow\','+i+')">'+ic('trash')+'</button></td></tr>').join('')+'</tbody></table></div></div>'+
+    '<div><div class="pay-mini" style="margin-bottom:4px"><b>공제 항목</b> <button class="btn sm" onclick="PAY.itemAdd(\'deduct\')">+ 추가</button></div>'+
+    '<div class="tbl-wrap"><table class="tbl" style="min-width:260px"><thead><tr><th>공제명</th><th class="num">기본금액</th><th style="width:44px"></th></tr></thead><tbody>'+
+    (st.deductItems||[]).map((a,i)=>'<tr><td>'+esc(a.name)+'</td><td class="num">'+money(a.amount)+'</td><td><button class="icon-btn" title="삭제" onclick="PAY.itemDel(\'deduct\','+i+')">'+ic('trash')+'</button></td></tr>').join('')+'</tbody></table></div></div></div></div>';
+  h+='</div></div>';
+  return h;
+}
+PAY.baseSave=function(){
+  const g=id=>{ const el=document.getElementById(id); return el?el.value:''; };
+  const ck=id=>{ const el=document.getElementById(id); return !!(el&&el.checked); };
+  PAY.saveSettings({
+    ins:{np:payNum(g('pst_np')), hi:payNum(g('pst_hi')), ltc:payNum(g('pst_ltc')), ei:payNum(g('pst_ei')), wc:payNum(g('pst_wc'))},
+    retireRate:payNum(g('pst_retireRate'))||PAY_RETIRE_RATE, payDay:Math.min(28,Math.max(1,payNum(g('pst_payDay'))||15)),
+    under15Retire:ck('pst_under15'), dualNuri:ck('pst_dualNuri'), holidaySub:ck('pst_holidaySub'), printBirth:ck('pst_printBirth'), printSign:ck('pst_printSign')
+  });
+  ERP.route();
+};
+PAY.itemAdd=function(kind){
+  const isA=kind==='allow';
+  let h='<div class="modal-h"><b>'+(isA?'수당 항목 추가':'공제 항목 추가')+'</b><button class="x" onclick="ERP.closeModal()">✕</button></div><div class="modal-b"><div class="form">'+
+    '<div class="fld full"><label>항목명 <span class="req">*</span></label><input type="text" id="pi_name" placeholder="'+(isA?'예: 직책수당':'예: 학자금')+'"></div>'+
+    '<div class="fld"><label>기본금액(원)</label><input type="number" id="pi_amt" value="0"></div>'+
+    (isA?'<div class="fld"><label>&nbsp;</label><label class="pay-chkline"><input type="checkbox" id="pi_nontax">비과세</label></div>':'')+
+    '</div></div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button><button class="btn pri" onclick="PAY.itemAddSave(\''+kind+'\')">추가</button></div>';
+  ERP.openModal(h);
+};
+PAY.itemAddSave=function(kind){
+  const st=PAY.st(); const name=((document.getElementById('pi_name')||{}).value||'').trim();
+  if(!name){ toast('항목명을 입력하세요'); return; }
+  const amt=payNum((document.getElementById('pi_amt')||{}).value);
+  if(kind==='allow'){ st.allowItems=st.allowItems||[]; st.allowItems.push({name, amount:amt, nonTax:!!((document.getElementById('pi_nontax')||{}).checked)}); }
+  else { st.deductItems=st.deductItems||[]; st.deductItems.push({name, amount:amt}); }
+  ERP.save(); ERP.closeModal(); ERP.route(); toast('항목을 추가했습니다');
+};
+PAY.itemDel=function(kind, i){
+  const st=PAY.st();
+  if(kind==='allow'){ (st.allowItems||[]).splice(i,1); } else { (st.deductItems||[]).splice(i,1); }
+  ERP.save(); ERP.route(); toast('항목을 삭제했습니다');
+};
+
+/* ---------- 근무형태 편집기 ---------- */
+PAY.patForm=function(id){
+  const rec=id?PAY.pat(id):null;
+  let p;
+  if(rec) p=JSON.parse(JSON.stringify(rec));
+  else p={id:'', name:'', kind:'weekly', cycleDays:7, slots:[{code:'주',label:'주간',s:'09:00',e:'18:00',brk:60,brkNight:0}], days:['주','주','주','주','주','OFF','REST'], restDay:6};
+  if(!Array.isArray(p.days)) p.days=[];
+  const want=(p.kind==='weekly')?7:Math.max(1,Number(p.cycleDays)||6);
+  while(p.days.length<want) p.days.push('OFF');
+  if(p.days.length>want) p.days=p.days.slice(0,want);
+  PAYS.pat=p; PAYS._patId=id||null;
+  PAY.patRender();
+};
+PAY.patRender=function(){
+  const p=PAYS.pat;
+  const rate=PAY.rateFor(thisMonth());
+  const hourly=Number((rate||{}).hourly)||10320;
+  const slotOpts=sel=>'<option value="OFF"'+(sel==='OFF'?' selected':'')+'>비번</option>'+((p.kind==='weekly')?'<option value="REST"'+(sel==='REST'?' selected':'')+'>주휴일</option>':'')+(p.slots||[]).map(sl=>'<option value="'+esc(sl.code)+'"'+(sel===sl.code?' selected':'')+'>'+esc(sl.code)+' · '+esc(sl.label)+'</option>').join('');
+  let h='<div class="modal-h"><div><b>'+(PAYS._patId?'근무형태 수정':'근무형태 신규등록')+'</b><div class="sub">1~4단계 입력 후 기본급(주휴 포함)·고정 연장·고정 야간·월 임금 합계가 자동 계산됩니다 · 2주 단위 탈력적 근로시간제(취업규칙 필요)</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>';
+  h+='<div class="modal-b" id="patForm">';
+  /* 1단계 */
+  h+='<div class="pay-sec"><div class="sh"><span class="no">1</span>기본정보</div><div class="pay-grid3">'+
+    '<div class="fld"><label>근무형태명 <span class="req">*</span></label><input type="text" id="pat_name" value="'+esc(p.name||'')+'" placeholder="예: 주주야야비비" oninput="PAY.patSync()"></div>'+
+    '<div class="fld"><label>근무유형</label><select id="pat_kind" onchange="PAY.patKind(this.value)"><option value="weekly"'+(p.kind==='weekly'?' selected':'')+'>주별 근무 (요일마다 같음)</option><option value="cycle"'+(p.kind==='cycle'?' selected':'')+'>반복 근무 (며칠마다 반복)</option></select></div>'+
+    '<div class="fld" id="pat_cycleWrap" style="'+(p.kind==='cycle'?'':'display:none')+'"><label>며칠마다 반복</label><input type="number" min="1" max="28" id="pat_cycleDays" value="'+esc(p.cycleDays||6)+'" onchange="PAY.patCycle(this.value)"></div>'+
+    '</div></div>';
+  /* 2단계 */
+  h+='<div class="pay-sec"><div class="sh"><span class="no">2</span>근무시간·휴게시간 <span class="pay-mini">표시는 한 글자 · 종료≤시작이면 익일근무 자동 체크 · 야간 휴게는 22:00~06:00에 쉬는 시간</span></div>';
+  h+='<div class="pay-slot-head"><div>표시</div><div>근무시간 이름</div><div>시작</div><div>종료</div><div>익일</div><div>휴게 주간(분)</div><div>휴게 야간(분)</div><div>총근무/야간</div><div></div></div>';
+  (p.slots||[]).forEach((sl,i)=>{
+    h+='<div class="pay-slot-row" data-si="'+i+'">'+
+      '<input type="text" maxlength="1" id="pat_code_'+i+'" value="'+esc(sl.code)+'" oninput="PAY.patSlot('+i+',\'code\',this.value)">'+
+      '<input type="text" id="pat_label_'+i+'" value="'+esc(sl.label)+'" oninput="PAY.patSlot('+i+',\'label\',this.value)">'+
+      '<input type="time" id="pat_s_'+i+'" value="'+esc(sl.s)+'" onchange="PAY.patSlot('+i+',\'s\',this.value)">'+
+      '<input type="time" id="pat_e_'+i+'" value="'+esc(sl.e)+'" onchange="PAY.patSlot('+i+',\'e\',this.value)">'+
+      '<input type="checkbox" id="pat_next_'+i+'" style="justify-self:center" disabled>'+
+      '<input type="number" min="0" id="pat_brk_'+i+'" value="'+esc(sl.brk)+'" oninput="PAY.patSlot('+i+',\'brk\',this.value)">'+
+      '<input type="number" min="0" id="pat_brkn_'+i+'" value="'+esc(sl.brkNight)+'" oninput="PAY.patSlot('+i+',\'brkNight\',this.value)">'+
+      '<div class="pay-slot-out" id="pat_out_'+i+'"></div>'+
+      '<button type="button" class="icon-btn" title="삭제" onclick="PAY.patDelSlot('+i+')">'+ic('trash')+'</button></div>';
+  });
+  h+='<button type="button" class="btn sm" onclick="PAY.patAddSlot()">'+ic('plus')+'근무시간 추가</button></div>';
+  /* 3단계 */
+  h+='<div class="pay-sec"><div class="sh"><span class="no">3</span>근무일정 <span class="pay-mini">'+(p.kind==='weekly'?'요일마다 주간·야간·종일·비번 + 주휴일 하루':'일차마다 주간·야간·종일·비번')+'</span></div><div class="pay-day-row">';
+  const names=(p.kind==='weekly')?['월','화','수','목','금','토','일']:p.days.map((_,i)=>'D'+(i+1));
+  p.days.forEach((d,i)=>{
+    h+='<div class="pay-day"><label>'+(p.kind==='weekly'?names[i]+'요일':(i+1)+'일차')+'</label><select data-di="'+i+'" onchange="PAY.patDay('+i+',this.value)">'+slotOpts(d)+'</select></div>';
+  });
+  h+='</div></div>';
+  /* 4단계 */
+  h+='<div class="pay-sec"><div class="sh"><span class="no">4</span>계산결과 확인·저장</div>'+
+    '<div class="pay-grid3"><div class="fld"><label>계산 기준 시급(원)</label><input type="number" id="pat_hour" value="'+hourly+'" oninput="PAY.patCalcOut()"></div><div style="grid-column:span 2;align-self:end" class="pay-mini">기본급(주휴 포함) = (기본 근로시간 + 주휴) × 시급 · 고정 연장 = 통상시급 × 연장시간 × 1.5 · 고정 야간 = 통상시급 × 야간시간 × 0.5 (10원 미만 올림)</div></div>'+
+    '<div class="pay-calcbox" id="patCalc" style="margin-top:8px"></div>'+
+    '<div class="pay-mini" style="margin-top:5px">반복 근무는 계약 시작월 1일을 1일차로 6주(42일) 펼쳐 2주 평균 주 40시간 초과분을 연장으로 계산합니다.</div></div>';
+  h+='</div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button><button class="btn pri" onclick="PAY.patSave()">저장</button></div>';
+  ERP.openModal(h);
+  const mb=document.getElementById('modalBox'); if(mb) mb.style.width='min(920px,calc(100vw - 24px))';
+  PAY.patCalcOut();
+};
+PAY.patSync=function(){
+  const p=PAYS.pat; if(!p) return;
+  const name=document.getElementById('pat_name'); if(name) p.name=name.value;
+  const kindEl=document.getElementById('pat_kind'); if(kindEl) p.kind=kindEl.value;
+  const cd=document.getElementById('pat_cycleDays'); if(cd) p.cycleDays=Number(cd.value)||7;
+  (p.slots||[]).forEach((sl,i)=>{
+    ['code','label','s','e','brk','brkNight'].forEach(k=>{ const el=document.getElementById('pat_'+k+'_'+i); if(el) sl[k]=(k==='brk'||k==='brkNight')?payNum(el.value):el.value; });
+  });
+  p.days=[]; document.querySelectorAll('#patForm select[data-di]').forEach(sel=>{ p.days.push(sel.value); });
+};
+PAY.patKind=function(v){ PAY.patSync(); const p=PAYS.pat; p.kind=v; const n=(v==='weekly')?7:Math.max(1,Number(p.cycleDays)||6); p.cycleDays=n; p.days=[]; for(let i=0;i<n;i++) p.days.push(i===0&&p.slots&&p.slots[0]?p.slots[0].code:(v==='weekly'&&i===6?'REST':'OFF')); if(v==='weekly'){ for(let i=0;i<7;i++) p.days[i]=p.days[i]||(i<5?(p.slots[0]||{}).code||'주':'OFF'); } PAY.patRender(); };
+PAY.patCycle=function(v){ PAY.patSync(); const p=PAYS.pat; const n=Math.max(1,Math.min(28,Number(v)||6)); p.cycleDays=n; while(p.days.length<n) p.days.push('OFF'); if(p.days.length>n) p.days=p.days.slice(0,n); PAY.patRender(); };
+PAY.patAddSlot=function(){ PAY.patSync(); const p=PAYS.pat; const codes=(p.slots||[]).map(s=>s.code); let c='추'; ['야','종','비','특'].some(x=>{ if(codes.indexOf(x)<0){ c=x; return true; } return false; }); p.slots.push({code:c, label:'근무'+(codes.length+1), s:'09:00', e:'18:00', brk:60, brkNight:0}); PAY.patRender(); };
+PAY.patDelSlot=function(i){ PAY.patSync(); const p=PAYS.pat; if(p.slots.length<=1){ toast('근무시간은 한 줄 이상 있어야 합니다'); return; } const code=p.slots[i].code; p.slots.splice(i,1); p.days=p.days.map(d=>d===code?'OFF':d); PAY.patRender(); };
+PAY.patSlot=function(i,k,v){ const p=PAYS.pat; if(!p||!p.slots[i]) return; if(k==='brk'||k==='brkNight') v=payNum(v); p.slots[i][k]=v; PAY.patCalcOut(); };
+PAY.patDay=function(i,v){ const p=PAYS.pat; if(!p) return; p.days=[]; document.querySelectorAll('#patForm select[data-di]').forEach(sel=>{ p.days.push(sel.value); }); PAY.patCalcOut(); };
+PAY.patCalcOut=function(){
+  const p=PAYS.pat; if(!p) return;
+  PAY.patSync();
+  (p.slots||[]).forEach((sl,i)=>{
+    const m=PAY.slotMins(sl);
+    const nx=document.getElementById('pat_next_'+i); if(nx) nx.checked=!!m.next;
+    const out=document.getElementById('pat_out_'+i); if(out) out.innerHTML='총 '+m.work+'h<small>야간 '+m.night+'h</small>';
+  });
+  const hourly=payNum((document.getElementById('pat_hour')||{}).value)||0;
+  const cal=PAY.patternCalc(p, hourly);
+  const el=document.getElementById('patCalc'); if(!el) return;
+  el.innerHTML='<b>기본급(주휴수당 포함) '+money(cal.base)+'원</b> ('+cal.baseHours+'시간) · 고정 연장수당 '+money(cal.ot)+'원 ('+cal.otHours+'시간) · 고정 야간수당 '+money(cal.night)+'원 ('+cal.nightHours+'시간)<br>→ <b>월 임금 합계 '+money(cal.total)+'원</b> <span class="pay-mini">· 주 평균 '+cal.weeklyHours+'시간 · 주휴 '+cal.restHours+'시간/6주</span>';
+};
+PAY.patSave=function(){
+  PAY.patSync(); const p=PAYS.pat;
+  if(!String(p.name||'').trim()){ toast('근무형태명을 입력하세요'); return; }
+  if(!p.slots||!p.slots.length){ toast('근무시간을 한 줄 이상 입력하세요'); return; }
+  const codes=p.slots.map(s=>s.code); if(new Set(codes).size!==codes.length){ toast('근무시간 표시(한 글자)가 겹칩니다 — 각각 다르게 입력하세요'); return; }
+  if(p.days.some(d=>!d)){ toast('근무일정을 모두 선택하세요'); return; }
+  p.slots.forEach(sl=>{ sl.brk=payNum(sl.brk); sl.brkNight=payNum(sl.brkNight); });
+  const arr=PAY.patterns();
+  if(PAYS._patId){ const i=arr.findIndex(x=>x.id===PAYS._patId); if(i>=0){ p.id=PAYS._patId; p.sample=false; arr[i]=p; } }
+  else { p.id='pt'+Date.now().toString(36)+Math.random().toString(36).slice(2,4); arr.push(p); }
+  ERP.save(); ERP.closeModal(); ERP.route();
+  toast('근무형태를 저장했습니다 — 급여계약에서 고를 수 있습니다');
+};
+PAY.patDel=function(id){
+  const p=PAY.pat(id); if(!p) return;
+  const used=PAY.contracts().filter(c=>c.patternId===id);
+  ERP.ask('근무형태 삭제', p.name+' 근무형태를 삭제합니다.'+(used.length?(' 이 근무형태를 쓰는 계약 '+used.length+'건은 근무형태를 다시 골라야 합니다.'):''), '삭제', ()=>{
+    db.payPatterns=PAY.patterns().filter(x=>x.id!==id); ERP.save(); ERP.route(); toast('근무형태를 삭제했습니다');
+  }, true);
+};
+PAY.patSamples=function(){
+  const seeds=PAY.samplePatterns();
+  let h='<div class="modal-h"><div><b>근무형태 샘플 불러오기</b><div class="sub">많이 쓰는 근무형태 5가지 — [불러오기] 후 우리 기관에 맞게 고쳐서 저장하세요</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div><div class="modal-b">';
+  seeds.forEach((s,i)=>{
+    const cal=PAY.patternCalc(s, PAY.rateFor(thisMonth()).hourly||10320);
+    const slots=(s.slots||[]).map(sl=>{ const m=PAY.slotMins(sl); return esc(sl.label)+' '+sl.s+'-'+sl.e+' '+m.work+'h(야간'+m.night+'h)'; }).join(' · ');
+    h+='<div class="pay-sec"><div class="sh"><span class="no">'+(i+1)+'</span>'+esc(s.name)+'<span class="pay-mini">'+(s.kind==='weekly'?'주별 근무':('반복 '+s.cycleDays+'일'))+' · '+slots+'</span></div>'+
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15.6px"><span>기본급 '+money(cal.base)+'원</span><span>· 고정연장 '+money(cal.ot)+'원</span><span>· 고정야간 '+money(cal.night)+'원</span><span>· 합계 <b>'+money(cal.total)+'원</b></span>'+
+      '<button class="btn sm pri" style="margin-left:auto" onclick="PAY.patLoadSample('+i+')">불러오기</button></div></div>';
+  });
+  h+='<div class="pay-note">불러온 샘플은 새 근무형태로 추가되며, 편집 창에서 기관에 맞게 고친 뒤 [저장]하세요.</div>';
+  h+='</div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">닫기</button></div>';
+  ERP.openModal(h);
+};
+PAY.patLoadSample=function(i){
+  const seeds=PAY.samplePatterns(); const s=JSON.parse(JSON.stringify(seeds[i]));
+  if(!s) return;
+  s.id=''; s.sample=false;
+  let nm=s.name; let k=2;
+  while(PAY.patterns().some(p=>p.name===nm)){ nm=s.name+' ('+k+')'; k++; }
+  s.name=nm;
+  s.id='pt'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
+  const p=PAY.patterns(); p.push(s);
+  const saved=p[p.length-1];
+  ERP.save(); ERP.closeModal(); ERP.route();
+  PAY.patForm(saved.id);
+  toast('샘플을 불러왔습니다 — 기관에 맞게 고쳐서 [저장]하세요');
+};
+
+/* ---------- 기관 시급 등록 모달 ---------- */
+PAY.rateForm=function(id){
+  const r=id?PAY.rates().find(x=>x.id===id):null;
+  const c=r||{name:'', from:thisMonth().slice(0,4)+'-01', hourly:10320, annualIncluded:false, note:''};
+  PAYS._rateId=id||null;
+  let h='<div class="modal-h"><div><b>'+(r?'기관 시급 수정':'기관 시급 신규등록')+'</b><div class="sub">적용년월별 관리 · 최저시급 미만은 저장 불가</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div><div class="modal-b">'+
+    '<div class="pay-grid2">'+
+    '<div class="fld full"><label>시급명 <span class="req">*</span></label><input type="text" id="pr_name" value="'+esc(c.name)+'" placeholder="예: 2026년 기관시급"></div>'+
+    '<div class="fld"><label>적용년월</label><input type="month" id="pr_from" value="'+esc(c.from)+'" oninput="PAY.rateMinHint()"></div>'+
+    '<div class="fld"><label>시급(원)</label><input type="number" id="pr_hourly" value="'+esc(c.hourly)+'" oninput="PAY.rateMinHint()"></div>'+
+    '<div class="fld full"><label class="pay-chkline"><input type="checkbox" id="pr_annual"'+(c.annualIncluded?' checked':'')+'>시급에 연차수당 포함 (연차사용수당과 중복 주의)</label></div>'+
+    '<div class="fld full"><label>비고</label><input type="text" id="pr_note" value="'+esc(c.note||'')+'" placeholder="예: 최저시급 확인 필요"></div>'+
+    '</div><div class="pay-mini" id="prMinHint" style="margin-top:6px"></div><div id="prErr" class="pay-warn" style="margin-top:8px;display:none"></div></div>'+
+    '<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button><button class="btn pri" onclick="PAY.rateSaveClick()">저장</button></div>';
+  ERP.openModal(h);
+  PAY.rateMinHint();
+};
+PAY.rateMinHint=function(){
+  const from=(document.getElementById('pr_from')||{}).value||''; const h=payNum((document.getElementById('pr_hourly')||{}).value);
+  const mw=payMinWageOf(payYearOf(from));
+  const el=document.getElementById('prMinHint'); if(el) el.innerHTML='이 적용년월의 최저시급: <b>'+money(mw)+'원</b> ('+(PAY_MINW_NOTE[payYearOf(from)]||'고시 확인 필요')+') · 입력 시급 '+(h?'<b'+((h<mw)?' style="color:#8c2a20"':'')+'>'+money(h)+'원':'—')+(h&&h<mw?' → 최저시급 미만으로 저장할 수 없습니다':'');
+};
+PAY.rateSaveClick=function(){
+  const g=id=>(document.getElementById(id)||{}).value||'';
+  const out=PAY.rateSave({id:PAYS._rateId||'', name:g('pr_name'), from:g('pr_from'), hourly:payNum(g('pr_hourly')), annualIncluded:!!((document.getElementById('pr_annual')||{}).checked), note:g('pr_note')});
+  const err=document.getElementById('prErr');
+  if(!out.ok){ if(err){ err.style.display=''; err.innerHTML='<b>저장할 수 없습니다 — '+esc(out.msg)+'</b>'; } toast(out.msg); return; }
+  ERP.closeModal(); ERP.route(); toast('기관 시급을 저장했습니다 — 계약에서 이 시급명을 선택할 수 있습니다');
+};
+PAY.rateDel=function(id){
+  const r=PAY.rates().find(x=>x.id===id); if(!r) return;
+  ERP.ask('기관 시급 삭제', r.name+' 시급을 삭제합니다.', '삭제', ()=>{
+    const st=PAY.st(); st.rates=(st.rates||[]).filter(x=>x.id!==id); ERP.save(); ERP.route(); toast('시급을 삭제했습니다');
+  }, true);
+};
+
+/* ============================================================
+   직원 급여 화면 진입점
+   ============================================================ */
+function vPayroll(tab){
+  if(!PAYS.ym) PAYS.ym=thisMonth();
+  const cur=(tab && PAY_TABS.some(t=>t.id===tab))?tab:(PAY_TABS.some(t=>t.id===UI.tab.payroll)?UI.tab.payroll:'payMonthly');
+  UI.tab.payroll=cur;
+  const t=PAY_TABS.find(x=>x.id===cur)||PAY_TABS[0];
+  const cnt={};
+  cnt.payMonthly=PAY.monthly().filter(r=>r.ym===PAYS.ym).length||null;
+  cnt.payContract=PAY.contracts().length||null;
+  cnt.payExtra=PAY.extras().filter(e=>e.ym===PAYS.ym).length||null;
+  const rel=[6,43].map(n=>IND_BY_NO[n]).filter(Boolean);
+  let h=pageHead('직원 급여', t.sub+' · 케어포 2027.01.05 개편 17개 항목 반영 · 참고용 자동계산 · 최종 확인은 기관',
+    '<button class="btn" onclick="PAY.showLaw()">'+ic('doc')+'근거 법조항</button>'+
+    '<button class="btn pri" onclick="ERP.go(\'payroll\',\'payMonthly\')">'+ic('wallet')+'월별 급여대장</button>');
+  h+='<div class="relbar" style="border:1px solid var(--line);border-radius:11px;margin-bottom:12px"><b>관련 평가 지표</b>'+
+    rel.map(x=>'<button class="fchip" onclick="ERP.openInd('+x.n+')">'+x.n+'. '+esc(x.nm)+' <span class="c">'+x.pts+'점</span></button>').join('')+
+    '<span style="margin-left:auto">4대보험 가입·임금명세서·장기근속 장려금 청구가 평가 증빙이 됩니다</span></div>';
+  if(typeof AUDIT!=='undefined' && AUDIT.banner) h+=AUDIT.banner('payroll');
+  h+='<div class="tabs">'+PAY_TABS.map(x=>'<button class="tab '+(x.id===cur?'on':'')+'" data-paytab="'+x.id+'" onclick="ERP.go(\'payroll\',\''+x.id+'\')">'+esc(x.nm)+(cnt[x.id]?'<span class="n">'+cnt[x.id]+'</span>':'')+'</button>').join('')+'</div>';
+  if(cur==='payMonthly') h+=payMonthlyView();
+  else if(cur==='payContract') h+=payContractView();
+  else if(cur==='payExtra') h+=payExtraView();
+  else if(cur==='paySubsidy') h+=paySubsidyView();
+  else if(cur==='payBase') h+=payBaseView();
+  h+='<div class="pay-note" style="margin-top:14px">참고용 자동계산 · 최종 확인은 기관 · 인쇄(A4)·CSV·엑셀 내려받기까지만 지원하며 공단·홈택스 등 외부 자동 전송은 없습니다 · 주민등록번호 입력 필드 없음(생년월일만 사용).</div>';
+  return h;
+}
+
+/* 모달 폭 초기화 래퍼(근무형태 편집기에서 넓힌 뒤 다른 모달이 좁아지도록) */
+(function(){
+  if(typeof ERP==='undefined') return;
+  const orig=ERP.closeModal.bind(ERP);
+  ERP.closeModal=function(){ const mb=document.getElementById('modalBox'); if(mb) mb.style.width=''; orig(); };
+})();
+
 </script>
 <script>
 /* ============================================================
@@ -9010,6 +11409,7 @@ ERP.refreshInd=function(){
 
 /* ---------------- 메뉴(탭 + 모듈) ---------------- */
 function tabsFor(menuId){
+  if(menuId==='payroll' && typeof PAY_TABS!=='undefined') return PAY_TABS.map(t=>({id:t.id,nm:t.nm,cnt:null,sub:t.sub}));
   const mods=Object.keys(MODULES).filter(k=>MODULES[k].menu===menuId).map(k=>({id:k,nm:MODULES[k].nm,cnt:ERP.rows(k).length}));
   if(menuId==='prog') mods.push({id:'week',nm:'주간 편성표',cnt:null});
   if(menuId==='staff') mods.push({id:'tenure',nm:'장기근속 현황',cnt:null});
