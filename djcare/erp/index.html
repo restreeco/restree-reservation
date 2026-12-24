@@ -6500,7 +6500,7 @@ function payMonthlyView(){
     '<button class="btn sm pri" id="payGenBtn" onclick="PAY.doGenerate()"'+(closed?' disabled':'')+'>'+ic('spark')+'급여명세서 일괄생성</button>'+
     '<button class="btn sm" id="payRetiredBtn" onclick="PAY.retiredModal()"'+(closed?' disabled':'')+'>'+ic('plus')+'퇴직자 급여명세서 생성</button>'+
     '<button class="btn sm" id="payAllPrintBtn" onclick="PAY.printAllPayslips(\''+ym+'\')">'+ic('print')+'명세서 일괄 인쇄</button>'+
-    '<button class="btn sm" id="payXlsxBtn" onclick="PAY.dlLedgerXlsx()">'+ic('down')+'급여대장 엑셀 다운로드</button>'+
+    '<button class="btn sm" id="payXlsxBtn" onclick="PAY.dlLedgerXlsx()">'+ic('down')+'급여대장 엑셀 다운로드</button>'+'<button class="btn sm" id="payCsvBtn" onclick="PAY.dlLedgerCsv()">'+ic('down')+'급여대장 CSV</button>'+
     '<button class="btn sm" id="payRepBtn" onclick="PAY.toggleReport()">'+ic('doc')+'간이지급명세서 리포트</button>'+
     '<button class="btn sm danger" id="payDelBtn" onclick="PAY.doDeleteMonth()"'+(closed?' disabled':'')+'>'+ic('trash')+'급여명세서 삭제(생성취소)</button>'+
     '<span class="pay-sp"></span>'+
@@ -7640,6 +7640,19 @@ PAY.seedExtras=function(){
     return out;
   };
 })();
+
+/* ---- 급여대장 CSV 내려받기 (시간외 4항목 분리 열 포함) ---- */
+PAY.dlLedgerCsv=function(){
+  const ym=PAYS.ym||thisMonth();
+  const recs=this.monthly().filter(r=>r.ym===ym);
+  if(!recs.length){ toast('그 달에 생성된 급여명세서가 없습니다'); return; }
+  const escCsv=v=>{ let s=String(v==null?'':v); if(/[",\n]/.test(s)) s='"' + s.replace(/"/g,'""') + '"'; return s; };
+  const lines=[this.LEDGER_HEADERS.map(escCsv).join(',')].concat(recs.map(r=>this.ledgerRow(r).map(escCsv).join(',')));
+  const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const name='레스트리ERP_급여대장_'+ym+'.csv';
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1200);
+  toast(name+' 내려받음 · '+recs.length+'명 · 추가·연장·야간·휴일 수당 분리');
+};
 
 /* ---- 마이그레이션 ---- */
 if(typeof PAY!=='undefined' && PAY.migrate) PAY.migrate();

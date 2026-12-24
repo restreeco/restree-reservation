@@ -4159,6 +4159,17 @@ ledgerXlsx: function(ym){
   rpToast(name + ' 내려받음 · ' + rows.length + '명 · 추가·연장·야간·휴일 수당 분리');
   return name;
 },
+dlLedgerCsv: function(){
+  var ym = PAYS.ym || rpThisMonth();
+  var recs = this.monthly().filter(function(r){ return r.ym === ym; });
+  if (!recs.length) { rpToast('그 달에 생성된 급여명세서가 없습니다'); return; }
+  var escCsv = function(v){ var x = String(v == null ? '' : v); if (/[",\n]/.test(x)) x = '"' + x.replace(/"/g, '""') + '"'; return x; };
+  var lines = [this.LEDGER_HEADERS.map(escCsv).join(',')].concat(recs.map(function(r){ return PAY.ledgerRow(r).map(escCsv).join(','); }));
+  var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var name = '레스트리' + RP_LABEL + 'ERP_급여대장_' + ym + '.csv';
+  rpDl(name, blob);
+  rpToast(name + ' 내려받음 · ' + recs.length + '명 · 추가·연장·야간·휴일 수당 분리');
+},
 reportRows: function(){
   var out = []; var self = this;
   this.monthly().slice().sort(function(a, b){ return String(a.ym) === String(b.ym) ? (a.staff > b.staff ? 1 : -1) : (a.ym > b.ym ? 1 : -1); }).forEach(function(rec){
@@ -4963,6 +4974,7 @@ function rpMonthlyView(){
     '<button class="btn sm" id="payRetiredBtn" onclick="PAY.retiredModal()"' + (closed ? ' disabled' : '') + '>' + rpIc('plus') + '퇴직자 급여명세서 생성</button>' +
     '<button class="btn sm" id="payAllPrintBtn" onclick="PAY.printAllPayslips(\'' + ym + '\')">' + rpIc('print') + '명세서 일괄 인쇄</button>' +
     '<button class="btn sm" id="payXlsxBtn" onclick="PAY.dlLedgerXlsx()">' + rpIc('down') + '급여대장 엑셀 다운로드</button>' +
+    '<button class="btn sm" id="payCsvBtn" onclick="PAY.dlLedgerCsv()">' + rpIc('down') + '급여대장 CSV</button>' +
     '<button class="btn sm" id="payRepBtn" onclick="PAY.toggleReport()">' + rpIc('doc') + '간이지급명세서 리포트</button>' +
     '<button class="btn sm danger" id="payDelBtn" onclick="PAY.doDeleteMonth()"' + (closed ? ' disabled' : '') + '>' + rpIc('trash') + '급여명세서 삭제(생성취소)</button>' +
     '<span class="pay-sp"></span>' +
