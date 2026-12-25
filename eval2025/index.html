@@ -1442,6 +1442,59 @@ tr.ckon td{background:#f6fbf8}
 .pr-abs .pr-reason{flex:1;min-width:120px}
 .pr-abs .pr-rt{flex:1;min-width:96px}
 .pr-abs.off{opacity:.35}
+/* ---------- v1.16: 최신고시사항 · 고시 위배 자동 검토 (05p-gosi) ---------- */
+.gosi-top .comp-verdict .vv{font-size:22.75px}
+.gosi-top>*,.cmp-two>.card{min-width:0}
+.chip-score{flex:0 0 auto;white-space:nowrap}
+.gosi-tbl,.gosi-rules-tbl{min-width:520px}
+.gosi-top code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.7px;background:#f1f4f1;border-radius:5px;padding:1px 5px;color:var(--ink-2);word-break:break-all}
+.gosi-exp{display:flex;align-items:center;gap:10px;padding:11px 14px;margin:0 0 14px;border-radius:12px;border:1px solid #efcfc7;background:var(--red-soft);flex-wrap:wrap}
+.gosi-exp>svg{width:20px;height:20px;flex:0 0 20px;color:var(--red)}
+.gosi-exp>div{flex:1 1 260px;min-width:0;line-height:1.45}
+.gosi-exp b{display:block;font-size:16.25px;color:var(--ink)}
+.gosi-exp span{display:block;font-size:13.65px;color:var(--muted);line-height:1.55}
+.gosi-exp.over{border-color:var(--line);background:#f7f9f6}
+.gosi-exp.over>svg{color:var(--muted)}
+.bdg.exp{background:#fff1d9;color:#8a5200}
+.gosi-filterbar{padding-bottom:4px!important}
+.gosi-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.gosi-tbl th,.gosi-tbl td{font-size:14.3px}
+.gosi-tbl th:nth-child(1){width:94px}
+.gosi-tbl th:nth-child(2){width:128px}
+.gosi-tbl th:nth-child(3){width:21%}
+.gosi-tbl th:nth-child(4){width:52px}
+.gosi-tbl th:nth-child(6){width:112px}
+.gosi-tbl td.gosi-art{white-space:nowrap;font-weight:700;color:var(--primary-d)}
+.gosi-tbl td.gosi-tt{font-weight:700;min-width:150px}
+.gosi-tbl td.wrap{white-space:normal;min-width:240px}
+.gosi-tbl td .gosi-basis{font-size:12.7px;color:var(--muted-2);margin-top:3px}
+.gosi-tbl tr.lv-violation td{background:#fffaf9}
+.gosi-tbl tr.lv-expiring td{background:#fffdf6}
+.gosi-tbl .rowact{flex-wrap:wrap;gap:4px}
+.gosi-search{display:flex;gap:6px;margin-bottom:8px}
+.gosi-search input{flex:1;min-width:0;font-family:var(--font);font-size:15.6px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink);outline:none}
+.gosi-search input:focus{border-color:#a9c4b6;box-shadow:0 0 0 3px rgba(22,107,81,.07)}
+.gosi-cnt{font-size:13.65px;color:var(--muted);margin-top:6px}
+.gosi-rules-tbl th,.gosi-rules-tbl td{font-size:14.3px}
+.gosi-rules-tbl td.gosi-art{white-space:nowrap;font-weight:700;color:var(--primary-d)}
+.gosi-rules-tbl td.gosi-tt{font-weight:700;min-width:140px}
+.gosi-rules-tbl td.wrap{white-space:normal;min-width:240px}
+.gosi-rules-tbl td.gosi-dt{white-space:nowrap;font-size:13px;color:var(--muted)}
+.gosi-pend-tbl th,.gosi-pend-tbl td{font-size:14.3px}
+.gosi-pend-tbl td.wrap{white-space:normal;min-width:180px}
+.gosi-meta-tbl th.gosi-mk{width:170px;text-align:left;color:var(--muted);font-weight:600;font-size:13.65px;white-space:nowrap}
+.gosi-meta-tbl td.wrap{white-space:normal;word-break:break-all;font-size:13.65px}
+.gosi-gd-top{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.gosi-gd-cnt{font-size:14.3px;color:var(--muted);font-weight:700}
+.gosi-gd-sec{margin-top:12px}
+.gosi-gd-h{font-size:15.6px;font-weight:700;color:var(--primary-d);margin:0 0 6px;padding-left:8px;border-left:3px solid var(--primary)}
+.gosi-gd-sec p{margin:0;font-size:15px;color:var(--ink-2);line-height:1.65}
+.gosi-forms{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:640px){
+  .gosi-top .comp-verdict .vv{font-size:20.8px}
+  .gosi-exp b{font-size:15.6px}
+  .gosi-meta-tbl th.gosi-mk{width:116px;white-space:normal}
+}
 @media (max-width:640px){
   .rep-bar .rv-s{margin-left:0}
   .det-fields{
@@ -1731,7 +1784,8 @@ const I={
   pill:'<path d="M10.5 20.5a6.4 6.4 0 0 1-9-9l7-7a6.4 6.4 0 0 1 9 9z"/><path d="M8.5 8.5l7 7"/>',
   food:'<path d="M3 2v7a3 3 0 0 0 6 0V2M6 2v20M18 2c-2 2-2 5-2 7s1 2 2 2 2-1 2-2V2h-2z"/>',
   grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
-  pay:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>'
+  pay:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+  gosi:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/>'
 };
 function ic(n,cls){ return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(I[n]||I.doc)+'</svg>'; }
 
@@ -1740,6 +1794,7 @@ const MENUS=[
   {id:'home',  nm:'평가 홈',        ic:'dash',     grp:'평가',   sub:'총점·영역별 충족률·오늘 할 일'},
   {id:'ind',   nm:'평가 지표',      ic:'check',    grp:'평가',   sub:'2025년 시설급여 45개 지표 자체 점검'},
   {id:'compliance', nm:'부당청구 예방', ic:'scale',  grp:'평가',   sub:'판결문 82건·2026 고시 기준 자동 점검'},
+  {id:'gosi',  nm:'최신고시사항', ic:'gosi',    grp:'평가',   sub:'고시 제2026-189호 · 위배 자동 검토·만료 임박'},
   {id:'ops',   nm:'기관 운영',      ic:'building', grp:'운영',   sub:'운영규정·사업계획·운영위원회·교육·질향상'},
   {id:'safe',  nm:'시설·안전',      ic:'shield',   grp:'운영',   sub:'환경점검·낙상환경·재난훈련·설비·감염'},
   {id:'rights',nm:'수급자 권리',    ic:'user',     grp:'돌봄',   sub:'상담·교류·인권·신체제한·야간·생애말기'},
@@ -2619,6 +2674,7 @@ route(){
   if(menu==='home') html=vHome();
   else if(menu==='ind') html=vInd();
   else if(menu==='compliance') html=vCompliance();
+  else if(menu==='gosi') html=vGosi();
   else if(menu==='payroll') html=vPayroll(h[1]||UI.tab.payroll||'payMonthly');
   else if(menu==='visit') html=vVisit();
   else if(menu==='bill') html=vBill();
@@ -2650,6 +2706,7 @@ buildNav(){
     if(m.id==='ind'){ const n=IND.filter(x=>(db.ind[x.n]||{}).st).length; cnt='<span class="cnt">'+n+'/45</span>'; }
     if(m.id==='visit'){ const n=(db.mods.resv||[]).filter(r=>r.date===ymd(TODAY)&&r.status!=='취소').length; cnt=n?'<span class="cnt">'+n+'</span>':''; }
     if(m.id==='compliance' && typeof AUDIT!=='undefined'){ let rk=0; try{ rk=AUDIT.summary().risk; }catch(e){} cnt=rk?'<span class="cnt">'+rk+'</span>':''; }
+    if(m.id==='gosi' && typeof GOSI!=='undefined'){ let gk=0; try{ const gs=GOSI.summary(); gk=(gs.violation||0)+(gs.caution||0)+(gs.expiring||0); }catch(e){} cnt=gk?'<span class="cnt">'+gk+'</span>':''; }
     if(m.id==='payroll' && typeof AUDIT!=='undefined' && AUDIT.paySummary){ let pv=0; try{ const ps=AUDIT.paySummary(); pv=(ps.risk||0)+(ps.warn||0); }catch(e){} cnt=pv?'<span class="cnt">'+pv+'</span>':''; }
     html+='<button class="nav-item" data-m="'+m.id+'" onclick="ERP.go(\''+m.id+'\')">'+ic(m.ic)+'<span>'+m.nm+'</span>'+cnt+'</button>';
   });
@@ -3371,7 +3428,8 @@ const MS_KW_M={
   visit:'면회 외출 외박 병원외출 예약 보호자',
   bill:'수납 청구 급여비 본인부담 식사재료비 비급여 미납 영수증 수납대장 명세서 납부확인서',
   report:'보고서 출력 인쇄 A4 별지 서식 PDF 평가결과표 체크리스트 근무일정표 영수증 수납대장 명세서 납부확인서 제공기록지 제공계획서 욕구사정 낙상위험도 욕창위험도 인지선별 식사기록지 체위변경기록지 간호투약',
-  compliance:'부당청구 예방 판결문 환수 업무정지 지정취소 인력배치 위생원 조리원 가불연차 2026 고시 수가 감액'
+  compliance:'부당청구 예방 판결문 환수 업무정지 지정취소 인력배치 위생원 조리원 가불연차 2026 고시 수가 감액',
+  gosi:'최신고시사항 고시 고시사항 최신고시 2026-189 189호 장기요양급여 제공기준 급여비용 산정방법 개정 행정예고 만료 임박 56조의2 초과배치 한시가산 선임요양보호사 장기근속 농어촌 인건비 지출비율 제43조 중복급여 외박 입원 감액 대체공휴일 위배 검토'
 };
 
 /* 업무 탭 검색어(색인) */
@@ -8358,8 +8416,8 @@ const GD24={
    부당청구 예방 · 2026 고시 자동 점검 (v1.13 · 2026-12-23)
    - 근거: 건보공단 건강Law 장기요양 판례 전수 40건 + 최신 주요 3건
            + 추가 수집 39건(고등·대법·행정·지정취소) = 82건
-   - 2026.1.1. 시행: 보건복지부 고시 제2025-247호 · 세부사항 요양기획실-제2025-33호
-   - 2026.10.1. 시행: 고시 일부개정(공고 표기 제2026-198호, 첨부 개정문 본문 제2026-189호·부칙 제2026-679호)
+   - 2026.1.1. 시행: 보건복지부고시 제2025-247호 · 세부사항 요양기획실-제2025-33호
+   - 2026.10.1. 시행: 보건복지부고시 제2026-189호 일부개정 (2026-10-01 발령·시행)
    - 2026-12-21 행정예고: 2027년 세부사항 개정안 (의견수렴 ~2026-12-30)
    ※ 점검 결과는 ERP에 입력된 데이터 기준의 자체 점검입니다(공단 통보·처분 아님).
    ============================================================ */
@@ -8382,11 +8440,13 @@ const COMP_FEE_2026 = {
   doctor: '계약의사 활동비용 — 초진·재진 진찰비용은 건강보험요양급여비용 중 의원급 외래환자 초진·재진진찰료 기본단가(고시에 고정금액 미명시), 방문 진찰 시 1회 53,000원(기관당 월 2회, 수급자 50인 초과 시 월 3회). 구 문서의 18,840원·13,370원 표기는 2026년 2단 대조표에서 확인되지 않음.'
 };
 
-/* ---------------- 2026.10.1. 시행 고시 개정 (제2026-198호) ---------------- */
-const COMP_NOTICE_198 = {
-  title: '보건복지부 고시 일부개정 (장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시)',
-  issued: '2026-09-30', effective: '2026-10-01',
-  docNo: '공고·배포 표기는 「제2026-198호」이나 첨부 개정문 본문은 「제2026-189호」, 부칙은 「제2026-679호」로 적혀 있어 원문 대조가 필요합니다(시행일 2026.10.1. 및 개정 내용은 동일).',
+/* ---------------- 2026.10.1. 시행 고시 일부개정 (보건복지부고시 제2026-189호) ---------------- */
+const COMP_NOTICE_189 = {
+  title: '보건복지부고시 제2026-189호 — 장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시 일부개정',
+  gosiNo: '보건복지부고시 제2026-189호',
+  issued: '2026-10-01', effective: '2026-10-01',
+  sourceUrl: 'https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000285470&chrClsCd=010202',
+  docNo: '보건복지부고시 제2026-189호 (2026-10-01 발령·시행, 일부개정) — 국가법령정보센터 현행 원문 확인',
   items: [
     {t:'인지지원등급 중복금지 폐지', b:'제4조 제5호 삭제 — 인지지원등급 수급자가 치매안심센터 쉼터 프로그램을 제공받는 기간에 주·야간보호급여를 제공할 수 없던 기준 폐지.'},
     {t:'농어촌 인력수급취약지역 확대', b:'제11조의8 · 별표2 — 52개 → 58개 시군구 (강원 영월군·인제군 / 충북 옥천군·증평군·진천군 / 충남 당진시·청양군 / 전남 담양군·무안군 / 경북 영양군·예천군 추가) 및 「가족요양비 지급 및 의사소견서 제출 제외대상 섬·벽지 지역 고시」 별표1의 섬지역 추가. 1인당 월 1회 최대 5만원.'},
@@ -8451,7 +8511,14 @@ const COMP_CHK = [
 
 /* ---------------- 보조 함수 ---------------- */
 function compHolSet(){
+  /* 고시 제49조 — 공휴일·근로자의 날·토요일 제외.
+     2026년은 급여 모듈의 법정 공휴일(대체공휴일·노동절 포함) 목록을 그대로 쓴다.
+     다른 연도는 고정 공휴일만 두고, 해당 연도 목록이 생기면 PAY_HOLIDAYS에 추가하면 자동 반영된다. */
   const y=TODAY.getFullYear();
+  if(typeof PAY_HOLIDAYS!=='undefined' && Array.isArray(PAY_HOLIDAYS)){
+    const list=PAY_HOLIDAYS.filter(d=>String(d).slice(0,4)===String(y));
+    if(list.length) return list.slice();
+  }
   return ['01-01','03-01','05-01','05-05','06-06','08-15','10-03','10-09','12-25'].map(x=>y+'-'+x);
 }
 function compStdHours(){
@@ -8806,12 +8873,12 @@ const AUDIT = {
     const s=this.summary();
     const data={
       generatedAt:new Date().toISOString(), org:(db.org||{}).name,
-      basis:{fee:'보건복지부 고시 제2025-247호(2026.1.1. 시행)', amend:'제2026-198호(2026.10.1. 시행, 개정문 본문 제2026-189호·부칙 제2026-679호 표기)', draft:'2027년 세부사항 개정안 행정예고(2026-12-21, 의견수렴 ~2026-12-30)'},
+      basis:{fee:'보건복지부고시 제2025-247호(2026.1.1. 시행)', amend:'보건복지부고시 제2026-189호(2026-10-01 발령·시행, 일부개정)', draft:'2027년 세부사항 개정안 행정예고(2026-12-21, 의견수렴 ~2026-12-30)'},
       precedents:{nhis40:40, key3:3, added:39, total:82},
       summary:{risk:s.risk, warn:s.warn, ok:s.ok, total:s.total},
       checklist:COMP_CHK.map(c=>({key:c.k, item:c.t, value:this.c(c.k)||'미확인', options:c.opts.map(o=>o[1])})),
       checks:s.checks.map(c=>({no:c.no, id:c.id, title:c.title, level:c.level, count:c.count, detail:c.desc, basis:c.basis})),
-      fee2026:COMP_FEE_2026.rows, notice2026_198:COMP_NOTICE_198, draft2027:COMP_DRAFT_2027
+      fee2026:COMP_FEE_2026.rows, notice2026_189:COMP_NOTICE_189, draft2027:COMP_DRAFT_2027
     };
     dl('레스트리ERP_부당청구예방점검표_'+ymd(TODAY)+'.json', JSON.stringify(data,null,1), 'application/json');
     toast('점검표 JSON을 내려받았습니다');
@@ -8824,7 +8891,7 @@ const AUDIT = {
       s.checks.map(c=>'<tr><td>'+({risk:'위험',warn:'주의',ok:'양호'}[c.level])+'</td><td>'+esc(c.title)+'</td><td>'+c.count+'</td><td>'+esc(c.desc)+'</td><td>'+esc(c.basis)+'</td></tr>').join('')+'</tbody></table>';
     h+='<h2>증빙 확인 체크리스트</h2><table class="t"><tbody>'+COMP_CHK.map(c=>'<tr><td>'+esc(c.t)+'</td><td>'+(this.c(c.k)?esc((c.opts.find(o=>o[0]===this.c(c.k))||['',this.c(c.k)])[1]):'미확인')+'</td></tr>').join('')+'</tbody></table>';
     h+='<h2>2026.1.1. 시행 시설급여 1일당 수가(원)</h2><table class="t"><tbody>'+COMP_FEE_2026.rows.map(r=>'<tr><td>'+r.code+'</td><td>'+r.g+'</td><td>'+money(r.amt)+'</td></tr>').join('')+'</tbody></table>';
-    h+='<p class="note">'+esc(COMP_NOTICE_198.docNo)+'</p>';
+    h+='<p class="note">'+esc(COMP_NOTICE_189.docNo)+'</p>';
     if(typeof ERP!=='undefined'&&ERP.print) ERP.print(h);
   }
 };
@@ -8845,8 +8912,8 @@ function vCompliance(){
     '<div class="comp-verdict '+st+'"><div class="vt">종합 판정</div><div class="vv">'+verdict+'</div>'+
     '<div class="vs">자동 점검 '+s.total+'개 항목 · 위험 '+s.risk+' · 주의 '+s.warn+' · 양호 '+s.ok+'</div></div>'+
     '<div class="comp-notes"><div class="comp-nline"><span class="bdg blue">2026.1.1. 시행</span> 고시 제2025-247호 · 세부사항 요양기획실-제2025-33호 — 시설급여 1일당 수가(2.1명당 1명 이상 vs 미만) 반영</div>'+
-    '<div class="comp-nline"><span class="bdg warn">2026.10.1. 시행</span> 고시 일부개정(공고 <b>제2026-198호</b>) — 인지지원등급 치매안심센터·주야간보호 중복금지 폐지, 농어촌 취약지역 52→58개 시군구 + 섬지역 확대(월 최대 5만원), 섬지역 원거리 교통비 15,000원 정액</div>'+
-    '<div class="comp-nline"><span class="bdg bad">표기 주의</span> '+(typeof esc==='function'?esc(COMP_NOTICE_198.docNo):COMP_NOTICE_198.docNo)+'</div>'+
+    '<div class="comp-nline"><span class="bdg blue">현행 고시</span> <b>보건복지부고시 제2026-189호</b> (2026-10-01 발령·시행, 일부개정) — 인지지원등급 치매안심센터·주야간보호 중복금지 폐지, 농어촌 취약지역 52→58개 시군구 + 섬지역 확대(월 최대 5만원), 섬지역 원거리 교통비 15,000원 정액</div>'+
+    '<div class="comp-nline"><span class="bdg mute">원문</span> <a href="'+esc(COMP_NOTICE_189.sourceUrl)+'" target="_blank" rel="noopener">국가법령정보센터 현행 고시 원문 보기</a> · 고시 번호·발령일·개정 내용은 최신고시사항 메뉴에서 자동 대조합니다</div>'+
     '<div class="comp-nline"><span class="bdg mute">행정예고</span> 2026-12-21 「2027년 세부사항 개정안」 — 의견수렴 <b>~2026-12-30</b> (유급휴일 가산율 인상, 월 기준 근무시간 인정 사유 확대 등)</div></div></div>';
 
   /* KPI */
@@ -8894,9 +8961,8 @@ function vCompliance(){
 
   /* 2026 개정 + 2027 예고 */
   html+='<div class="cmp-two">'+
-    '<div class="card"><div class="card-h"><h2>2026.10.1. 시행 고시 개정</h2><span class="note">공고 제2026-198호 (2026-09-30 발령)</span></div><div class="card-b">'+
-    '<div class="cmp-warnline"><span class="bdg bad">표기 불일치</span> '+esc(COMP_NOTICE_198.docNo)+'</div>'+
-    '<ul class="cmp-list">'+COMP_NOTICE_198.items.map(i=>'<li><b>'+esc(i.t)+'</b> — '+esc(i.b)+'</li>').join('')+'</ul></div></div>'+
+    '<div class="card"><div class="card-h"><h2>2026.10.1. 시행 고시 일부개정</h2><span class="note">보건복지부고시 제2026-189호 (2026-10-01 발령·시행)</span></div><div class="card-b">'+
+    '<ul class="cmp-list">'+COMP_NOTICE_189.items.map(i=>'<li><b>'+esc(i.t)+'</b> — '+esc(i.b)+'</li>').join('')+'</ul></div></div>'+
     '<div class="card"><div class="card-h"><h2>2027년 세부사항 개정안 행정예고</h2><span class="badge bdg warn">의견수렴 ~2026-12-30</span></div><div class="card-b">'+
     '<div class="cmp-drafth">'+esc(COMP_DRAFT_2027.organ)+' · '+esc(COMP_DRAFT_2027.date)+'</div>'+
     '<ul class="cmp-list">'+COMP_DRAFT_2027.items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+
@@ -9186,7 +9252,7 @@ seedExtras(){
 },
 seedSubsidy(){
   return [
-    {staff:'오세라', monthsOverride:'', farm:false, seniorEdu:true, seniorDesig:true, seniorAmt:100000, note:'선임요양보호사 지원금'},
+    {staff:'오세라', monthsOverride:'', farm:false, seniorEdu:true, seniorDesig:true, seniorLog:false, seniorAmt:150000, note:'선임요양보호사 수당 — 고시 제11조의7 월 150,000원 기준'},
     {staff:'최지우', monthsOverride:'', farm:false, seniorEdu:true, seniorDesig:false, seniorAmt:0, note:'승급교육 있음 · 선임 지정 없음 → 선임자격없음'},
     {staff:'박서연', monthsOverride:'', farm:false, seniorEdu:false, seniorDesig:false, seniorAmt:0, note:''},
     {staff:'정민수', monthsOverride:'', farm:false, seniorEdu:false, seniorDesig:false, seniorAmt:0, note:''},
@@ -9267,7 +9333,7 @@ ledger(){ if(!Array.isArray(db.retireLedger)) db.retireLedger=[]; return db.reti
 subsidies(){ if(!Array.isArray(db.paySubsidy)) db.paySubsidy=[]; return db.paySubsidy; },
 closedMap(){ if(!db.payClosed||typeof db.payClosed!=='object') db.payClosed={}; return db.payClosed; },
 closed(ym){ return !!this.closedMap()[ym]; },
-subOf(staff){ let r=this.subsidies().find(x=>x.staff===staff); if(!r){ r={staff, monthsOverride:'', farm:false, seniorEdu:false, seniorDesig:false, seniorAmt:0, note:''}; this.subsidies().push(r); } return r; },
+subOf(staff){ let r=this.subsidies().find(x=>x.staff===staff); if(!r){ r={staff, monthsOverride:'', farm:false, seniorEdu:false, seniorDesig:false, seniorLog:false, seniorAmt:0, note:''}; this.subsidies().push(r); } return r; },
 staff(name){ return (db.staff||[]).find(s=>s.name===name)||null; },
 activeStaff(){ return (db.staff||[]).filter(s=>String(s.employ||'재직')==='재직'); },
 roleOf(name){ const s=this.staff(name); return s?String(s.role||''):''; },
@@ -10106,8 +10172,45 @@ subsidyCalc(staff, ym){
   const farmAmt=sub.farm?50000:0;
   const isCare=String(s.role||'')==='요양보호사';
   const seniorOk=isCare && !!sub.seniorEdu && !!sub.seniorDesig;
-  const seniorAmt=seniorOk?(Number(sub.seniorAmt)||0):0;
-  return {staff, role:s.role||'', empDate:s.empDate||'', months, autoMonths:autoM, override:(months!==autoM), band, tenureAmt, farmAmt, isCare, seniorOk, seniorAmt, total:tenureAmt+farmAmt+seniorAmt};
+  /* 선임요양보호사 수당 — 고시 제11조의6·제11조의7 (2026-07-01 시행) 자동 검증 */
+  const se=this.seniorEval(staff, ym);
+  const seniorClaim=seniorOk && (Number(sub.seniorAmt)||0)>0;
+  const seniorReasons=se.reasons.slice(), seniorWarn=se.warn.slice();
+  let seniorAmt=0;
+  if(seniorClaim){
+    if(!se.eligible) seniorAmt=0;                       /* 요건 미충족 — 지급 대상 아님 */
+    else {
+      seniorAmt=Number(sub.seniorAmt)||0;
+      if(seniorAmt>150000){ seniorAmt=150000; seniorWarn.push('상한 150,000원 초과 — 150,000원으로 제한'); }
+      else if(seniorAmt!==150000) seniorWarn.push('기준 금액 150,000원과 다름');
+    }
+  }
+  return {staff, role:s.role||'', empDate:s.empDate||'', months, autoMonths:autoM, override:(months!==autoM), band, tenureAmt, farmAmt, isCare, seniorOk, seniorClaim, seniorEligible:se.eligible, seniorLimit:se.limit, seniorResidents:se.residents, seniorMonths:se.months, seniorHours:se.hours, seniorReasons, seniorWarn, seniorAmt, total:tenureAmt+farmAmt+seniorAmt};
+},
+/* 선임요양보호사 수당 요건 검증 (고시 제11조의6·제11조의7)
+   입소자 25명 이상(25명마다 1명) · 시설급여기관 요양보호사 60개월(월 120시간) 이상 · 승급교육·지정
+   · 월 150,000원 · 대표자 제외 · 업무수행일지 작성·보관 */
+seniorEval(staff, ym){
+  ym=ym||thisMonth();
+  const s=this.staff(staff)||{};
+  const sub=this.subOf(staff);
+  const n=((db.residents||[]).filter(r=>r.status!=='퇴소')).length;
+  const limit=n>=25?Math.floor(n/25):0;
+  const months=this.tenureMonths(s.empDate, ym);
+  let hours=0;
+  try{ const sw=this.shiftWork(ym, staff); hours=Math.round((Number(sw&&sw.work)||0)*10)/10; }catch(e){}
+  const reasons=[], warn=[];
+  if(String(s.role||'')!=='요양보호사') reasons.push('요양보호사 아님');
+  if(/대표자|시설장/.test(String(s.role||''))) reasons.push('대표자(시설장) 제외');
+  if(n<25) reasons.push('입소자 '+n+'명 — 25명 미만');
+  if(months<60) reasons.push('시설급여 경력 '+months+'개월 — 60개월 미만');
+  if(hours<120) warn.push('이번 달 근무 '+hours+'시간 — 월 120시간 이상 확인 필요');
+  if(!sub.seniorLog) warn.push('업무수행일지 미확인');
+  if(!sub.seniorEdu) reasons.push('승급교육 미이수');
+  if(!sub.seniorDesig) reasons.push('선임 미지정');
+  const claimants=this.activeStaff().filter(x=>{ const sb=this.subOf(x.name); return String(x.role||'')==='요양보호사' && sb.seniorEdu && sb.seniorDesig && (Number(sb.seniorAmt)||0)>0; }).map(x=>x.name);
+  if(limit>0 && claimants.indexOf(staff)>=limit) reasons.push('선임 1인 상한(입소자 25명마다 1명, '+limit+'명) 초과');
+  return {eligible:reasons.length===0, limit, residents:n, months, hours, reasons, warn};
 },
 subSet(staff, k, v){ const sub=this.subOf(staff); sub[k]=v; if(typeof ERP!=='undefined') ERP.save(); },
 
@@ -10866,27 +10969,31 @@ function paySubsidyCard(ym){
   const rows=PAY.activeStaff().map(s=>({s, sub:PAY.subOf(s.name), cal:PAY.subsidyCalc(s.name, ym)}));
   const tenureCnt=rows.filter(r=>r.cal.tenureAmt>0).length;
   const total=rows.reduce((a,r)=>a+r.cal.total,0);
-  const noSenior=rows.filter(r=>r.cal.isCare && r.cal.seniorEdu && !r.cal.seniorDesig).length;
+  const noSenior=rows.filter(r=>r.cal.isCare && r.sub.seniorEdu && !r.sub.seniorDesig).length;
+  const badSenior=rows.filter(r=>r.cal.seniorClaim && !r.cal.seniorEligible).length;
   const farmCnt=rows.filter(r=>r.sub.farm).length;
   let h='<div class="kpis">'+
     '<div class="kpi"><div class="lb">장기근속장려금 대상</div><div class="vl">'+tenureCnt+'<small>명</small></div><div class="dsc">계속근무 12개월 이상 · 월 120시간 이상</div></div>'+
     '<div class="kpi blue"><div class="lb">이 달 지원금 합계</div><div class="vl">'+money(total)+'<small>원</small></div></div>'+
     '<div class="kpi amber"><div class="lb">농어촌 지원금</div><div class="vl">'+farmCnt+'<small>명</small></div><div class="dsc">월 50,000원</div></div>'+
-    '<div class="kpi '+(noSenior?'amber':'')+'"><div class="lb">선임요양보호사 자격 없음</div><div class="vl">'+noSenior+'<small>명</small></div><div class="dsc">승급교육+지정 모두 필요</div></div></div>';
+    '<div class="kpi '+(noSenior?'amber':'')+'"><div class="lb">선임요양보호사 자격 없음</div><div class="vl">'+noSenior+'<small>명</small></div><div class="dsc">승급교육+지정 모두 필요</div></div>'+
+    '<div class="kpi '+(badSenior?'red':'')+'" id="kpiSeniorBad"><div class="lb">선임 수당 기준 미충족</div><div class="vl">'+badSenior+'<small>명</small></div><div class="dsc">현원 25명·60개월·1/25·150,000원</div></div></div>';
   h+='<div class="card pay-card"><div class="card-h"><h2>공단지원금 관리 · '+esc(payMonthLbl(ym))+'</h2><span class="note">장기근속장려금 지급 구간은 계속근무 개월로 자동 산정됩니다 (고시 제11조의4 입소형: 12~36월 5만 · 36~60월 14만 · 60~84월 16만 · 84월 이상 18만)</span></div>'+
     '<div class="pay-toolbar"><button class="btn sm pri" id="paySubSaveBtn" onclick="PAY.subsidySave()">'+ic('ok')+'지원금 저장</button><span class="pay-mini">계속근무 개월 직접 입력란을 비우면 입사일 기준 자동 계산 · 휴직·재입사·과거근무 기간은 직접 입력하세요</span></div>';
-  h+='<div class="tbl-wrap"><table class="tbl" id="paySubsidyTable"><thead><tr><th>성명</th><th>직종</th><th>입사일</th><th>계속근무 개월</th><th>장기근속장려금 구간</th><th>농어촌</th><th>선임요양보호사</th><th style="text-align:right">월 지원금</th></tr></thead><tbody>'+
+  h+='<div class="tbl-wrap"><table class="tbl" id="paySubsidyTable"><thead><tr><th>성명</th><th>직종</th><th>입사일</th><th>계속근무 개월</th><th>장기근속장려금 구간</th><th>농어촌</th><th>선임요양보호사 (월 150,000원)</th><th style="text-align:right">월 지원금</th></tr></thead><tbody>'+
     rows.map(r=>{
       const s=r.s, sub=r.sub, cal=r.cal;
       const monCell='<input type="number" class="flt ps_months" data-st="'+esc(s.name)+'" value="'+(sub.monthsOverride!==''&&sub.monthsOverride!=null?esc(sub.monthsOverride):'')+'" placeholder="자동 '+cal.autoMonths+'" style="width:84px" onchange="PAY.subsidyRecalcRow(\''+esc(s.name)+'\')"> <span class="pay-mini">개월'+(cal.override?' (직접)':' (자동)')+'</span>';
       const band=cal.band?('<b>'+esc(cal.band.label)+'</b> · '+money(cal.band.amt)+'원'):(PAY_TENURE_ROLES.indexOf(String(s.role||''))<0?'<span class="pay-mini">대상 직종 아님</span>':'<span class="pay-mini">12개월 미만 — 대상 아님</span>');
       const senior=cal.isCare?('<label class="pay-chkline"><input type="checkbox" class="ps_edu" data-st="'+esc(s.name)+'"'+(sub.seniorEdu?' checked':'')+'>승급교육</label><label class="pay-chkline"><input type="checkbox" class="ps_des" data-st="'+esc(s.name)+'"'+(sub.seniorDesig?' checked':'')+'>선임지정</label>'+
-        (cal.seniorOk?('<input type="number" class="flt ps_samt" data-st="'+esc(s.name)+'" value="'+(Number(sub.seniorAmt)||0)+'" style="width:90px">원'):'<span class="bdg mute">선임자격없음</span>')):'<span class="pay-mini">-</span>';
+        (cal.seniorOk?('<input type="number" class="flt ps_samt" data-st="'+esc(s.name)+'" value="'+(Number(sub.seniorAmt)||0)+'" style="width:90px">원<label class="pay-chkline"><input type="checkbox" class="ps_log" data-st="'+esc(s.name)+'"'+(sub.seniorLog?' checked':'')+'>업무일지</label>'+
+          (cal.seniorClaim&&!cal.seniorEligible?'<div class="pay-mini" id="seniorBad-'+esc(s.name)+'" style="color:#b3473a;font-weight:700">선임기준 미충족 — '+esc(cal.seniorReasons.join(', '))+'</div>':'')+
+          ((cal.seniorWarn&&cal.seniorWarn.length)?'<div class="pay-mini" style="color:#b26a00">'+esc(cal.seniorWarn.join(' · '))+'</div>':'')):'<span class="bdg mute">선임자격없음</span>')):'<span class="pay-mini">-</span>';
       return '<tr data-st="'+esc(s.name)+'"><td class="name">'+esc(s.name)+'</td><td>'+esc(s.role||'')+'</td><td>'+esc(s.empDate||'')+'</td><td>'+monCell+'</td><td>'+band+'</td>'+
         '<td><label class="pay-chkline"><input type="checkbox" class="ps_farm" data-st="'+esc(s.name)+'"'+(sub.farm?' checked':'')+'>대상</label></td>'+
         '<td>'+senior+'</td><td class="num" data-caltot="'+esc(s.name)+'"><b>'+money(cal.total)+'</b>원</td></tr>';
     }).join('')+'</tbody></table></div>';
-  h+='<div class="tbl-foot">선임요양보호사 지원금은 승급교육 등록과 선임 지정이 모두 있어야 입력할 수 있습니다 — 하나라도 없으면 ‘선임자격없음’. · 참고용 자동계산 · 최종 확인은 기관</div></div>';
+  h+='<div class="tbl-foot">선임요양보호사 수당(고시 제11조의6·제11조의7): 입소자 25명 이상(25명마다 1명) · 시설급여기관 요양보호사 60개월(월 120시간) 이상 · 승급교육·지정 · 월 150,000원 · 대표자 제외 · 업무수행일지 작성·보관. 요건 미충족 시 ‘선임자격없음’ 또는 ‘선임기준 미충족’으로 표시하고 지급액에서 제외합니다. · 참고용 자동계산 · 최종 확인은 기관</div></div>';
   return h;
 }
 PAY.subTab=function(t){ PAYS.subTab=t; ERP.route(); };
@@ -10906,6 +11013,7 @@ PAY.subsidySave=function(){
     const e=tr.querySelector('.ps_edu'); if(e) sub.seniorEdu=!!e.checked;
     const d=tr.querySelector('.ps_des'); if(d) sub.seniorDesig=!!d.checked;
     const a=tr.querySelector('.ps_samt'); if(a) sub.seniorAmt=payNum(a.value);
+    const g=tr.querySelector('.ps_log'); if(g) sub.seniorLog=!!g.checked;
   });
   ERP.save(); ERP.route();
   toast('공단지원금을 저장했습니다');
@@ -11865,6 +11973,630 @@ const PR = {
     return h;
   }
 };
+</script>
+<script>
+/* ============================================================
+   최신고시사항 · 고시 위배 자동 검토 (v1.16 · 2026-12-25)
+   - 현행 고시: 보건복지부고시 제2026-189호 (2026-10-01 발령·시행, 일부개정)
+     「장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시」
+   - 원문: 국가법령정보센터 admRulSeq=2100000285470
+   - 단일 정형 데이터 블록 GOSI_MANIFEST + 규칙 기반 내부 검토·보완 가이드만 탑재
+     (외부 자동 크롤링·LLM 자동 작성·ML 사기탐지 없음 — FTO 회피 원칙)
+   ※ 점검 결과는 ERP에 입력된 데이터 기준의 자체 점검이며 공단 통보·처분이 아님.
+   ============================================================ */
+'use strict';
+
+/* ---------------- 고시 정형 데이터 (주 1회 대조 갱신 지점) ---------------- */
+const GOSI_MANIFEST = {
+  schema_version: 1,
+  manifest_id: 'restree.gosi.manifest',
+  authority: '보건복지부 · 국가법령정보센터',
+  title: '장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시',
+  gosi_no: '보건복지부고시 제2026-189호',
+  revision_type: '일부개정',
+  issued_date: '2026-10-01',
+  effective_date: '2026-10-01',
+  status: '현행',
+  official_header: '[시행 2026. 10. 1.] [보건복지부고시 제2026-189호, 2026. 10. 1., 일부개정]',
+  adm_rul_seq: '2100000285470',
+  source_url: 'https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000285470&chrClsCd=010202',
+  source_file: 'work/gosi-audit/source/law_2100000285470.txt',
+  source_sha256_txt: '7e58839c5c1ec6f67681dfedc8d8ee8bf63d2d6ce860de0c5a32337ef5910615',
+  source_sha256_html: '940ba4a6a10dcbdd3aac0f5833a342495f66571ef5a46c04b0ba125773393850',
+  checked_at: '2026-12-25',
+  next_check_due: '2026-12-28',
+  check_cadence: '주 1회 (2027.1.1 시행 고시 미게시·제56조의2 만료 임박으로 2026-12-28 우선 재확인)',
+  previous_annual_gosi: { gosi_no: '보건복지부고시 제2025-247호', issued_date: '2025-12-30', effective_date: '2026-01-01' },
+
+  /* 2026-10-01 개정 핵심 3건 */
+  changes: [
+    { article: '제4조 제5호', change: '삭제 — 인지지원등급 수급자가 치매안심센터 쉼터 프로그램을 제공받는 기간에 주·야간보호급여를 제공할 수 없던 중복 제한 폐지' },
+    { article: '제11조의8 · 별표2', change: '농어촌 인력수급취약지역 지원금 대상 52개→58개 시군구 및 섬 지역 확대, 1인당 월 최대 50,000원' },
+    { article: '제22조 제4항', change: '기관이 없는 섬 지역에서 방문요양·방문간호 제공 시 거리와 관계없이 원거리교통비 1일 15,000원 정액' }
+  ],
+
+  /* 효력 만료·일몰 감시 */
+  expires: [
+    { article: '제56조의2', short: '노인요양시설 요양보호사 초과배치 한시가산',
+      applies_to: '노인요양시설(치매전담실 제외)', expires_on: '2026-12-31',
+      basis: '현행 고시 부칙 제4조 / 부칙<제2025-115호> 제3조',
+      desc: '2027-01-01 서비스분부터 자동 소멸. 2027년 본고시 행정예고에 연장안 포함(확정 전 잠정값 — 자동 적용 금지). 요건: 입소자 수 감소로 전월(기준월) 대비 의무배치인원이 감소한 경우 초과배치 요양보호사 1인당 1.3점, 최대 3개월 연속·연간 6개월 한도.' }
+  ],
+
+  /* 2027년 시행 예정 — 행정예고·보도 단계 (확정 전 잠정값) */
+  pending_2027: {
+    status: '행정예고 단계 — 2027.1.1 시행 고시는 2026-12-25 현재 국가법령정보센터에 게시되지 않음',
+    main_notice_period: '본고시 개정안 행정예고 2026-12-16 ~ 2026-12-23 (보도·협회 공문 기준)',
+    nhis_detail: '국민건강보험공단 요양심사실 세부사항 개정안 공고 요양심사실 제2026-1호 · 2026-12-21 · 의견수렴 ~2026-12-30',
+    caution: '위 2027 수치는 행정예고·보도·의결 자료 기준의 잠정값입니다. 확정 고시 게시 전에는 계약·청구에 확정 반영하지 말고 참고 표로만 관리합니다.',
+    items: [
+      { item: '시설 수가 인상', value: '3.3~3.8% 인상 — 노인요양시설 1급 96,380 / 2급 89,410 / 3~5급 84,440원 (보도 기준)', status: '잠정' },
+      { item: '재가 월 한도액', value: '1급 2,891,400 / 2급 2,682,300 / 3급 1,586,300 / 4급 1,462,000 / 5급 1,254,900 / 인지지원 700,200원 (보도 기준)', status: '잠정' },
+      { item: '유급휴일 방문요양 가산', value: '50% → 60% 인상 (예고)', status: '잠정' },
+      { item: '종일방문요양 주휴수당', value: '170,680 → 206,030원 (보도 기준)', status: '잠정' },
+      { item: '원거리교통비·방문간호 가산·가족인 요양보호사·장기근속장려금', value: '정비 예고', status: '잠정' },
+      { item: '제56조의2 초과배치 한시가산', value: '연장안 포함 (예고)', status: '잠정' },
+      { item: '인건비 지출비율', value: '노인요양시설 62.6% → 64.7% 등 일부 자료 기준 (확정 전)', status: '잠정' },
+      { item: '2027년 최저시급', value: '10,700원 — 케어포 예시값 · 최저시급 고시 확인 필요', status: '예시값·확인 필요' }
+    ]
+  },
+
+  /* 별표2 인력수급취약지역 58개 시군구 (2026-10-01 개정) */
+  vulnerable_areas: {
+    total: 58,
+    by_region: {
+      '경기': ['연천군'],
+      '강원': ['고성군','양구군','양양군','영월군','인제군','정선군','철원군','평창군','화천군','횡성군'],
+      '충북': ['괴산군','단양군','보은군','영동군','옥천군','증평군','진천군'],
+      '충남': ['당진시','청양군','태안군'],
+      '전북': ['무주군','순창군','임실군','장수군','진안군'],
+      '전남': ['강진군','고흥군','곡성군','구례군','담양군','무안군','신안군','완도군','장성군','장흥군','진도군','함평군'],
+      '경북': ['고령군','군위군','봉화군','성주군','영덕군','영양군','예천군','울릉군','울진군','청도군','청송군'],
+      '경남': ['거창군','고성군','남해군','산청군','의령군','하동군','함안군','함양군','합천군']
+    },
+    added_2026_10_01: ['영월군','인제군','증평군','진천군','당진시','무안군','예천군'],
+    island_note: '별표2 외에 「가족요양비 지급 및 의사소견서 제출 제외대상 섬·벽지지역 고시」 별표1의 섬 지역도 대상 (2026-10-01 개정).'
+  },
+
+  labor_cost_ratio_2026: { '노인요양시설': 62.6, '노인요양공동생활가정': 65.2, '주야간보호': 48.6, '단기보호': 58.9, '방문요양': 87.0, '방문목욕': 49.7, '방문간호': 60.2 },
+
+  senior_care_worker: { amount: 150000, facility_min_residents: 25, daycare_min_users: 35, per: '입소자 25명마다 1명 · 주·야간보호 이용자 35명마다 1명', experience_months: 60, monthly_hours: 120, exclude: '대표자 제외', log: '업무수행일지 작성·보관' },
+
+  long_service_bands: { institution: [50000,140000,160000,180000], home_visit: [50000,110000,130000,150000], months: ['12~36','36~60','60~84','84+'], monthly_hours: 120, monthly_hours_home_visit: 60 },
+
+  facility_fee_2026: [
+    { tier: '2.1명당 1명 이상', grade: '1등급', amt: 93070 }, { tier: '2.1명당 1명 이상', grade: '2등급', amt: 86340 }, { tier: '2.1명당 1명 이상', grade: '3~5등급', amt: 81540 },
+    { tier: '2.1명당 1명 미만', grade: '1등급', amt: 88520 }, { tier: '2.1명당 1명 미만', grade: '2등급', amt: 82120 }, { tier: '2.1명당 1명 미만', grade: '3~5등급', amt: 77540 },
+    { tier: '노인요양공동생활가정', grade: '1등급', amt: 74590 }, { tier: '노인요양공동생활가정', grade: '2등급', amt: 69210 }, { tier: '노인요양공동생활가정', grade: '3~5등급', amt: 63800 }
+  ],
+
+  related_welfare_gosi: [
+    { gosi_no: '보건복지부고시 제2026-13호', title: '복지용구 급여범위 및 급여기준 등에 관한 고시', effective_date: '2026-01-20',
+      note: '연 한도 160만원(제3조), 별표2 사용 가능 햇수·수량 한도, 입원 15일·사망 7일, 소독·운영기준. 부칙은 제2026-12호 표기(공식 원문 확인).',
+      url: 'https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000273384&chrClsCd=010202' },
+    { gosi_no: '보건복지부고시 제2026-180호', title: '복지용구 품목별 제품목록 및 급여비용 등에 관한 고시', effective_date: '2026-09-01',
+      note: '2026-09-01 현행 제품목록·급여비용 — 구입 15품목·대여 6품목·구입/대여 5개 항목(경사로 실내·실외 분리, 26개 행).',
+      url: 'https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000284504' }
+  ],
+
+  /* 조문별 요약 — 검색·필터용 정형 규칙 데이터 */
+  rules: [
+    { id: 'r4', article: '제4조', title: '급여의 중복제공 금지', cat: '기본·절차', effective: '2026-10-01', expires: '',
+      summary: '타 법령 사회복지시설 입소자·의료기관 입원 중 수급자·시설급여 입소자에게 재가급여 등을 중복 제공 금지(제1~4호). 2026-10-01 제4조제5호(인지지원등급의 치매안심센터 쉼터 프로그램 기간 주·야간보호 중복 제한)는 삭제 — 종전 제한 폐지.',
+      tags: '중복 병원입원 사회복지시설 인지지원 치매안심센터 쉼터' },
+    { id: 'r6', article: '제6조제4항', title: '시설·인력기준, 상근·겸직 금지', cat: '인력·지원금', effective: '2026-10-01', expires: '',
+      summary: '법 제31조 시설·인력기준을 갖춘 급여 제공. 종사자는 서면 근로계약을 체결하고 신고한 직종으로 근무, 시설장(관리책임자)은 상근, 타 기관 겸직 종사자는 근무인원·가산에서 제외.',
+      tags: '인력배치 상근 겸직 시설장 근로계약 신고직종' },
+    { id: 'r11_2', article: '제11조의2', title: '인건비 지출비율', cat: '인력·지원금', effective: '2026-01-01', expires: '',
+      summary: '2026년 기준 — 노인요양시설 62.6% · 노인요양공동생활가정 65.2% · 주·야간보호 48.6% · 단기보호 58.9% · 방문요양 87.0% · 방문목욕 49.7% · 방문간호 60.2%. 1년(1.1~12.31) 기준, 소수점 둘째자리 반올림(제4항). 매월 인건비 지출내역 제출(제11조의3).',
+      tags: '인건비 62.6 지출비율 급여비용' },
+    { id: 'r11_4', article: '제11조의4', title: '장기근속 장려금', cat: '인력·지원금', effective: '2026-01-01', expires: '',
+      summary: '동일 기관기호·하나의 직종으로 계속 근무(12개월 이상)·월 120시간(가정방문 직접제공은 60시간) 이상. 입소형 12~36월 5만 · 36~60월 14만 · 60~84월 16만 · 84월↑ 18만원, 가정방문 직접제공형 5만·11만·13만·15만원. 휴직·미충족월은 계속근무기간 제외. 영양사·조리원은 전량 직접조리, 위생원은 전량 자체세탁 기관만.',
+      tags: '장기근속 장려금 계속근무 120시간 60시간 구간' },
+    { id: 'r11_6', article: '제11조의6', title: '선임 요양보호사', cat: '인력·지원금', effective: '2026-07-01', expires: '',
+      summary: '입소자 25명 이상 노인요양시설(또는 이용자 35명 이상 주·야간보호기관)에서 시설급여기관 요양보호사로 60개월(월 120시간 이상) 이상 근무하고 공단 승급교육을 이수한 자를 선임 요양보호사로 지정 가능. 지도·기록 점검·갈등 중재 업무, 업무수행일지 작성·보관.',
+      tags: '선임요양보호사 25명 35명 60개월 승급교육 업무수행일지' },
+    { id: 'r11_7', article: '제11조의7', title: '선임 요양보호사 수당', cat: '인력·지원금', effective: '2026-07-01', expires: '',
+      summary: '선임요양보호사 1명당 월 150,000원. 입소자 25명 이상 노인요양시설·이용자 35명 이상 주·야간보호기관, 월 기준 근무시간 이상 근무, 업무수행일지 작성·보관. 산정인원은 입소자 25명마다 1명(주·야간 35명마다 1명). 대표자인 요양보호사는 제외.',
+      tags: '선임수당 150,000원 150000 25명마다 1명 대표자 제외' },
+    { id: 'r11_8', article: '제11조의8 · 별표2', title: '농어촌 인력수급취약지역 장기요양요원 지원금', cat: '인력·지원금', effective: '2026-10-01', expires: '',
+      summary: '별표2 58개 시군구(2026-10-01 52→58 확대) 또는 섬 지역 소재 기관 종사자. 1인당 월 1회 최대 50,000원. 월 120시간 이상(가정방문 직접제공은 60시간) 근무, 가족인 요양보호사 제외, 수급자 비부담.',
+      tags: '농어촌 인력수급취약지역 별표2 58개 시군구 섬 50,000원 가족 제외' },
+    { id: 'r22_4', article: '제22조제4항', title: '섬 지역 원거리교통비 1일 15,000원 정액', cat: '재가급여', effective: '2026-10-01', expires: '',
+      summary: '기관이 없는 섬 지역에서 방문요양·방문간호를 제공하면 거리와 관계없이 원거리교통비 1일 15,000원 정액(2026-10-01 개정).',
+      tags: '원거리교통비 섬 15,000 정액 방문요양 방문간호' },
+    { id: 'r43', article: '제43조', title: '시설급여 제공기준', cat: '시설급여', effective: '2026-10-01', expires: '',
+      summary: '1일 3회 이상 식사, 주 1회 이상 목욕, 매일 배변관리·구강청결, 이동지원·체위변경, 프로그램·상담. 계약의사 배치·협약의료기관 협력, 계약의사는 수급자를 월 2회 이상 진찰(1일 최대 50명). 모든 내용은 급여제공기록지에 기재·관리.',
+      tags: '식사 3식 목욕 주1회 구강 배변 체위변경 계약의사 진찰 월2회' },
+    { id: 'r44', article: '제44조', title: '시설급여 비용 (2026년 1일당 수가)', cat: '시설급여', effective: '2026-01-01', expires: '',
+      summary: '2.1명당 1명 이상: 1급 93,070 · 2급 86,340 · 3~5급 81,540원 / 2.1명당 1명 미만: 88,520 · 82,120 · 77,540원 / 노인요양공동생활가정: 74,590 · 69,210 · 63,800원. 입소자 2.1명당 1명 계산은 반올림(0.5 미만은 기본 1명).',
+      tags: '수가 바-1 바-9 93,070 88,520 74,590 2.1명당' },
+    { id: 'r45', article: '제45조', title: '외박·입원 시 급여비용 50%', cat: '시설급여', effective: '2026-01-01', expires: '',
+      summary: '의료기관 입원 또는 시설장 허가 외박 시 급여비용의 50%를 산정(외박비용). 1회당 최대 10일, 1개월 15일까지. 외박 시작·종료 일시·사유를 급여제공기록지에 기재하고 본인부담 안내.',
+      tags: '외박 입원 50% 10일 15일 감액' },
+    { id: 'r49', article: '제49조', title: '월 기준 근무시간', cat: '인력·지원금', effective: '2026-01-01', expires: '',
+      summary: '해당 월에 공휴일, 근로자의 날 및 토요일을 제외한 근무가능일수 × 8시간. (2026년은 대체공휴일 포함 — 3/2, 5/25, 8/17, 10/5 등)',
+      tags: '월기준근무시간 176 공휴일 대체공휴일 근로자의날 토요일' },
+    { id: 'r55', article: '제55조·제56조', title: '인력추가배치 가산', cat: '가산·감액', effective: '2026-01-01', expires: '',
+      summary: '인력배치기준을 초과해 배치한 직종별 가산(요양보호사·간호(조무)사 1인당 1.2점, 사회복지사·물리(작업)치료사 1.4점 등 — 노인요양시설 일반실 요양보호사는 제외). 제48조 인력배치기준 충족이 전제.',
+      tags: '인력추가배치 가산 초과배치 1.2점 1.4점' },
+    { id: 'r56_2', article: '제56조의2', title: '노인요양시설 요양보호사 초과배치 한시가산', cat: '가산·감액', effective: '2025-01-01', expires: '2026-12-31',
+      summary: '입소자 수 감소로 전월(기준월) 대비 요양보호사 의무배치인원이 감소한 경우 초과배치 요양보호사 1인당 1.3점 가산. 최대 3개월 연속·연간 6개월 한도, 3개월 초과 연속 감소 시 제외. 효력은 2026-12-31까지(부칙 제4조·부칙<제2025-115호> 제3조) — 2027-01-01 서비스분부터 자동 소멸.',
+      tags: '56조의2 초과배치 한시가산 1.3점 만료 2026-12-31 2027' },
+    { id: 'r57', article: '제57조·제58조', title: '방문요양 사회복지사 등 배치가산', cat: '재가급여', effective: '2026-01-01', expires: '',
+      summary: '가정방문급여 수급자 15명 이상, 사회복지사·간호(조무)사·팀장급 요양보호사 중 1명 이상 배치, 모든 수급자 가정 월 1회 이상 방문·급여관리. 90% 이상 80%·80% 이상 50% 가산, 3개월 연속 누락 불가.',
+      tags: '배치가산 방문요양 15명 사회복지사 팀장급' },
+    { id: 'r65', article: '제65조', title: '정원초과 감액', cat: '가산·감액', effective: '2026-01-01', expires: '',
+      summary: '정원을 초과 운영한 경우 수급자 전원에 대해 초과비율별 급여비용 감액 — 5% 미만 90% · 5~10% 80% · 10~20% 70% · 20~30% 60%.',
+      tags: '정원초과 감액 90 80 70 60' },
+    { id: 'r66', article: '제66조', title: '인력배치기준 위반 감액', cat: '가산·감액', effective: '2026-01-01', expires: '',
+      summary: '9개 직종(시설장·요양보호사·간호(조무)사·사회복지사·물리(작업)치료사·영양사·조리원·위생원·보조원(운전사)) 결원 시 직종별·규모별 감산점수로 감액. 2개월 이상 연속 위반 시 1.2~1.5배.',
+      tags: '인력배치기준 위반 감액 결원' },
+    { id: 'r68', article: '제68조', title: '전문인 배상책임보험 미가입 감액', cat: '가산·감액', effective: '2026-01-01', expires: '',
+      summary: '전문인 배상책임보험 미가입 기간 급여비용 감액(가정방문 90%, 시설은 표에 따름). 영업배상책임보험은 전문인 배상책임보험이 아님.',
+      tags: '배상책임보험 미가입 감액 90' }
+  ]
+};
+
+/* ---------------- 유틸 ---------------- */
+function gosiHash(str){
+  let h=5381; const s=String(str||'');
+  for(let i=0;i<s.length;i++){ h=(((h<<5)+h) ^ s.charCodeAt(i))>>>0; }
+  return ('00000000'+h.toString(16)).slice(-8);
+}
+function gosiBadge(level){
+  const map={violation:['bad','위배 위험'],caution:['warn','주의'],expiring:['exp','만료 임박'],ok:['ok','정상']};
+  const x=map[level]||map.ok;
+  return '<span class="bdg '+x[0]+'">'+x[1]+'</span>';
+}
+function gosiLevelLabel(l){ return ({violation:'위배 위험',caution:'주의',expiring:'만료 임박',ok:'정상'})[l]||'정상'; }
+
+/* ---------------- 고시 대조 엔진 ---------------- */
+const GOSI = {
+  ui: { q: '', cat: 'ALL', chk: 'ALL' },
+
+  manifestHash(){ return gosiHash(JSON.stringify(GOSI_MANIFEST)); },
+  dday(ds){
+    const a=new Date(ymd(TODAY)+'T00:00:00'), b=new Date(ds+'T00:00:00');
+    if(isNaN(a)||isNaN(b)) return 0;
+    return Math.round((b-a)/86400000);
+  },
+  activeRes(){ return (db.residents||[]).filter(r=>r.status!=='퇴소'); },
+  actStaff(){ return (db.staff||[]).filter(s=>String(s.employ||'재직')==='재직'); },
+  hoursOf(staff, ym){
+    try{ const sw=PAY.shiftWork(ym||thisMonth(), staff); return Math.round((Number(sw&&sw.work)||0)*10)/10; }catch(e){ return 0; }
+  },
+  subRows(){
+    try{
+      if(typeof PAY==='undefined' || !PAY.subsidyCalc) return [];
+      return PAY.activeStaff().map(s=>({s, sub:PAY.subOf(s.name), cal:PAY.subsidyCalc(s.name, thisMonth())}));
+    }catch(e){ return []; }
+  },
+  vulnList(){
+    const v=GOSI_MANIFEST.vulnerable_areas.by_region, out=[];
+    Object.keys(v).forEach(k=>v[k].forEach(x=>out.push(x)));
+    return out;
+  },
+
+  /* ---------- 자동 대조 규칙 — 기관 실시간 데이터 ---------- */
+  checks(){
+    const out=[];
+    const M=GOSI_MANIFEST;
+    const res=this.activeRes(), n=res.length;
+    const cap=Number(db.org&&db.org.capacity)||0;
+    const act=this.actStaff();
+    const mo=thisMonth();
+    const subRows=this.subRows();
+    const add=o=>out.push(o);
+    const safe=(fn)=>{ try{ return fn(); }catch(e){ return null; } };
+
+    /* 1) 제56조의2 초과배치 한시가산 만료 */
+    safe(()=>{
+      const e=M.expires[0], dd=this.dday(e.expires_on);
+      const need=(typeof AUDIT!=='undefined'&&AUDIT.need)?AUDIT.need(n,2.1):Math.max(1,Math.round(n/2.1));
+      const have=act.filter(s=>String(s.role||'')==='요양보호사').length;
+      const extra=have-need;
+      const lv = dd<0 ? 'caution' : (dd<=31 ? 'expiring' : 'ok');
+      add({id:'g56_2', cat:'만료·일몰', article:'제56조의2', title:'노인요양시설 요양보호사 초과배치 한시가산 — 효력 만료 경보',
+        level:lv, count:(dd<0?0:1),
+        desc:'효력 2026-12-31까지('+e.basis+') — '+(dd>=0?('D-'+dd):('만료 후 '+Math.abs(dd)+'일'))+' · 2027-01-01 서비스분부터 자동 소멸. 2027 행정예고에 연장안 포함(확정 전 잠정값 — 자동 적용 금지). 기관 현황: 재원 '+n+'명 ÷ 2.1 → 의무 '+need+'명 · 재직 요양보호사 '+have+'명 → '+(extra>0?('초과배치 '+extra+'명(한시가산 대상 가능성)'):'추가(초과)배치 없음')+'. 요건: 입소자 수 감소로 전월 대비 의무배치인원 감소 시 1인당 1.3점, 최대 3개월 연속·연 6개월.',
+        basis:'고시 제56조의2 · 부칙 제4조 · 부칙<제2025-115호> 제3조',
+        guide:['2027-01-01 전 국가법령정보센터에서 2027년 시행 고시 게시 여부와 제56조의2 연장·폐지 여부를 확인하세요.','연장이 확정되기 전에는 2027년 1월 서비스분에 한시가산을 자동 적용하지 않습니다.','연장 확정 시 전월(기준월) 대비 의무배치인원 감소 인원 한도·3개월 연속/연 6개월 한도·3개월 초과 연속 감소 제외를 계산에 반영하고, 미연장 시 2027-01-01부터 산정을 중단하세요.','2026년 12월 서비스분까지는 현행 기준으로 산정하되, 연장 여부에 따라 청구 취소·변경 위험을 미리 확인하세요.'],
+        forms:['고시 개정 확인 출력물(국가법령정보센터)','월별 입소자 수·요양보호사 배치 현황','청구 명세서(가산 항목 점검)'], go:['compliance',null] });
+    });
+
+    /* 2) 제6조제4항 인력배치·상근·겸직 금지 */
+    safe(()=>{
+      const need=(typeof AUDIT!=='undefined'&&AUDIT.need)?AUDIT.need(n,2.1):Math.max(1,Math.round(n/2.1));
+      const careHave=act.filter(s=>String(s.role||'')==='요양보호사').length;
+      const hasDir=act.some(s=>String(s.role||'')==='시설장');
+      const noDup=(typeof AUDIT!=='undefined')?AUDIT.c('noDup'):'';
+      const noLic=act.filter(s=>['요양보호사','간호사','간호조무사','사회복지사'].indexOf(String(s.role||'').trim())>=0&&!String(s.licenses||'').trim()).length;
+      const short=Math.max(0,need-careHave);
+      let lv='ok', cnt=0;
+      if(short>0||noDup==='N'){ lv='violation'; cnt=short+(noDup==='N'?1:0); }
+      else if(noDup===''||!hasDir||noLic>0){ lv='caution'; cnt=1; }
+      add({id:'g6_4', cat:'인력', article:'제6조제4항', title:'시설·인력기준, 상근·겸직 금지',
+        level:lv, count:cnt,
+        desc:'시설장 상근 '+(hasDir?'확인':'없음')+' · 재직 종사자 '+act.length+'명 중 요양보호사 '+careHave+'명(2.1명당 1명 기준 필요 '+need+'명'+(short>0?(' — 결원 '+short+'명'):' 충족')+') · 겸직·타기관 '+(noDup==='Y'?'이상 없음 확인':(noDup==='N'?'겸직·불일치 확인됨':'미확인'))+' · 자격증 기재 누락 '+noLic+'명',
+        basis:'고시 제6조제4항 · 제50조 · 제54조⑤',
+        guide:['종사자 전원 서면 근로계약 체결·신고된 직종으로 근무 여부를 확인하세요.','시설장(관리책임자)은 상근해야 하며 월 기준 근무시간 이상 근무·신고 여부를 [직원·근무 > 근무표]에서 확인하세요.','타 기관 겸직 종사자는 근무인원·가산에서 제외되므로 [부당청구 예방] 증빙 체크리스트의 겸직 항목을 확인하세요.','요양보호사 2.1명당 1명 미달 시 1일당 수가가 바-4~6로 낮아지고 제66조 감액 위험이 있습니다.'],
+        forms:['근로계약서','인력현황 신고서','자격증 사본','월별 근무표'], go:['staff','staff'] });
+    });
+
+    /* 3) 제11조의6·제11조의7 선임요양보호사 */
+    safe(()=>{
+      const limit=n>=25?Math.floor(n/25):0;
+      const claims=subRows.filter(r=>r.cal.seniorClaim);
+      const bad=[], warns=[];
+      claims.forEach(r=>{
+        if(!r.cal.seniorEligible) bad.push(r.s.name+' '+money(Number(r.sub.seniorAmt)||0)+'원 — '+r.cal.seniorReasons.join('·'));
+        (r.cal.seniorWarn||[]).forEach(w=>warns.push(r.s.name+' '+w));
+      });
+      const lv=bad.length?'violation':(warns.length?'caution':'ok');
+      const cnt=bad.length?bad.length:(warns.length?1:0);
+      let desc='현원 '+n+'명 · 선임 수당 산정 상한 '+limit+'명(입소자 25명마다 1명) · 수당 산정자 '+claims.length+'명'+(claims.length?(': '+claims.map(r=>r.s.name+' '+money(Number(r.sub.seniorAmt)||0)+'원').join(', ')):'');
+      if(bad.length) desc+=' · 미충족: '+bad.join(' / ');
+      if(warns.length) desc+=' · 확인: '+warns.slice(0,4).join(' / ');
+      if(!claims.length) desc+=' — '+(n<25?'입소자 25명 미만으로 선임요양보호사 수당 대상 아님':'기준 1명당 월 150,000원');
+      desc+=' · 기준: 1명당 월 150,000원, 60개월(월 120시간) 이상, 승급교육·지정, 대표자 제외, 업무수행일지 작성·보관';
+      add({id:'g11_6', cat:'지원금', article:'제11조의6·제11조의7', title:'선임요양보호사 — 150,000원·25명 기준·60개월·대표자 제외',
+        level:lv, count:cnt, desc:desc,
+        basis:'고시 제11조의6·제11조의7 (2026-07-01 시행)',
+        guide:['입소자 25명 이상 노인요양시설(주·야간보호는 이용자 35명 이상)에서만 선임요양보호사 수당을 산정할 수 있습니다 — 현원이 25명 미만이면 산정자 0명으로 정리하세요.','요건: 시설급여기관 요양보호사 60개월(월 120시간 이상) 이상 경력, 공단 승급교육 이수, 선임 지정. 대표자인 요양보호사는 제외.','산정인원은 입소자 25명마다 1명(주·야간 35명마다 1명)이며 1명당 월 150,000원이 상한입니다.','선임요양보호사가 수행한 지도·기록 점검·갈등 중재 내용을 업무수행일지에 작성·보관하세요.'],
+        forms:['선임요양보호사 지정서·승급교육 이수증','업무수행일지','경력 증빙(급여제공기록·근무표)','인력현황 신고서'], go:['payroll','paySubsidy'] });
+    });
+
+    /* 4) 제11조의8 농어촌 인력수급취약지역 지원금 */
+    safe(()=>{
+      const addr=String(db.org&&db.org.addr||'');
+      const hits=this.vulnList().filter(x=>addr.indexOf(x)>=0);
+      const farmCnt=subRows.filter(r=>r.sub.farm).length;
+      const maybeRural=/군|읍|면/.test(addr) && !/시\s*[가-힣]*구/.test(addr);
+      let lv='ok', cnt=0, zone='';
+      if(hits.length){ zone='별표2 인력수급취약지역('+hits.join(', ')+') 해당 — 월 120시간(가정방문 직접제공 60시간)·가족 제외 확인 필요'; }
+      else if(maybeRural){ zone='별표2 58개 시군구에 없음 — 섬 지역(섬·벽지 고시 별표1) 해당 여부 원문 확인 필요'; }
+      else { zone='별표2 58개 시군구·섬 지역 아님 — 농어촌 지원금 대상 아님'; }
+      if(farmCnt>0 && !hits.length && !maybeRural){ lv='violation'; cnt=farmCnt; }
+      else if(farmCnt>0 || hits.length || maybeRural){ lv='caution'; cnt=farmCnt||1; }
+      add({id:'g11_8', cat:'지원금', article:'제11조의8 · 별표2', title:'농어촌 인력수급취약지역 지원금 — 58개 시군구·섬 지역·월 최대 50,000원',
+        level:lv, count:cnt,
+        desc:'기관 주소지: '+(addr||'미입력')+' · '+zone+' · 농어촌 지원금 체크 '+farmCnt+'명 · 요건: 월 120시간 이상(가정방문 직접제공은 60시간), 가족인 요양보호사 제외, 수급자 비부담, 1인당 월 1회 최대 50,000원',
+        basis:'고시 제11조의8 · 별표2 (2026-10-01 52→58개 시군구 및 섬 지역 확대)',
+        guide:['기관 소재지가 별표2 58개 시군구 또는 「가족요양비 지급 및 의사소견서 제출 제외대상 섬·벽지지역 고시」별표1의 섬 지역인지 확인하세요.','대상 직종·요건: 월 120시간 이상 근무(가정방문급여 직접제공은 월 60시간), 가정방문 수급자의 가족인 요양보호사는 제외.','지원금은 수급자가 부담하지 않으며 기관이 해당 종사자에게 지급합니다. 1인당 월 1회 최대 50,000원.','주소지가 도시 지역(시·구)이면 체크박스를 해제하고 지급액에서 제외하세요.'],
+        forms:['사업자등록증(소재지 확인)','별표2·섬 지역 해당 확인 출력물','종사자 월 근무시간 자료','급여 지급 내역'], go:['payroll','paySubsidy'] });
+    });
+
+    /* 5) 제11조의4 장기근속 장려금 */
+    safe(()=>{
+      const trows=subRows.filter(r=>r.cal.tenureAmt>0);
+      const items=trows.map(r=>{
+        const h=this.hoursOf(r.s.name, mo);
+        return r.s.name+' '+r.cal.months+'개월 '+money(r.cal.tenureAmt)+'원('+h+'h/120h)';
+      });
+      const shortH=trows.filter(r=>this.hoursOf(r.s.name, mo)<120).length;
+      const mealMode=(typeof AUDIT!=='undefined')?AUDIT.c('meal'):'';
+      const cookRows=trows.filter(r=>['영양사','조리원'].indexOf(String(r.s.role||''))>=0);
+      let lv='ok', cnt=0;
+      if(shortH){ lv='caution'; cnt=shortH; }
+      if(cookRows.length && mealMode!=='직접'){ lv='caution'; cnt=cnt||1; }
+      add({id:'g11_4', cat:'지원금', article:'제11조의4', title:'장기근속 장려금 — 계속근무 개월·월 120시간 요건',
+        level:lv, count:cnt,
+        desc:'구간 해당 '+trows.length+'명'+(items.length?(': '+items.join(' · ')):'')+' · 2026년 입소형 12~36월 5만/36~60월 14만/60~84월 16만/84월↑ 18만원(가정방문 직접제공 5/11/13/15만) · 계속근무 12개월 이상·동일 기관기호·동일 직종·월 120시간(가정방문 60시간)·휴직/미충족월 제외'+(shortH?(' · 이번 달 근무표 기록 기준 월 120시간 미달 '+shortH+'명(근무표 기록 확인 필요)'):'')+(cookRows.length&&mealMode!=='직접'?' · 영양사·조리원은 전량 직접조리 기관만 대상 — 급식 방식 확인 필요':''),
+        basis:'고시 제11조의4 (2026년 지급 구간)',
+        guide:['계속근무 개월은 동일 기관기호·하나의 직종으로 퇴사·휴직 없이 근무한 기간이며, 월 120시간(가정방문 직접제공은 60시간) 미충족월·휴직월은 산입하지 않습니다.','영양사·조리원은 전량 직접조리 기관, 위생원은 전량 자체세탁 기관에 한해 대상입니다.','직접 입력한 계속근무 개월이 있으면 휴직·재입사·과거근무 기간 반영이 맞는지 확인하세요.','이번 달 근무표 기록이 월 120시간 미달이면 장려금 산정 월에서 제외됩니다.'],
+        forms:['인사기록·입퇴사일','월별 근무표·근무시간 합계','급식 위탁계약서(조리원·영양사)','세탁 위탁계약서(위생원)'], go:['payroll','paySubsidy'] });
+    });
+
+    /* 6) 제4조 급여의 중복제공 금지 */
+    safe(()=>{
+      const dupKey={}; (db.mods.bill||[]).forEach(b=>{ const k=String(b.month)+'|'+String(b.resident); dupKey[k]=(dupKey[k]||0)+1; });
+      const dupBill=Object.keys(dupKey).filter(k=>dupKey[k]>1).length;
+      const cert={}; (db.residents||[]).forEach(r=>{ if(r.cert) cert[r.cert]=(cert[r.cert]||0)+1; });
+      const dupCert=Object.keys(cert).filter(k=>cert[k]>1).length;
+      const hosp=res.filter(r=>r.status==='병원입원');
+      const hospBill=(db.mods.bill||[]).filter(b=>String(b.month)===mo&&hosp.some(r=>r.name===b.resident)).length;
+      const cnt=dupBill+dupCert+hospBill;
+      add({id:'g4', cat:'청구', article:'제4조', title:'급여의 중복제공 금지 — 중복청구·입원 중 청구·종전 제5호 삭제',
+        level:cnt>0?'violation':'ok', count:cnt,
+        desc:'중복 청구 '+dupBill+'건 · 중복 인정번호 '+dupCert+'건 · 병원입원 중 이번 달 청구 '+hospBill+'건('+(hosp.length?hosp.map(r=>r.name).join(', '):'없음')+') — 2026-10-01 제4조제5호 삭제: 인지지원등급의 치매안심센터 쉼터 프로그램 기간 주·야간보호 중복 제한은 폐지. 의료기관 입원 중·타 법령 사회복지시설 입소 중에는 급여 제공 금지(제4조제1~2호).',
+        basis:'고시 제4조 (2026-10-01 제5호 삭제)',
+        guide:['의료기관에 입원 중인 수급자에게는 장기요양급여를 제공할 수 없으므로 입원기간 청구·급여제공기록을 확인하세요.','같은 달·같은 수급자 청구가 중복되지 않았는지 [수납·청구]에서 확인하세요.','인지지원등급 수급자가 치매안심센터 쉼터 프로그램을 이용하더라도 2026-10-01부터 주·야간보호를 함께 제공할 수 있습니다(종전 제5호 삭제).'],
+        forms:['입퇴원 확인서·진료확인서','급여제공기록지','청구 명세서'], go:['bill','bill'] });
+    });
+
+    /* 7) 제43조 시설급여 제공기준 */
+    safe(()=>{
+      const days=[]; for(let i=0;i<7;i++) days.push(dAgo(i));
+      const inDays=x=>days.indexOf(x.date)>=0;
+      const meals=(db.mods.meal||[]).filter(inDays);
+      const orals=(db.mods.oral||[]).filter(inDays);
+      const baths=(db.mods.bath||[]).filter(inDays);
+      const toilets=(db.mods.toilet||[]).filter(inDays);
+      const bathWho={}; baths.forEach(b=>{ bathWho[b.resident]=1; });
+      const mealNeed=Math.max(1,n*3*7), oralNeed=Math.max(1,n*7);
+      let miss=0;
+      if(meals.length<mealNeed) miss++;
+      if(orals.length<oralNeed) miss++;
+      if(Object.keys(bathWho).length<n) miss++;
+      if(toilets.length<oralNeed) miss++;
+      miss++; /* 계약의사 월 2회 진찰 — ERP 진찰 모듈 없음, 별도 확인 */
+      add({id:'g43', cat:'시설기준', article:'제43조', title:'시설급여 제공기준 — 1일 3식·주 1회 목욕·매일 배변·구강·계약의사 월 2회',
+        level:miss?'caution':'ok', count:miss,
+        desc:'최근 7일 기록 기준 — 식사 '+meals.length+'건(1일 3식 기준 '+mealNeed+'건) · 구강 '+orals.length+'건(매일 기준 '+oralNeed+'건) · 목욕 '+Object.keys(bathWho).length+'명(주 1회 이상, 재원 '+n+'명) · 배변 '+toilets.length+'건 · 계약의사 월 2회 이상 진찰(1일 최대 50명) 기록 확인 필요',
+        basis:'고시 제43조제4항·제6항',
+        guide:['하루 3회 이상 식사, 주 1회 이상 목욕, 매일 배변관리·구강청결, 이동지원·체위변경을 제공하고 급여제공기록지에 기재·관리하세요.','계약의사는 수급자를 월 2회 이상 정기 진찰하도록 하고(1일 최대 50명) 진찰 내용을 기록하세요.','제공하지 못한 경우에는 그 사유를 구체적으로 기록하세요.','최근 7일 기록이 비어 있는 항목은 기간 내 기록을 보완하세요.'],
+        forms:['급여제공기록지(식사·목욕·구강·배변)','계약의사 진찰 기록','식단표·목욕 기록지'], go:['care','meal'] });
+    });
+
+    /* 8) 제11조의2 인건비 지출비율 62.6% */
+    safe(()=>{
+      let lr={}; try{ lr=PAY.laborRatio(); }catch(e){ lr={}; }
+      const std=Number(lr.std)||M.labor_cost_ratio_2026['노인요양시설'];
+      const has=Number(lr.benefit)>0;
+      const lv=!has?'caution':(lr.ok?'ok':'violation');
+      add({id:'g11_2', cat:'인력', article:'제11조의2', title:'시설 인건비 지출비율 62.6% 점검',
+        level:lv, count:lv==='ok'?0:1,
+        desc:'노인요양시설 인건비 지출비율 기준 '+std+'% (2026년) · 직접직종 인건비 '+money(lr.labor||0)+'원 ÷ 장기요양급여비용 '+money(lr.benefit||0)+'원 ('+(lr.useYm||mo)+') = '+(lr.ratio||0)+'% '+(has?(lr.ok?'이상':'미달'):'— 급여비용 데이터 없음/확인 필요')+' · 제11조의3 인건비 지출내역 매월 제출',
+        basis:'고시 제11조의2 (노인요양시설 62.6% · 2026년) · 제11조의3',
+        guide:['노인요양시설 인건비 지출비율은 2026년 62.6% 이상이어야 합니다(1월 1일~12월 31일 기준).','직접직종(요양보호사·사회복지사·간호(조무)사·물리(작업)치료사) 인건비에 사회보험 기관부담·퇴직적립금, 장기근속 장려금, 선임요양보호사 수당, 보수교육 비용을 포함해 산정합니다.','미달 시 간접직종 조정·근무시간 조정·인건비 반영 내역을 점검하세요.','매월 급여비용 청구 시 전월 인건비 지출내역을 공단에 제출합니다.'],
+        forms:['인건비 지출내역서','급여대장','사회보험 납부확인서','퇴직적립금 적립내역'], go:['payroll','payMonthly'] });
+    });
+
+    /* 9) 제55조~ 청구·가산·감액 (공휴일·대체공휴일, 외박·입원, 정원초과) */
+    safe(()=>{
+      const hols=compHolSet().filter(d=>String(d).slice(0,7)===mo);
+      const shifts=(db.mods.shift||[]).filter(r=>String(r.date||'').slice(0,7)===mo&&hols.indexOf(r.date)>=0&&!r.leave&&!r.detail&&['휴','휴무','오프'].indexOf(String(r.shift||''))<0);
+      const worked=shifts.filter(r=>((typeof recHours==='function'?recHours(r):0)>0));
+      const extras=(db.payExtras||[]).filter(e=>e.ym===mo&&hols.indexOf(e.date)>=0&&Number(e.holiday||0)>0);
+      const missH=worked.filter(r=>!extras.some(e=>e.staff===r.staff&&e.date===r.date)).length;
+      const outResv=(db.mods.resv||[]).filter(r=>String(r.date||'').slice(0,7)===mo&&(r.type==='외박'||r.type==='병원외출')&&r.status!=='취소');
+      const hosp=res.filter(r=>r.status==='병원입원');
+      const overCap=Math.max(0,n-cap);
+      let lv='ok', cnt=0;
+      if(overCap>0){ lv='violation'; cnt+=overCap; }
+      else if(missH>0||outResv.length||hosp.length){ lv='caution'; cnt+=missH+outResv.length+hosp.length; }
+      add({id:'g55', cat:'청구', article:'제45조·제49조·제65조·제55조·제56조', title:'청구 점검 — 공휴일·대체공휴일 가산 · 외박/입원 감액 · 정원초과',
+        level:lv, count:cnt,
+        desc:'이번 달('+mo+') 공휴일·대체공휴일 '+hols.map(d=>d.slice(5).replace('-','/')).join(', ')+(hols.length?'':'없음')+' · 공휴일 근무일정 '+worked.length+'건 / 휴일 가산 반영 '+extras.length+'건 / 누락 '+missH+'건 · 외박·병원외출 '+outResv.length+'건(외박비용 50%·1회 최대 10일·월 15일) · 병원입원 '+hosp.length+'명('+(hosp.length?hosp.map(r=>r.name).join(', '):'없음')+' — 입원기간 급여 청구 금지) · 재원 '+n+'명/정원 '+cap+'명(정원초과 '+overCap+'명 → 제65조 감액)',
+        basis:'고시 제45조② · 제49조 · 제55조·제56조 · 제65조 · 제66조 · 제68조',
+        guide:['공휴일·대체공휴일에 근무한 일정이 있으면 휴일근로 가산을 [직원 급여 > 월급제 시간외 근무관리]의 [공휴일 근무일정 연동]으로 반영하세요.','의료기관 입원·허가 외박 시 급여비용의 50%를 산정하고 1회 10일·월 15일 한도를 확인하세요(외박 시작·종료 일시·사유 기록).','정원을 초과하면 초과비율별 감액(5% 미만 90% ~ 30% 이상 60%)과 인력배치기준 위반·전문인 배상책임보험 미가입 감액을 함께 점검하세요.','공휴일·토요일을 제외한 월 기준 근무시간(제49조)으로 근무인원·가산 자격을 판정합니다.'],
+        forms:['월별 근무표(공휴일 표시)','외박·입원 기록 및 급여제공기록지','청구 명세서·감액 산정 내역','배상책임보험 증권'], go:['bill','bill'] });
+    });
+
+    /* 10) 제49조 월 기준 근무시간 — 대체공휴일 반영 점검 */
+    safe(()=>{
+      const std=compStdHours();
+      const hol=compHolSet();
+      const subs=['2026-03-02','2026-05-25','2026-08-17','2026-10-05'].filter(d=>hol.indexOf(d)>=0);
+      let hc=null; try{ const s=AUDIT.summary(); hc=s.checks.find(c=>c.id==='hours'); }catch(e){}
+      const lv=(hc&&hc.level==='ok')?'ok':'caution';
+      add({id:'g49', cat:'인력', article:'제49조', title:'월 기준 근무시간 — 공휴일·대체공휴일·토요일 제외',
+        level:lv, count:(hc&&hc.level==='ok')?0:Math.max(1,(hc&&hc.count)||0),
+        desc:'이번 달('+mo+') 월 기준 근무시간 '+std+'시간 = 공휴일·근로자의 날·토요일 제외 근무가능일수 × 8시간 · 공휴일 목록 '+hol.length+'일(2026년 대체공휴일 '+(subs.length?subs.map(x=>x.slice(5)).join(', '):'없음')+' 포함) · 월 기준 미달 '+(hc?hc.count:'-')+'명'+(hc&&hc.count?(' — '+(hc.desc||'').slice(0,90)):' — 충족'),
+        basis:'고시 제49조 · 제51조 (2026년 법정 대체공휴일 반영)',
+        guide:['월 기준 근무시간은 해당 월의 공휴일·근로자의 날·토요일을 제외한 근무가능일수 × 8시간으로 계산합니다.','2026년 대체공휴일(3/2, 5/25, 8/17, 10/5)을 공휴일로 제외해야 월 기준 근무시간이 정확해집니다.','휴게시간을 제외한 실 근무시간이 월 기준 이상이어야 근무인원 1명으로 산정됩니다.'],
+        forms:['월별 근무표','출근부·급여대장'], go:['staff','shift'] });
+    });
+
+    out.forEach((x,i)=>{ x.no=i+1; });
+    return out;
+  },
+
+  summary(){
+    const cs=this.checks();
+    const s={violation:0,caution:0,expiring:0,ok:0};
+    cs.forEach(c=>{ s[c.level]=(s[c.level]||0)+1; });
+    s.total=cs.length;
+    s.level=s.violation?'violation':(s.expiring?'expiring':(s.caution?'caution':'ok'));
+    s.badge=s.violation+s.caution+s.expiring;
+    s.checks=cs;
+    return s;
+  },
+
+  /* ---------- 필터·검색 ---------- */
+  setChk(v){ this.ui.chk=v||'ALL'; const el=document.getElementById('view'); if(el) el.innerHTML=vGosi(); },
+  setCat(c){ this.ui.cat=c||'ALL'; const el=document.getElementById('view'); if(el) el.innerHTML=vGosi(); },
+  search(v){
+    this.ui.q=String(v||'');
+    const el=document.getElementById('gosiRules'); if(el) el.innerHTML=this.rulesHtml();
+    const c=document.getElementById('gosiRuleCnt'); if(c) c.textContent=this.rules().length+' / '+GOSI_MANIFEST.rules.length+'개 조문';
+  },
+  rules(){
+    const q=String(this.ui.q||'').trim().toLowerCase(); const cat=this.ui.cat;
+    const tokens=q?q.split(/\s+/).filter(Boolean):[];
+    return GOSI_MANIFEST.rules.filter(r=>{
+      if(cat!=='ALL' && r.cat!==cat) return false;
+      if(!tokens.length) return true;
+      const hay=(r.article+' '+r.title+' '+r.summary+' '+r.tags+' '+r.cat).toLowerCase();
+      return tokens.every(t=>hay.indexOf(t)>=0);
+    });
+  },
+  refresh(){ const v=document.getElementById('view'); if(v) v.innerHTML=vGosi(); toast('현행 고시 기준으로 다시 대조했습니다'); },
+  jump(id){
+    if(this.ui.chk!=='ALL'){ this.ui.chk='ALL'; const v=document.getElementById('view'); if(v) v.innerHTML=vGosi(); }
+    const el=document.getElementById('gc-'+id);
+    if(el){ try{ el.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} }
+  },
+
+  /* ---------- 보완 가이드 모달 ---------- */
+  guide(id){
+    const c=this.checks().find(x=>x.id===id); if(!c){ toast('해당 점검 항목이 없습니다'); return; }
+    let h='<div class="modal-h"><div><b>'+esc(c.title)+'</b><div class="sub">'+esc(c.article)+' · 조문 근거: '+esc(c.basis)+'</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div><div class="modal-b">';
+    h+='<div class="gosi-gd-top">'+gosiBadge(c.level)+' <span class="gosi-gd-cnt">'+c.count+'건</span></div>';
+    h+='<div class="pay-warn"><b>규칙 기반 자동 점검 결과</b>에 따른 내부 보완 안내입니다 (현행 고시 조문 기준 정적 규칙).</div>';
+    h+='<div class="gosi-gd-sec"><div class="gosi-gd-h">점검 내용</div><p>'+esc(c.desc)+'</p></div>';
+    h+='<div class="gosi-gd-sec"><div class="gosi-gd-h">보완 가이드 · 체크리스트</div><ul class="cmp-list">'+(c.guide||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
+    h+='<div class="gosi-gd-sec"><div class="gosi-gd-h">필요 서식·증빙</div><div class="gosi-forms">'+(c.forms||[]).map(x=>'<span class="bdg line">'+esc(x)+'</span>').join('')+'</div></div>';
+    if(c.go&&c.go[0]) h+='<div class="gosi-gd-sec"><button class="btn sm" onclick="ERP.closeModal();ERP.go(\''+c.go[0]+'\''+(c.go[1]?',\''+c.go[1]+'\'':'')+')">관련 화면으로 이동 →</button></div>';
+    h+='<div class="pay-note">본 안내는 ERP에 입력된 데이터와 고시 정형 규칙에 따른 자체 점검 결과입니다 · 최종 판단은 기관·관할 공단 확인.</div>';
+    h+='</div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">닫기</button><button class="btn pri" onclick="ERP.closeModal()">확인</button></div>';
+    ERP.openModal(h);
+  },
+
+  /* ---------- JSON 내보내기 ---------- */
+  exportJson(){
+    const s=this.summary(), M=GOSI_MANIFEST;
+    const data={
+      generatedAt:new Date().toISOString(), org:(db.org||{}).name,
+      manifest:{ gosi_no:M.gosi_no, official_header:M.official_header, issued_date:M.issued_date, effective_date:M.effective_date,
+        adm_rul_seq:M.adm_rul_seq, source_url:M.source_url, source_sha256_txt:M.source_sha256_txt, manifest_hash:this.manifestHash(),
+        checked_at:M.checked_at, next_check_due:M.next_check_due, expires:M.expires },
+      summary:{ violation:s.violation, caution:s.caution, expiring:s.expiring, ok:s.ok, total:s.total },
+      checks:s.checks.map(c=>({no:c.no, id:c.id, article:c.article, title:c.title, level:c.level, count:c.count, detail:c.desc, basis:c.basis, guide:c.guide, forms:c.forms})),
+      changes_2026_10_01:M.changes, pending_2027:M.pending_2027, rules:M.rules
+    };
+    dl('레스트리ERP_최신고시사항_'+ymd(TODAY)+'.json', JSON.stringify(data,null,1), 'application/json');
+    toast('고시 점검 JSON을 내려받았습니다');
+  },
+
+  /* ---------- A4 보고서 ---------- */
+  print(){
+    const M=GOSI_MANIFEST, s=this.summary();
+    let h=ERP.docHead('최신고시사항 — 고시 위배 자동 검토 보고서',
+      M.gosi_no+' ('+M.issued_date+' 발령·시행, '+M.revision_type+') · 최종 대조 '+M.checked_at+' · 위배 '+s.violation+' · 주의 '+s.caution+' · 만료 임박 '+s.expiring+' · 정상 '+s.ok);
+    h+='<table><thead><tr><th>판정</th><th>조문</th><th>점검 항목</th><th>건수</th><th>내용</th></tr></thead><tbody>'+
+      s.checks.map(c=>'<tr><td>'+gosiLevelLabel(c.level)+'</td><td>'+esc(c.article)+'</td><td>'+esc(c.title)+'</td><td>'+c.count+'</td><td>'+esc(c.desc)+'</td></tr>').join('')+'</tbody></table>';
+    h+='<h2>2026-10-01 개정 핵심 3건 ('+esc(M.gosi_no)+')</h2><table><tbody>'+M.changes.map(c=>'<tr><td>'+esc(c.article)+'</td><td>'+esc(c.change)+'</td></tr>').join('')+'</tbody></table>';
+    h+='<h2>2027년 시행 예정 — 행정예고 (확정 전 잠정값 · 자동 적용 금지)</h2><table><thead><tr><th>항목</th><th>잠정값·예고 내용</th><th>상태</th></tr></thead><tbody>'+
+      M.pending_2027.items.map(it=>'<tr><td>'+esc(it.item)+'</td><td>'+esc(it.value)+'</td><td>'+esc(it.status)+'</td></tr>').join('')+'</tbody></table>';
+    h+='<div class="note">'+esc(M.pending_2027.caution)+'</div>';
+    h+='<div class="note">※ 본 보고서는 ERP 입력 데이터 기준 자체 점검이며 공단 통보·처분이 아닙니다. 원문: '+esc(M.source_url)+'</div>';
+    h+=ERP.docFoot();
+    ERP.print(h);
+    toast('A4 보고서를 열었습니다');
+  },
+
+  /* ---------- 화면 조각 ---------- */
+  chkFilterBar(){
+    const s=this.summary(), cur=this.ui.chk;
+    const items=[['ALL','전체',s.total],['violation','위배 위험',s.violation],['caution','주의',s.caution],['expiring','만료 임박',s.expiring],['ok','정상',s.ok]];
+    return '<div class="gosi-chips">'+items.map(it=>'<button class="fchip '+(cur===it[0]?'on':'')+'" onclick="GOSI.setChk(\''+it[0]+'\')">'+esc(it[1])+'<span class="c">'+it[2]+'</span></button>').join('')+'</div>';
+  },
+  checksHtml(){
+    const all=this.checks(); const f=this.ui.chk;
+    const list=f==='ALL'?all:all.filter(c=>c.level===f);
+    const order={violation:0,expiring:1,caution:2,ok:3};
+    const rows=list.slice().sort((a,b)=>order[a.level]-order[b.level]||a.no-b.no);
+    let h='<div class="tbl-wrap"><table class="tbl gosi-tbl"><thead><tr><th>판정</th><th>조문</th><th>점검 항목</th><th>건수</th><th>내용</th><th>보완</th></tr></thead><tbody>';
+    if(!rows.length) h+='<tr><td colspan="6" class="c">해당 판정의 점검 항목이 없습니다</td></tr>';
+    rows.forEach(c=>{
+      h+='<tr id="gc-'+c.id+'" class="lv-'+c.level+'"><td>'+gosiBadge(c.level)+'</td>'+
+        '<td class="name gosi-art">'+esc(c.article)+'</td>'+
+        '<td class="gosi-tt">'+esc(c.title)+'</td>'+
+        '<td class="num"><b>'+c.count+'</b></td>'+
+        '<td class="wrap">'+esc(c.desc)+'<div class="gosi-basis">근거: '+esc(c.basis)+'</div></td>'+
+        '<td><div class="rowact"><button class="btn sm" onclick="GOSI.guide(\''+c.id+'\')">보완 가이드</button>'+
+        (c.go&&c.go[0]?'<button class="btn sm ghost" onclick="ERP.go(\''+c.go[0]+'\''+(c.go[1]?',\''+c.go[1]+'\'':'')+')">이동 →</button>':'')+'</div></td></tr>';
+    });
+    h+='</tbody></table></div><div class="tbl-foot">자동 대조 '+all.length+'항목 · 기관 입력 데이터 실시간 기준 · 점검 결과는 자체 점검이며 공단 처분이 아닙니다</div>';
+    return h;
+  },
+  catChips(){
+    const cats=['ALL','기본·절차','인력·지원금','시설급여','가산·감액','재가급여'];
+    return cats.map(c=>'<button class="fchip '+(this.ui.cat===c?'on':'')+'" onclick="GOSI.setCat(\''+c+'\')">'+esc(c==='ALL'?'전체 조문':c)+'</button>').join('');
+  },
+  rulesHtml(){
+    const list=this.rules();
+    if(!list.length) return '<div class="rep-empty" style="padding:14px">조건에 맞는 조문이 없습니다 — 검색어를 바꾸거나 [전체 조문]을 누르세요.</div>';
+    let h='<div class="tbl-wrap"><table class="tbl gosi-rules-tbl"><thead><tr><th>조문</th><th>제목</th><th>핵심 기준</th><th>시행·만료</th><th>구분</th></tr></thead><tbody>';
+    list.forEach(r=>{
+      h+='<tr><td class="name gosi-art">'+esc(r.article)+'</td><td class="gosi-tt">'+esc(r.title)+'</td>'+
+        '<td class="wrap">'+esc(r.summary)+'</td>'+
+        '<td class="gosi-dt">'+esc(r.effective||'-')+(r.expires?'<div><span class="bdg bad">만료 '+esc(r.expires)+'</span></div>':'')+'</td>'+
+        '<td><span class="bdg line">'+esc(r.cat)+'</span></td></tr>';
+    });
+    h+='</tbody></table></div>';
+    return h;
+  }
+};
+
+/* ---------------- 화면 ---------------- */
+function vGosi(){
+  const M=GOSI_MANIFEST;
+  const s=GOSI.summary();
+  const mh=GOSI.manifestHash();
+  const exp=M.expires[0];
+  const dd=GOSI.dday(exp.expires_on);
+  const st=s.level==='violation'?'red':(s.level==='ok'?'':'amber');
+  let html=pageHead('최신고시사항 · 고시 위배 자동 검토',
+    '현행 '+M.gosi_no+'('+koDate(M.effective_date)+' 발령·시행, '+M.revision_type+')를 기준으로 기관의 실제 입력 데이터(수급자·직원·근무일정·급여·청구·외박/입원·기록)를 조문별로 자동 대조합니다. 2027년 행정예고 값은 확정 전까지 자동 적용하지 않습니다.',
+    '<button class="btn" onclick="GOSI.refresh()">'+ic('check')+'고시 대조 다시 실행</button>'+
+    '<button class="btn" onclick="GOSI.exportJson()">'+ic('down')+'고시 점검 JSON</button>'+
+    '<button class="btn pri" onclick="GOSI.print()">'+ic('print')+'A4 보고서</button>');
+
+  /* 상단 요약 */
+  html+='<div class="comp-top gosi-top">'+
+    '<div class="comp-verdict '+st+'"><div class="vt">고시 대조 종합</div>'+
+    '<div class="vv">'+(s.violation?('위배 위험 '+s.violation+'건'):(s.expiring?('만료 임박 '+s.expiring+'건'):(s.caution?('주의 '+s.caution+'건'):'정상 — 위배 없음')))+'</div>'+
+    '<div class="vs">자동 대조 '+s.total+'항목 · 위배 '+s.violation+' · 주의 '+s.caution+' · 만료 임박 '+s.expiring+' · 정상 '+s.ok+'</div></div>'+
+    '<div class="comp-notes">'+
+    '<div class="comp-nline"><span class="bdg blue">현행 고시</span> <b>'+esc(M.gosi_no)+'</b> · '+esc(M.official_header)+'</div>'+
+    '<div class="comp-nline"><span class="bdg mute">최종 대조일</span> <b>'+esc(M.checked_at)+'</b> (다음 확인 '+esc(M.next_check_due)+') · 고시 버전 해시 <code>'+esc(mh)+'</code> · 원문 SHA-256 <code>'+esc(M.source_sha256_txt.slice(0,16))+'…</code></div>'+
+    '<div class="comp-nline"><span class="bdg mute">원문</span> <a href="'+esc(M.source_url)+'" target="_blank" rel="noopener">국가법령정보센터 현행 고시 원문 (admRulSeq '+esc(M.adm_rul_seq)+')</a></div>'+
+    '<div class="comp-nline"><span class="bdg mute">직전 연간 고시</span> '+esc(M.previous_annual_gosi.gosi_no)+' ('+esc(M.previous_annual_gosi.effective_date)+' 시행) — 2026년 시설급여 수가표 유지</div>'+
+    '</div></div>';
+
+  /* 만료 임박 배너 */
+  html+='<div class="gosi-exp'+(dd<0?' over':'')+'">'+ic('clock')+
+    '<div><b>'+esc(exp.article)+' '+esc(exp.short)+' — 효력 '+esc(exp.expires_on)+'까지'+(dd>=0?(' (D-'+dd+')'):(' (만료 '+(-dd)+'일)'))+'</b>'+
+    '<span>'+esc(exp.desc)+'</span></div>'+
+    '<button class="btn sm" onclick="GOSI.jump(\'g56_2\')">상세 →</button></div>';
+
+  /* KPI */
+  html+='<div class="kpis">'+
+    '<div class="kpi '+(s.violation?'red':'')+'"><div class="lb">위배 위험</div><div class="vl">'+s.violation+'<small>건</small></div><div class="dsc">청구·지급 전 즉시 보완</div></div>'+
+    '<div class="kpi amber"><div class="lb">주의</div><div class="vl">'+s.caution+'<small>건</small></div><div class="dsc">증빙·요건 확인 항목</div></div>'+
+    '<div class="kpi amber"><div class="lb">만료 임박</div><div class="vl">'+s.expiring+'<small>건</small></div><div class="dsc">효력 종료·개정 예정</div></div>'+
+    '<div class="kpi"><div class="lb">정상</div><div class="vl">'+s.ok+'<small>건</small></div><div class="dsc">현행 고시 기준 충족</div></div></div>';
+
+  /* 자동 검토 */
+  html+='<div class="card" id="gosiChecks" style="margin-bottom:14px"><div class="card-h"><h2>고시 위배 여부 자동 검토</h2><span class="note">기관 실시간 데이터 대조 · 조문 근거·보완 가이드 포함 · 판정별 필터</span></div>'+
+    '<div class="card-b gosi-filterbar">'+GOSI.chkFilterBar()+'</div>'+
+    '<div id="gosiCheckList">'+GOSI.checksHtml()+'</div></div>';
+
+  /* 2026 개정 + 2027 예고 */
+  html+='<div class="cmp-two">'+
+    '<div class="card"><div class="card-h"><h2>2026.10.1. 개정 핵심 3건</h2><span class="note">'+esc(M.gosi_no)+' · '+esc(M.issued_date)+' 발령·시행</span></div><div class="card-b">'+
+    '<ul class="cmp-list">'+M.changes.map(c=>'<li><b>'+esc(c.article)+'</b> — '+esc(c.change)+'</li>').join('')+'</ul></div></div>'+
+    '<div class="card"><div class="card-h"><h2>2027년 시행 예정 — 행정예고 요약</h2><span class="bdg bad">확정 전 잠정값 — 자동 적용 금지</span></div><div class="card-b">'+
+    '<div class="cmp-drafth">'+esc(M.pending_2027.main_notice_period)+'<br>'+esc(M.pending_2027.nhis_detail)+'<br>'+esc(M.pending_2027.status)+'</div>'+
+    '<div class="tbl-wrap"><table class="tbl gosi-pend-tbl"><thead><tr><th>항목</th><th>잠정값·예고 내용</th><th>상태</th></tr></thead><tbody>'+
+    M.pending_2027.items.map(it=>'<tr><td class="name">'+esc(it.item)+'</td><td class="wrap">'+esc(it.value)+'</td><td><span class="bdg warn">'+esc(it.status)+'</span></td></tr>').join('')+
+    '</tbody></table></div>'+
+    '<div class="cnote" style="font-size:12.7px;color:var(--muted-2);line-height:1.55;margin-top:8px">'+esc(M.pending_2027.caution)+'</div></div></div></div>';
+
+  /* 조문별 검색·필터 */
+  html+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>조문별 고시 요약 · 검색</h2><span class="note">현행 '+esc(M.gosi_no)+' 원문 기준 정형 규칙 데이터 · '+M.rules.length+'개 조문</span></div>'+
+    '<div class="card-b" style="padding-bottom:8px">'+
+    '<div class="gosi-search"><input id="gosiQ" type="search" placeholder="조문·키워드 검색 (예: 56조의2, 선임요양보호사, 외박, 대체공휴일)" value="'+esc(GOSI.ui.q)+'" oninput="GOSI.search(this.value)" autocomplete="off" aria-label="조문 검색"></div>'+
+    '<div class="gosi-chips">'+GOSI.catChips()+'</div>'+
+    '<div class="gosi-cnt" id="gosiRuleCnt">'+GOSI.rules().length+' / '+M.rules.length+'개 조문</div></div>'+
+    '<div id="gosiRules">'+GOSI.rulesHtml()+'</div></div>';
+
+  /* 관련 복지용구 고시 */
+  html+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>관련 복지용구 고시</h2><span class="note">재가·복지용구 시스템 대조용 — 현행 고시 원문 기준</span></div><div class="card-b"><ul class="cmp-list">'+
+    M.related_welfare_gosi.map(w=>'<li><b>'+esc(w.gosi_no)+'</b> ('+esc(w.effective_date)+' 시행) — '+esc(w.title)+'. '+esc(w.note)+(w.url?' <a href="'+esc(w.url)+'" target="_blank" rel="noopener">원문</a>':'')+'</li>').join('')+
+    '</ul></div></div>';
+
+  /* 버전 메타데이터 */
+  html+='<div class="card"><div class="card-h"><h2>고시 버전 메타데이터</h2><span class="note">주 1회 대조·갱신용 단일 정형 데이터 블록(GOSI_MANIFEST)</span></div><div class="card-b"><div class="tbl-wrap"><table class="tbl gosi-meta-tbl"><tbody>'+
+    [['고시 번호', M.gosi_no+' ('+M.revision_type+')'],
+     ['공식 표기', M.official_header],
+     ['발령일 · 시행일', M.issued_date+' 발령 / '+M.effective_date+' 시행'],
+     ['직전 연간 고시', M.previous_annual_gosi.gosi_no+' ('+M.previous_annual_gosi.issued_date+' 발령, '+M.previous_annual_gosi.effective_date+' 시행)'],
+     ['효력 만료 예정 규정', exp.article+' '+exp.short+' — '+exp.expires_on+'까지 ('+exp.basis+')'],
+     ['국가법령정보센터', 'admRulSeq '+M.adm_rul_seq+' · '+M.source_url],
+     ['원문 TXT SHA-256', M.source_sha256_txt],
+     ['매니페스트 해시', mh+' (GOSI_MANIFEST '+(JSON.stringify(GOSI_MANIFEST).length)+'자)'],
+     ['최종 대조일 · 다음 확인', M.checked_at+' · '+M.next_check_due+' ('+M.check_cadence+')']
+    ].map(r=>'<tr><th class="gosi-mk">'+esc(r[0])+'</th><td class="wrap">'+esc(r[1])+'</td></tr>').join('')+
+    '</tbody></table></div></div></div>';
+
+  return html;
+}
+
+/* 첫 진입 시 하이라이트·검색 아무것도 없음 */
 </script>
 <script>
 /* ============================================================
