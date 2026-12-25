@@ -1524,7 +1524,7 @@ tr.ckon td{background:#f6fbf8}
               title="첫 화면(평가 홈)으로 이동" aria-label="요양원 이름 — 첫 화면(평가 홈)으로 이동"
               onclick="ERP.goHome()">
         <span class="org-txt">
-          <b id="orgName">비봉골든케어재활요양원</b>
+          <b id="orgName">레스트리 요양원</b>
           <span id="orgSub">정원 40인 · 2025년 시설급여 평가 대비</span>
         </span>
         <i class="org-go" aria-hidden="true">
@@ -1930,7 +1930,7 @@ const PAY_IND_LINK={6:'payContract', 43:'paySubsidy'};   /* 급여 연계 평가
 </script>
 <script>
 /* ============================================================
-   모듈 정의 · 초기 시드 (비봉골든케어 실데이터 구조 호환 / 인물은 가상)
+   모듈 정의 · 초기 시드 (레스트리 요양원 샘플 구조 / 인물은 가상)
    ============================================================ */
 const R_NAMES=['김순자','이만복','박정호','최말순','정길동','한복순','오명숙','서영수','장미란','고영철'];
 const STAFF_NAMES=['김도현','박서연','정민수','이하늘','오세라','최지우','강민지','윤태호','한소영','문경자'];
@@ -2152,7 +2152,7 @@ info:{menu:'rights',nm:'정보공개·개인정보',desc:'급여이용 정보 �
      ['개인정보 보관함 잠금 상태','1층 사무실·상담실','2026-12-05',1,'열쇠 관리자 지정']]},
 
 /* ---------- 입소·사정·계획 ---------- */
-residents:{menu:'assess',nm:'수급자 대장',desc:'비봉 수급자 목록 구조 호환 · 입소·인정·보호자·질환 정보',sign:false,key:'residents',
+residents:{menu:'assess',nm:'수급자 대장',desc:'레스트리 요양원 수급자 목록 · 입소·인정·보호자·질환 정보',sign:false,key:'residents',
  f:[{k:'no',l:'수급자번호',t:'text',w:80},{k:'status',l:'수급현황',t:'select',o:['입소중','외출중','병원입원','퇴소'],w:80},
     {k:'name',l:'수급자명',t:'text',w:70,req:1},{k:'gender',l:'성별',t:'select',o:['여','남'],w:50},
     {k:'birth',l:'생년월일',t:'text',w:90},{k:'grade',l:'인정등급',t:'select',o:['1등급','2등급','3등급','4등급','5등급','인지지원'],w:80},
@@ -4363,7 +4363,7 @@ const MSG={
     h+='<div class="card msg-sec"><div class="msg-sec-h"><b>공통 정보</b><span>문구에 자동으로 들어갑니다 ( #{기관} · #{기관전화} )</span></div><div class="msg-grid">'+
       this.fld('sender','발신번호','031-0000-0000',{hint:'문자·알림톡 발신번호 — 사업자 발신번호 사전등록이 필요합니다.'})+
       this.fld('carePhone','기관 대표전화 (문구용)','031-0000-0000',{hint:'문구의 #{기관전화} 자리에 들어갑니다. 비우면 기관 정보의 전화번호를 씁니다.'})+
-      this.fld('kakao','카카오 채널 ID','@bbgc8700',{hint:'알림톡 발신 채널(예: @비봉골든케어). 알림톡 발송에 필요합니다.'})+
+      this.fld('kakao','카카오 채널 ID','@restree',{hint:'알림톡 발신 채널(예: @레스트리요양원). 알림톡 발송에 필요합니다.'})+
       this.fld('testTo','테스트 수신번호 (선택)','010-0000-0000',{hint:'[연동 테스트]의 페이로드 미리보기에 쓰입니다. 실제로 보내지 않습니다.'})+
       '</div></div>';
     /* 방식별 */
@@ -12678,7 +12678,7 @@ function seedDailyCare(d){
 
 function buildSeed(){
   const d={v:1,
-    org:{name:'비봉골든케어재활요양원', capacity:40, current:38,
+    org:{name:'레스트리 요양원', capacity:40, current:38,
          addr:'경기도 수원시 영통구 망포동', owner:'김도현'},
     residents:[], staff:[], mods:{}, ind:{}, meta:{}};
   let seq=0;
@@ -13371,7 +13371,7 @@ function vHome(){
     '• 입력한 모든 내용은 <b style="color:var(--ink)">이 브라우저의 localStorage</b>에 자동 저장됩니다. 다른 PC·브라우저로 옮길 때는 왼쪽 아래 <b style="color:var(--ink)">백업</b>으로 JSON을 내려받아 <b style="color:var(--ink)">복원</b>하세요.<br>'+
     '• 공단 전송·희망이음·CMS·PG·문자 대행·케어포 연동은 넣지 않았습니다. 내부 기록·집계·출력만 동작합니다.<br>'+
     '• A4 인쇄는 맑은 고딕으로 출력되며, 브라우저 인쇄 창에서 <b style="color:var(--ink)">PDF로 저장</b>하면 보관용 파일이 됩니다.<br>'+
-    '• 초기 샘플의 수급자·직원 이름은 모두 가상 인물이며, 비봉 수급자 목록과 같은 항목 구조를 사용합니다.</div></div>';
+    '• 초기 샘플의 수급자·직원 이름은 모두 가상 인물이며, 레스트리 요양원 수급자 목록과 같은 항목 구조를 사용합니다.</div></div>';
   return html;
 }
 
