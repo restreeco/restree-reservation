@@ -1495,6 +1495,39 @@ tr.ckon td{background:#f6fbf8}
   .gosi-exp b{font-size:15.6px}
   .gosi-meta-tbl th.gosi-mk{width:116px;white-space:normal}
 }
+/* ---------- v1.17: 법률리스크 점검 — 로반 3권 (05q-roban) ---------- */
+.rob-tbl th,.rob-tbl td{font-size:14.3px}
+.rob-tbl th:nth-child(1){width:74px}
+.rob-tbl th:nth-child(2){width:190px}
+.rob-tbl th:nth-child(3){width:52px}
+.rob-tbl th:nth-child(6){width:118px}
+.rob-tbl td.wrap{white-space:normal;min-width:240px}
+.rob-tbl td.basis{font-size:12.7px;color:var(--muted-2)}
+.rob-tbl tr.lv-risk td{background:#fffaf9}
+.rob-tbl tr.lv-warn td{background:#fffdf6}
+.rob-ref{min-width:520px}
+.rob-ref th,.rob-ref td{font-size:14.3px}
+.rob-ref td{white-space:normal;line-height:1.55}
+.rob-ref td.rob-src{white-space:nowrap;font-size:12.7px;color:var(--muted)}
+.rob-sub{font-size:15.6px;font-weight:700;color:var(--primary-d);margin:12px 0 6px;padding-left:8px;border-left:3px solid var(--primary)}
+.rob-prog{font-size:14.3px;font-weight:700;color:var(--muted);background:var(--line-2);border-radius:20px;padding:2px 10px;white-space:nowrap}
+.rob-prog.done{background:var(--primary-soft);color:var(--primary-d)}
+.rob-chk-list{display:grid;grid-template-columns:1fr;gap:8px}
+.rob-chk-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfdfc;font-family:var(--font);cursor:pointer;transition:.14s}
+.rob-chk-item:hover{border-color:#a9c4b6}
+.rob-chk-item:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.rob-chk-item.on{border-color:var(--primary);background:var(--primary-soft)}
+.rob-chk-item .bx{flex:0 0 22px;width:22px;height:22px;border-radius:6px;border:1.5px solid #b7c7bd;display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff;background:#fff;margin-top:1px}
+.rob-chk-item.on .bx{background:var(--primary);border-color:var(--primary)}
+.rob-chk-item .tx{display:block;min-width:0}
+.rob-chk-item .tx b{display:block;font-size:15.6px;color:var(--ink);line-height:1.45}
+.rob-chk-item .tx em{display:block;font-style:normal;font-size:13px;color:var(--muted);line-height:1.55;margin-top:2px}
+@media (max-width:640px){
+  .rob-tbl th:nth-child(2){width:130px}
+  .rob-tbl td.wrap{min-width:180px}
+  .rob-chk-item .tx b{font-size:15px}
+  .rob-chk-item .tx em{font-size:12.7px}
+}
 @media (max-width:640px){
   .rep-bar .rv-s{margin-left:0}
   .det-fields{
@@ -1785,7 +1818,8 @@ const I={
   food:'<path d="M3 2v7a3 3 0 0 0 6 0V2M6 2v20M18 2c-2 2-2 5-2 7s1 2 2 2 2-1 2-2V2h-2z"/>',
   grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
   pay:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
-  gosi:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/>'
+  gosi:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/>',
+  law:'<path d="M12 3v10"/><path d="M8 7h8"/><path d="M5 11l3-4 3 4a3 3 0 0 1-6 0z"/><path d="M13 11l3-4 3 4a3 3 0 0 1-6 0z"/><path d="M8 21h8"/><path d="M12 13v8"/>'
 };
 function ic(n,cls){ return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(I[n]||I.doc)+'</svg>'; }
 
@@ -1795,6 +1829,7 @@ const MENUS=[
   {id:'ind',   nm:'평가 지표',      ic:'check',    grp:'평가',   sub:'2025년 시설급여 45개 지표 자체 점검'},
   {id:'compliance', nm:'부당청구 예방', ic:'scale',  grp:'평가',   sub:'판결문 82건·2026 고시 기준 자동 점검'},
   {id:'gosi',  nm:'최신고시사항', ic:'gosi',    grp:'평가',   sub:'고시 제2026-189호 · 위배 자동 검토·만료 임박'},
+  {id:'roban', nm:'법률리스크 점검', ic:'law',   grp:'평가',   sub:'로반 1·2·3권 — 현지조사·노인학대·노무 자체 점검'},
   {id:'ops',   nm:'기관 운영',      ic:'building', grp:'운영',   sub:'운영규정·사업계획·운영위원회·교육·질향상'},
   {id:'safe',  nm:'시설·안전',      ic:'shield',   grp:'운영',   sub:'환경점검·낙상환경·재난훈련·설비·감염'},
   {id:'rights',nm:'수급자 권리',    ic:'user',     grp:'돌봄',   sub:'상담·교류·인권·신체제한·야간·생애말기'},
@@ -2401,7 +2436,7 @@ staff:{menu:'staff',nm:'직원 대장',desc:'직종·근무형태·자격증·�
     {k:'zone',l:'층·담당구역',t:'text',w:110,hid:1},
     {k:'empDate',l:'입사일',t:'date',w:100},{k:'phone',l:'연락처',t:'text',w:110,hid:1},
     {k:'health',l:'건강검진',t:'date',w:105},{k:'msk',l:'근골격계',t:'date',w:105},
-    {k:'insurance',l:'4대보험',t:'check',w:80},{k:'leaveDays',l:'연차일수',t:'num',w:70,hid:1},{k:'note',l:'비고',t:'text',w:150}],
+    {k:'insurance',l:'4대보험',t:'check',w:80},{k:'leaveDays',l:'연차일수',t:'num',w:70,hid:1},{k:'note',l:'비고',t:'text',w:150},{k:'contractEnd',l:'계약만료일',t:'date',w:105}],
  sd:[['S-01','김도현','1979-05-12','시설장','재직','정규직','사회복지사 1급','전체(관리)','2019-03-04','010-0000-3001','2026-09-10','2026-09-10',1,15,''],
      ['S-02','박서연','1986-03-08','사회복지사','재직','정규직','사회복지사 1급','사무실·상담실','2020-07-01','010-0000-3002','2026-08-21','2026-08-21',1,15,''],
      ['S-03','정민수','1983-11-21','간호사','재직','정규직','간호사','1층 생활실','2021-02-15','010-0000-3003','2026-07-14','2026-07-14',1,15,''],
@@ -2675,6 +2710,7 @@ route(){
   else if(menu==='ind') html=vInd();
   else if(menu==='compliance') html=vCompliance();
   else if(menu==='gosi') html=vGosi();
+  else if(menu==='roban') html=vRoban(h[1]||UI.tab.roban||'inv');
   else if(menu==='payroll') html=vPayroll(h[1]||UI.tab.payroll||'payMonthly');
   else if(menu==='visit') html=vVisit();
   else if(menu==='bill') html=vBill();
@@ -2707,6 +2743,7 @@ buildNav(){
     if(m.id==='visit'){ const n=(db.mods.resv||[]).filter(r=>r.date===ymd(TODAY)&&r.status!=='취소').length; cnt=n?'<span class="cnt">'+n+'</span>':''; }
     if(m.id==='compliance' && typeof AUDIT!=='undefined'){ let rk=0; try{ rk=AUDIT.summary().risk; }catch(e){} cnt=rk?'<span class="cnt">'+rk+'</span>':''; }
     if(m.id==='gosi' && typeof GOSI!=='undefined'){ let gk=0; try{ const gs=GOSI.summary(); gk=(gs.violation||0)+(gs.caution||0)+(gs.expiring||0); }catch(e){} cnt=gk?'<span class="cnt">'+gk+'</span>':''; }
+    if(m.id==='roban' && typeof ROBAN!=='undefined'){ let rb=0; try{ const rs=ROBAN.summary(); rb=(rs.risk||0)+(rs.warn||0); }catch(e){} cnt=rb?'<span class="cnt">'+rb+'</span>':''; }
     if(m.id==='payroll' && typeof AUDIT!=='undefined' && AUDIT.paySummary){ let pv=0; try{ const ps=AUDIT.paySummary(); pv=(ps.risk||0)+(ps.warn||0); }catch(e){} cnt=pv?'<span class="cnt">'+pv+'</span>':''; }
     html+='<button class="nav-item" data-m="'+m.id+'" onclick="ERP.go(\''+m.id+'\')">'+ic(m.ic)+'<span>'+m.nm+'</span>'+cnt+'</button>';
   });
@@ -3429,7 +3466,8 @@ const MS_KW_M={
   bill:'수납 청구 급여비 본인부담 식사재료비 비급여 미납 영수증 수납대장 명세서 납부확인서',
   report:'보고서 출력 인쇄 A4 별지 서식 PDF 평가결과표 체크리스트 근무일정표 영수증 수납대장 명세서 납부확인서 제공기록지 제공계획서 욕구사정 낙상위험도 욕창위험도 인지선별 식사기록지 체위변경기록지 간호투약',
   compliance:'부당청구 예방 판결문 환수 업무정지 지정취소 인력배치 위생원 조리원 가불연차 2026 고시 수가 감액',
-  gosi:'최신고시사항 고시 고시사항 최신고시 2026-189 189호 장기요양급여 제공기준 급여비용 산정방법 개정 행정예고 만료 임박 56조의2 초과배치 한시가산 선임요양보호사 장기근속 농어촌 인건비 지출비율 제43조 중복급여 외박 입원 감액 대체공휴일 위배 검토'
+  gosi:'최신고시사항 고시 고시사항 최신고시 2026-189 189호 장기요양급여 제공기준 급여비용 산정방법 개정 행정예고 만료 임박 56조의2 초과배치 한시가산 선임요양보호사 장기근속 농어촌 인건비 지출비율 제43조 중복급여 외박 입원 감액 대체공휴일 위배 검토',
+  roban:'법률리스크 점검 로반 법무법인 로반 정종구 요양시설 법률 리스크 관리 1권 2권 3권 현지조사 노인학대 학대 CCTV 영상기록 사건대응 노무 인사 근로계약 시용 수습 기간제 갱신기대권 해고 휴일대체 직장내괴롭힘 체크리스트 사실확인서 의견제출 면책 억제대 낙상'
 };
 
 /* 업무 탭 검색어(색인) */
@@ -3478,7 +3516,10 @@ const MS_KW_T={
   payContract:'직원급여계약 급여계약 설정 근로계약 월급제 시급제 주휴수당 가이드레일 법조항 일괄등록 비과세 일괄 4대보험 일괄 갱신',
   payExtra:'월급제 시간외 근무관리 추가 연장 야간 휴일 예상금액 공휴일 근무일정 연동',
   paySubsidy:'공단지원금 장기근속장려금 농어촌 선임요양보호사 퇴직적립금 변경이력 0원 사유 마감',
-  payBase:'급여기초 설정 임금설정 기초설정 근무형태 기관시급 최저시급 4대보험 요율 두루누리 휴일대체 서면합의 수당 공제항목 명세서 출력'
+  payBase:'급여기초 설정 임금설정 기초설정 근무형태 기관시급 최저시급 4대보험 요율 두루누리 휴일대체 서면합의 수당 공제항목 명세서 출력',
+  inv:'현지조사 부당청구 1권 행정조사기본법 6권리 사전통지 연기 의견제출 교체 입회 조사 개시 사실확인서 확인서 진술 원칙 청구 전 10가지 점검 시설장 결재 환수 상계 업무정지 과징금 감경 불복 심사청구 재심사 행정소송 집행정지',
+  abuse:'노인학대 2권 학대 유형 신체 정서 성적 경제적 방임 유기 금지행위 신고의무 미신고 과태료 취업제한 48시간 분리 통보 자신신고 경위서 면책 상당한 주의 감독 3시기 억제대 소견서 동의서 재검토 낙상 119 CCTV 60일 백업 열람 제한',
+  labor:'노무 3권 채용 내정 합격통보 시용 수습 평가표 기간제 갱신기대권 만료 30일 계약직 휴일대체 근로자대표 주휴일 휴무 야간 휴게 해고 서면 예고 30일 예고수당 권고사직 사직 합의퇴직 직장내 괴롭힘 성희롱 녹음 취업규칙'
 };
 
 const MS_MAX=14;
@@ -12600,6 +12641,600 @@ function vGosi(){
 </script>
 <script>
 /* ============================================================
+   법률리스크 점검 — 법무법인 로반 「요양시설 법률 리스크 관리」 1·2·3권 (v1.17 · 2026-12-25)
+   - 1권 공단 현지조사 리스크(pp.1~392) · 2권 노인학대 리스크(pp.1~442) · 3권 노무 리스크(162쪽)
+   - 규칙 기반 내부 점검·정적 안내·체크리스트만 사용(FTO 경계: LLM 문장 생성·외부 자동 제출·공단 크롤링·ML 탐지 없음)
+   - 점검 결과는 ERP에 입력된 데이터 기준의 자체 점검이며 공단·지자체의 처분이 아닙니다.
+   ============================================================ */
+'use strict';
+
+const ROBAN_TABS=[
+  {id:'inv',  nm:'현지조사·부당청구', sub:'1권 공단 현지조사 리스크 · pp.1~392'},
+  {id:'abuse',nm:'노인학대·CCTV·사건대응', sub:'2권 노인학대 리스크 · pp.1~442'},
+  {id:'labor',nm:'노무·인사', sub:'3권 노무 리스크 · 162쪽'}
+];
+
+const ROBAN_BOOKS=[
+  {k:'v1', nm:'1권 공단 현지조사 리스크', pages:'402쪽', isbn:'979-11-222519-1-3', note:'제1부 · 현지조사 구조·적정청구 점검·실전 대응·환수·불복'},
+  {k:'v2', nm:'2권 노인학대 리스크', pages:'464쪽', isbn:'979-11-222519-2-0', note:'제2부 · 학대 판정·면책·존엄케어·낙상·사건 처리·형사 절차'},
+  {k:'v3', nm:'3권 노무 리스크', pages:'162쪽', isbn:'', note:'제3부 · 채용·기간제·근로시간과 휴일·근로관계의 종료'}
+];
+
+/* ---------------- 1권 — 행정조사 6권리 (pp.98~105) ---------------- */
+const ROBAN_RIGHTS=[
+  ['제17조','사전통지','조사개시 7일 전 서면 통지가 원칙 — 증거인멸 우려 시 생략 가능(실무상 상시 생략). 통지 없는 조사 거부는 금물','p.98'],
+  ['제18조','조사 연기 신청','시설장 해외체류 등 물리적 곤란 — 운영을 아는 사람에게 위임 가능하면 연기 없이 진행. 판단에 하루 이틀 = 준비시간','p.103'],
+  ['제21조','의견 제출','조사 결과에 대해 서면 의견 제출 — 조사 중 메모가 재료','p.104'],
+  ['제22조','조사원 교체 신청','입증 가능한 갈등 관계 — 판단 기간 조사 중지(남용 시 비협조 평가)','p.104'],
+  ['제23조 제2항','전문가(변호사) 입회·의견 진술','개시 전화 직후 요청, 서명은 입회 하에, 개시 조율 한계는 이른 오후. 승부는 2·3일차 면담','pp.105,112~114'],
+  ['제24조','조사 결과 통지','통지를 기다리지 말고 조사 종료일 저녁부터 의견서 골격을 세운다','p.105']
+];
+const ROBAN_FIRST6=[
+  '① 거부하지 않는다 — 문은 열고, 자료는 내놓고, 말은 짧게',
+  '② 증표와 조사범위(목적·기간·반·명단)를 확인한다',
+  '③ 변호사 입회를 요청하고 개시 시각을 조율한다 — "서명은 입회하에, 협조는 지금부터"',
+  '④ 진술은 짧게, 기억이 명확한 것만 — 묻는 말에 답하고 멈춘다',
+  '⑤ 문서는 읽고 확인하고 서명한다 — 모르면 묻고, 다르면 그 자리에서 고친다',
+  '⑥ 모든 과정을 메모로 남긴다 — 첫 한 시간의 메모가 의견서의 첫 장'
+];
+const ROBAN_TALK3=[
+  '짧게 답한다 — 묻는 말에 답하고 멈춘다(답이 길어지면 꼬리질문이 붙는다)',
+  '기억이 명확한 것만 말한다 — "기억나지 않습니다"도 완전한 답. 추측은 본인과 기관을 함께 묶는다',
+  '하소연하지 않는다 — 하소연 속 사실관계의 절반은 불리한 자백, 억울함은 의견서로'
+];
+const ROBAN_DOCS=[
+  '문서는 읽고 → 묻고 → 고치고 → 그 다음 서명한다. 각색·다른 표현은 그 자리에서 두 줄 긋고 수정 요구',
+  '확인서(마지막 날) 항목별 인정 여부 — "이해하였음"은 묵시적 동의로 해석될 수 있음 → 다툴 항목은 "인정하지 않습니다 · 의견서를 제출하겠습니다"',
+  '하고 싶은 말이 많으면 별지 추가 진술 첨부를 요청한다(대개 받아들임)',
+  '사실확인서·확인서·진술서는 그날 사본 교부 또는 촬영 — 의견제출·수사에서 요긴',
+  '거부·방해는 그 자체로 제재(업무정지)·조사거부 사유 — "조사 전화 받지 마세요" 문자도 증거. 요구받지 않은 자료는 달려 보내지 않는다'
+];
+const ROBAN_PRE10=[
+  {k:'inv01', t:'근무표는 변경이 반영된 최신본인가', d:'변경 근무표를 최신본으로 유지 — 근무가 바뀌면 바뀐 판본이 기관의 기억'},
+  {k:'inv02', t:'연차·휴무는 본인 신청서와 일치하는가', d:'연차는 본인 신청서로 인정. 휴무↔연차 임의 변경은 종사자 진술 한 번에 무너진다. 사후 정리는 기록을 고치지 말고 오늘 날짜 확인문서'},
+  {k:'inv03', t:'시설장 외부활동일의 근무처리는 원칙대로인가', d:'강의료 등 소득자료로 대조된다 — 그날은 근무에서 빼거나 같은 달 야간·주말 근무로 실제로 채운다'},
+  {k:'inv04', t:'야간·주말 근무의 흔적(전산·대화방·점검일지)이 있는가', d:'일한 만큼만 적되 증명할 수 있게 — 접속기록·순찰일지·인계 메모'},
+  {k:'inv05', t:'프로그램 진행자·시간이 근무표·휴가기록과 3자 대조되었는가', d:'50분은 1시간이 아니다. 진행자가 휴가자인 날은 전산 대조에서 걸린다'},
+  {k:'inv06', t:'출결·병원외출의 동행주체와 이동서비스 편도·왕복이 맞는가', d:'일지 양식에 동행주체(직원/가족) 칸. 편도인 날 왕복 청구 금지'},
+  {k:'inv07', t:'현원 변동에 따른 가산금이 재확인되었는가', d:'가산금은 현원을 따라 움직인다 — 체험·출결 어긋남이 가산금 재산정으로 번진다'},
+  {k:'inv08', t:'입퇴소일·사망일자가 전산과 일치하는가', d:'하루만 달라도 위험 신호 — 당일 마감 전 일치 규칙'},
+  {k:'inv09', t:'본인부담금 고지·수납이 대장에 기록되었는가', d:'받은 만큼만 기록. 임의 면제·감경 금지. 고지일자·수납일이 남아야 미이용수가도 산다'},
+  {k:'inv10', t:'위 9항목을 확인한 시설장의 결재가 있는가', d:'시설장 결재는 책임을 모으는 장치가 아니라 담당자의 단독 행위 구조를 없애는 장치'}
+];
+const ROBAN_PREP4=[
+  {k:'inv11', t:'조사 입회 변호사 위임장 서식을 종사자별로 비치했다', d:'면담에 입회하려면 그 종사자 본인의 위임(개시 전화 직후). 원하지 않는 종사자에게 강권은 금물'},
+  {k:'inv12', t:'자문 변호사 연락처와 당일 역할분담을 정했다', d:'전화 수신 → 주체·범위 확인 → 변호사 연락 → 이선 공유 → 기록 개시'},
+  {k:'inv13', t:'조사일지 양식(전화수신·범위확인·입회·개시 시각·영치)을 준비했다', d:'전화받은 시각부터 모든 것을 기록 — 그 네 시간의 기록이 자산이 된다'},
+  {k:'inv14', t:'진술 3원칙과 "기억나지 않습니다" 교육을 평시에 했다', d:'입단속이 아니라 정확성 교육 — 사실대로 진술하는 것이 가장 중요'}
+];
+const ROBAN_INV_HITS=[
+  ['시설급여','신청서 없는 연차·휴무 처리','본인 연차신청서 + 변경 근무표 최신본','p.226~230'],
+  ['시설급여','시설장 외부활동과 근무시간 중복','소득자료 대조 — 그날 근무에서 빼거나 실제로 채움','p.231~233'],
+  ['시설급여','야간·주말 근무 입증 부족','접속기록·대화방·순찰일지 흔적 3','p.234~236'],
+  ['시설급여','등급 결정 전 미신고 입소·정원초과','신고·승인 먼저 — 호의도 신고 먼저','p.237~239'],
+  ['주야간보호','체험 이용 이틀 이상','체험은 하루까지, 이후 정식 절차','p.245~247'],
+  ['주야간보호','병원 외출 동행주체 미기재','출발·복귀 시각 + 동행주체(직원/가족)','p.248~249'],
+  ['주야간보호','이동서비스 편도인 날 왕복 청구','외출 기록과 연동 확인','p.250'],
+  ['주야간보호','프로그램 50분=1시간·휴가자 진행','근무표·휴가기록·프로그램일지 3장 대조','p.251~252, 258'],
+  ['주야간보호','미이용수가 본인부담금 고지 누락','고지일자·납부여부 기록. 자체 점검 반복은 발취 사유','p.253~255'],
+  ['방문요양','사회복지사 방문상담 누락','상담일정표 + 상담일지(일시·서명·내용)','p.264'],
+  ['방문요양','허위·시간 증량·미제공 청구','증량은 착오로 설명 불가 · 미제공은 수사의뢰 영역','p.265~269'],
+  ['공통','겸직의 실질(호칭·직책)','대표자+사무국장은 무난, 대표자+사회복지사/요양보호사는 실질 근무·직책 호칭','p.271~274'],
+  ['공통','입퇴소·사망일자 전산 불일치','당일 마감 전 일치 규칙','p.275~276'],
+  ['공통','본인부담금 임의 면제·감경','받은 만큼 기록 · 고지일자·수납대장','p.277~278']
+];
+const ROBAN_APPEAL=[
+  ['의견제출','환수예정통보 후 — 법문상 7일, 실제 열흘 남짓. 항목별로 사실관계(소명자료)와 규정해석(법리)을 분리 서술','p.353~358'],
+  ['환수 집행','이후 청구급여비용에서 전액 상계 → 몇 달 수입 공백. 월별 현금흐름표·자금계획이 대응의 일부. 분할납부는 지사 심의·이자·담보','p.359~362'],
+  ['업무정지·과징금','기준금액은 원칙적으로 36개월 안에서 산정, 시점은 지자체 재량. 거짓청구 과징금 상한은 청구액의 몇 배. 손익계산 5문','p.363~373'],
+  ['감경','거짓청구 외 사유는 법률·처분기준의 1/2 범위 감경 가능 — 청문·의견제출에서 주장(자동 아님)','p.374~377'],
+  ['불복 3갈래','공단 심사청구(안 날부터 90일, 2~3개월) → 복지부 재심사청구(90일, 수년) → 행정소송(곧장 가능)','p.378~379'],
+  ['집행정지','환수는 거의 불인정 · 업무정지는 기본으로 신청(전원·폐업 위험). 소송 뒤집힘: 법령·고시 해석, 절차 하자, 비례성','p.380~384']
+];
+
+/* ---------------- 2권 — 학대 유형·처분 수위 (pp.29~46, 364~365) ---------------- */
+const ROBAN_ABUSE_TYPES=[
+  ['신체적 학대','폭행·상해 — 유형력의 행사(밀기·잡아당기기·맞지 않은 물건 던지기·거친 부축·억제대)','상해 7년 이하 징역·7천만원 이하 벌금 / 1차 업무정지·2차 가중·지정취소','pp.29~31, 63~72'],
+  ['성적 학대','성적 수치심→성적 불쾌감 기준, 가림막 없는 케어·카메라 노출','1회 발생만으로 지정취소','pp.32, 80~88'],
+  ['정서적 학대','폭언·협박·위협 — 외상이 없어도, 피로에서 나온다 · 입증은 진술 중심','1차 업무정지 6개월 · 2차 지정취소','pp.35, 73~79'],
+  ['방임·유기','의식주·의료 등 기본적 보호 소홀 — 행위자 특정 없이 시설장이 곧바로 행위자','1차 업무정지 · 2차 가중·지정취소','pp.33, 96~104'],
+  ['경제적 학대','통장·카드 관리 — 자필 위임장·출납기록·영수증 없으면 횡령','사례판정·수사·행정처분','pp.34, 89~95'],
+  ['구걸 강요·금품 목적 외 사용','노인에게 구걸을 시키거나 급여·증여된 금품을 목적 외 사용','조문상 금지행위','p.34']
+];
+const ROBAN_ABUSE_CARDS=[
+  ['금지행위 제39조의9','누구든지(보호자·방문객·종사자·제3자) 6가지 금지행위: 폭행·상해·협박·강요·감금/유기·그 밖의 학대','p.29~36'],
+  ['취업제한명령','유죄 확정 시 함께 선고(상한 10년) — 노인관련기관 취업 금지. 요양원·주간보호·방문요양 사실상 업계 퇴출','p.37~38'],
+  ['신고의무 제39조의6','기관장·종사자 전원, 의료직·사회복지요원·공단 요양·평가 직원·감독공무원 — 직무상 알게 되면 지체 없이 신고','p.43~44'],
+  ['미신고 과태료','1차 150만원 · 2차 300만원 · 3차 이상 500만원(상한) — 진짜 비용은 과태료가 아니라 은폐의 평가','p.44~45'],
+  ['신고자 보호','신고자 비공개 · 접수된 신고는 취하 불가 · 색출 시도 자체가 보복·2차 가해로 새 제재 사유','p.46~47'],
+  ['65세 미만 입소자','노인복지법 학대죄의 객체는 65세 이상 — 65세 미만은 구성요건 자체를 다툴 수 있다. 단 행위 면죄 아님(형법·행정처분은 별개)','p.22~28']
+];
+const ROBAN_ABUSE_48=[
+  {k:'a48_1', t:'인지 즉시 — 행위자 분리(처벌 아닌 보호조치)', d:'같은 근무를 계속하게 하면 그 자체가 감독소홀의 정황. 근무조 변경·다른 층 배치·대기발령'},
+  {k:'a48_2', t:'인지 즉시 — 어르신 상태 확인·진료(외상이 없어도 진료)', d:'피해자 치료 소홀이라는 2차 방임 주장 차단'},
+  {k:'a48_3', t:'인지 즉시 — 해당 구간 영상 백업(원본 무결성·별도 저장)', d:'60일이 지나면 원본이 사라진다 — 내가 가진 증거를 시간이 지우게 두지 않는다'},
+  {k:'a48_4', t:'1시간 내 — 보호자 통보·사과(전화+문자 한 줄)', d:'사과가 먼저, 경위는 그다음. 사실·상태·조치·다음 보고 4요소. 닿지 않으면 시도 기록'},
+  {k:'a48_5', t:'당일 — 경위서·목격자 진술(사실만, 결론 강요 금지)·자신신고', d:'하루 지나면 기억이 다듬어지고 갈라진 진술의 틈은 전부 의심이 된다. 자신신고는 은폐 차단·면책 채점표'},
+  {k:'a48_6', t:'48시간 내 — 징계 또는 진의 사직·재발방지 대책·재교육', d:'"일신상의 사유" 사직서는 은폐의 모양. 사유 기재·자유로운 의사·자필. 감싸는 순간 면책은 사라진다'}
+];
+const ROBAN_ABUSE_EX=[
+  {k:'aex_1', t:'사건 전 — 예방교육을 반복·직무별로 실질 시행(서명부·사진·일지, 결근·휴가자 보충교육)', d:'법정 이수·수료증 한 장으로는 부족. 위험명단이 곧 과정표 — 하임리히법은 실패할 정도로 실습'},
+  {k:'aex_2', t:'사건 전 — 복무규정·케어지침이 문서로 존재하고 공유되는가', d:'가림막·식사수발·응급·억제대·개인정보 — 구체적 문장으로'},
+  {k:'aex_3', t:'일상 — 시설장이 현장을 돌고(순회) 보고체계가 작동하며 그 흔적이 기록으로 남는가', d:'보고만 받은 감독은 절반. 한 바퀴 10분, 기록 1분'},
+  {k:'aex_4', t:'일상 — 상담일지 3칸(알린 것·보호자 반응·요구·조치)과 전화 후 문자 한 줄', d:'방임 판정의 결정적 근거는 상태가 아니라 제때 알리지 않았다'},
+  {k:'aex_5', t:'사후 — 즉시 분리·치료·통보·신고·징계·재발방지 대책을 빠짐없이 실행·기록', d:'알게 된 순간부터의 행적은 지금부터 만들 수 있다'},
+  {k:'aex_6', t:'면책 자료를 의견서·청문·변호인 의견서에 묶어 낼 준비가 되어 있는가', d:'면책은 주장하는 것이 아니라 준비하는 것 — 입증부담은 시설에 있다'}
+];
+const ROBAN_ABUSE_RESTRAINT=[
+  {k:'arest_opin', t:'의사 소견서 — 의학적 필요와 부득이성', d:'얻지 못했다면 사후에라도 제출. 낙상 예방 목적 억제는 비위관 보호보다 더 엄격하게 평가'},
+  {k:'arest_agree', t:'동의서 — 어르신·보호자의 동의', d:'설명을 듣고 동의한 날짜·관계·서명'},
+  {k:'arest_review', t:'정기 재검토 기록 — 계속 필요 여부를 주기적으로 확인', d:'재검토일·결과·서명'},
+  {k:'arest_release', t:'사용·해제 기록 — 착용·해제 시각, 피부 상태·혈액순환 점검', d:'일정 시간마다 해제·피부와 순환 확인을 기록'},
+  {k:'arest_alt', t:'대안 검토 기록 — 환경 조정·관찰 강화를 먼저 검토(최후수단성)', d:'침대 높이 조정→관찰 강화→효과 불충분→억제 결정'}
+];
+const ROBAN_ABUSE_FALL=[
+  {k:'afall_1', t:'안아 올리지 않는다 — 그 자리에서 의식·호흡·통증·출혈·변형·거동 확인', d:'골다공증 뼈는 가벼운 충격에도 골절 — 본능이 가장 위험한 행동'},
+  {k:'afall_2', t:'호출 — 혼자 처리하지 않는다 · 의심스러우면 그 자리에서 119(옮기지 말고 보온·안심)', d:'머리 부딪침·의식저하·호흡이상·변형·구토·경련 → 즉시 119'},
+  {k:'afall_3', t:'1시간 내 보호자 통보(전화+문자, 사과가 먼저) — 닿지 않으면 시도 기록', d:'통보의 시각은 사고와 방임을 가르는 분기점. 안아 올리기·미룬 전화·빈 기록이 방임을 만든다'},
+  {k:'afall_4', t:'그날 안 — 영상 백업·발견자 경위서·사고보고서', d:'경위서는 당일에. 하루만 지나도 기억은 바뀐다'},
+  {k:'afall_5', t:'이송과 기록의 완결 — 진료기록·결과 재통보·낙상 위험평가·환경 개선·야간 보고라인', d:'5서류: 영상백업·경위서·사고보고서·상담일지·진료기록'}
+];
+const ROBAN_ABUSE_CCTV=[
+  {k:'acctv_60', t:'보관 60일 자동 삭제 확인·녹화·저장소 정상 작동 점검', d:'기술적 오류로 빈 영상은 이해받을 여지가 있지만, 의심스러운 시점만 없는 모양새는 최악'},
+  {k:'acctv_backup', t:'사건 인지 당일 — 해당 구간 복사·원본 무결성 확인·별도 저장(관련 절차 종료 시까지 보존)', d:'상대에게만 영상이 있는 상황을 만들지 않는다'},
+  {k:'acctv_view', t:'열람은 법정 사유자(수급자 본인·법정 사유 있는 보호자·전문기관·수사·재판기관)만 — 시설 안 관계자 참관, 촬영·복제 불가', d:'다른 어르신의 사생활도 함께 담겨 있다'},
+  {k:'acctv_file', t:'파일 제출은 서면 요청받아 절차 검토 — 임의 제출 금지, 영장 압수 시 압수목록 확인·같은 구간 사본 보존', d:'임의로 건넨 영상은 돌아오지 않는다. 절차를 밟은 압수·사본이 오히려 시설에 안전'}
+];
+const ROBAN_ABUSE_LAW=[
+  ['형사 면책','노인복지법 제60조 양벌규정 단서 — 위반행위 방지를 위해 해당 업무에 관하여 상당한 주의와 감독을 게을리하지 아니한 경우 벌하지 않는다','p.110'],
+  ['행정 면책','노인장기요양보험법 제37조 제1항 제6호 단서 — 기관장이 그 행위를 방지하기 위해 상당한 주의와 감독을 게을리하지 아니한 경우 제외','p.111'],
+  ['세 시기','사건 전(평소 교육·규정) · 일상(감독·순회) · 사건 후(분리·치료·통보·신고·징계·재발방지) — 면책 판단 재료는 사건 전과 직후에만 만들어진다','p.117~125'],
+  ['의료의 눈','애매하면 보낸다(욕창·멍·상처 즉시, 보호자 거부는 일지에 적고 응급은 119) · 촉탁의 정기 회진 · 가정간호 · 상시 간호사 · 외래·이송 기록','p.194~212'],
+  ['사례판정 4분류','응급 · 비응급 · 잠재 · 일반. 최근 흐름은 처분보다 수사 먼저. 재심의(새 증거) 가능. 소명<재심의<쟁송의 순서 경제학','p.350~363'],
+  ['청문 3묶음','면책 자료 · 형사 절차 경과(불송치·무혐의·기소유예) · 양정 다툼(위반 동기·정도, 공익과 불이익 비교)','p.371~377']
+];
+
+/* ---------------- 3권 — 노무 (162쪽) ---------------- */
+const ROBAN_LABOR_CARDS=[
+  ['채용내정·합격통보','합격 안내 한 통 = 근로계약 체결, 채용내정 취소 = 해고. 성립 징표: 최종합격 통지·서류 제출 요구·출근일 확정. 통보는 한 사람·기록 남는 문자·표준문안으로 일원화','3-1 p.37~49'],
+  ['범죄경력조회','취업제한명령 받은 사람은 노인관련 기관 취업 불가 — 기관의 조회 의무. 확인 후 통보(부득이하면 조건부 합격). 자격증 진위·건강진단도 같은 관문','3-1 p.50~53'],
+  ['시용 vs 수습','시용=본채용 여부를 정하기 위한 시험적 사용(계약서에 기간·평가기준 명시해야 성립) / 수습=이미 정식 근로자(해고 정당성 필요, 3개월 미만은 예고만 면제)','3-1 p.54~63'],
+  ['기간제 3국면','①기간만료(기대권 없음) 당연 종료 ②갱신거절 — 부당해고와 같은 잣대, 사유 담은 서면 ③기간 중 해지 — 처음부터 해고(정당한 이유·서면·예고수당)','3-2 p.21~30'],
+  ['휴일 vs 휴무','휴일=근로의무 없는 날(가산 50%, 8시간 초과 100%) / 비번=근로일이 아닐 뿐(가산 없음). 주휴일 개인별 특정·지정방식 문서화·기호 구분(휴/비)','3-2 p.49~54'],
+  ['휴일대체','사전 대체만이 대체. 주휴·약정휴일은 근거 또는 사전 동의 + 사전 특정·고지(24시간 전). 관공서 공휴일은 근로자대표와 서면합의(대상·방법·고지 시기). 5/1 근로자의 날은 대체 불가','3-2 p.40~48'],
+  ['야간 휴게','22~06시 50% 가산. 휴게로 정해도 콜벨에 달려가야 하면 근로시간 — 면제·별도 공간·기록 3요소. 감시·단속적 승인은 경비직 제도','3-2 p.55~58'],
+  ['연차·가불연차','초과분은 법상 연차가 아니라 월 근로시간에 넣지 못한다(하루반이 처분). 연차 발생·사용·잔여 관리대장. 무급병가는 월 기준 근무시간 산입 불가','3-2 p.59~60 · 1권 p.239'],
+  ['해고 30일 예고','서면(사유·시기) + 30일 전 예고 또는 30일분 통상임금. 29일 전은 하루 모자라 전액. 예고는 날짜 특정. 예외는 좁다(3개월 미만·천재지변·고의 중대지장)','3-2 p.69~79'],
+  ['권고사직·사직·합의','권고사직 흔적(작성 기한·면담 압박·미리 찍힌 사직서)은 해고로 읽힌다. 사직은 자유로운 의사(수리 날짜·사본·그날의 대화). 합의퇴직은 조건 명시·거부 가능해야 합의','3-2 p.80~87'],
+  ['직장 내 괴롭힘·성희롱','근로기준법은 직장 내 괴롭힘 금지·신고 시 사용자의 조사·조치 의무. "집에 가!" 한 마디·반복 면박이 녹음·신고 증거. 모든 대화는 녹음될 수 있다는 전제로 말한다','3-1 p.24~29'],
+  ['임금명세서·포괄임금','수당 항목·계산식 교부는 법의 의무. 포괄임금은 만능이 아니다 — 실제 연장·야간이 약정을 넘으면 차액 지급','3-2 p.62~63']
+];
+const ROBAN_LABOR_SY=[
+  {k:'lsy_1', t:'근로계약서에 시용기간과 평가 기준이 명시되어 있다', d:'계약서에 아무 말이 없으면 처음부터 정식채용(시용은 저절로 생기지 않는다)'},
+  {k:'lsy_2', t:'시용 평가표로 기간 중 기록(객관적 평가)', d:'"잘 안 맞는 것 같다"는 막연한 느낌은 본채용 거부 사유가 못 된다'},
+  {k:'lsy_3', t:'중간 면담으로 개선 기회를 주고 기록했다', d:'부족한 점을 기간 중에 알려 고칠 기회'},
+  {k:'lsy_4', t:'본채용 거부 시 구체적 사유를 담은 서면을 통지했다', d:'"사용기간 만료로 해고함" 한 줄은 그 자체로 부당해고'}
+];
+const ROBAN_LABOR_PER=[
+  {k:'lper_1', t:'갱신 평가 기준을 계약 시점에 미리 알렸다', d:'기준을 모르고 일한 사람에 대한 평가는 공정성부터 다투어진다'},
+  {k:'lper_2', t:'기간 중의 기록(근태·민원·구두주의 일지)으로 평가했다', d:'갱신 시점에 몰아서 만든 평가는 힘이 없다'},
+  {k:'lper_3', t:'같은 잘못에 같은 결과(일관성)이고 소명 절차를 거쳤다', d:'거절통보 전 면담으로 평가결과를 알리고 소명을 들은 기록'},
+  {k:'lper_4', t:'신고·권리행사 직후의 거절이 아닌지 시점을 점검했다', d:'평가 기록이 있어도 보복의 외관을 입는다 — 노동조합 활동이 겹치면 부당노동행위까지'}
+];
+const ROBAN_LABOR_HOL=[
+  {k:'lhol_1', t:'근로자대표를 적법하게 선출했다(과반 노조 또는 근로자 과반 의사·사용자 개입 금지·기록 보관)', d:'공휴일 대체 서면합의의 절반은 대표 적법 선출'},
+  {k:'lhol_2', t:'서면합의서에 대상·대체근로일 정하는 방법·고지 시기를 적었다', d:'세 가지는 반드시 명확히 — 한 번 제대로 세우면 보상휴가제의 기초도 된다'},
+  {k:'lhol_3', t:'대체휴일을 사전에 특정·고지했다(실무 24시간 전)', d:'사후 맞바꿈은 대체가 아니라 휴일근로 — 가산수당 문제가 남는다'},
+  {k:'lhol_4', t:'근로자의 날(5월 1일)은 대체 대상에서 뺐다', d:'법률이 날짜를 특정한 유급휴일 — 수당 또는 보상휴가만'},
+  {k:'lhol_5', t:'근무표와 급여 처리에 대체 결과를 반영했다', d:'급여대장·근무표 대조'}
+];
+const ROBAN_LABOR_END=[
+  {k:'lend_1', t:'해고는 사유와 시기를 적은 서면으로 통지했다', d:'서면이 없으면 효력부터 다툰다 — "집에 가!" 한 마디도 해고의 의사표시'},
+  {k:'lend_2', t:'30일 전 예고 또는 30일분 예고수당(예고일 특정)을 확인했다', d:'조만간 정리하겠다는 막연한 말은 예고가 아니다. 정당성·서면과 예고는 별개'},
+  {k:'lend_3', t:'권고사직을 쓰지 않았는가(쓰면 사유·자유의사·자필 사직서)', d:'작성 기한·면담 압박·징계 협박은 사직이 아니라 해고'},
+  {k:'lend_4', t:'사직은 수리 날짜·사본·그날의 대화를 남겼고, 합의퇴직은 거부 가능한 조건을 적었다', d:'끝을 흐리면 법원은 보통 해고로 읽는다'}
+];
+const ROBAN_LABOR_HAR=[
+  {k:'lhar_decl', t:'직장 내 괴롭힘·성희롱 예방 규정과 신고 처리 절차가 있다', d:'신고 시 사용자에게 조사·조치 의무'},
+  {k:'lhar_edu', t:'전 직원 예방교육·면담 문화(조기 감지)·상담일지가 작동한다', d:'불만은 신고가 되기 전에 반드시 어딘가에서 새어 나온다'},
+  {k:'lhar_invest', t:'신고가 있으면 조사하고 피해자 보호(분리·상담) 조치를 했다', d:'조사·조치 기록이 면책이자 행정·형사 방어'},
+  {k:'lhar_action', t:'조치 결과와 재발방지(전 교육·배치 조정)를 문서로 남겼다', d:'기록 없는 조치는 없었던 조치'}
+];
+const ROBAN_LABOR_RULE=[
+  {k:'lrule_annual', t:'연차·휴무 처리 절차(본인 신청서, 휴무↔연차 변경 금지)가 취업규칙·규정에 있다', d:'1권 p.229 · 3-2 p.60'},
+  {k:'lrule_weekly', t:'주휴일 지정방식(개인별·특정 방법)이 취업규칙과 근로계약서에 있다', d:'3-2 p.52'},
+  {k:'lrule_hol', t:'휴일대체의 근거(취업규칙·단체협약 또는 사전 동의)가 규정에 있다', d:'3-2 p.42'},
+  {k:'lrule_discipline', t:'징계 절차(위원회 구성·통지·소명 기회·의결)가 인사규정에 있고 절차대로 한다', d:'2권 p.132 · 권고사직·즉시해고 금지'}
+];
+
+const ROBAN_GROUPS={
+  inv:[
+    {id:'inv10', g:'청구 전 10가지 점검 + 시설장 결재', note:'1권 pp.286~289 — 매월 청구 전에 형식적으로 통과하면 조사는 두려운 일이 아니라 번거로운 일이 됩니다.', items:ROBAN_PRE10},
+    {id:'invp', g:'현지조사 당일 대응 준비물', note:'1권 pp.93~166 · 전화받은 시각부터 기록을 시작합니다.', items:ROBAN_PREP4}
+  ],
+  abuse:[
+    {id:'a48', g:'사건 인지 48시간 수순', note:'2권 pp.275~284 — 순서가 곧 면책입니다. 인지 즉시 분리·상태 확인·영상 백업 → 1시간 내 통보·사과 → 당일 경위서·자신신고 → 48시간 내 징계·재발방지.', items:ROBAN_ABUSE_48},
+    {id:'aex', g:'면책 3시기 · 6점검', note:'2권 pp.117~125, 143 — 상당한 주의와 감독은 사건 전과 직후의 기록으로 보입니다.', items:ROBAN_ABUSE_EX},
+    {id:'arest', g:'신체억제대 4서류 + 대안 검토', note:'2권 pp.214~223 — 선의의 억제도 절차 없으면 학대 의심입니다.', items:ROBAN_ABUSE_RESTRAINT},
+    {id:'afall', g:'낙상 대응 수칙 · 5서류', note:'2권 pp.234~270 — 낙상 자체는 학대가 아니지만 뒷처리가 방임을 만듭니다.', items:ROBAN_ABUSE_FALL},
+    {id:'acctv', g:'CCTV 영상기록 관리', note:'2권 pp.224~231, 335~342 — 보관 60일, 관리가 칼날의 방향을 정합니다.', items:ROBAN_ABUSE_CCTV}
+  ],
+  labor:[
+    {id:'lsy', g:'시용 · 수습 4점검', note:'3-1 pp.54~63 — 수습은 이미 정식 근로자입니다. 시용은 계약서 명시가 시작입니다.', items:ROBAN_LABOR_SY},
+    {id:'lper', g:'기간제 갱신기대권 4준비물', note:'3-2 pp.5~30 — 평가 없이 거절 없습니다. 만료 30일 전 결정·통지.', items:ROBAN_LABOR_PER},
+    {id:'lhol', g:'휴일대체 5점검', note:'3-2 pp.40~48 — 사전 대체만이 대체입니다.', items:ROBAN_LABOR_HOL},
+    {id:'lend', g:'해고 · 사직 · 권고사직 4점검', note:'3-2 pp.69~89 — 형식이 내용을 이깁니다.', items:ROBAN_LABOR_END},
+    {id:'lhar', g:'직장 내 괴롭힘 · 성희롱 4점검', note:'3-1 pp.24~29 — 노무갈등이 두 개의 조사를 부릅니다.', items:ROBAN_LABOR_HAR},
+    {id:'lrule', g:'취업규칙 · 복무규정 정합성', note:'1권 p.229 · 2권 p.132 · 3-2 pp.42~60 — 기록·규정이 실제와 맞는지 매년 확인합니다.', items:ROBAN_LABOR_RULE}
+  ]
+};
+
+/* ---------------- 엔진 ---------------- */
+const ROBAN={
+  def(){ if(!db.roban||typeof db.roban!=='object') db.roban={}; return db.roban; },
+  get(k){ return !!this.def()[k]; },
+  toggle(k){
+    const r=this.def();
+    if(r[k]) delete r[k]; else r[k]=1;
+    r.updated=ymd(TODAY);
+    ERP.save();
+    this.refresh();
+    toast('저장했습니다 — 체크리스트 상태를 반영했습니다');
+  },
+  refresh(){ const v=document.getElementById('view'); if(v&&location.hash.indexOf('roban')>=0) v.innerHTML=vRoban(UI.tab.roban||'inv'); },
+
+  allGroups(){ let g=[]; ROBAN_TABS.forEach(t=>{ g=g.concat(ROBAN_GROUPS[t.id]||[]); }); return g; },
+  chkStats(){
+    let done=0,total=0;
+    this.allGroups().forEach(g=>g.items.forEach(it=>{ total++; if(this.get(it.k)) done++; }));
+    return {done,total};
+  },
+  grpDone(items){ return items.filter(it=>this.get(it.k)).length; },
+
+  age(birth){
+    const d=new Date(String(birth||'')+'T00:00:00'); if(isNaN(d)) return null;
+    let a=TODAY.getFullYear()-d.getFullYear();
+    const m=TODAY.getMonth()-d.getMonth();
+    if(m<0||(m===0&&TODAY.getDate()<d.getDate())) a--;
+    return a;
+  },
+
+  checks(){
+    const out=[]; const push=(o)=>out.push(o);
+    const res=(db.residents||[]).filter(r=>r.status!=='퇴소');
+    const staff=(db.staff||[]).filter(s=>String(s.employ||'재직')!=='퇴사');
+    const shifts=db.mods.shift||[];
+    const mo=thisMonth();
+
+    /* ===== 1권 현지조사·부당청구 ===== */
+    const days14=[]; for(let i=0;i<14;i++) days14.push(dAgo(i));
+    let nightN=0, nightMiss=0, nightList=[];
+    days14.forEach(d=>{
+      shifts.filter(r=>r.date===d&&(r.shift==='야간'||r.shift==='퐁')).forEach(r=>{
+        nightN++;
+        const has=(db.mods.night||[]).some(x=>x.date===d&&(x.staff===r.staff||!x.staff));
+        if(!has){ nightMiss++; nightList.push(r.staff+' '+d.slice(5)); }
+      });
+    });
+    push({grp:'inv', id:'iv_night', title:'야간·주말 근무 흔적 (야간점검일지)', level:nightMiss?'warn':'ok', count:nightMiss,
+      desc:'최근 14일 야간·퐁 근무 '+nightN+'건 · 야간점검일지 없는 근무 '+nightMiss+'건'+(nightMiss?(' ('+nightList.slice(0,3).join(', ')+')'):'')+' — 전산 접속기록·대화방·순찰일지가 근무 흔적입니다',
+      basis:'1권 pp.234~235 · 청구 전 10점검 ④', go:['rights','night']});
+
+    let progN=0, progMiss=0, progList=[];
+    (db.mods.program||[]).filter(p=>String(p.date||'')>=dAgo(30)).forEach(p=>{
+      progN++;
+      const sh=shifts.find(r=>r.date===p.date&&r.staff===p.leader);
+      if(sh&&(sh.leave||sh.shift==='휴'||sh.shift==='휴무'||sh.shift==='오프')){ progMiss++; progList.push(p.leader+' '+String(p.date).slice(5)); }
+    });
+    push({grp:'inv', id:'iv_prog', title:'프로그램 진행자·시간 3자 대조', level:progMiss?'risk':'ok', count:progMiss,
+      desc:'최근 30일 프로그램 '+progN+'건 · 진행자가 휴가·비번인 날 '+progMiss+'건'+(progMiss?(' ('+progList.slice(0,3).join(', ')+')'):'')+' — 근무표·휴가기록·프로그램일지가 일치해야 합니다',
+      basis:'1권 pp.251~252 · 2019구합76290·2023누12381(연차)·급여시간 청구', go:['prog','program']});
+
+    const noAdm=res.filter(r=>!r.admit||!r.cert||!r.grade);
+    push({grp:'inv', id:'iv_unreg', title:'미신고·등외 입소자', level:noAdm.length?'warn':'ok', count:noAdm.length,
+      desc:noAdm.length?('입소일·인정번호·등급 누락 '+noAdm.length+'명 — 등급외자·미신고 입소자도 현원에 포함됩니다'):'재원 '+res.length+'명 모두 입소일·인정번호·등급 입력됨 — 신고·승인 먼저, 호의도 신고 먼저',
+      basis:'1권 pp.237~239 · 2014경기행심1140', go:['assess','residents']});
+
+    const bills=(db.mods.bill||[]).filter(b=>b.month===mo);
+    const pend=bills.filter(b=>b.status==='청구'||b.status==='미납');
+    push({grp:'inv', id:'iv_copay', title:'본인부담금 고지·수납대장', level:pend.length?'warn':'ok', count:pend.length,
+      desc:'이번 달 청구 '+bills.length+'건 중 수납 전 '+pend.length+'건 — 고지일자·수납일 기록과 수납대장 확인(임의 면제·감경 금지)',
+      basis:'1권 pp.277~278 · 2024구합64216', go:['bill','bill']});
+
+    const esc=(db.mods.resv||[]).filter(r=>r.type==='병원외출'&&r.status!=='취소'&&String(r.date||'')>=dAgo(30));
+    const escNo=esc.filter(r=>!/동행|가족|직원/.test(String(r.note||'')+String(r.purpose||'')));
+    push({grp:'inv', id:'iv_escort', title:'병원외출 동행주체·이동서비스 편도/왕복', level:escNo.length?'warn':'ok', count:escNo.length,
+      desc:'최근 30일 병원외출 '+esc.length+'건 중 동행주체(직원/가족) 미기재 '+escNo.length+'건 — 편도인 날 왕복 청구 금지',
+      basis:'1권 pp.248~250', go:['visit','resv']});
+
+    const dup=(db.compliance||{}).noDup;
+    push({grp:'inv', id:'iv_dup', title:'겸직의 실질·가산 제외', level:dup==='N'?'risk':(dup===''?'warn':'ok'), count:dup==='Y'?0:1,
+      desc:dup==='N'?'타 기관 겸직·불일치 확인됨 — 겸직 종사자는 근무인원·가산에서 제외(실질 근무·직책 호칭)':(dup==='Y'?'겸직 없음 확인 — 겸직 시 실질 근무·직책 호칭을 확인합니다':'겸직·겸직 실질 미확인 — 대표자+사회복지사/요양보호사 겸직은 실질 근무·호칭 확인 필요'),
+      basis:'1권 pp.272~274 · 2023두54105', go:['compliance','dup']});
+
+    /* ===== 2권 노인학대·CCTV·사건대응 ===== */
+    const under=res.filter(r=>{ const a=this.age(r.birth); return a!==null&&a<65; });
+    push({grp:'abuse', id:'ab_age', title:'65세 미만 입소자 (형사 쟁점)', level:under.length?'warn':'ok', count:under.length,
+      desc:'재원 '+res.length+'명 중 65세 미만 '+under.length+'명'+(under.length?(' ('+under.slice(0,3).map(r=>r.name+' '+(this.age(r.birth)||'?')+'세').join(', ')+')'):'')+' — 노인복지법 학대죄 객체는 65세 이상(구성요건 다툼 가능). 단 행위 면죄 아님·케어 기준은 동일',
+      basis:'2권 pp.22~28', go:['assess','residents']});
+
+    const rst=(db.mods.restraint||[]);
+    const rstOver=rst.filter(r=>Number(r.minutes||0)>120).length;
+    const docs4=['arest_opin','arest_agree','arest_review','arest_release'];
+    const miss4=docs4.filter(k=>!this.get(k)).length;
+    const altOk=this.get('arest_alt');
+    let rstLv='ok', rstDesc='신체제한 기록 0건';
+    if(rst.length){
+      rstLv=rstOver?'risk':(miss4?'warn':'ok');
+      rstDesc='신체제한 기록 '+rst.length+'건 · 2시간 초과 '+rstOver+'건 · 4서류 증빙 '+(4-miss4)+'/4'+(altOk?' · 대안 검토 기록 확인':' · 대안 검토 기록 미확인')+' — 소견서·동의서·정기 재검토·사용·해제 기록';
+    }
+    push({grp:'abuse', id:'ab_restraint', title:'신체억제대 4서류·대안 검토', level:rstLv, count:rstOver||miss4||(rst.length&&!altOk?1:0),
+      desc:rstDesc, basis:'2권 pp.69~70, 214~223 · 1권 p.75', go:['rights','restraint']});
+
+    const tr=(db.mods.training||[]).filter(t=>String(t.date||'')>=dAgo(365)&&/노인인권|학대/.test(String(t.kind||'')));
+    const trNoSign=tr.filter(t=>Number(t.signed||0)!==1).length;
+    push({grp:'abuse', id:'ab_edu', title:'노인인권·학대예방 교육 (최근 1년)', level:!tr.length?'risk':(trNoSign?'warn':'ok'), count:trNoSign||(tr.length?0:1),
+      desc:'최근 1년 노인인권·학대예방 교육 '+tr.length+'건 · 서명확인 '+(tr.length-trNoSign)+'건 — 반복·직무별, 서명부·사진·일지 3동작, 결근·휴가자 보충교육',
+      basis:'2권 pp.159~178 · 1권 p.74', go:['ops','training']});
+
+    const cinfo=(db.mods.info||[]).find(i=>/CCTV/.test(String(i.item||'')));
+    const cKeys=['acctv_60','acctv_backup','acctv_view','acctv_file'];
+    const cDone=cKeys.filter(k=>this.get(k)).length;
+    push({grp:'abuse', id:'ab_cctv', title:'CCTV 영상기록 관리 (60일·백업·열람 제한)', level:!cinfo?'warn':(cDone<4?'warn':'ok'), count:(cinfo?0:1)+(4-cDone),
+      desc:'CCTV 열람대장 최종 갱신 '+(cinfo&&cinfo.updated?cinfo.updated:'없음')+' · 관리 체크 '+cDone+'/4 — 보관 60일, 사건 인지 당일 백업, 법정 사유자만 열람, 파일 제출은 서면 요청·임의 제출 금지',
+      basis:'2권 pp.224~231, 335~342', go:['rights','info']});
+
+    const cons=(db.mods.consult||[]).filter(c=>String(c.date||'')>=dAgo(60));
+    const noAct=cons.filter(c=>!String(c.action||'').trim()).length;
+    push({grp:'abuse', id:'ab_consult', title:'상담일지 3칸 (알린 것·반응·요구·조치)', level:noAct?'warn':'ok', count:noAct,
+      desc:'최근 60일 상담일지 '+cons.length+'건 · 조치 미기재 '+noAct+'건 — 전화 통보에 문자 한 줄, 그날 알리고 그날 적는다',
+      basis:'2권 pp.179~185', go:['rights','consult']});
+
+    const ab48=ROBAN_GROUPS.abuse.find(g=>g.id==='a48'), abex=ROBAN_GROUPS.abuse.find(g=>g.id==='aex'), abfall=ROBAN_GROUPS.abuse.find(g=>g.id==='afall');
+    const abTot=ab48.items.length+abex.items.length+abfall.items.length;
+    const abDone=this.grpDone(ab48.items)+this.grpDone(abex.items)+this.grpDone(abfall.items);
+    push({grp:'abuse', id:'ab_plan', title:'48시간·면책·낙상 대응 체크리스트 이행률', level:abDone===abTot?'ok':'warn', count:abTot-abDone,
+      desc:'체크 완료 '+abDone+'/'+abTot+' — 48시간 수순 '+this.grpDone(ab48.items)+'/'+ab48.items.length+' · 면책 3시기 '+this.grpDone(abex.items)+'/'+abex.items.length+' · 낙상 5서류 '+this.grpDone(abfall.items)+'/'+abfall.items.length,
+      basis:'2권 pp.117~125, 234~306', go:['roban','abuse']});
+
+    /* ===== 3권 노무·인사 ===== */
+    const fixed=staff.filter(s=>s.workType==='계약직');
+    let ftRisk=[], ft55=[];
+    fixed.forEach(s=>{
+      const d=new Date(String(s.empDate||'')+'T00:00:00'); if(isNaN(d)) return;
+      const yrs=Math.round(((TODAY-d)/86400000)/365.25*10)/10;
+      if(yrs<2) return;
+      const a=this.age(s.birth);
+      if(a!==null&&a>=55) ft55.push(s.name+' '+yrs+'년'); else ftRisk.push(s.name+' '+yrs+'년');
+    });
+    push({grp:'labor', id:'lb_tenure', title:'기간제 갱신기대권 (2년 이상·반복 갱신)', level:ftRisk.length?'risk':(ft55.length?'warn':'ok'), count:ftRisk.length,
+      desc:'계약직 '+fixed.length+'명 중 2년 이상 '+ftRisk.length+'명'+(ftRisk.length?(' ('+ftRisk.join(', ')+')'):'')+(ft55.length?(' · 55세 이상 '+ft55.length+'명('+ft55.join(', ')+')은 무기 전환 예외지만 갱신기대권은 별개'):'')+' — 갱신 규정·반복 관행·기준 절차·상시 업무가 쌓이면 합리적 이유 없는 거절은 부당해고',
+      basis:'3권 3-2 pp.5~20 · 기간제법 제4조', go:['staff','staff']});
+
+    const noEnd=fixed.filter(s=>!s.contractEnd);
+    const soon=fixed.filter(s=>s.contractEnd&&s.contractEnd>=ymd(TODAY)&&s.contractEnd<=dFrom(30));
+    push({grp:'labor', id:'lb_expire', title:'계약 만료 30일 전 결정·통지', level:soon.length?'risk':(noEnd.length?'warn':'ok'), count:soon.length||noEnd.length,
+      desc:soon.length?soon.map(s=>s.name+' '+s.contractEnd+' (D-'+Math.max(0,Math.round((new Date(s.contractEnd+'T00:00:00')-new Date(ymd(TODAY)+'T00:00:00'))/86400000))+')').join(', ')+' — 만료 30일 전 결정·통지(사유 담은 서면)·갱신 시 만료 전 새 계약서':(noEnd.length?('계약직 '+noEnd.length+'명 계약만료일 미입력 — 직원 대장의 계약만료일을 입력하세요'):'30일 내 만료 예정 계약직 없음 — 계약 만료 달력을 월례 행정 고정 안건으로'),
+      basis:'3권 3-2 pp.23~28', go:['staff','staff']});
+
+    const pst=(typeof PAY!=='undefined'&&PAY.st)?PAY.st():null;
+    const hsub=!!(pst&&pst.holidaySub);
+    const hex=(typeof PAY!=='undefined'&&PAY.extras)?PAY.extras().filter(e=>e.ym===mo&&Number(e.holiday||0)>0):[];
+    const hh=hex.reduce((a,e)=>a+Number(e.holiday||0),0);
+    push({grp:'labor', id:'lb_holsub', title:'공휴일 휴일대체 서면합의', level:(hh>0&&!hsub)?'risk':(!hsub?'warn':'ok'), count:(hh>0&&!hsub)?1:(hsub?0:1),
+      desc:'이번 달 공휴일 근무 '+hex.length+'건 '+hh+'시간'+(hsub?' · 휴일대체 서면합의 적용':' · 휴일대체 서면합의 미설정')+' — 사전 대체만 대체, 근로자대표 적법 선출·서면합의 3요소(대상·대체근로일 정하는 방법·고지 시기), 근로자의 날(5/1) 대체 불가',
+      basis:'3권 3-2 pp.40~48 · 근로기준법 제55조·관공서 공휴일법', go:['payroll','payBase']});
+
+    const ms=shifts.filter(r=>String(r.date||'').slice(0,7)===mo);
+    const sick=ms.filter(r=>String(r.leave||'').indexOf('병가')===0).length;
+    const annual=ms.filter(r=>r.leave==='연차'||r.leave==='반차').length;
+    const appr=this.get('inv02');
+    push({grp:'labor', id:'lb_annual', title:'연차 신청서·무급병가 근무시간 불인정', level:(sick>0||(annual>0&&!appr))?'warn':'ok', count:(sick>0?1:0)+(annual>0&&!appr?1:0),
+      desc:'이번 달 연차·반차 '+annual+'건 · 병가 '+sick+'건'+(sick?(' — 병가 '+sick+'건은 월 기준 근무시간 산입 불가(고시 제49조·2027 예고 유급병가 확대)'):'')+(annual?(' · 연차 신청서(본인 서명) 확인 '+(appr?'완료':'필요 — 청구 전 10점검 ②')):''),
+      basis:'1권 pp.227~240 · 3권 3-2 pp.59~60 · 고시 제49조', go:['staff','shift']});
+
+    const hum=(db.mods.human||[]).filter(h=>/성희롱|괴롭힘/.test(String(h.title||''))&&String(h.date||'')>=dAgo(365)).length;
+    const hKeys=['lhar_decl','lhar_edu','lhar_invest','lhar_action'];
+    const hDone=hKeys.filter(k=>this.get(k)).length;
+    push({grp:'labor', id:'lb_harass', title:'직장 내 괴롭힘·성희롱 조사·조치', level:hDone===4?'ok':'warn', count:4-hDone,
+      desc:'최근 1년 성희롱·괴롭힘 예방 기록 '+hum+'건 · 조사·조치 체크 '+hDone+'/4 — 신고 처리 절차·조사·피해자 보호·조치 기록(신고 시 사용자의 조사·조치 의무)',
+      basis:'3권 3-1 pp.24~29 · 근로기준법 제76조의2·3', go:['rights','human']});
+
+    const rl=ROBAN_GROUPS.labor.find(g=>g.id==='lrule');
+    const rlDone=this.grpDone(rl.items);
+    const ruleOk=(db.mods.rules||[]).filter(r=>r.status==='비치').length;
+    push({grp:'labor', id:'lb_rules', title:'취업규칙·복무규정 정합성', level:rlDone===rl.items.length?'ok':'warn', count:rl.items.length-rlDone,
+      desc:'운영규정 11항목 중 비치 '+ruleOk+'/11 · 취업규칙 정합성 체크 '+rlDone+'/'+rl.items.length+' — 연차·휴무 처리(본인 신청서), 주휴일 지정방식, 휴일대체 근거, 징계 절차',
+      basis:'1권 p.229 · 2권 p.132 · 3권 3-2 pp.42~60', go:['ops','rules']});
+
+    out.forEach((x,i)=>{ x.no=i+1; });
+    return out;
+  },
+
+  summary(){
+    const cs=this.checks();
+    let risk=0,warn=0,ok=0;
+    cs.forEach(c=>{ if(c.level==='risk') risk++; else if(c.level==='warn') warn++; else ok++; });
+    const chk=this.chkStats();
+    return {risk,warn,ok,total:cs.length, chkDone:chk.done, chkTotal:chk.total, level:risk?'risk':(warn?'warn':'ok')};
+  },
+
+  badge(level){ const m={risk:['bad','위험'],warn:['warn','주의'],ok:['ok','양호']}; const x=m[level]||m.ok; return '<span class="bdg '+x[0]+'">'+x[1]+'</span>'; },
+
+  goLabel(menu){ return ({compliance:'부당청구 예방',gosi:'최신고시사항',staff:'직원·근무',rights:'수급자 권리',assess:'입소·사정·계획',prog:'프로그램',visit:'면회·외출',bill:'수납·청구',ops:'기관 운영',payroll:'직원 급여',roban:'이 화면'})[menu]||'이동'; },
+
+  checksHtml(tab){
+    const cs=this.checks().filter(c=>c.grp===tab);
+    const order={risk:0,warn:1,ok:2};
+    cs.sort((a,b)=>order[a.level]-order[b.level]||a.no-b.no);
+    let h='<div class="tbl-wrap"><table class="tbl rob-tbl"><thead><tr><th>위험도</th><th>점검 항목</th><th>건수</th><th>내용</th><th>근거</th><th>바로가기</th></tr></thead><tbody>';
+    cs.forEach(c=>{
+      h+='<tr class="lv-'+c.level+'"><td>'+this.badge(c.level)+'</td>'+
+        '<td class="name">'+esc(c.title)+'</td><td class="num"><b>'+c.count+'</b></td>'+
+        '<td class="wrap">'+esc(c.desc)+'</td><td class="wrap basis">'+esc(c.basis)+'</td>'+
+        '<td><div class="rowact">'+(c.go&&c.go[0]&&c.go[0]!=='roban'?'<button class="btn sm" onclick="ERP.go(\''+c.go[0]+'\''+(c.go[1]?",'"+c.go[1]+"'":'')+')">'+esc(this.goLabel(c.go[0]))+' →</button>':'')+'</div></td></tr>';
+    });
+    h+='</tbody></table></div><div class="tbl-foot">입력된 ERP 데이터 기준의 규칙 기반 자체 점검입니다(공단·지자체 처분 아님). 체크리스트를 바꾸면 즉시 다시 계산됩니다.</div>';
+    return h;
+  },
+
+  chkHtml(groups){
+    let h='';
+    groups.forEach(g=>{
+      const done=this.grpDone(g.items);
+      h+='<div class="card rob-chk" id="rob-'+g.id+'" style="margin-bottom:14px"><div class="card-h"><h2>'+esc(g.g)+'</h2>'+
+        '<span class="rob-prog '+(done===g.items.length?'done':'')+'">'+done+' / '+g.items.length+'</span></div><div class="card-b">'+
+        '<div class="rob-chk-list">';
+      g.items.forEach((it,idx)=>{
+        const on=this.get(it.k);
+        h+='<button type="button" class="rob-chk-item'+(on?' on':'')+'" id="robchk-'+it.k+'" onclick="ROBAN.toggle(\''+it.k+'\')" aria-pressed="'+(on?'true':'false')+'">'+
+          '<span class="bx" aria-hidden="true">'+(on?'✓':'')+'</span>'+
+          '<span class="tx"><b>'+(idx+1)+'. '+esc(it.t)+'</b><em>'+esc(it.d||'')+'</em></span></button>';
+      });
+      h+='</div>'+(g.note?'<div class="cnote" style="margin-top:10px">'+esc(g.note)+'</div>':'')+'</div></div>';
+    });
+    return h;
+  },
+
+  refTable(head, rows, cls){
+    let h='<div class="tbl-wrap"><table class="tbl rob-ref '+(cls||'')+'"><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>';
+    rows.forEach(r=>{ h+='<tr>'+r.map((c,i)=>'<td'+(i===r.length-1?' class="rob-src"':'')+'>'+esc(c)+'</td>').join('')+'</tr>'; });
+    h+='</tbody></table></div>';
+    return h;
+  },
+
+  exportJson(){
+    const s=this.summary();
+    const chk={};
+    this.allGroups().forEach(g=>g.items.forEach(it=>{ chk[it.k]={item:it.t, checked:this.get(it.k)}; }));
+    const data={generatedAt:new Date().toISOString(), org:(db.org||{}).name,
+      books:ROBAN_BOOKS,
+      summary:{risk:s.risk,warn:s.warn,ok:s.ok,total:s.total,checklistDone:s.chkDone,checklistTotal:s.chkTotal},
+      checks:this.checks().map(c=>({no:c.no,group:c.grp,id:c.id,title:c.title,level:c.level,count:c.count,detail:c.desc,basis:c.basis})),
+      checklist:chk};
+    dl('레스트리ERP_법률리스크점검표_'+ymd(TODAY)+'.json', JSON.stringify(data,null,1), 'application/json');
+    toast('법률리스크 점검 JSON을 내려받았습니다');
+  },
+
+  print(){
+    const s=this.summary();
+    let h='<h1>법률리스크 자체 점검 결과 (로반 3권)</h1><div class="meta">'+(db.org||{}).name+' · '+koDate(ymd(TODAY))+' · 위험 '+s.risk+' · 주의 '+s.warn+' · 양호 '+s.ok+' / '+s.total+' · 체크리스트 '+s.chkDone+'/'+s.chkTotal+'</div>';
+    h+='<table class="t"><thead><tr><th>구분</th><th>위험도</th><th>점검 항목</th><th>건수</th><th>내용</th><th>근거</th></tr></thead><tbody>'+
+      this.checks().map(c=>'<tr><td>'+({inv:'현지조사',abuse:'노인학대',labor:'노무'}[c.grp])+'</td><td>'+({risk:'위험',warn:'주의',ok:'양호'}[c.level])+'</td><td>'+esc(c.title)+'</td><td>'+c.count+'</td><td>'+esc(c.desc)+'</td><td>'+esc(c.basis)+'</td></tr>').join('')+
+      '</tbody></table>';
+    h+='<h2>대응 체크리스트</h2><table class="t"><thead><tr><th>구분</th><th>항목</th><th>확인</th></tr></thead><tbody>';
+    ROBAN_TABS.forEach(t=>{ (ROBAN_GROUPS[t.id]||[]).forEach(g=>{ g.items.forEach(it=>{ h+='<tr><td>'+esc(g.g)+'</td><td>'+esc(it.t)+'</td><td>'+(this.get(it.k)?'확인':'미확인')+'</td></tr>'; }); }); });
+    h+='</tbody></table><p class="note">근거: 법무법인 로반 「요양시설 법률 리스크 관리」 1권(공단 현지조사)·2권(노인학대)·3권(노무), 정종구, 우아한컴퍼니 2026-12-01 초판. 규칙 기반 자체 점검이며 공단·지자체 처분이 아닙니다.</p>';
+    if(typeof ERP!=='undefined'&&ERP.print) ERP.print(h);
+  }
+};
+
+/* ---------------- 화면 ---------------- */
+function vRoban(tab){
+  const cur=(tab&&ROBAN_TABS.some(t=>t.id===tab))?tab:(ROBAN_TABS.some(t=>t.id===UI.tab.roban)?UI.tab.roban:'inv');
+  UI.tab.roban=cur;
+  const s=ROBAN.summary();
+  const st=s.level==='risk'?'red':(s.level==='warn'?'amber':'');
+  const verdict=s.level==='risk'?'위험 — 즉시 보완':(s.level==='warn'?'주의 — 확인 필요':'양호 — 위험 없음');
+  const t=ROBAN_TABS.find(x=>x.id===cur)||ROBAN_TABS[0];
+
+  let h=pageHead('법률리스크 점검 · 로반 3권 자체 점검',
+    '법무법인 로반 「요양시설 법률 리스크 관리」 1권(공단 현지조사)·2권(노인학대)·3권(노무)의 기준을 ERP 데이터로 자동 점검하고 대응 체크리스트를 제공합니다. 규칙 기반 내부 점검이며 공단·지자체 처분이 아닙니다.',
+    '<button class="btn" onclick="ROBAN.refresh()">'+ic('check')+'점검 다시 실행</button>'+
+    '<button class="btn" onclick="ROBAN.exportJson()">'+ic('down')+'점검 JSON</button>'+
+    '<button class="btn pri" onclick="ROBAN.print()">'+ic('print')+'A4 인쇄</button>');
+
+  h+='<div class="comp-top">'+
+    '<div class="comp-verdict '+st+'"><div class="vt">법률리스크 종합</div><div class="vv">'+verdict+'</div>'+
+    '<div class="vs">자동 점검 '+s.total+'항목 · 위험 '+s.risk+' · 주의 '+s.warn+' · 양호 '+s.ok+' · 체크 '+s.chkDone+'/'+s.chkTotal+'</div></div>'+
+    '<div class="comp-notes">'+
+    '<div class="comp-nline"><span class="bdg blue">근거 자료</span> 정종구(법무법인 로반) 「요양시설 법률 리스크 관리」 1·2·3권, 우아한컴퍼니 2026-12-01 초판</div>'+
+    '<div class="comp-nline"><span class="bdg mute">1권</span> 공단 현지조사 리스크 — 조사 대상 36개월 · 환수 10년 · 행정조사 6권리 · 청구 전 10점검</div>'+
+    '<div class="comp-nline"><span class="bdg mute">2권</span> 노인학대 리스크 — 신고의무·48시간 수순·면책 3시기·억제대 4서류·CCTV 60일·낙상 5서류</div>'+
+    '<div class="comp-nline"><span class="bdg mute">3권</span> 노무 리스크 — 채용내정·시용/수습·기간제 갱신기대권·휴일대체·해고 서면·괴롭힘</div>'+
+    '<div class="comp-nline"><span class="bdg mute">연계</span> <a href="#/compliance">부당청구 예방</a> · <a href="#/gosi">최신고시사항</a> · <a href="#/payroll">직원 급여</a> 점검과 함께 봅니다</div>'+
+    '</div></div>';
+
+  h+='<div class="kpis">'+
+    '<div class="kpi '+(s.risk?'red':'')+'"><div class="lb">위험 (즉시 보완)</div><div class="vl">'+s.risk+'<small>건</small></div><div class="dsc">환수·처분·형사 리스크</div></div>'+
+    '<div class="kpi amber"><div class="lb">주의 (확인 필요)</div><div class="vl">'+s.warn+'<small>건</small></div><div class="dsc">증빙·절차 확인 항목</div></div>'+
+    '<div class="kpi"><div class="lb">양호</div><div class="vl">'+s.ok+'<small>건</small></div><div class="dsc">기준 충족</div></div>'+
+    '<div class="kpi blue"><div class="lb">체크리스트</div><div class="vl">'+s.chkDone+'<small>/ '+s.chkTotal+'</small></div><div class="dsc">대응 체크 완료</div></div></div>';
+
+  h+='<div class="tabs">'+ROBAN_TABS.map(x=>'<button class="tab '+(x.id===cur?'on':'')+'" data-robtab="'+x.id+'" onclick="ERP.go(\'roban\',\''+x.id+'\')">'+esc(x.nm)+'</button>').join('')+'</div>';
+
+  /* 자동 점검 */
+  h+='<div class="card" id="robChecks" style="margin-bottom:14px"><div class="card-h"><h2>'+esc(t.nm)+' · 자동 점검</h2><span class="note">'+esc(t.sub)+' · 입력 데이터 실시간 대조</span></div><div class="card-b" style="padding:0">'+ROBAN.checksHtml(cur)+'</div></div>';
+
+  /* 탭별 체크리스트 */
+  h+=ROBAN.chkHtml(ROBAN_GROUPS[cur]||[]);
+
+  /* 탭별 참고 자료 */
+  if(cur==='inv'){
+    h+='<div class="cmp-two">'+
+      '<div class="card"><div class="card-h"><h2>행정조사기본법 6가지 권리</h2><span class="note">1권 pp.95~110 · 두 조사에 공통 적용</span></div><div class="card-b">'+
+      ROBAN.refTable(['조문','권리','내용','근거'],ROBAN_RIGHTS)+
+      '<div class="cnote" style="margin-top:10px">권리는 방패이지 장벽이 아닙니다 — 절차의 흠은 거부 사유가 아니라 쟁송 자료이며, 거부·방해는 그 자체로 제재·수사의뢰 사유입니다.</div></div></div>'+
+      '<div class="card"><div class="card-h"><h2>조사 개시 초기 6행동 · 진술 3원칙</h2><span class="note">1권 p.93 · pp.128~133</span></div><div class="card-b">'+
+      '<ul class="cmp-list">'+ROBAN_FIRST6.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+      '<div class="rob-sub">진술 3원칙</div><ul class="cmp-list">'+ROBAN_TALK3.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></div></div>';
+    h+='<div class="cmp-two">'+
+      '<div class="card"><div class="card-h"><h2>사실확인서 · 확인서 서명 요령</h2><span class="note">1권 pp.142~151</span></div><div class="card-b"><ul class="cmp-list">'+ROBAN_DOCS.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></div>'+
+      '<div class="card"><div class="card-h"><h2>두 개의 시계</h2><span class="note">1권 pp.208~215</span></div><div class="card-b"><ul class="cmp-list">'+
+      '<li><b>조사 대상</b> 직전 36개월 — 업무정지 등 제재처분 기준금액도 원칙적으로 이 범위</li>'+
+      '<li><b>환수</b> 부당이득 징수는 10년 전 청구분까지(법 제43조) — 기간 외 환수는 행정조사기본법 제4조 목적 외 사용 제한 쟁점</li>'+
+      '<li><b>조사 당일의 현황</b> = 36개월 전체의 첫 변론 — 출퇴근·게시판·인력현황이 정돈되어 있어야 합니다</li>'+
+      '<li><b>기록 보존</b> 법정 기간과 무관하게 길게, 항상 최신본 — 근무가 바뀌면 바뀐 판본이 기관의 기억</li>'+
+      '<li><b>조사 선정 4사유</b> 내부신고(절반 이상) · 청구 패턴 · 인력·수급자 흐름 · 외부 계기. 신고는 비공개·취하 불가 — 색출하지 말고 소명에 씁니다</li>'+
+      '</ul></div></div></div>';
+    h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>급여유형별 단골 적발 항목</h2><span class="note">1권 pp.222~278 · 자주 걸리는 항목을 미리 아는 것이 방어</span></div><div class="card-b">'+
+      ROBAN.refTable(['구분','단골 항목','대응','근거'],ROBAN_INV_HITS)+'</div></div>';
+    h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>환수 · 처분 · 불복 절차</h2><span class="note">1권 pp.353~384</span></div><div class="card-b">'+
+      ROBAN.refTable(['단계','핵심','근거'],ROBAN_APPEAL)+'</div></div>';
+    h+='<div class="card"><div class="card-h"><h2>서적 안내</h2><span class="note">법무법인 로반 정종구 대표변호사</span></div><div class="card-b">'+
+      '<ul class="cmp-list">'+ROBAN_BOOKS.map(b=>'<li><b>'+esc(b.nm)+'</b> — '+esc(b.pages)+(b.isbn?' · ISBN '+esc(b.isbn):'')+' · '+esc(b.note)+'</li>').join('')+'</ul></div></div>';
+  }
+  else if(cur==='abuse'){
+    h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>노인학대 유형별 판정기준 · 처분 수위</h2><span class="note">2권 pp.29~46, 364~365 · 금지행위는 누구든지(제39조의9)</span></div><div class="card-b">'+
+      ROBAN.refTable(['유형','전형·기준','처분 수위·처벌','근거'],ROBAN_ABUSE_TYPES)+'</div></div>';
+    h+='<div class="cmp-two">'+
+      '<div class="card"><div class="card-h"><h2>신고의무 · 신고자 보호</h2><span class="note">2권 pp.29~54</span></div><div class="card-b">'+ROBAN.refTable(['구분','내용','근거'],ROBAN_ABUSE_CARDS)+'</div></div>'+
+      '<div class="card"><div class="card-h"><h2>면책 단서 · 사례판정 · 청문</h2><span class="note">2권 pp.106~148, 350~377</span></div><div class="card-b">'+ROBAN.refTable(['구분','내용','근거'],ROBAN_ABUSE_LAW)+'</div></div></div>';
+    h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>면책을 주장하기 위한 6가지 점검 (원문)</h2><span class="note">2권 p.143</span></div><div class="card-b"><ul class="cmp-list">'+
+      '<li>① 예방교육 — 반복적·실질적으로, 서명부·사진·자료와 함께</li>'+
+      '<li>② 복무규정·케어지침 — 문서로 존재하고 공유되는가</li>'+
+      '<li>③ 시설장의 일상 감독 — 순회·보고체계가 기록으로 남는가</li>'+
+      '<li>④ 사건 시 즉시 조치 — 분리·치료·통보·신고의 동선이 정해져 있는가</li>'+
+      '<li>⑤ 징계·재발방지 — 절차대로, 기록으로</li>'+
+      '<li>⑥ 이 모든 증거를 묶어 낼 준비 — 의견서·청문·변호인 의견서의 재료 관리</li>'+
+      '</ul><div class="cnote" style="margin-top:8px">면책은 사건이 난 뒤에 외치는 주문이 아니라 사건이 나기 전에 쌓아 두는 요건입니다. 형사(노인복지법 제60조)·행정(장기요양보험법 제37조①6호) 두 갈래에 같은 잣대(상당한 주의와 감독)가 걸려 있어 한 번 쌓은 요건이 두 절차 모두에서 작동합니다.</div></div></div>';
+  }
+  else if(cur==='labor'){
+    h+='<div class="cmp-two">'+
+      '<div class="card"><div class="card-h"><h2>시용 vs 수습</h2><span class="note">3권 3-1 pp.54~63</span></div><div class="card-b">'+
+      '<div class="tbl-wrap"><table class="tbl rob-ref"><thead><tr><th>구분</th><th>시용</th><th>수습</th></tr></thead><tbody>'+
+      '<tr><td>개념</td><td>본채용 여부를 정하기 위한 시험적 사용 — 해약권이 유보된 근로계약</td><td>정식 채용이 끝난 사람의 적응 기간 — 이미 정식 근로자</td></tr>'+
+      '<tr><td>종료</td><td>본채용 거부 = 해고 — 객관적 평가·개선 기회·구체적 사유의 서면통지</td><td>일반 해고와 같은 정당한 이유 필요(3개월 미만은 예고의무만 면제)</td></tr>'+
+      '<tr><td>시작</td><td>계약서에 시용기간·평가기준 명시(없으면 처음부터 정식채용)</td><td>정식계약에 수습기간을 정함</td></tr>'+
+      '</tbody></table></div></div></div>'+
+      '<div class="card"><div class="card-h"><h2>기간제 3국면</h2><span class="note">3권 3-2 pp.21~30</span></div><div class="card-b">'+
+      '<div class="tbl-wrap"><table class="tbl rob-ref"><thead><tr><th>국면</th><th>법리</th><th>준비물</th></tr></thead><tbody>'+
+      '<tr><td>기간 만료(기대권 없음)</td><td>당연 종료 — 해고 아님(서면 의무 없음, 30일 전 통지 권장)</td><td>계약 만료일 관리</td></tr>'+
+      '<tr><td>갱신 거절(기대권 성립)</td><td>부당해고와 같은 잣대 — 합리적 이유·평가·절차·사유 담은 서면</td><td>미리 알린 기준·기간 중 기록·일관성·소명 절차</td></tr>'+
+      '<tr><td>기간 중 해지</td><td>처음부터 해고 — 정당한 이유·서면·30일 예고(또는 예고수당)</td><td>서면·예고일 특정</td></tr>'+
+      '</tbody></table></div></div></div></div>';
+    h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>노무 리스크 핵심 카드</h2><span class="note">3권 3-1·3-2 전 장</span></div><div class="card-b">'+
+      ROBAN.refTable(['주제','핵심','근거'],ROBAN_LABOR_CARDS)+'</div></div>';
+    h+='<div class="card"><div class="card-h"><h2>서적 안내</h2><span class="note">법무법인 로반 정종구 대표변호사</span></div><div class="card-b">'+
+      '<ul class="cmp-list">'+ROBAN_BOOKS.map(b=>'<li><b>'+esc(b.nm)+'</b> — '+esc(b.pages)+(b.isbn?' · ISBN '+esc(b.isbn):'')+' · '+esc(b.note)+'</li>').join('')+'</ul>'+
+      '<div class="cnote" style="margin-top:8px">3권 본문은 채용~근로관계 종료 5장과 에필로그로 구성되어 4대보험·퇴직금·산재는 별도 장이 없습니다. 이 영역은 「직원 급여」 모듈(4대보험 요율·퇴직적립금 8.33333%·최저시급)과 부당청구 예방 점검에서 다룹니다.</div></div></div>';
+  }
+
+  return h;
+}
+</script>
+<script>
+/* ============================================================
    시드 · 화면(대시보드·지표·메뉴·면회·수납·보고서) · 시작
    ============================================================ */
 /* ============================================================
@@ -12702,6 +13337,8 @@ function buildSeed(){
     });
     if(m.key==='residents') d.residents=recs;
     else if(m.key==='staff') d.staff=recs;
+    /* v1.17: 계약직 샘플 계약만료일 — 갱신기대권·만료 30일 전 통지 점검용 */
+    if(m.key==='staff'){ const ce={'강민지':'2027-08-31','윤태호':'2026-12-31','문경자':'2027-02-28'}; recs.forEach(r=>{ if(r.workType==='계약직'&&ce[r.name]) r.contractEnd=ce[r.name]; }); }
     else d.mods[id]=recs;
   });
   /* 일상·요양케어 일일 기록(가상) */
@@ -12880,6 +13517,7 @@ ERP.refreshInd=function(){
 /* ---------------- 메뉴(탭 + 모듈) ---------------- */
 function tabsFor(menuId){
   if(menuId==='payroll' && typeof PAY_TABS!=='undefined') return PAY_TABS.map(t=>({id:t.id,nm:t.nm,cnt:null,sub:t.sub}));
+  if(menuId==='roban' && typeof ROBAN_TABS!=='undefined') return ROBAN_TABS.map(t=>({id:t.id,nm:t.nm,cnt:null,sub:t.sub}));
   const mods=Object.keys(MODULES).filter(k=>MODULES[k].menu===menuId).map(k=>({id:k,nm:MODULES[k].nm,cnt:ERP.rows(k).length}));
   if(menuId==='prog') mods.push({id:'week',nm:'주간 편성표',cnt:null});
   if(menuId==='staff') mods.push({id:'tenure',nm:'장기근속 현황',cnt:null});
