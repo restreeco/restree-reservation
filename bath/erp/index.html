@@ -603,240 +603,7 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 60px}
 .timebox{background:var(--blue-bg);border:1px solid var(--blue-line);border-radius:12px;padding:10px 12px;font-size:.8rem;color:#1B4C84}
 .big{font-size:1.6rem;font-weight:900;color:var(--olive);font-variant-numeric:tabular-nums}
 </style>
-<style id="rpDocCss">/* ============================================================
-   직원 급여 모듈 (v1.14) — 전용 스타일
-   ============================================================ */
-.pay-warn{background:#fdf1ef;border:0.8px solid #efc4bc;color:#8c2a20;border-radius:8.2px;padding:8.2px 9.9px;font-size:12.9px;line-height:1.65;margin:0 0 9.9px}
-.pay-warn b{color:#7a2018}
-.pay-warn .pw-list{margin:3.3px 0 0;padding-left:14.8px}
-.pay-warn .pw-list li{margin:0.8px 0}
-.pay-ok{background:#eef7f1;border:0.8px solid #c5e2d1;color:#175c40;border-radius:8.2px;padding:7.4px 9.9px;font-size:12.9px;line-height:1.6;margin:0 0 9.9px}
-.pay-note{background:#f7f9f6;border:0.8px solid var(--line);color:var(--muted);border-radius:8.2px;padding:6.6px 9.9px;font-size:12.3px;line-height:1.6;margin:8.2px 0 0}
-.pay-note b{color:var(--ink2)}
-.pay-mini{font-size:11.8px;color:var(--muted)}
-.pay-mismatch{color:#b26a00;font-weight:700}
-.pay-mismatch-bg{background:#fff6e6}
-.pay-zero{color:var(--muted);font-size:11.8px}
-.pay-toolbar{display:flex;gap:4.9px;flex-wrap:wrap;align-items:center;padding:9.9px 13.2px;border-bottom:0.8px solid var(--line2);background:#fcfdfc}
-.pay-toolbar .pay-sp{margin-left:auto}
-.pay-subtabs{display:flex;gap:4.9px;flex-wrap:wrap;margin:0 0 9.9px}
-.pay-subtabs .fchip{font-size:12.9px;padding:5.8px 10.7px}
-.pay-chips{display:flex;gap:4.9px;flex-wrap:wrap;align-items:center;margin-bottom:9.9px}
-.pay-card{margin-bottom:11.5px}
-.pay-card .card-h{flex-wrap:wrap}
-.pay-card .card-h .right{flex-wrap:wrap;justify-content:flex-end;max-width:100%}
-.pay-card .card-h .right .btn{white-space:nowrap}
-.pay-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(123.6px,1fr));gap:6.6px}
-.pay-kv .it{background:#f8faf8;border:0.8px solid var(--line2);border-radius:7.4px;padding:6.6px 8.2px;min-width:0}
-.pay-kv .it .k{font-size:11.2px;color:var(--muted);font-weight:600}
-.pay-kv .it .v{font-size:14.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.pay-kv .it .v small{font-size:11.2px;color:var(--muted);font-weight:600;margin-left:1.6px}
-
-/* 급여계약 모달 */
-.pay-sec{border:0.8px solid var(--line);border-radius:9.1px;padding:9.1px 9.9px;margin-bottom:8.2px;background:#fff}
-.pay-sec>.sh{display:flex;align-items:center;gap:5.8px;margin-bottom:6.6px;font-size:12.9px;font-weight:700;color:var(--olive)}
-.pay-sec>.sh .no{width:16.5px;height:16.5px;border-radius:50%;background:var(--olive-bg);color:var(--olive);display:grid;place-items:center;font-size:10.7px;font-weight:800;flex:0 0 16.5px}
-.pay-sec>.sh .pay-mini{margin-left:auto;font-weight:500}
-.pay-grid2{display:grid;grid-template-columns:1fr 1fr;gap:7.4px 9.9px}
-.pay-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7.4px 8.2px}
-.pay-grid2 .fld,.pay-grid3 .fld{min-width:0}
-.pay-chkline{display:inline-flex;align-items:center;gap:4.9px;font-size:12.9px;color:var(--ink2);margin:2.5px 8.2px 2.5px 0;white-space:normal;line-height:1.45;cursor:pointer;max-width:100%}
-.pay-chkline input{width:13.2px;height:13.2px;accent-color:var(--olive)}
-.pay-radios{display:flex;gap:6.6px;flex-wrap:wrap}
-.pay-radio{display:inline-flex;align-items:center;gap:4.9px;border:0.8px solid var(--line);border-radius:7.4px;padding:4.9px 8.2px;font-size:12.9px;cursor:pointer;background:#fff}
-.pay-radio input{accent-color:var(--olive)}
-.pay-radio.on{border-color:var(--olive);background:var(--olive-bg);color:var(--olive);font-weight:700}
-
-/* 근무형태 편집기 */
-.pay-slot-row{display:grid;grid-template-columns:51.1px 1.1fr 80.8px 80.8px 57.7px 70.9px 70.9px 1.2fr 29.7px;gap:4.9px;align-items:center;margin-bottom:4.9px}
-.pay-slot-row .fld{gap:1.6px}
-.pay-slot-row .fld label{font-size:10.1px}
-.pay-slot-row input{padding:4.1px 4.9px;font-size:12.3px}
-.pay-slot-out{font-size:11.2px;color:var(--olive);font-weight:600;white-space:nowrap;line-height:1.35}
-.pay-slot-out small{display:block;color:var(--muted);font-weight:500}
-.pay-slot-head{display:grid;grid-template-columns:51.1px 1.1fr 80.8px 80.8px 57.7px 70.9px 70.9px 1.2fr 29.7px;gap:4.9px;font-size:10.1px;color:var(--muted);font-weight:700;margin-bottom:2.5px}
-.pay-day-row{display:flex;gap:4.1px;flex-wrap:wrap}
-.pay-day{display:flex;flex-direction:column;gap:2.5px;min-width:61px;flex:1 1 61px}
-.pay-day label{font-size:10.4px;color:var(--muted);font-weight:700;text-align:center}
-.pay-day select{padding:4.1px 3.3px;font-size:11.8px;border:0.8px solid var(--line);border-radius:5.8px;background:#fff;width:100%}
-.pay-calcbox{background:#f4f8f5;border:0.8px solid #cfe0d5;border-radius:8.2px;padding:7.4px 9.1px;font-size:12.9px;line-height:1.7}
-.pay-calcbox b{font-size:13.9px}
-
-/* 시간외 달력 */
-.pay-cal-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.pay-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4.1px;min-width:461.4px}
-.pay-cal .hd{font-size:10.7px;color:var(--muted);font-weight:700;text-align:center;padding:1.6px 0}
-.pay-cal .hd.sun{color:#b3473a}
-.pay-cal .d{border:0.8px solid var(--line);border-radius:7.4px;min-height:59.3px;padding:4.1px 4.9px;background:#fff;cursor:pointer;position:relative;min-width:0}
-.pay-cal .d:hover{border-color:#a8c7b7;background:#fbfdfb}
-.pay-cal .d.out{background:#f7f8f6;opacity:.45;cursor:default}
-.pay-cal .d.today{border-color:var(--olive);box-shadow:inset 0 0 0 0.8px var(--olive)}
-.pay-cal .d.has{background:#f3f9f5;border-color:#9dc5b2}
-.pay-cal .d .dn{font-size:11.8px;font-weight:700;color:var(--ink2)}
-.pay-cal .d.sun .dn{color:#b3473a}
-.pay-cal .d .ex{font-size:9.6px;line-height:1.35;color:var(--olive);margin-top:1.6px;white-space:normal;word-break:break-all}
-.pay-cal .d .amt{font-size:9.6px;color:#176b4a;font-weight:700;margin-top:1.6px}
-.pay-extra-sum{display:flex;gap:8.2px;flex-wrap:wrap;align-items:center;font-size:12.9px;margin-top:8.2px}
-.pay-extra-sum b{font-size:14.5px}
-
-/* 급여명세서 문서 */
-.doc .pay-slip{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#111}
-.doc .pay-slip .ps-title{font-size:18pt;text-align:center;font-weight:700;letter-spacing:4.9px;margin:2mm 0 1mm}
-.doc .pay-slip .ps-sub{text-align:center;font-size:8pt;color:#444;margin-bottom:3mm}
-.doc .pay-slip table.ps-info{width:100%;table-layout:fixed;border-collapse:collapse;font-size:8.6pt;margin-bottom:2mm}
-.doc .pay-slip table.ps-info th,.doc .pay-slip table.ps-info td{border:0.8px solid #333;padding:1.8px 3.3px;text-align:left;vertical-align:middle}
-.doc .pay-slip table.ps-info th{background:#f1f3f1;font-weight:700;text-align:center;width:14%}
-.doc .pay-slip table.ps-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:8.8pt;margin-bottom:2mm}
-.doc .pay-slip table.ps-t th,.doc .pay-slip table.ps-t td{border:0.8px solid #333;padding:2px 4.1px;vertical-align:middle}
-.doc .pay-slip table.ps-t th{background:#eef1ee;font-weight:700;text-align:center}
-.doc .pay-slip table.ps-t td.r{text-align:right;font-variant-numeric:tabular-nums}
-.doc .pay-slip table.ps-t td.c{text-align:center}
-.doc .pay-slip table.ps-t tr.tot td{background:#f3f5f3;font-weight:700}
-.doc .pay-slip .ps-net{border:1.6px solid #16302a;border-radius:3.3px;padding:4.1px 6.6px;display:flex;justify-content:space-between;align-items:center;font-size:11pt;font-weight:700;margin:2mm 0}
-.doc .pay-slip .ps-net b{font-size:13pt}
-.doc .pay-slip .ps-retired{display:inline-block;border:1.2px solid #b03a3a;color:#b03a3a;border-radius:3.3px;padding:0.8px 4.9px;font-size:8.6pt;font-weight:700;margin-left:3.3px}
-.doc .pay-slip .ps-note{font-size:7.8pt;color:#333;line-height:1.55;margin-top:1.5mm}
-.doc .pay-slip .ps-sign{display:flex;gap:21.4px;justify-content:flex-end;margin-top:4mm;font-size:8.6pt}
-.doc .pay-slip .ps-sign div{text-align:center}
-.doc .pay-slip .ps-sign i{display:block;width:90.6px;height:23.1px;border-bottom:0.8px solid #555;margin-bottom:1.6px}
-.pay-pgbreak{page-break-after:always;break-after:page}
-.pay-pgbreak:last-child{page-break-after:auto;break-after:auto}
-
-@media (max-width:626.2px){
-  .pay-grid2,.pay-grid3{grid-template-columns:1fr}
-  .pay-slot-row,.pay-slot-head{grid-template-columns:42.8px 1fr 67.6px 67.6px 44.5px 57.7px 57.7px 1fr 26.4px}
-  .pay-slot-head{display:none}
-  .pay-cal{min-width:428.5px}
-  .doc .pay-slip table.ps-info th{width:20%}
-}
-@media print{
-  .doc .pay-slip table.ps-info th,.doc .pay-slip table.ps-t th{background:#f1f3f1 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
-
-/* ── 주야간보호 이식 추가분 ── */
-.payhead{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
-.payhead h1{font-size:19px;margin:0;letter-spacing:-.4px}
-.payhead .sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
-.payhead .act{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-.payhead .act .btn.sm{padding:6px 10px;font-size:12px}
-.pay-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
-.pay-tabs .tab{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;white-space:nowrap}
-.pay-tabs .tab.on{background:var(--olive);border-color:var(--olive);color:#F5F3E7}
-.pay-tabs .tab .n{margin-left:5px;font-weight:800;opacity:.85;font-variant-numeric:tabular-nums}
-.pay-tabs .tab .n:empty{display:none}
-.pay-tabs .tab .n::before{content:'('}
-.pay-tabs .tab .n::after{content:')'}
-.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 12px}
-.tab{border:1px solid transparent;border-bottom:0;background:none;border-radius:9px 9px 0 0;padding:8px 12px;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
-.tab.on{background:#fff;border-color:var(--line);color:var(--olive);margin-bottom:-1px}
-.tab .n{margin-left:4px;font-weight:800;color:var(--leaf-deep)}
-.tab .n::before{content:'('} .tab .n::after{content:')'}
-.relbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 12px;font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:11px;background:#fff;margin-bottom:12px}
-.relbar b{color:var(--ink2)}
-.pay-card .card-h .note{background:none;border:0;padding:0;margin:0}
-td.name{font-weight:700}
-.wrap{white-space:normal;word-break:keep-all;line-height:1.5}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
-.kpi{border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px 12px;min-width:0}
-.kpi .lb{font-size:11px;color:var(--muted);font-weight:700}
-.kpi .vl{font-size:22px;font-weight:800;letter-spacing:-.7px;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.25}
-.kpi .vl small{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:2px}
-.kpi .dsc{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.45}
-.kpi.blue .vl{color:var(--blue)} .kpi.amber .vl{color:var(--gold)} .kpi.red .vl{color:var(--red)}
-.pay-card .card-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line2)}
-.pay-card .card-h h2{font-size:14px;margin:0}
-.pay-card .card-h .note{font-size:11px;color:var(--muted);font-weight:500;margin-left:2px}
-.pay-card .card-h .right{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-.pay-card .card-b{padding:12px 14px}
-.pay-card .tbl-wrap{border:0;border-radius:0}
-.pay-toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line2);background:#fcfdfc}
-.pay-toolbar .pay-sp{margin-left:auto}
-.pay-subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
-.pay-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.pay-mini{font-size:11.5px;color:var(--muted)}
-.pay-note{background:#f7f9f6;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:8px 12px;font-size:11.8px;line-height:1.6;margin:10px 0 0}
-.pay-note b{color:var(--ink2)}
-.tbl-foot{padding:9px 14px;font-size:11.3px;color:var(--muted);border-top:1px solid var(--line2)}
-.rowact{display:flex;gap:4px;flex-wrap:wrap}
-.icon-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 6px;font-family:inherit;font-size:11.5px;cursor:pointer;line-height:1.2;color:var(--ink2)}
-.icon-btn:hover{background:var(--olive-bg)}
-.icon-btn[disabled]{opacity:.4;cursor:default}
-.flt{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-family:inherit;font-size:12px;background:#fff;color:var(--ink);max-width:100%}
-.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
-.fld label{font-size:11.3px;font-weight:700;color:var(--muted)}
-.fld input,.fld select{border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-family:inherit;font-size:12.5px;background:#fff;color:var(--ink);max-width:100%;min-width:0}
-.fld.full{grid-column:1/-1}
-.fld .req{color:var(--red)}
-.btn.sm{padding:6px 10px;font-size:12px}
-.btn.pri{background:var(--olive);color:#F5F3E7;border-color:var(--olive)}
-.btn.danger{background:var(--red-bg);border-color:#E9BDB7;color:var(--red)}
-.btn[disabled]{opacity:.45;cursor:default}
-.bdg{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;background:#F1F2EC;color:#5D6757;white-space:nowrap}
-.bdg.ok{background:var(--olive-bg);color:#33511B}
-.bdg.bad{background:var(--red-bg);color:var(--red)}
-.bdg.warn,.bdg.amber{background:var(--gold-bg);color:var(--gold)}
-.bdg.blue{background:var(--blue-bg);color:var(--blue)}
-.bdg.mute{background:#F1F2EC;color:#5D6757}
-.bdg.line{background:#fff;border:1px solid var(--line);color:var(--ink2)}
-.pay-modal-overlay{position:fixed;inset:0;background:rgba(20,28,18,.5);z-index:95;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
-.pay-modal-box{background:#fff;border-radius:14px;width:min(880px,100%);box-shadow:0 30px 80px rgba(0,0,0,.3);overflow:hidden;margin:auto 0}
-.pay-modal-box .modal-b{padding:14px 16px;max-height:calc(100vh - 150px);overflow:auto}
-.modal-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:#FBFBF7;position:sticky;top:0;z-index:2;flex-wrap:wrap}
-.modal-h b{font-size:14px}
-.modal-h .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
-.modal-h .x{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font-family:inherit;cursor:pointer;font-size:12px}
-.modal-f{display:flex;gap:6px;justify-content:flex-end;padding:11px 16px;border-top:1px solid var(--line2);background:#FBFBF7;flex-wrap:wrap}
-.modal-f .btn{padding:8px 14px;font-size:12.5px}
-.pay-tbl{width:100%;border-collapse:collapse;font-size:12px}
-.pay-tbl td.c{text-align:center}
-.empty .em{font-size:22px;margin-bottom:4px}
-@media (max-width:760px){
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pay-card .card-h h2{font-size:13px}
-  .pay-slot-row,.pay-slot-head{grid-template-columns:44px 1fr 70px 70px 48px 62px 62px 1fr 30px}
-}
-
-
-/* ── 재가(방문요양·방문목욕) 호스트 보정 ── */
-.payhead .pill{font-size:.66rem;vertical-align:middle}
-.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:#fff}
-.pay-card .tbl-wrap{border:0;border-radius:0}
-.tbl-wrap table{min-width:680px}
-.pay-tbl{width:100%;border-collapse:collapse;font-size:12px}
-.pay-tbl th{background:#F7F8F2;border-bottom:1px solid var(--line);color:#51604F;font-weight:700;text-align:left;padding:8px 8px;font-size:11.5px;white-space:nowrap}
-.pay-tbl td{border-bottom:1px solid var(--line2);padding:8px 8px;vertical-align:middle}
-.pay-tbl td.num, .pay-tbl th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pay-tbl td.c{text-align:center}
-.pay-tbl td.name{font-weight:700}
-.pay-tbl td.wrap{white-space:normal;word-break:keep-all;line-height:1.5}
-.pay-tbl tbody tr:hover{background:#FBFCF7}
-.empty{padding:22px;text-align:center;color:var(--muted);font-size:.86rem}
-.empty .em{font-size:22px;margin-bottom:4px}
-.card.pay-card{padding:0;overflow:hidden}
-.pay-card .card-b{padding:12px 14px}
-.pay-card .tbl-foot{padding:9px 14px;font-size:11.3px;color:var(--muted);border-top:1px solid var(--line2)}
-.payhead .btn, .pay-toolbar .btn, .pay-chips .btn, .modal-f .btn, .modal-h .btn, .tbl-wrap .btn, .card-b .btn, .kpi .btn{width:auto}
-.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
-.fld label{font-size:11.3px;font-weight:700;color:var(--muted)}
-.fld input, .fld select{border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-family:inherit;font-size:12.5px;background:#fff;color:var(--ink);max-width:100%;min-width:0}
-.fld.full{grid-column:1/-1}
-.fld .req{color:var(--red)}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
-@media (max-width:760px){ .form, .pay-grid2, .pay-grid3{grid-template-columns:1fr} }
-tr.tot td{font-weight:800;background:#f3f5f3}
-
-/* ── 폼·칩 폭 보정 ── */
-.kpi .vl{white-space:nowrap}
-.tabs .tab{white-space:nowrap}
-.flt, input.flt, select.flt, input[type=month].flt, input[type=date].flt, input[type=number].flt{width:auto !important; min-width:0; max-width:100%}
-.pay-chips select.flt{width:auto !important}
-
-/* ── fchip (05m 모듈의 필터 칩) ── */
-.fchip{font-size:.78rem;padding:7px 12px;border-radius:999px;border:1.5px solid #E2DFD2;background:#fff;color:var(--ink2);cursor:pointer;font-family:inherit;font-weight:700;line-height:1.3;white-space:nowrap}
-.fchip:hover{border-color:var(--olive-line);background:var(--olive-bg)}
-.fchip.on{background:var(--olive);color:#fff;border-color:var(--olive)}
-.fchip .c{font-size:.68rem;opacity:.8;margin-left:3px}
-</style>
+<style id="rpDocCss">__PAYROLL_CSS__</style>
 </head>
 <body>
 <header class="app-head"><div class="inner" style="flex-wrap:wrap">
@@ -3716,6 +3483,599 @@ var GOSI = (function () {
   };
 })();
 </script>
+<script>const ROBAN_TABS=[
+  {id:'inv',  nm:'현지조사·부당청구', sub:'1권 공단 현지조사 리스크 · pp.1~392'},
+  {id:'abuse',nm:'노인학대·CCTV·사건대응', sub:'2권 노인학대 리스크 · pp.1~442'},
+  {id:'labor',nm:'노무·인사', sub:'3권 노무 리스크 · 162쪽'}
+];
+
+const ROBAN_BOOKS=[
+  {k:'v1', nm:'1권 공단 현지조사 리스크', pages:'402쪽', isbn:'979-11-222519-1-3', note:'제1부 · 현지조사 구조·적정청구 점검·실전 대응·환수·불복'},
+  {k:'v2', nm:'2권 노인학대 리스크', pages:'464쪽', isbn:'979-11-222519-2-0', note:'제2부 · 학대 판정·면책·존엄케어·낙상·사건 처리·형사 절차'},
+  {k:'v3', nm:'3권 노무 리스크', pages:'162쪽', isbn:'', note:'제3부 · 채용·기간제·근로시간과 휴일·근로관계의 종료'}
+];
+
+/* ---------------- 1권 — 행정조사 6권리 (pp.98~105) ---------------- */
+const ROBAN_RIGHTS=[
+  ['제17조','사전통지','조사개시 7일 전 서면 통지가 원칙 — 증거인멸 우려 시 생략 가능(실무상 상시 생략). 통지 없는 조사 거부는 금물','p.98'],
+  ['제18조','조사 연기 신청','시설장 해외체류 등 물리적 곤란 — 운영을 아는 사람에게 위임 가능하면 연기 없이 진행. 판단에 하루 이틀 = 준비시간','p.103'],
+  ['제21조','의견 제출','조사 결과에 대해 서면 의견 제출 — 조사 중 메모가 재료','p.104'],
+  ['제22조','조사원 교체 신청','입증 가능한 갈등 관계 — 판단 기간 조사 중지(남용 시 비협조 평가)','p.104'],
+  ['제23조 제2항','전문가(변호사) 입회·의견 진술','개시 전화 직후 요청, 서명은 입회 하에, 개시 조율 한계는 이른 오후. 승부는 2·3일차 면담','pp.105,112~114'],
+  ['제24조','조사 결과 통지','통지를 기다리지 말고 조사 종료일 저녁부터 의견서 골격을 세운다','p.105']
+];
+const ROBAN_FIRST6=[
+  '① 거부하지 않는다 — 문은 열고, 자료는 내놓고, 말은 짧게',
+  '② 증표와 조사범위(목적·기간·반·명단)를 확인한다',
+  '③ 변호사 입회를 요청하고 개시 시각을 조율한다 — "서명은 입회하에, 협조는 지금부터"',
+  '④ 진술은 짧게, 기억이 명확한 것만 — 묻는 말에 답하고 멈춘다',
+  '⑤ 문서는 읽고 확인하고 서명한다 — 모르면 묻고, 다르면 그 자리에서 고친다',
+  '⑥ 모든 과정을 메모로 남긴다 — 첫 한 시간의 메모가 의견서의 첫 장'
+];
+const ROBAN_TALK3=[
+  '짧게 답한다 — 묻는 말에 답하고 멈춘다(답이 길어지면 꼬리질문이 붙는다)',
+  '기억이 명확한 것만 말한다 — "기억나지 않습니다"도 완전한 답. 추측은 본인과 기관을 함께 묶는다',
+  '하소연하지 않는다 — 하소연 속 사실관계의 절반은 불리한 자백, 억울함은 의견서로'
+];
+const ROBAN_DOCS=[
+  '문서는 읽고 → 묻고 → 고치고 → 그 다음 서명한다. 각색·다른 표현은 그 자리에서 두 줄 긋고 수정 요구',
+  '확인서(마지막 날) 항목별 인정 여부 — "이해하였음"은 묵시적 동의로 해석될 수 있음 → 다툴 항목은 "인정하지 않습니다 · 의견서를 제출하겠습니다"',
+  '하고 싶은 말이 많으면 별지 추가 진술 첨부를 요청한다(대개 받아들임)',
+  '사실확인서·확인서·진술서는 그날 사본 교부 또는 촬영 — 의견제출·수사에서 요긴',
+  '거부·방해는 그 자체로 제재(업무정지)·조사거부 사유 — "조사 전화 받지 마세요" 문자도 증거. 요구받지 않은 자료는 달려 보내지 않는다'
+];
+const ROBAN_PRE10=[
+  {k:'inv01', t:'근무표는 변경이 반영된 최신본인가', d:'변경 근무표를 최신본으로 유지 — 근무가 바뀌면 바뀐 판본이 기관의 기억'},
+  {k:'inv02', t:'연차·휴무는 본인 신청서와 일치하는가', d:'연차는 본인 신청서로 인정. 휴무↔연차 임의 변경은 종사자 진술 한 번에 무너진다. 사후 정리는 기록을 고치지 말고 오늘 날짜 확인문서'},
+  {k:'inv03', t:'시설장 외부활동일의 근무처리는 원칙대로인가', d:'강의료 등 소득자료로 대조된다 — 그날은 근무에서 빼거나 같은 달 야간·주말 근무로 실제로 채운다'},
+  {k:'inv04', t:'야간·주말 근무의 흔적(전산·대화방·점검일지)이 있는가', d:'일한 만큼만 적되 증명할 수 있게 — 접속기록·순찰일지·인계 메모'},
+  {k:'inv05', t:'프로그램 진행자·시간이 근무표·휴가기록과 3자 대조되었는가', d:'50분은 1시간이 아니다. 진행자가 휴가자인 날은 전산 대조에서 걸린다'},
+  {k:'inv06', t:'출결·병원외출의 동행주체와 이동서비스 편도·왕복이 맞는가', d:'일지 양식에 동행주체(직원/가족) 칸. 편도인 날 왕복 청구 금지'},
+  {k:'inv07', t:'현원 변동에 따른 가산금이 재확인되었는가', d:'가산금은 현원을 따라 움직인다 — 체험·출결 어긋남이 가산금 재산정으로 번진다'},
+  {k:'inv08', t:'입퇴소일·사망일자가 전산과 일치하는가', d:'하루만 달라도 위험 신호 — 당일 마감 전 일치 규칙'},
+  {k:'inv09', t:'본인부담금 고지·수납이 대장에 기록되었는가', d:'받은 만큼만 기록. 임의 면제·감경 금지. 고지일자·수납일이 남아야 미이용수가도 산다'},
+  {k:'inv10', t:'위 9항목을 확인한 시설장의 결재가 있는가', d:'시설장 결재는 책임을 모으는 장치가 아니라 담당자의 단독 행위 구조를 없애는 장치'}
+];
+const ROBAN_PREP4=[
+  {k:'inv11', t:'조사 입회 변호사 위임장 서식을 종사자별로 비치했다', d:'면담에 입회하려면 그 종사자 본인의 위임(개시 전화 직후). 원하지 않는 종사자에게 강권은 금물'},
+  {k:'inv12', t:'자문 변호사 연락처와 당일 역할분담을 정했다', d:'전화 수신 → 주체·범위 확인 → 변호사 연락 → 이선 공유 → 기록 개시'},
+  {k:'inv13', t:'조사일지 양식(전화수신·범위확인·입회·개시 시각·영치)을 준비했다', d:'전화받은 시각부터 모든 것을 기록 — 그 네 시간의 기록이 자산이 된다'},
+  {k:'inv14', t:'진술 3원칙과 "기억나지 않습니다" 교육을 평시에 했다', d:'입단속이 아니라 정확성 교육 — 사실대로 진술하는 것이 가장 중요'}
+];
+const ROBAN_INV_HITS=[
+  ['방문목욕','40분 미만 제공·1인 단독 제공','40분 미만 미산정 · 40~60분 80% · 60분 이상 100% · 요양보호사 2인 이상 배치','고시 제26조 · 1권 방문목욕'],
+  ['방문목욕','차량 내·가정 내·차량 미이용 구분 청구(나-1·나-2·나-3)','방법·시간·차량 일지를 청구와 대조','고시 제24조~제26조'],
+  ['방문목욕','욕조·차량 소독·수온·미끄럼 안전점검 일지','방문 전 체크리스트 8항목 기록(낙상·화상 방지)','2권 pp.96~104'],
+  ['방문목욕','결석·변경요청·취소 처리','제공하지 않은 회차는 청구하지 않는다 — 사유·시각 기록','1권 pp.261~269'],
+  ['공통','겸직의 실질(호칭·직책)','대표자+사무국장은 무난, 대표자+사회복지사/요양보호사는 실질 근무·직책 호칭','1권 p.271~274'],
+  ['공통','입·퇴소·사망일자 전산 불일치','당일 마감 전 일치 규칙','1권 p.275~276'],
+  ['공통','본인부담금 임의 면제·감경','받은 만큼 기록 · 고지일자·수납대장','1권 p.277~278']
+];
+
+const ROBAN_APPEAL=[
+  ['의견제출','환수예정통보 후 — 법문상 7일, 실제 열흘 남짓. 항목별로 사실관계(소명자료)와 규정해석(법리)을 분리 서술','p.353~358'],
+  ['환수 집행','이후 청구급여비용에서 전액 상계 → 몇 달 수입 공백. 월별 현금흐름표·자금계획이 대응의 일부. 분할납부는 지사 심의·이자·담보','p.359~362'],
+  ['업무정지·과징금','기준금액은 원칙적으로 36개월 안에서 산정, 시점은 지자체 재량. 거짓청구 과징금 상한은 청구액의 몇 배. 손익계산 5문','p.363~373'],
+  ['감경','거짓청구 외 사유는 법률·처분기준의 1/2 범위 감경 가능 — 청문·의견제출에서 주장(자동 아님)','p.374~377'],
+  ['불복 3갈래','공단 심사청구(안 날부터 90일, 2~3개월) → 복지부 재심사청구(90일, 수년) → 행정소송(곧장 가능)','p.378~379'],
+  ['집행정지','환수는 거의 불인정 · 업무정지는 기본으로 신청(전원·폐업 위험). 소송 뒤집힘: 법령·고시 해석, 절차 하자, 비례성','p.380~384']
+];
+
+/* ---------------- 2권 — 학대 유형·처분 수위 (pp.29~46, 364~365) ---------------- */
+const ROBAN_ABUSE_TYPES=[
+  ['신체적 학대','폭행·상해 — 유형력의 행사(밀기·잡아당기기·맞지 않은 물건 던지기·거친 부축·억제대)','상해 7년 이하 징역·7천만원 이하 벌금 / 1차 업무정지·2차 가중·지정취소','pp.29~31, 63~72'],
+  ['성적 학대','성적 수치심→성적 불쾌감 기준, 가림막 없는 케어·카메라 노출','1회 발생만으로 지정취소','pp.32, 80~88'],
+  ['정서적 학대','폭언·협박·위협 — 외상이 없어도, 피로에서 나온다 · 입증은 진술 중심','1차 업무정지 6개월 · 2차 지정취소','pp.35, 73~79'],
+  ['방임·유기','의식주·의료 등 기본적 보호 소홀 — 행위자 특정 없이 시설장이 곧바로 행위자','1차 업무정지 · 2차 가중·지정취소','pp.33, 96~104'],
+  ['경제적 학대','통장·카드 관리 — 자필 위임장·출납기록·영수증 없으면 횡령','사례판정·수사·행정처분','pp.34, 89~95'],
+  ['구걸 강요·금품 목적 외 사용','노인에게 구걸을 시키거나 급여·증여된 금품을 목적 외 사용','조문상 금지행위','p.34']
+];
+const ROBAN_ABUSE_CARDS=[
+  ['금지행위 제39조의9','누구든지(보호자·방문객·종사자·제3자) 6가지 금지행위: 폭행·상해·협박·강요·감금/유기·그 밖의 학대','p.29~36'],
+  ['취업제한명령','유죄 확정 시 함께 선고(상한 10년) — 노인관련기관 취업 금지. 요양원·주간보호·방문요양 사실상 업계 퇴출','p.37~38'],
+  ['신고의무 제39조의6','기관장·종사자 전원, 의료직·사회복지요원·공단 요양·평가 직원·감독공무원 — 직무상 알게 되면 지체 없이 신고','p.43~44'],
+  ['미신고 과태료','1차 150만원 · 2차 300만원 · 3차 이상 500만원(상한) — 진짜 비용은 과태료가 아니라 은폐의 평가','p.44~45'],
+  ['신고자 보호','신고자 비공개 · 접수된 신고는 취하 불가 · 색출 시도 자체가 보복·2차 가해로 새 제재 사유','p.46~47'],
+  ['65세 미만 입소자','노인복지법 학대죄의 객체는 65세 이상 — 65세 미만은 구성요건 자체를 다툴 수 있다. 단 행위 면죄 아님(형법·행정처분은 별개)','p.22~28']
+];
+const ROBAN_ABUSE_48=[
+  {k:'a48_1', t:'인지 즉시 — 행위자 분리(처벌 아닌 보호조치)', d:'같은 근무를 계속하게 하면 그 자체가 감독소홀의 정황. 근무조 변경·다른 층 배치·대기발령'},
+  {k:'a48_2', t:'인지 즉시 — 어르신 상태 확인·진료(외상이 없어도 진료)', d:'피해자 치료 소홀이라는 2차 방임 주장 차단'},
+  {k:'a48_3', t:'인지 즉시 — 해당 구간 영상 백업(원본 무결성·별도 저장)', d:'60일이 지나면 원본이 사라진다 — 내가 가진 증거를 시간이 지우게 두지 않는다'},
+  {k:'a48_4', t:'1시간 내 — 보호자 통보·사과(전화+문자 한 줄)', d:'사과가 먼저, 경위는 그다음. 사실·상태·조치·다음 보고 4요소. 닿지 않으면 시도 기록'},
+  {k:'a48_5', t:'당일 — 경위서·목격자 진술(사실만, 결론 강요 금지)·자신신고', d:'하루 지나면 기억이 다듬어지고 갈라진 진술의 틈은 전부 의심이 된다. 자신신고는 은폐 차단·면책 채점표'},
+  {k:'a48_6', t:'48시간 내 — 징계 또는 진의 사직·재발방지 대책·재교육', d:'"일신상의 사유" 사직서는 은폐의 모양. 사유 기재·자유로운 의사·자필. 감싸는 순간 면책은 사라진다'}
+];
+const ROBAN_ABUSE_EX=[
+  {k:'aex_1', t:'사건 전 — 예방교육을 반복·직무별로 실질 시행(서명부·사진·일지, 결근·휴가자 보충교육)', d:'법정 이수·수료증 한 장으로는 부족. 위험명단이 곧 과정표 — 하임리히법은 실패할 정도로 실습'},
+  {k:'aex_2', t:'사건 전 — 복무규정·케어지침이 문서로 존재하고 공유되는가', d:'가림막·식사수발·응급·억제대·개인정보 — 구체적 문장으로'},
+  {k:'aex_3', t:'일상 — 시설장이 현장을 돌고(순회) 보고체계가 작동하며 그 흔적이 기록으로 남는가', d:'보고만 받은 감독은 절반. 한 바퀴 10분, 기록 1분'},
+  {k:'aex_4', t:'일상 — 상담일지 3칸(알린 것·보호자 반응·요구·조치)과 전화 후 문자 한 줄', d:'방임 판정의 결정적 근거는 상태가 아니라 제때 알리지 않았다'},
+  {k:'aex_5', t:'사후 — 즉시 분리·치료·통보·신고·징계·재발방지 대책을 빠짐없이 실행·기록', d:'알게 된 순간부터의 행적은 지금부터 만들 수 있다'},
+  {k:'aex_6', t:'면책 자료를 의견서·청문·변호인 의견서에 묶어 낼 준비가 되어 있는가', d:'면책은 주장하는 것이 아니라 준비하는 것 — 입증부담은 시설에 있다'}
+];
+const ROBAN_ABUSE_FALL=[
+  {k:'afall_1', t:'안아 올리지 않는다 — 그 자리에서 의식·호흡·통증·출혈·변형·거동 확인', d:'골다공증 뼈는 가벼운 충격에도 골절 — 본능이 가장 위험한 행동'},
+  {k:'afall_2', t:'호출 — 혼자 처리하지 않는다 · 의심스러우면 그 자리에서 119(옮기지 말고 보온·안심)', d:'머리 부딪침·의식저하·호흡이상·변형·구토·경련 → 즉시 119'},
+  {k:'afall_3', t:'1시간 내 보호자 통보(전화+문자, 사과가 먼저) — 닿지 않으면 시도 기록', d:'통보의 시각은 사고와 방임을 가르는 분기점. 안아 올리기·미룬 전화·빈 기록이 방임을 만든다'},
+  {k:'afall_4', t:'그날 안 — 영상 백업·발견자 경위서·사고보고서', d:'경위서는 당일에. 하루만 지나도 기억은 바뀐다'},
+  {k:'afall_5', t:'이송과 기록의 완결 — 진료기록·결과 재통보·낙상 위험평가·환경 개선·야간 보고라인', d:'5서류: 영상백업·경위서·사고보고서·상담일지·진료기록'}
+];
+const ROBAN_ABUSE_LAW=[
+  ['형사 면책','노인복지법 제60조 양벌규정 단서 — 위반행위 방지를 위해 해당 업무에 관하여 상당한 주의와 감독을 게을리하지 아니한 경우 벌하지 않는다','p.110'],
+  ['행정 면책','노인장기요양보험법 제37조 제1항 제6호 단서 — 기관장이 그 행위를 방지하기 위해 상당한 주의와 감독을 게을리하지 아니한 경우 제외','p.111'],
+  ['세 시기','사건 전(평소 교육·규정) · 일상(감독·순회) · 사건 후(분리·치료·통보·신고·징계·재발방지) — 면책 판단 재료는 사건 전과 직후에만 만들어진다','p.117~125'],
+  ['의료의 눈','애매하면 보낸다(욕창·멍·상처 즉시, 보호자 거부는 일지에 적고 응급은 119) · 촉탁의 정기 회진 · 가정간호 · 상시 간호사 · 외래·이송 기록','p.194~212'],
+  ['사례판정 4분류','응급 · 비응급 · 잠재 · 일반. 최근 흐름은 처분보다 수사 먼저. 재심의(새 증거) 가능. 소명<재심의<쟁송의 순서 경제학','p.350~363'],
+  ['청문 3묶음','면책 자료 · 형사 절차 경과(불송치·무혐의·기소유예) · 양정 다툼(위반 동기·정도, 공익과 불이익 비교)','p.371~377']
+];
+
+/* ---------------- 3권 — 노무 (162쪽) ---------------- */
+const ROBAN_LABOR_CARDS=[
+  ['채용내정·합격통보','합격 안내 한 통 = 근로계약 체결, 채용내정 취소 = 해고. 성립 징표: 최종합격 통지·서류 제출 요구·출근일 확정. 통보는 한 사람·기록 남는 문자·표준문안으로 일원화','3-1 p.37~49'],
+  ['범죄경력조회','취업제한명령 받은 사람은 노인관련 기관 취업 불가 — 기관의 조회 의무. 확인 후 통보(부득이하면 조건부 합격). 자격증 진위·건강진단도 같은 관문','3-1 p.50~53'],
+  ['시용 vs 수습','시용=본채용 여부를 정하기 위한 시험적 사용(계약서에 기간·평가기준 명시해야 성립) / 수습=이미 정식 근로자(해고 정당성 필요, 3개월 미만은 예고만 면제)','3-1 p.54~63'],
+  ['기간제 3국면','①기간만료(기대권 없음) 당연 종료 ②갱신거절 — 부당해고와 같은 잣대, 사유 담은 서면 ③기간 중 해지 — 처음부터 해고(정당한 이유·서면·예고수당)','3-2 p.21~30'],
+  ['휴일 vs 휴무','휴일=근로의무 없는 날(가산 50%, 8시간 초과 100%) / 비번=근로일이 아닐 뿐(가산 없음). 주휴일 개인별 특정·지정방식 문서화·기호 구분(휴/비)','3-2 p.49~54'],
+  ['휴일대체','사전 대체만이 대체. 주휴·약정휴일은 근거 또는 사전 동의 + 사전 특정·고지(24시간 전). 관공서 공휴일·대체공휴일은 상시 5인 이상 사업장에서 근로자대표와 서면합의로 대체(대상·대체근로일 정하는 방법·고지 시기). 노동절(5/1)도 2026.5.15. 개정 지침으로 휴일대체 가능 — 5인 미만·제63조 적용제외는 불가','3-2 p.40~48 · 고용노동부 「노동절 관련 근로기준법 적용 지침」(2026.5.15. 시행)'],
+  ['야간 휴게','22~06시 50% 가산. 휴게로 정해도 콜벨에 달려가야 하면 근로시간 — 면제·별도 공간·기록 3요소. 감시·단속적 승인은 경비직 제도','3-2 p.55~58'],
+  ['연차·가불연차','초과분은 법상 연차가 아니라 월 근로시간에 넣지 못한다(하루반이 처분). 연차 발생·사용·잔여 관리대장. 무급병가는 월 기준 근무시간 산입 불가','3-2 p.59~60 · 1권 p.239'],
+  ['해고 30일 예고','서면(사유·시기) + 30일 전 예고 또는 30일분 통상임금. 29일 전은 하루 모자라 전액. 예고는 날짜 특정. 예외는 좁다(3개월 미만·천재지변·고의 중대지장)','3-2 p.69~79'],
+  ['권고사직·사직·합의','권고사직 흔적(작성 기한·면담 압박·미리 찍힌 사직서)은 해고로 읽힌다. 사직은 자유로운 의사(수리 날짜·사본·그날의 대화). 합의퇴직은 조건 명시·거부 가능해야 합의','3-2 p.80~87'],
+  ['직장 내 괴롭힘·성희롱','근로기준법은 직장 내 괴롭힘 금지·신고 시 사용자의 조사·조치 의무. "집에 가!" 한 마디·반복 면박이 녹음·신고 증거. 모든 대화는 녹음될 수 있다는 전제로 말한다','3-1 p.24~29'],
+  ['임금명세서·포괄임금','수당 항목·계산식 교부는 법의 의무. 포괄임금은 만능이 아니다 — 실제 연장·야간이 약정을 넘으면 차액 지급','3-2 p.62~63']
+];
+const ROBAN_LABOR_SY=[
+  {k:'lsy_1', t:'근로계약서에 시용기간과 평가 기준이 명시되어 있다', d:'계약서에 아무 말이 없으면 처음부터 정식채용(시용은 저절로 생기지 않는다)'},
+  {k:'lsy_2', t:'시용 평가표로 기간 중 기록(객관적 평가)', d:'"잘 안 맞는 것 같다"는 막연한 느낌은 본채용 거부 사유가 못 된다'},
+  {k:'lsy_3', t:'중간 면담으로 개선 기회를 주고 기록했다', d:'부족한 점을 기간 중에 알려 고칠 기회'},
+  {k:'lsy_4', t:'본채용 거부 시 구체적 사유를 담은 서면을 통지했다', d:'"사용기간 만료로 해고함" 한 줄은 그 자체로 부당해고'}
+];
+const ROBAN_LABOR_PER=[
+  {k:'lper_1', t:'갱신 평가 기준을 계약 시점에 미리 알렸다', d:'기준을 모르고 일한 사람에 대한 평가는 공정성부터 다투어진다'},
+  {k:'lper_2', t:'기간 중의 기록(근태·민원·구두주의 일지)으로 평가했다', d:'갱신 시점에 몰아서 만든 평가는 힘이 없다'},
+  {k:'lper_3', t:'같은 잘못에 같은 결과(일관성)이고 소명 절차를 거쳤다', d:'거절통보 전 면담으로 평가결과를 알리고 소명을 들은 기록'},
+  {k:'lper_4', t:'신고·권리행사 직후의 거절이 아닌지 시점을 점검했다', d:'평가 기록이 있어도 보복의 외관을 입는다 — 노동조합 활동이 겹치면 부당노동행위까지'}
+];
+const ROBAN_LABOR_HOL=[
+  {k:'lhol_1', t:'근로자대표를 적법하게 선출했다(과반 노조 또는 근로자 과반 의사·사용자 개입 금지·기록 보관)', d:'공휴일 대체 서면합의의 절반은 대표 적법 선출'},
+  {k:'lhol_2', t:'서면합의서에 대상·대체근로일 정하는 방법·고지 시기를 적었다', d:'세 가지는 반드시 명확히 — 한 번 제대로 세우면 보상휴가제의 기초도 된다'},
+  {k:'lhol_3', t:'대체휴일을 사전에 특정·고지했다(실무 24시간 전)', d:'사후 맞바꿈은 대체가 아니라 휴일근로 — 가산수당 문제가 남는다'},
+  {k:'lhol_4', t:'노동절(5월 1일)을 근로자대표 서면합의 대상에 포함했다 — 5인 미만·제63조 적용제외는 대체 불가', d:'2026.5.1. 시행 공휴일법 개정으로 노동절이 공휴일이 되고, 2026.5.15. 시행 고용노동부 지침으로 상시 5인 이상 사업장은 노동절·대체공휴일도 휴일대체 가능(2027년 5/1 토요일 → 대체공휴일). 5인 미만·제63조 적용제외는 유급휴일수당 100% 보장, 근로 시 +100%(가산수당 없음)'},
+  {k:'lhol_5', t:'근무표와 급여 처리에 대체 결과를 반영했다', d:'급여대장·근무표 대조'}
+];
+const ROBAN_LABOR_END=[
+  {k:'lend_1', t:'해고는 사유와 시기를 적은 서면으로 통지했다', d:'서면이 없으면 효력부터 다툰다 — "집에 가!" 한 마디도 해고의 의사표시'},
+  {k:'lend_2', t:'30일 전 예고 또는 30일분 예고수당(예고일 특정)을 확인했다', d:'조만간 정리하겠다는 막연한 말은 예고가 아니다. 정당성·서면과 예고는 별개'},
+  {k:'lend_3', t:'권고사직을 쓰지 않았는가(쓰면 사유·자유의사·자필 사직서)', d:'작성 기한·면담 압박·징계 협박은 사직이 아니라 해고'},
+  {k:'lend_4', t:'사직은 수리 날짜·사본·그날의 대화를 남겼고, 합의퇴직은 거부 가능한 조건을 적었다', d:'끝을 흐리면 법원은 보통 해고로 읽는다'}
+];
+const ROBAN_LABOR_HAR=[
+  {k:'lhar_decl', t:'직장 내 괴롭힘·성희롱 예방 규정과 신고 처리 절차가 있다', d:'신고 시 사용자에게 조사·조치 의무'},
+  {k:'lhar_edu', t:'전 직원 예방교육·면담 문화(조기 감지)·상담일지가 작동한다', d:'불만은 신고가 되기 전에 반드시 어딘가에서 새어 나온다'},
+  {k:'lhar_invest', t:'신고가 있으면 조사하고 피해자 보호(분리·상담) 조치를 했다', d:'조사·조치 기록이 면책이자 행정·형사 방어'},
+  {k:'lhar_action', t:'조치 결과와 재발방지(전 교육·배치 조정)를 문서로 남겼다', d:'기록 없는 조치는 없었던 조치'}
+];
+const ROBAN_LABOR_RULE=[
+  {k:'lrule_annual', t:'연차·휴무 처리 절차(본인 신청서, 휴무↔연차 변경 금지)가 취업규칙·규정에 있다', d:'1권 p.229 · 3-2 p.60'},
+  {k:'lrule_weekly', t:'주휴일 지정방식(개인별·특정 방법)이 취업규칙과 근로계약서에 있다', d:'3-2 p.52'},
+  {k:'lrule_hol', t:'휴일대체의 근거(취업규칙·단체협약 또는 사전 동의)가 규정에 있다', d:'3-2 p.42'},
+  {k:'lrule_discipline', t:'징계 절차(위원회 구성·통지·소명 기회·의결)가 인사규정에 있고 절차대로 한다', d:'2권 p.132 · 권고사직·즉시해고 금지'}
+];
+
+
+const ROBAN_ABUSE_HOME=[
+  {k:'ahome_1', t:'가정 내 억제대는 시설과 같은 기록·동의 절차가 없다 — 억제로 보일 행동(묶기·붙잡기)은 즉시 중단하고 기관장·보호자 상담·의료기관 연계', d:'방문요양·방문목욕은 가정에서 이뤄져 시설의 신체제한 기록 의무가 적용되지 않는다 — 대신 억제가 필요해 보이면 혼자 판단하지 말고 상담·119로'},
+  {k:'ahome_2', t:'가정 내 CCTV는 어르신·보호자의 동의와 목적이 확인된 경우에만 보고·기록한다', d:'방문기관은 CCTV 설치 의무 대상이 아니다 — 보호자가 설치한 영상의 촬영·유출 금지, 수사·재판기관 요청은 서면 확인 후 절차대로'},
+  {k:'ahome_3', t:'방문할 때마다 가정 내 낙상 위험(문턱·욕실·조명·미끄럼)을 확인하고 개선을 제안·기록했다', d:'욕실 미끄럼방지·안전손잡이·조명 — 눈으로 확인하고 일지에 한 줄'},
+  {k:'ahome_4', t:'방문 중 사고(낙상·화상·욕창)는 그 자리에서 확인·119·1시간 내 보호자·기관장 보고 후 5서류를 남겼다', d:'영상백업·경위서·사고보고서·상담일지·진료기록 — 방문지에서의 사고도 같은 결로'}
+];
+
+const ROBAN_GROUPS={
+  inv:[
+    {id:'inv10', g:'청구 전 10가지 점검 + 시설장 결재', note:'1권 pp.286~289 — 매월 청구 전에 형식적으로 통과하면 조사는 두려운 일이 아니라 번거로운 일이 됩니다.', items:ROBAN_PRE10},
+    {id:'invp', g:'현지조사 당일 대응 준비물', note:'1권 pp.93~166 · 전화받은 시각부터 기록을 시작합니다.', items:ROBAN_PREP4}
+  ],
+  abuse:[
+    {id:'a48', g:'사건 인지 48시간 수순', note:'2권 pp.275~284 — 순서가 곧 면책입니다. 인지 즉시 분리·상태 확인·영상 백업 → 1시간 내 통보·사과 → 당일 경위서·자신신고 → 48시간 내 징계·재발방지.', items:ROBAN_ABUSE_48},
+    {id:'aex', g:'면책 3시기 · 6점검', note:'2권 pp.117~125, 143 — 상당한 주의와 감독은 사건 전과 직후의 기록으로 보입니다.', items:ROBAN_ABUSE_EX},
+    {id:'ahome', g:'방문 특성 — 억제대·CCTV·가정 낙상 위험 (축약)', note:'2권 pp.69~70, 224~231 — 방문요양·방문목욕은 시설 CCTV·억제대 의무 대상이 아닙니다. 가정에서의 위험 확인·동의·사고 5서류로 축약했습니다.', items:ROBAN_ABUSE_HOME},
+    {id:'afall', g:'낙상 대응 수칙 · 5서류', note:'2권 pp.234~270 — 낙상 자체는 학대가 아니지만 뒷처리가 방임을 만듭니다.', items:ROBAN_ABUSE_FALL}
+  ],
+  labor:[
+    {id:'lsy', g:'시용 · 수습 4점검', note:'3-1 pp.54~63 — 수습은 이미 정식 근로자입니다. 시용은 계약서 명시가 시작입니다.', items:ROBAN_LABOR_SY},
+    {id:'lper', g:'기간제 갱신기대권 4준비물', note:'3-2 pp.5~30 — 평가 없이 거절 없습니다. 만료 30일 전 결정·통지.', items:ROBAN_LABOR_PER},
+    {id:'lhol', g:'휴일대체 5점검', note:'3-2 pp.40~48 — 사전 대체만이 대체입니다.', items:ROBAN_LABOR_HOL},
+    {id:'lend', g:'해고 · 사직 · 권고사직 4점검', note:'3-2 pp.69~89 — 형식이 내용을 이깁니다.', items:ROBAN_LABOR_END},
+    {id:'lhar', g:'직장 내 괴롭힘 · 성희롱 4점검', note:'3-1 pp.24~29 — 노무갈등이 두 개의 조사를 부릅니다.', items:ROBAN_LABOR_HAR},
+    {id:'lrule', g:'취업규칙 · 복무규정 정합성', note:'1권 p.229 · 2권 p.132 · 3-2 pp.42~60 — 기록·규정이 실제와 맞는지 매년 확인합니다.', items:ROBAN_LABOR_RULE}
+  ]
+};
+
+/* ============================================================
+   법률리스크 점검 — 법무법인 로반 「요양시설 법률 리스크 관리」 1·2·3권 (방문목욕 ERP v2.2 · 2026-12-25)
+   - 1권 공단 현지조사 리스크 · 2권 노인학대 리스크 · 3권 노무 리스크
+   - 규칙 기반 내부 점검·정적 안내·체크리스트만 사용(FTO 경계: LLM 문장 생성·외부 자동 제출·공단 크롤링·ML 탐지 없음)
+   - 방문 형태 특성: CCTV·억제대는 시설 의무가 아니라 방문 특성 안내로 축약(사건대응·신고의무·낙상 1h/5서류·노무 전부 포함)
+   - 법령 정정: 노동절(5/1)·공휴일 휴일대체 — 고용노동부 「노동절 관련 근로기준법 적용 지침」 2026.5.15. 시행.
+   ============================================================ */
+var ROBAN = (function () {
+  var LSKEY = 'restree_v2_bath_roban';
+  var cur = 'inv';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function p2(n) { return String(n).padStart(2, '0'); }
+  function ymd(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  function ls(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function lss(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function stt() { var s = ls(LSKEY, {}); return (s && typeof s === 'object') ? s : {}; }
+  function get(k) { return !!stt()[k]; }
+  function toast(m) { try { if (typeof RS !== 'undefined' && RS.toast) RS.toast(m); } catch (e) { } }
+  function rr() { var m = document.getElementById('main'); if (m) { m.innerHTML = view(); bind(); } }
+  function toggle(k) {
+    var s = stt(); if (s[k]) delete s[k]; else s[k] = 1;
+    s._at = new Date().toISOString().slice(0, 10); lss(LSKEY, s);
+    rr(); toast('저장했습니다 — 체크리스트 상태를 반영했습니다');
+  }
+  function setTab(t) { if (ROBAN_TABS.some(function (x) { return x.id === t; })) cur = t; rr(); }
+  function goPage(p) { var b = document.querySelector('#nav button[data-v="' + p + '"]'); if (b) b.click(); }
+
+  function compVal(k) { try { return (typeof COMP !== 'undefined' && COMP && COMP.val) ? (COMP.val(k) || '') : ''; } catch (e) { return ''; } }
+  function stf() { try { return (typeof PAY !== 'undefined' && PAY && PAY.allStaff) ? (PAY.allStaff() || []) : []; } catch (e) { return []; } }
+  function paySt() { try { return (typeof PAY !== 'undefined' && PAY && PAY.st) ? (PAY.st() || {}) : {}; } catch (e) { return {}; } }
+  function ageFrom(birth) {
+    var m = String(birth || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3]; var t = new Date();
+    var a = t.getFullYear() - y; if (t.getMonth() + 1 < mo || (t.getMonth() + 1 === mo && t.getDate() < d)) a--;
+    return a;
+  }
+  function limitOf(grade) {
+    try { if (typeof LIMIT_2026 !== 'undefined' && LIMIT_2026[grade]) return LIMIT_2026[grade]; } catch (e) { }
+    return 0;
+  }
+
+  var LS_CARE = 'restree_v2_bath_care', LS_STATUS = 'restree_v2_bath_status';
+  function clients() { return (typeof BATH !== 'undefined') ? BATH.clients : []; }
+  function caregivers() { return (typeof BATH !== 'undefined') ? BATH.staff : []; }
+  function sched() { return []; }
+  function caregiverName(id) { var s = caregivers().filter(function (x) { return x.id === id; })[0]; return s ? s.name : ''; }
+  function careOf(id) { return ls(LS_CARE, {})[id] || null; }
+  function statusOf(c) { var st = ls(LS_STATUS, {}); return (st[c.id] && st[c.id].status) ? st[c.id].status : (c.status || '정상'); }
+  function feeOf(c) { try { var code = c.method === '차량내' ? '나-1' : c.method === '가정내' ? '나-2' : '나-3'; var row = FEE_2026.bath.filter(function (b) { return b.code === code; })[0] || { fee: 0 }; var m = Number(c.minutes) || 0; if (m < 40) return { fee: 0 }; if (m < 60) return { fee: Math.round(row.fee * 0.8) }; return { fee: row.fee }; } catch (e) { return { fee: 0 }; } }
+  function weekN(wd) { return String(wd || '').split('·').filter(Boolean).length || 1; }
+
+
+  function checks() {
+    var out = []; function push(o) { out.push(o); }
+    var C = clients(), S = stf();
+    function cl(id) { return C.filter(function (x) { return x.id === id; })[0] || {}; }
+    function cg(id) { return S.filter(function (s) { return s.name === (caregiverName(id)); })[0] || {}; }
+    /* ===== 1권 현지조사·부당청구 (방문목욕) ===== */
+    var target = C.filter(function (c) { return statusOf(c) !== '결석'; });
+    var careMiss = target.filter(function (c) { return !careOf(c.id); });
+    push({ grp: 'inv', id: 'iv_care', title: '목욕 처치기록(전·후) 누락', level: careMiss.length ? 'warn' : 'ok', count: careMiss.length,
+      desc: '오늘 대상 ' + target.length + '명 중 처치기록 누락 ' + careMiss.length + '건' + (careMiss.length ? (' (' + careMiss.slice(0, 3).map(function (c) { return c.name; }).join(', ') + ')') : '') + ' — 목욕 전·후 상태(피부·체온·혈압)를 기록해야 급여제공기록지(별지 제13호)가 선다',
+      basis: '1권 pp.261~269 · 고시 제24조·제26조', go: ['care', '처치기록'] });
+
+    var badMin = C.filter(function (c) { return Number(c.minutes) < 40 || (c.crew || []).length < 2; });
+    push({ grp: 'inv', id: 'iv_40', title: '40분 미만·1인 단독 제공', level: badMin.length ? 'risk' : 'ok', count: badMin.length,
+      desc: '40분 미만 ' + C.filter(function (c) { return Number(c.minutes) < 40; }).length + '명 · 요양보호사 2인 미만 ' + C.filter(function (c) { return (c.crew || []).length < 2; }).length + '명 — 40분 미만 미산정 · 40~60분 80% · 60분 이상 100%, 1인 단독 제공은 0원',
+      basis: '고시 제26조 · 1권 방문목욕 단골', go: ['clients', '수급자'] });
+
+    var absL = C.filter(function (c) { return statusOf(c) === '결석'; });
+    push({ grp: 'inv', id: 'iv_absent', title: '결석·변경요청·취소 — 미제공 청구 금지', level: absL.length ? 'warn' : 'ok', count: absL.length,
+      desc: '오늘 결석 ' + absL.length + '건' + (absL.length ? (' (' + absL.slice(0, 3).map(function (c) { return c.name; }).join(', ') + ')') : '') + ' — 제공하지 않은 회차는 청구하지 않는다. 사유·시각을 기록하고 변경요청은 일정에 반영',
+      basis: '1권 pp.261~269 · 청구 전 10점검 ⑥', go: ['schedule', '오늘 배차'] });
+
+    var dup = compVal('dup');
+    push({ grp: 'inv', id: 'iv_dup', title: '겸직의 실질·가산 제외', level: dup === 'N' ? 'risk' : (dup === '' ? 'warn' : 'ok'), count: dup === 'Y' ? 0 : 1,
+      desc: dup === 'N' ? '타 기관 겸직·불일치 확인됨 — 겸직 종사자는 근무인원·가산에서 제외' : (dup === 'Y' ? '겸직 없음 확인 — 겸직 시 실질 근무·직책 호칭을 확인합니다' : '겸직·겸직 실질 미확인 — 대표자+사회복지사/요양보호사 겸직은 실질 근무·호칭 확인 필요(부당청구 예방 체크와 연동)'),
+      basis: '1권 pp.272~274 · 2023두54105', go: ['compliance', '부당청구 예방'] });
+
+    var near = [];
+    C.forEach(function (c) { var f = feeOf(c); var lim = limitOf(c.grade); if (!lim) return; var used = f.fee * weekN(c.weekday) * 4.3; var pct = used / lim * 100; if (pct >= 95) near.push(c.name + ' ' + pct.toFixed(0) + '%'); });
+    push({ grp: 'inv', id: 'iv_limit', title: '월 한도액 근접 사용 · 본인부담금 고지', level: near.length ? 'warn' : 'ok', count: near.length,
+      desc: '월 한도액 95% 이상 근접 ' + near.length + '명' + (near.length ? (' (' + near.slice(0, 3).join(', ') + ')') : '') + ' — 본인부담금 고지일자·수납일을 대장에 기록(임의 면제·감경 금지). 차량 내·가정 내·차량 미이용(나-1·나-2·나-3) 구분이 청구와 같아야',
+      basis: '1권 pp.277~278 · 고시 제24조~제26조', go: ['billing', '청구·수납'] });
+
+    var risky = C.filter(function (c) { return /욕창|이동보조|욕실|변실금/.test(String(c.note || '')); });
+    push({ grp: 'inv', id: 'iv_risk', title: '방문 전 위험 확인 (욕창·이동보조·욕실)', level: risky.length ? 'warn' : 'ok', count: risky.length,
+      desc: '특이사항 이용자 ' + risky.length + '명' + (risky.length ? (' (' + risky.slice(0, 4).map(function (c) { return c.name; }).join(', ') + ')') : '') + ' — 욕조 수온 38~40℃·미끄럼방지·이동보조 2인·욕창 부위 확인, 차량·욕조 소독·물탱크 점검을 회차마다 기록',
+      basis: '2권 pp.96~104 · 고시 제26조', go: ['care', '처치기록'] });
+
+    var under = C.filter(function (c) { var a = ageFrom(c.birth); return a !== null && a < 65; });
+    push({ grp: 'abuse', id: 'ab_age', title: '65세 미만 이용자 (형사 쟁점)', level: under.length ? 'warn' : 'ok', count: under.length,
+      desc: '이용자 ' + C.length + '명 중 65세 미만 ' + under.length + '명' + (under.length ? (' (' + under.slice(0, 3).map(function (c) { return c.name + ' ' + ageFrom(c.birth) + '세'; }).join(', ') + ')') : '') + ' — 노인복지법 학대죄 객체는 65세 이상(구성요건 다툼 가능). 단 행위 면죄 아님·케어 기준은 동일',
+      basis: '2권 pp.22~28', go: ['clients', '수급자'] });
+
+    var risky2 = C.filter(function (c) { return /욕실|이동보조/.test(String(c.note || '')); });
+    push({ grp: 'abuse', id: 'ab_fall', title: '낙상·화상 고위험 이용자 · 낙상 대응 5서류', level: risky2.length ? 'warn' : 'ok', count: risky2.length,
+      desc: '욕실·이동보조 위험 이용자 ' + risky2.length + '명' + (risky2.length ? (' (' + risky2.slice(0, 3).map(function (c) { return c.name; }).join(', ') + ')') : '') + ' — 욕조 수온·미끄럼방지·리프트 점검, 사고 시 안아 올리지 않고 119·1시간 내 보호자 통보·5서류(영상백업·경위서·사고보고서·상담일지·진료기록)',
+      basis: '2권 pp.234~270', go: ['clients', '수급자'] });
+
+    push({ grp: 'abuse', id: 'ab_edu', title: '노인인권·학대예방 교육 (반복·직무별)', level: get('aex_1') ? 'ok' : 'warn', count: get('aex_1') ? 0 : 1,
+      desc: get('aex_1') ? '예방교육 체크 확인 — 서명부·사진·일지 3동작, 결근·휴가자 보충교육' : '예방교육 기록 미확인 — 반복·직무별 교육(서명부·사진·일지)·신고의무 교육 이수 확인 필요',
+      basis: '2권 pp.159~178 · 1권 p.74', go: ['roban', '노인학대 탭'] });
+
+    var hKeys = ['ahome_1', 'ahome_2', 'ahome_3', 'ahome_4'];
+    var hDone = hKeys.filter(function (k) { return get(k); }).length;
+    push({ grp: 'abuse', id: 'ab_home', title: '방문 특성 — 억제대·CCTV·가정 낙상 위험 (축약)', level: hDone === 4 ? 'ok' : 'warn', count: 4 - hDone,
+      desc: '방문 특성 체크 ' + hDone + '/4 — 방문요양·방문목욕은 시설 CCTV·억제대 의무 대상이 아니다. 가정 내 억제로 보일 행동 중단·CCTV는 동의 확인·영상 유출 금지·가정 낙상 위험 확인·사고 5서류',
+      basis: '2권 pp.69~70, 224~231 · 방문 형태 특성', go: ['roban', '노인학대 탭'] });
+
+    push({ grp: 'abuse', id: 'ab_consult', title: '상담일지 3칸 (알린 것·반응·요구·조치)', level: get('aex_4') ? 'ok' : 'warn', count: get('aex_4') ? 0 : 1,
+      desc: get('aex_4') ? '상담일지 3칸 체크 확인 — 방어의 핵심' : '상담일지 3칸 미확인 — 무엇을 알렸나·보호자 반응·요구·시설의 조치, 전화 후 문자 한 줄',
+      basis: '2권 pp.179~185', go: ['roban', '노인학대 탭'] });
+
+    var a48 = GRP('abuse', 'a48'), aex = GRP('abuse', 'aex'), afall = GRP('abuse', 'afall');
+    var abTot = a48.items.length + aex.items.length + afall.items.length;
+    var abDone = done(a48.items) + done(aex.items) + done(afall.items);
+    push({ grp: 'abuse', id: 'ab_plan', title: '48시간·면책·낙상 대응 체크리스트 이행률', level: abDone === abTot ? 'ok' : 'warn', count: abTot - abDone,
+      desc: '체크 완료 ' + abDone + '/' + abTot + ' — 48시간 수순 ' + done(a48.items) + '/' + a48.items.length + ' · 면책 3시기 ' + done(aex.items) + '/' + aex.items.length + ' · 낙상 5서류 ' + done(afall.items) + '/' + afall.items.length,
+      basis: '2권 pp.117~125, 234~306', go: ['roban', '노인학대 탭'] });
+    var fixed = S.filter(function (s) { return /계약/.test(String(s.workType || s.empType || '')); });
+    push({ grp: 'labor', id: 'lb_tenure', title: '기간제 갱신기대권 (2년 이상·반복 갱신)', level: fixed.length ? 'warn' : 'ok', count: fixed.length,
+      desc: '직원 ' + S.length + '명 중 계약직 ' + fixed.length + '명' + (fixed.length ? (' (' + fixed.map(function (s) { return s.name; }).join(', ') + ') — 계약만료일·갱신 기준·평가 기록 관리') : ' — 계약직 없음') + ' — 갱신 규정·반복 관행·기준 절차·상시 업무가 쌓이면 합리적 이유 없는 거절은 부당해고, 55세 이상 예외여도 갱신기대권은 별개',
+      basis: '3권 3-2 pp.5~20 · 기간제법 제4조', go: ['payroll', '직원 급여'] });
+
+    push({ grp: 'labor', id: 'lb_expire', title: '계약 만료 30일 전 결정·통지', level: 'ok', count: fixed.length,
+      desc: (fixed.length ? '계약직 ' + fixed.length + '명 — 계약만료일을 직원 대장에 입력하고 만료 30일 전 결정·통지(사유 담은 서면)' : '계약직 0명 — 30일 내 만료 예정 계약직 없음') + ' · 계약 만료 달력을 월례 행정 고정 안건으로',
+      basis: '3권 3-2 pp.23~28', go: ['payroll', '직원 급여'] });
+
+    var pst = paySt(); var hsub = !!pst.holidaySub;
+    push({ grp: 'labor', id: 'lb_holsub', title: '공휴일·노동절 휴일대체 서면합의', level: hsub ? 'ok' : 'warn', count: hsub ? 0 : 1,
+      desc: '방문일정으로 계산하는 요양보호사는 휴일대체 서면합의 대상이 아니다 — 휴일 방문일정이 있으면 휴일가산이 자동 계산. 사무·상근(급여대상) 직원: ' + (hsub ? '휴일대체 서면합의 적용' : '휴일대체 서면합의 미설정') + ' — 사전 대체만 대체, 근로자대표 적법 선출·서면합의 3요소(대상·대체근로일 정하는 방법·고지 시기), 노동절(5/1)·대체공휴일도 상시 5인 이상 근로자대표 서면합의 시 휴일대체 가능(5인 미만·제63조 적용제외는 불가)',
+      basis: '3권 3-2 pp.40~48 · 고용노동부 「노동절 관련 근로기준법 적용 지침」(2026.5.15. 시행)', go: ['payroll', '직원 급여'] });
+
+    push({ grp: 'labor', id: 'lb_annual', title: '연차·휴무 구분 · 연차 신청서', level: get('inv02') ? 'ok' : 'warn', count: get('inv02') ? 0 : 1,
+      desc: (get('inv02') ? '연차·휴무 본인 신청서 대조 체크 확인' : '연차·휴무 본인 신청서 대조 미확인 — 청구 전 10점검 ②') + ' — 연차는 본인 신청서로 인정, 휴무↔연차 임의 변경 금지, 가불연차 초과분·무급병가는 월 근로시간에 넣지 못한다',
+      basis: '1권 pp.227~240 · 3권 3-2 pp.59~60', go: ['roban', '현지조사 탭'] });
+
+    var hKeys = ['lhar_decl', 'lhar_edu', 'lhar_invest', 'lhar_action'];
+    var hDone = hKeys.filter(function (k) { return get(k); }).length;
+    push({ grp: 'labor', id: 'lb_harass', title: '직장 내 괴롭힘·성희롱 조사·조치', level: hDone === 4 ? 'ok' : 'warn', count: 4 - hDone,
+      desc: '조사·조치 체크 ' + hDone + '/4 — 신고 처리 절차·조사·피해자 보호·조치 기록(신고 시 사용자의 조사·조치 의무, 녹음·면담 기록은 증거)',
+      basis: '3권 3-1 pp.24~29 · 근로기준법 제76조의2·3', go: ['roban', '노무 탭'] });
+
+    var rl = GRP('labor', 'lrule'); var rlDone = done(rl.items);
+    push({ grp: 'labor', id: 'lb_rules', title: '취업규칙·복무규정 정합성', level: rlDone === rl.items.length ? 'ok' : 'warn', count: rl.items.length - rlDone,
+      desc: '취업규칙 정합성 체크 ' + rlDone + '/' + rl.items.length + ' — 연차·휴무 처리(본인 신청서), 주휴일 지정방식, 휴일대체 근거, 징계 절차',
+      basis: '1권 p.229 · 2권 p.132 · 3권 3-2 pp.42~60', go: ['roban', '노무 탭'] });
+
+
+    out.forEach(function (x, i) { x.no = i + 1; });
+    return out;
+  }
+
+  function GRP(tab, id) { var g = (ROBAN_GROUPS[tab] || []).filter(function (x) { return x.id === id; })[0]; return g || { items: [] }; }
+  function done(items) { return (items || []).filter(function (it) { return get(it.k); }).length; }
+  function allGroups() { var g = []; ROBAN_TABS.forEach(function (t) { g = g.concat(ROBAN_GROUPS[t.id] || []); }); return g; }
+  function chkStats() { var d = 0, tt = 0; allGroups().forEach(function (g) { g.items.forEach(function (it) { tt++; if (get(it.k)) d++; }); }); return { done: d, total: tt }; }
+
+  function summary() {
+    var cs = checks(); var risk = 0, warn = 0, ok = 0;
+    cs.forEach(function (c) { if (c.level === 'risk') risk++; else if (c.level === 'warn') warn++; else ok++; });
+    var chk = chkStats();
+    return { risk: risk, warn: warn, ok: ok, total: cs.length, chkDone: chk.done, chkTotal: chk.total, level: risk ? 'risk' : (warn ? 'warn' : 'ok'), checks: cs };
+  }
+
+  function badge(lv) { var m = { risk: ['r', '위험'], warn: ['a', '주의'], ok: ['g', '양호'] }; var x = m[lv] || m.ok; return '<span class="badge ' + x[0] + '">' + x[1] + '</span>'; }
+
+  function checksHtml(tab) {
+    var cs = checks().filter(function (c) { return c.grp === tab; });
+    var order = { risk: 0, warn: 1, ok: 2 };
+    cs.sort(function (a, b) { return order[a.level] - order[b.level] || a.no - b.no; });
+    var h = '<div class="tbl-wrap"><table class="rob-tbl"><thead><tr><th>위험도</th><th>점검 항목</th><th class="num">건수</th><th>내용</th><th>근거</th><th>바로가기</th></tr></thead><tbody>';
+    cs.forEach(function (c) {
+      h += '<tr class="lv-' + c.level + '"><td>' + badge(c.level) + '</td>' +
+        '<td class="nm"><b>' + esc(c.title) + '</b></td><td class="num"><b>' + c.count + '</b></td>' +
+        '<td class="wrap">' + esc(c.desc) + '</td><td class="wrap basis">' + esc(c.basis) + '</td>' +
+        '<td>' + (c.go && c.go[0] && c.go[0] !== 'roban' ? '<button class="btn ghost sm" onclick="ROBAN.goPage(\'' + c.go[0] + '\')">' + esc(c.go[1] || '이동') + ' →</button>' : '') + '</td></tr>';
+    });
+    h += '</tbody></table></div><div class="rob-foot">입력된 ERP 데이터 기준의 규칙 기반 자체 점검입니다(공단·지자체 처분 아님). 체크리스트를 바꾸면 즉시 다시 계산됩니다.</div>';
+    return h;
+  }
+
+  function chkHtml(groups) {
+    var h = '';
+    groups.forEach(function (g) {
+      var dn = done(g.items);
+      h += '<div class="card rob-chk" id="rob-' + g.id + '" style="margin-bottom:12px"><h3>' + esc(g.g) + '<span class="rob-prog' + (dn === g.items.length ? ' done' : '') + '">' + dn + ' / ' + g.items.length + '</span></h3><div class="rob-chk-list">';
+      g.items.forEach(function (it, idx) {
+        var on = get(it.k);
+        h += '<button type="button" class="rob-chk-item' + (on ? ' on' : '') + '" id="robchk-' + it.k + '" onclick="ROBAN.toggle(\'' + it.k + '\')" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<span class="bx" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
+          '<span class="tx"><b>' + (idx + 1) + '. ' + esc(it.t) + '</b><em>' + esc(it.d || '') + '</em></span></button>';
+      });
+      h += '</div>' + (g.note ? '<div class="rob-note">' + esc(g.note) + '</div>' : '') + '</div>';
+    });
+    return h;
+  }
+
+  function refTable(head, rows) {
+    var h = '<div class="tbl-wrap"><table class="rob-ref"><thead><tr>' + head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rows.forEach(function (r) { h += '<tr>' + r.map(function (c, i) { return '<td' + (i === r.length - 1 ? ' class="src"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>'; });
+    return h + '</tbody></table></div>';
+  }
+
+  function view() {
+    if (!ROBAN_TABS.some(function (x) { return x.id === cur; })) cur = 'inv';
+    var s = summary();
+    var st = s.level === 'risk' ? 'red' : (s.level === 'warn' ? 'amber' : 'green');
+    var verdict = s.level === 'risk' ? '위험 — 즉시 보완' : (s.level === 'warn' ? '주의 — 확인 필요' : '양호 — 위험 없음');
+    var t = ROBAN_TABS.filter(function (x) { return x.id === cur; })[0] || ROBAN_TABS[0];
+    var h = '<div class="rob-wrap"><h2 class="sec">법률리스크 점검 · 로반 3권 자체 점검 <span class="pill">방문목욕</span></h2>';
+    h += '<div class="rob-top">' +
+      '<div class="rob-verdict ' + st + '"><div class="vt">법률리스크 종합</div><div class="vv">' + verdict + '</div>' +
+      '<div class="vs">자동 점검 ' + s.total + '항목 · 위험 ' + s.risk + ' · 주의 ' + s.warn + ' · 양호 ' + s.ok + ' · 체크 ' + s.chkDone + '/' + s.chkTotal + '</div></div>' +
+      '<div class="rob-acts"><button class="btn ghost" onclick="ROBAN.rerender()">점검 다시 실행</button>' +
+      '<button class="btn ghost" onclick="ROBAN.exportJson()">점검 JSON</button>' +
+      '<button class="btn" onclick="ROBAN.print()">A4 인쇄</button></div></div>';
+
+    h += '<div class="card rob-src" style="margin-bottom:12px"><h3>근거 자료 <span class="ln"></span></h3>' +
+      '<div class="rob-nline"><span class="badge b">근거 자료</span> 정종구(법무법인 로반) 「요양시설 법률 리스크 관리」 1·2·3권, 우아한컴퍼니 2026-12-01 초판</div>' +
+      '<div class="rob-nline"><span class="badge g">1권</span> 공단 현지조사 리스크 — 조사 36개월 · 환수 10년 · 행정조사 6권리 · 청구 전 10점검 · 방문목욕 단골(40분 미만·1인 단독·차량 구분·안전점검)</div>' +
+      '<div class="rob-nline"><span class="badge g">2권</span> 노인학대 리스크 — 신고의무·48시간 수순·면책 3시기·방문 특성(억제대·CCTV 축약)·낙상 5서류</div>' +
+      '<div class="rob-nline"><span class="badge g">3권</span> 노무 리스크 — 채용내정·시용/수습·기간제 갱신기대권·휴일대체(노동절 포함)·해고 서면·괴롭힘</div>' +
+      '<div class="rob-nline"><span class="badge n">연계</span> <button class="lnk" onclick="ROBAN.goPage(\'compliance\')">부당청구 예방</button> <button class="lnk" onclick="ROBAN.goPage(\'gosi\')">최신고시사항</button> <button class="lnk" onclick="ROBAN.goPage(\'payroll\')">직원 급여</button> 점검과 함께 봅니다</div></div>';
+
+    h += '<div class="rob-kpis">' +
+      '<div class="kpi card ' + (s.risk ? 'rob-k-red' : '') + '"><div class="lb">위험 (즉시 보완)</div><div class="vl">' + s.risk + '<small>건</small></div><div class="dsc">환수·처분·형사 리스크</div></div>' +
+      '<div class="kpi card rob-k-amber"><div class="lb">주의 (확인 필요)</div><div class="vl">' + s.warn + '<small>건</small></div><div class="dsc">증빙·절차 확인 항목</div></div>' +
+      '<div class="kpi card"><div class="lb">양호</div><div class="vl">' + s.ok + '<small>건</small></div><div class="dsc">기준 충족</div></div>' +
+      '<div class="kpi card rob-k-blue"><div class="lb">체크리스트</div><div class="vl">' + s.chkDone + '<small>/ ' + s.chkTotal + '</small></div><div class="dsc">대응 체크 완료</div></div></div>';
+
+    h += '<div class="rob-tabs">' + ROBAN_TABS.map(function (x) { return '<button class="chip tab' + (x.id === cur ? ' on' : '') + '" data-robtab="' + x.id + '">' + esc(x.nm) + '</button>'; }).join('') + '</div>';
+
+    h += '<div class="card" id="robChecks" style="margin-bottom:12px;padding:0"><h3 style="padding:13px 15px 0">' + esc(t.nm) + ' · 자동 점검 <span class="ln"></span> <span class="nt">' + esc(t.sub) + ' · 입력 데이터 실시간 대조</span></h3>' + checksHtml(cur) + '</div>';
+
+    h += chkHtml(ROBAN_GROUPS[cur] || []);
+
+    if (cur === 'inv') {
+      h += '<div class="rob-two">' +
+        '<div class="card"><h3>행정조사기본법 6가지 권리 <span class="ln"></span></h3>' + refTable(['조문', '권리', '내용', '근거'], ROBAN_RIGHTS) +
+        '<div class="rob-note">권리는 방패이지 장벽이 아닙니다 — 절차의 흠은 거부 사유가 아니라 쟁송 자료이며, 거부·방해는 그 자체로 제재·수사의뢰 사유입니다.</div></div>' +
+        '<div class="card"><h3>조사 개시 초기 6행동 · 진술 3원칙 <span class="ln"></span></h3><ul class="rob-ul">' + ROBAN_FIRST6.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        '<div class="rob-sub">진술 3원칙</div><ul class="rob-ul">' + ROBAN_TALK3.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></div>';
+      h += '<div class="rob-two">' +
+        '<div class="card"><h3>사실확인서 · 확인서 서명 요령 <span class="ln"></span></h3><ul class="rob-ul">' + ROBAN_DOCS.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="card"><h3>두 개의 시계 <span class="ln"></span></h3><ul class="rob-ul">' +
+        '<li><b>조사 대상</b> 직전 36개월 — 업무정지 등 제재처분 기준금액도 원칙적으로 이 범위</li>' +
+        '<li><b>환수</b> 부당이득 징수는 10년 전 청구분까지(법 제43조) — 기간 외 환수는 행정조사기본법 제4조 목적 외 사용 제한 쟁점</li>' +
+        '<li><b>조사 당일의 현황</b> = 36개월 전체의 첫 변론 — 방문일정·제공기록·인력현황이 정돈되어 있어야 합니다</li>' +
+        '<li><b>기록 보존</b> 법정 기간과 무관하게 길게, 항상 최신본 — 근무가 바뀌면 바뀐 판본이 기관의 기억</li>' +
+        '<li><b>조사 선정 4사유</b> 내부신고(절반 이상) · 청구 패턴 · 인력·수급자 흐름 · 외부 계기. 신고는 비공개·취하 불가 — 색출하지 말고 소명에 씁니다</li>' +
+        '</ul></div></div>';
+      h += '<div class="card" style="margin-bottom:12px"><h3>급여유형별 단골 적발 항목 <span class="ln"></span></h3>' + refTable(['구분', '단골 항목', '대응', '근거'], ROBAN_INV_HITS) + '</div>';
+      h += '<div class="card" style="margin-bottom:12px"><h3>환수 · 처분 · 불복 절차 <span class="ln"></span></h3>' + refTable(['단계', '핵심', '근거'], ROBAN_APPEAL) + '</div>';
+      h += '<div class="card"><h3>서적 안내 <span class="ln"></span></h3><ul class="rob-ul">' + ROBAN_BOOKS.map(function (b) { return '<li><b>' + esc(b.nm) + '</b> — ' + esc(b.pages) + (b.isbn ? ' · ISBN ' + esc(b.isbn) : '') + ' · ' + esc(b.note) + '</li>'; }).join('') + '</ul></div>';
+    } else if (cur === 'abuse') {
+      h += '<div class="card" style="margin-bottom:12px"><h3>노인학대 유형별 판정기준 · 처분 수위 <span class="ln"></span></h3>' + refTable(['유형', '전형·기준', '처분 수위·처벌', '근거'], ROBAN_ABUSE_TYPES) + '</div>';
+      h += '<div class="rob-two"><div class="card"><h3>신고의무 · 신고자 보호 <span class="ln"></span></h3>' + refTable(['구분', '내용', '근거'], ROBAN_ABUSE_CARDS) + '</div>' +
+        '<div class="card"><h3>면책 단서 · 사례판정 · 청문 <span class="ln"></span></h3>' + refTable(['구분', '내용', '근거'], ROBAN_ABUSE_LAW) + '</div></div>';
+      h += '<div class="card" style="margin-bottom:12px"><h3>면책을 주장하기 위한 6가지 점검 (원문) <span class="ln"></span></h3><ul class="rob-ul">' +
+        '<li>① 예방교육 — 반복적·실질적으로, 서명부·사진·자료와 함께</li><li>② 복무규정·케어지침 — 문서로 존재하고 공유되는가</li>' +
+        '<li>③ 시설장의 일상 감독 — 순회·보고체계가 기록으로 남는가</li><li>④ 사건 시 즉시 조치 — 분리·치료·통보·신고의 동선이 정해져 있는가</li>' +
+        '<li>⑤ 징계·재발방지 — 절차대로, 기록으로</li><li>⑥ 이 모든 증거를 묶어 낼 준비 — 의견서·청문·변호인 의견서의 재료 관리</li></ul>' +
+        '<div class="rob-note">면책은 사건이 난 뒤에 외치는 주문이 아니라 사건이 나기 전에 쌓아 두는 요건입니다. 형사(노인복지법 제60조)·행정(장기요양보험법 제37조①6호) 두 갈래에 같은 잣대(상당한 주의와 감독)가 걸려 있어 한 번 쌓은 요건이 두 절차 모두에서 작동합니다.</div></div>';
+    } else if (cur === 'labor') {
+      h += '<div class="rob-two"><div class="card"><h3>시용 vs 수습 <span class="ln"></span></h3><div class="tbl-wrap"><table class="rob-ref"><thead><tr><th>구분</th><th>시용</th><th>수습</th></tr></thead><tbody>' +
+        '<tr><td>개념</td><td>본채용 여부를 정하기 위한 시험적 사용 — 해약권이 유보된 근로계약</td><td>정식 채용이 끝난 사람의 적응 기간 — 이미 정식 근로자</td></tr>' +
+        '<tr><td>종료</td><td>본채용 거부 = 해고 — 객관적 평가·개선 기회·구체적 사유의 서면통지</td><td>일반 해고와 같은 정당한 이유 필요(3개월 미만은 예고의무만 면제)</td></tr>' +
+        '<tr><td>시작</td><td>계약서에 시용기간·평가기준 명시(없으면 처음부터 정식채용)</td><td>정식계약에 수습기간을 정함</td></tr></tbody></table></div></div>' +
+        '<div class="card"><h3>기간제 3국면 <span class="ln"></span></h3><div class="tbl-wrap"><table class="rob-ref"><thead><tr><th>국면</th><th>법리</th><th>준비물</th></tr></thead><tbody>' +
+        '<tr><td>기간 만료(기대권 없음)</td><td>당연 종료 — 해고 아님(서면 의무 없음, 30일 전 통지 권장)</td><td>계약 만료일 관리</td></tr>' +
+        '<tr><td>갱신 거절(기대권 성립)</td><td>부당해고와 같은 잣대 — 합리적 이유·평가·절차·사유 담은 서면</td><td>미리 알린 기준·기간 중 기록·일관성·소명 절차</td></tr>' +
+        '<tr><td>기간 중 해지</td><td>처음부터 해고 — 정당한 이유·서면·30일 예고(또는 예고수당)</td><td>서면·예고일 특정</td></tr></tbody></table></div></div></div>';
+      h += '<div class="card" style="margin-bottom:12px"><h3>노동절(5월 1일) · 공휴일 현행 기준 <span class="ln"></span></h3><ul class="rob-ul">' +
+        '<li><b>명칭</b> 「노동절 제정에 관한 법률」(2025.11.11. 시행) — 근로자의 날 → <b>노동절(5월 1일)</b></li>' +
+        '<li><b>공휴일</b> 「공휴일에 관한 법률」(법률 제21543호, 2026.4.9. 개정, 2026.5.1. 시행)로 노동절 공휴일 지정 · 대체공휴일 적용 — 2027년 5/1(토)은 대체공휴일</li>' +
+        '<li><b>휴일대체</b> 상시 5인 이상 사업장은 근로기준법 제55조제2항에 따라 근로자대표와 서면합의로 노동절·대체공휴일도 휴일대체 가능. 보상휴가제(제57조)도 가능</li>' +
+        '<li><b>5인 미만·제63조 적용제외</b> 휴일대체·보상휴가제·대체공휴일 불가 — 유급휴일수당 100% 보장, 근로 시 +100% 추가(가산수당 없음)</li>' +
+        '<li><b>제헌절(7/17)</b> 2026.5.11. 시행 법률 제21338호(국경일 전부 공휴일)·관공서 공휴일 규정 개정으로 재지정 — 상시 5인 이상 사업장 유급휴일</li>' +
+        '</ul><div class="rob-note">참고 서적(로반 3권)은 2026-12-01 초판으로 2026.5.15. 개정 지침 이전 기준이 실려 있어, 노동절 휴일대체·명칭 부분은 현행 지침에 맞춰 정정했습니다.</div></div>';
+      h += '<div class="card" style="margin-bottom:12px"><h3>노무 리스크 핵심 카드 <span class="ln"></span></h3>' + refTable(['주제', '핵심', '근거'], ROBAN_LABOR_CARDS) + '</div>';
+      h += '<div class="card"><h3>서적 안내 <span class="ln"></span></h3><ul class="rob-ul">' + ROBAN_BOOKS.map(function (b) { return '<li><b>' + esc(b.nm) + '</b> — ' + esc(b.pages) + (b.isbn ? ' · ISBN ' + esc(b.isbn) : '') + ' · ' + esc(b.note) + '</li>'; }).join('') + '</ul>' +
+        '<div class="rob-note">3권 본문은 채용~근로관계 종료 5장과 에필로그로 구성되어 4대보험·퇴직금·산재는 별도 장이 없습니다. 이 영역은 「직원 급여」 모듈과 부당청구 예방 점검에서 다룹니다.</div></div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function bind() {
+    ensureCss();
+    var tabs = document.querySelectorAll('[data-robtab]');
+    for (var i = 0; i < tabs.length; i++) tabs[i].addEventListener('click', function (e) { setTab(e.currentTarget.getAttribute('data-robtab')); });
+  }
+
+  function ensureCss() {
+    if (document.getElementById('robCss')) return;
+    var st = document.createElement('style'); st.id = 'robCss'; st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function exportJson() {
+    var s = summary(); var chk = {};
+    allGroups().forEach(function (g) { g.items.forEach(function (it) { chk[it.k] = { item: it.t, checked: get(it.k) }; }); });
+    var data = {
+      generatedAt: new Date().toISOString(), system: '방문목욕', org: (typeof BATH !== 'undefined' && BATH.center) ? BATH.center.name : '',
+      books: ROBAN_BOOKS,
+      summary: { risk: s.risk, warn: s.warn, ok: s.ok, total: s.total, checklistDone: s.chkDone, checklistTotal: s.chkTotal },
+      checks: s.checks.map(function (c) { return { no: c.no, group: c.grp, id: c.id, title: c.title, level: c.level, count: c.count, detail: c.desc, basis: c.basis }; }),
+      checklist: chk
+    };
+    var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = '방문목욕_법률리스크점검표_' + ymd(new Date()) + '.json';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+    toast('법률리스크 점검 JSON을 내려받았습니다');
+  }
+
+  function print() {
+    var s = summary();
+    var h = '<h1>법률리스크 자체 점검 결과 (로반 3권)</h1><div class="meta">' + ((typeof BATH !== 'undefined' && BATH.center) ? BATH.center.name : '') + ' · 방문목욕 · ' + ymd(new Date()) + ' · 위험 ' + s.risk + ' · 주의 ' + s.warn + ' · 양호 ' + s.ok + ' / ' + s.total + ' · 체크리스트 ' + s.chkDone + '/' + s.chkTotal + '</div>';
+    h += '<table class="t"><thead><tr><th>구분</th><th>위험도</th><th>점검 항목</th><th>건수</th><th>내용</th><th>근거</th></tr></thead><tbody>' +
+      s.checks.map(function (c) { return '<tr><td>' + ({ inv: '현지조사', abuse: '노인학대', labor: '노무' }[c.grp]) + '</td><td>' + ({ risk: '위험', warn: '주의', ok: '양호' }[c.level]) + '</td><td>' + esc(c.title) + '</td><td>' + c.count + '</td><td>' + esc(c.desc) + '</td><td>' + esc(c.basis) + '</td></tr>'; }).join('') + '</tbody></table>';
+    h += '<h2>대응 체크리스트</h2><table class="t"><thead><tr><th>구분</th><th>항목</th><th>확인</th></tr></thead><tbody>';
+    ROBAN_TABS.forEach(function (t) { (ROBAN_GROUPS[t.id] || []).forEach(function (g) { g.items.forEach(function (it) { h += '<tr><td>' + esc(g.g) + '</td><td>' + esc(it.t) + '</td><td>' + (get(it.k) ? '확인' : '미확인') + '</td></tr>'; }); }); });
+    h += '</tbody></table><p class="note">근거: 법무법인 로반 「요양시설 법률 리스크 관리」 1권(공단 현지조사)·2권(노인학대)·3권(노무), 정종구, 우아한컴퍼니 2026-12-01 초판. 규칙 기반 자체 점검이며 공단·지자체 처분이 아닙니다.</p>';
+    var w = window.open('', '_blank', 'width=1020,height=1100'); if (!w) return;
+    w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>방문목욕 법률리스크 점검</title><style>' + CSS + 'body{margin:0;padding:18px;background:#fff;font-family:"Malgun Gothic","맑은 고딕",sans-serif}.t{width:100%;border-collapse:collapse}.t th,.t td{border:1px solid #CBD5C2;padding:5px 6px;font-size:11px;text-align:left;vertical-align:top}.t th{background:#EEF3E3} h1{font-size:17px} h2{font-size:14px;margin:14px 0 6px}.meta{font-size:11px;color:#555;margin-bottom:8px}.note{font-size:10px;color:#666}</style></head><body>' + h + '</body></html>');
+    w.document.close(); w.focus(); setTimeout(function () { try { w.print(); } catch (e) { } }, 350);
+  }
+
+  var CSS = '.rob-wrap{color:#1D2A20;line-height:1.5;font-family:"Malgun Gothic","맑은 고딕",sans-serif}' +
+    '.rob-wrap *{box-sizing:border-box}' +
+    '.rob-wrap .sec{font-size:18px;margin:0 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}' +
+    '.rob-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}' +
+    '.rob-verdict{flex:1;min-width:240px;border:1px solid #E1E6DA;border-radius:14px;padding:13px 15px;background:#fff}' +
+    '.rob-verdict.red{border-color:#EFC3B8;background:linear-gradient(180deg,#FFF7F5,#fff)}.rob-verdict.amber{border-color:#E8D194;background:linear-gradient(180deg,#FFFBEF,#fff)}.rob-verdict.green{border-color:#CFE0B4;background:linear-gradient(180deg,#F6FAEE,#fff)}' +
+    '.rob-verdict .vt{font-size:11px;color:#7A7168;font-weight:800}.rob-verdict .vv{font-size:19px;font-weight:800;letter-spacing:-.5px}.rob-verdict .vs{font-size:12px;color:#7A7168}' +
+    '.rob-acts{display:flex;gap:6px;flex-wrap:wrap}' +
+    '.rob-card,.rob-wrap .card{border:1px solid #E1E6DA;border-radius:14px;background:#fff;padding:14px 15px}' +
+    '.rob-wrap .card>h3{margin:0 0 9px;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}' +
+    '.rob-wrap .card>h3 .ln{flex:1;height:1px;background:#E1E6DA}' +
+    '.rob-wrap .card>h3 .nt,.rob-wrap .card>h3 .rob-prog{margin-left:auto}' +
+    '.rob-src .rob-nline{font-size:12.5px;color:#33402F;line-height:1.65;padding:2px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}' +
+    '.rob-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}' +
+    '.rob-kpis .kpi .lb{font-size:11px;color:#7A7168;font-weight:700}.rob-kpis .kpi .vl{font-size:24px;font-weight:800;letter-spacing:-.7px;line-height:1.25;font-variant-numeric:tabular-nums}.rob-kpis .kpi .vl small{font-size:12px;color:#7A7168;font-weight:600;margin-left:2px}.rob-kpis .kpi .dsc{font-size:10.5px;color:#8A9683;margin-top:2px;line-height:1.45}' +
+    '.rob-k-red .vl{color:#A3221B}.rob-k-amber .vl{color:#8A5A0B}.rob-k-blue .vl{color:#1F5E8C}' +
+    '.rob-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}' +
+    '.rob-tabs .tab{border:1px solid #E1E6DA;background:#fff;border-radius:99px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;color:#33402F;font-family:inherit}' +
+    '.rob-tabs .tab.on{background:#234625;color:#F5F3E7;border-color:#234625}' +
+    '.rob-tbl,.rob-ref{width:100%;border-collapse:collapse;font-size:12.5px;min-width:720px}' +
+    '.rob-tbl th,.rob-tbl td{border-bottom:1px solid #EEF1E8;padding:8px 9px;vertical-align:top;text-align:left}' +
+    '.rob-tbl th{background:#F7F8F2;font-size:11.5px;color:#51604F;white-space:nowrap}' +
+    '.rob-tbl th:nth-child(1){width:64px}.rob-tbl th:nth-child(2){width:190px}.rob-tbl th:nth-child(3){width:46px}.rob-tbl th:nth-child(6){width:110px}' +
+    '.rob-tbl td.wrap{white-space:normal;min-width:240px;line-height:1.55}.rob-tbl td.basis{font-size:11.5px;color:#8A9683;white-space:normal}' +
+    '.rob-tbl td.num{text-align:right;font-variant-numeric:tabular-nums}.rob-tbl td.nm b{font-weight:800}' +
+    '.rob-tbl tr.lv-risk td{background:#fffaf9}.rob-tbl tr.lv-warn td{background:#fffdf6}' +
+    '.rob-foot{padding:10px 14px;font-size:11.5px;color:#7A7168;border-top:1px solid #EEF1E8}' +
+    '.rob-ref th,.rob-ref td{border-bottom:1px solid #EEF1E8;padding:8px 9px;vertical-align:top;text-align:left;font-size:12.5px}' +
+    '.rob-ref th{background:#F7F8F2;font-size:11.5px;color:#51604F}.rob-ref td.src{white-space:nowrap;font-size:11.5px;color:#7A7168}' +
+    '.rob-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}' +
+    '.rob-ul{margin:0;padding-left:18px;font-size:12.8px;line-height:1.7}.rob-ul li{margin:3px 0}' +
+    '.rob-sub{font-size:13px;font-weight:800;color:#234625;margin:10px 0 4px;padding-left:8px;border-left:3px solid #658B38}' +
+    '.rob-note{font-size:11.5px;color:#5E4308;background:#FBF4E2;border:1px solid #EDDCAF;border-radius:9px;padding:8px 10px;margin-top:8px;line-height:1.6}' +
+    '.rob-prog{font-size:11.5px;font-weight:800;color:#7A7168;background:#EEF1E8;border-radius:20px;padding:2px 10px;white-space:nowrap}' +
+    '.rob-prog.done{background:#EEF3E3;color:#33511B}' +
+    '.rob-chk-list{display:grid;grid-template-columns:1fr;gap:8px}' +
+    '.rob-chk-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid #E1E6DA;border-radius:11px;padding:10px 12px;background:#FCFDF9;font-family:inherit;cursor:pointer}' +
+    '.rob-chk-item:hover{border-color:#A9C4B6}.rob-chk-item.on{border-color:#234625;background:#EEF3E3}' +
+    '.rob-chk-item .bx{flex:0 0 22px;width:22px;height:22px;border-radius:6px;border:1.5px solid #B7C7BD;display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff;background:#fff;margin-top:1px}' +
+    '.rob-chk-item.on .bx{background:#234625;border-color:#234625}' +
+    '.rob-chk-item .tx{display:block;min-width:0}.rob-chk-item .tx b{display:block;font-size:13.5px;color:#1D2A20;line-height:1.45}' +
+    '.rob-chk-item .tx em{display:block;font-style:normal;font-size:11.8px;color:#6C7A6E;line-height:1.55;margin-top:2px}' +
+    '.rob-wrap .tbl-wrap{overflow:auto;border:1px solid #E1E6DA;border-radius:11px;background:#fff}' +
+    '@media (max-width:820px){.rob-two{grid-template-columns:1fr}}' +
+    '@media (max-width:640px){.rob-tbl th:nth-child(2){width:120px}.rob-tbl td.wrap{min-width:170px}.rob-chk-item .tx b{font-size:13px}.rob-chk-item .tx em{font-size:11.3px}}';
+
+  return {
+    view: view, bind: bind, checks: checks, summary: summary, toggle: toggle, get: get, setTab: setTab,
+    goPage: goPage, exportJson: exportJson, print: print, rerender: rr
+  };
+})();
+</script>
 <script>window.RECARE_PAY_KIND='bath';</script>
 <script>/* ============================================================
    레스트리 재가급여 — 직원 급여 모듈 (P-11 확장 · 방문요양/방문목욕)
@@ -5921,6 +6281,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
     ['eval', 'check', '2026 평가', '25지표 자가점검'],
     ['compliance', 'check', '부당청구 예방', '현지조사·판례 자동 점검'],
     ['gosi', 'tag', '최신고시사항', '고시 위배 자동 검토 · 위배·주의·만료'],
+    ['roban', 'check', '법률리스크 점검', '로반 1·2·3권 자동 점검'],
     ['forms', 'doc', '서식 모음', '법정 별지'],
     ['basis', 'tag', '수가·기준', '2026 수가']
   ];
@@ -6251,7 +6612,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
   function nav() {
     const cr = (typeof COMP !== 'undefined') ? COMP.summary() : { risk: 0, warn: 0 };
     const gs = (typeof GOSI !== 'undefined') ? GOSI.summary() : { badge: 0 };
-    $('#nav').innerHTML = VIEWS.map(v => `<button data-v="${v[0]}" class="${view === v[0] ? 'on' : ''}">${RS.icon(v[1], 16)} ${v[2]}${v[0] === 'compliance' && cr.risk ? ' <span class="badge red">위험 ' + cr.risk + '</span>' : (v[0] === 'compliance' && cr.warn ? ' <span class="badge gold">주의 ' + cr.warn + '</span>' : '')}${v[0] === 'gosi' && gs.badge ? ' <span class="badge gold">' + gs.badge + '</span>' : ''}</button>`).join('');
+    $('#nav').innerHTML = VIEWS.map(v => `<button data-v="${v[0]}" class="${view === v[0] ? 'on' : ''}">${RS.icon(v[1], 16)} ${v[2]}${v[0] === 'compliance' && cr.risk ? ' <span class="badge red">위험 ' + cr.risk + '</span>' : (v[0] === 'compliance' && cr.warn ? ' <span class="badge gold">주의 ' + cr.warn + '</span>' : '')}${v[0] === 'gosi' && gs.badge ? ' <span class="badge gold">' + gs.badge + '</span>' : ''}${v[0] === 'roban' && typeof ROBAN !== 'undefined' ? (function(){ try{ var rs = ROBAN.summary(); var n = (rs.risk||0)+(rs.warn||0); return n ? ' <span class="badge gold">' + n + '</span>' : ''; }catch(e){ return ''; } })() : ''}</button>`).join('');
     $$('#nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
   }
   function go(v, clientId) {
@@ -6266,6 +6627,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
     else if (view === 'payroll') { $('#main').innerHTML = PAY.view(); }
     else if (view === 'compliance') { $('#main').innerHTML = COMP.view(); COMP.bind(); }
     else if (view === 'gosi') { $('#main').innerHTML = GOSI.view(); GOSI.bind(); }
+    else if (view === 'roban') { $('#main').innerHTML = ROBAN.view(); ROBAN.bind(); }
     else if (view === 'eval') $('#main').innerHTML = ERPUI.evalView('bath', evalFilter);
     else if (view === 'forms') $('#main').innerHTML = ERPUI.formsView('bath');
     else if (view === 'basis') $('#main').innerHTML = ERPUI.basisView('bath');
