@@ -321,6 +321,7 @@ button.b.danger{background:#fff;border-color:#E3B9B9;color:var(--red)}
       <button data-view="settle"><span class="em">🧾</span>정산·내보내기</button>
       <div class="sec">공단 평가</div>
       <button data-view="compl"><span class="em">⚖️</span>부당청구 예방</button>
+      <button data-view="gosi"><span class="em">📜</span>최신고시사항</button>
       <button data-view="eval"><span class="em">✅</span>평가 자가점검</button>
       <button data-view="forms"><span class="em">📁</span>필수서식·기록</button>
       <button data-view="care"><span class="em">📞</span>요구·불만 처리</button>
@@ -768,6 +769,11 @@ button.b.danger{background:#fff;border-color:#E3B9B9;color:var(--red)}
       <section class="view" id="v-compl">
         <div id="compHost"></div>
       </section>
+
+      <!-- ============ 최신고시사항 · 고시 위배 자동 검토 ============ -->
+      <section class="view" id="v-gosi">
+        <div id="gosiHost"></div>
+      </section>
     </main>
 
     <footer class="legal-foot">
@@ -1158,7 +1164,7 @@ const ITEMS23 = EVAL.items23;
 <script>
 /* ============================================================
    부당청구 예방 · 현지조사 자동 점검 — 레스트리 복지용구
-   근거: 보건복지부고시 제2026-189호(2026.10.1. 시행 일부개정; 공고 표기 제2026-198호)
+   근거: 보건복지부고시 제2026-189호(2026-10-01 발령·시행 일부개정)
          · 2026.1.1. 시행 고시 제2025-247호 · 세부사항 요양기획실-제2025-33호
          · 유형별 확인 판례 25건 · 2027년 세부사항 개정안 행정예고(2026-12-21, 의견수렴 ~2026-12-30)
    ※ ERP에 입력된 데이터 기준의 자체 점검입니다(공단 통보·처분 아님).
@@ -1171,8 +1177,8 @@ var COMP = (function () {
   var HOMEPAGE = 'compl';
   var PREC = [{"no":"복지용구 기획현지조사(2022.4.~6.)","ct":"보건복지부·뉴시스","dt":"2022-03-31","rs":"40개소 조사","ty":"현지조사 사례","cat":"복지용구","sm":"복지용구사업소 40곳 기획 현지조사 — 5년간 현지조사 93개소 중 26개소에서 청구 제품과 다른 제품 제공, 수급자가 희망하지 않은 용품을 선물처럼 끼워 제공 후 급여 청구 등 적발. 중점: 본인부담금 면제·감경, 제품 관리.","src":"https://www.newsis.com/view/NISX20220331_0001814846"},{"no":"복지용구 부적정 사례(2022.3.31.)","ct":"언론(의협신문)","dt":"2022-03-31","rs":"부적정 사례 공개","ty":"유형별 사례","cat":"복지용구","sm":"제품코드·제조번호 불일치 제품 제공 후 청구, 희망하지 않은 용품 선물 제공 후 급여 청구, 의료기관 입원 중 최대 15일 초과 대여 청구, 명세서 미제공, 급여제공기록지·수납대장 미보관, 기관 소재지 변경 미신고.","src":"https://www.doctorsnews.co.kr/news/articleView.html?idxno=143903"},{"no":"공단 고발(2008.10.30.)","ct":"언론(경향신문)","dt":"2008-10-30","rs":"형사 고발","ty":"허위·고가 청구","cat":"복지용구","sm":"광주 A사업소가 제공 수량보다 늘려 허위 청구·저가품 제공 후 고가품 청구로 2,126만원 부당이득, 부산 B사업소는 재가장기요양기관과 결탁해 942만원 허위 청구 → 검찰 고발.","src":"https://www.khan.co.kr/article/200810301124262"},{"no":"공단 실태조사(2009.1.3.)","ct":"언론(강원일보)","dt":"2009-01-03","rs":"30개소 중 7개소 적발","ty":"유사품·허위 청구","cat":"복지용구","sm":"고시 제품이 아닌 유사제품 공급(5개소 470만원), 미공급 허위·저가품 고가 청구(3개소 200만원) → 검찰 고발.","src":"https://www.kwnews.co.kr/article/200901020528245"},{"no":"복지용구 단독 판결","ct":"—","dt":"—","rs":"미확인","ty":"판례 조사 결과","cat":"복지용구","sm":"복지용구사업소만을 대상으로 한 공개 법원 판결은 이번 조사 범위에서 미확인 — 복지용구 포함 부당청구 사건(2014구합4931·2024구합74250)과 공단·언론 현지조사 사례로 대체한다.","src":""},{"no":"2024두55723","ct":"대법원","dt":"2026-03-12","rs":"파기환송(환수 기속행위)","ty":"환수","cat":"공통","sm":"거짓·부정한 방법으로 청구한 급여비용 환수는 전액 징수하는 기속행위(재량 없음). 원심(서울고법 2023누55469)의 재량행위 판단을 파기했다.","src":"https://www.scourt.go.kr/sjudge/1773809042310_134402.pdf"},{"no":"2023두54105","ct":"대법원","dt":"2024-05-30","rs":"원고 패(상고기각)","ty":"겸직·인력","cat":"인력·근무","sm":"간호조무사를 노인요양시설과 재가노인복지시설(방문요양·방문목욕·주야간보호 등)에 겸직 신고. 2019.4.1. 시행규칙 개정 전에는 겸직 불허 — 수리를 요하는 신고라도 위법한 내용은 효력이 없어 실제 미근무 인력은 거짓청구.","src":"https://www.law.go.kr/LSW/precInfoP.do?precSeq=600525"},{"no":"2023구합21718","ct":"대구지방법원","dt":"2024-04-18","rs":"원고 패","ty":"방문요양 미제공","cat":"허위청구,방문요양","sm":"재가(주·야간보호·방문요양) 센터가 실제 미제공한 방문요양을 제공한 것처럼 일수·횟수·시간을 늘려 청구. \"태그만 찍고 반찬 심부름\" 증언·확인서 신빙성 인정, 형사 불송치여도 행정처분은 적법.","src":"https://lfind.kr/cases/대구지방법원/2023구합21718"},{"no":"2022구합72304","ct":"서울행정법원","dt":"2023-11-10","rs":"원고 패","ty":"미제공·가산·보험","cat":"허위청구,방문요양","sm":"방문요양 미제공·일수·횟수 부풀리기, 사회복지사 가정방문 허위(가산), 전문인 배상책임보험 미가입 감액 누락 — 84,659,930원 환수 적법. 급여제공기록지·사회복지사 업무일지는 서명만 한 경우 증거가치 없음.","src":"https://www.lawbahn.com/care/cases/case-20231110-b4044a904cd9"},{"no":"2020구합71994","ct":"서울행정법원","dt":"2021-04-30","rs":"원고 패","ty":"RFID 태그·가산","cat":"허위청구,방문요양","sm":"요양보호사가 수급자 집에 부착된 태그카드를 차량에 보관하며 실제 시간과 다르게 시작·종료를 입력. 사회복지사 배치·치매전문요양보호사 가산도 부당 — 기관의 관리·감독 과실이 없어도 27,868,990원 환수.","src":"https://www.law.go.kr/LSW/precInfoP.do?precSeq=421272"},{"no":"2022구합85454","ct":"서울행정법원","dt":"2024-10-24","rs":"일부 승(144,400원만 적법)","ty":"동일시간 중복","cat":"허위청구,주야간보호,방문목욕","sm":"주·야간보호 도중 방문목욕을 동시 제공. 같은 날 두 급여를 함께 운영하면 한 종류만 산정(고시 제32조②)이고 동일시간 중복급여 금지(제14조·규칙 제17조) 위반.","src":"https://www.lawbahn.com/care/cases/case-20241024-69180d17577e"},{"no":"2024구합74250","ct":"서울행정법원","dt":"2025-06-20","rs":"일부 승(2,931,720원만 적법)","ty":"일수·횟수(복지용구 포함)·가산","cat":"허위청구,복지용구,주야간보호","sm":"오산 주간보호센터 — J02 서비스 일수·횟수 늘려 청구(복지용구 포함)·J11 인력추가배치 가산·K12 배상책임보험 미가입은 적법, 방문간호지시서·K18 사회복지사 방문상담 가산은 증거 부족으로 취소.","src":"https://www.lawbahn.com/care/cases/case-20250620-055da434d950"},{"no":"2024구합64216","ct":"수원지방법원","dt":"2025-03-20","rs":"원고 패","ty":"급여일 변경·24시간·면제할인","cat":"허위청구,주야간보호","sm":"데이케어센터가 타 기관 중복을 피하려 급여일을 바꿔 청구, 급여시간 과다 청구, 근무시간 미달·겸직 인력 가산, 24시간 이상 보호 후 청구, 영리 목적 본인부담금 면제·감경 — 36,127,040원 환수·업무정지 75일.","src":"https://lfind.kr/cases/수원지방법원/2024구합64216"},{"no":"2023구합11962","ct":"광주지방법원","dt":"2025-02-13","rs":"원고 패","ty":"급식·보조원·가산","cat":"인력·근무,주야간보호","sm":"재가센터가 급식을 일부만 위탁하고 자체 조리(조리원 미근무), 보조원(운전사)이 송영업무 미수행, 인력추가배치·맞춤형 가산 부당 — 31,722,810원, 거짓청구 비율 34.03%, 업무정지 160일.","src":"https://www.lawbahn.com/care/cases/case-20250213-0f8cc5c11132"},{"no":"2023구합75066","ct":"수원지방법원","dt":"2025-06-11","rs":"원고 패","ty":"미제공·일수 부풀리기","cat":"허위청구","sm":"1차 현지조사에서 당월 서비스 미제공 후 청구, 일수·횟수 늘려 청구, 인력추가배치 가산 → 업무정지 91일. 2차 재적발로 지정취소 적법.","src":"https://lfind.kr/cases/수원지방법원/2023구합75066"},{"no":"2023누12381","ct":"수원고등법원","dt":"2024-04-19","rs":"원고 패","ty":"시간 부풀리기·연차","cat":"인력·근무,허위청구","sm":"실제보다 많은 시간 서비스를 제공한 것처럼 기록, 가불 연차 유급휴가를 근무시간에 산입 → 업무정지 50일 적법(감경 불가).","src":"https://www.lawbahn.com/care/cases/case-20240419-882c994461ef"},{"no":"2023구합68655","ct":"수원지방법원","dt":"2025-06-26","rs":"원고 패","ty":"휴게·연차 증빙","cat":"인력·근무","sm":"근로계약서상 1일 1시간 휴게시간을 근무시간에서 제외, 연차 사용일 객관적 증빙 없어 근무시간 불인정 → 업무정지 40일. 현지조사 사전통지 누락은 예외 사유 인정.","src":"https://lfind.kr/cases/수원지방법원/2023구합68655"},{"no":"2022구단11038","ct":"대구지방법원","dt":"2023-01-18","rs":"원고 패","ty":"출근부·정원초과","cat":"인력·근무,주야간보호","sm":"요양보호사 출근부 거짓 작성·근무시간 허위, 미신고 입소자 2명을 현원에서 누락해 정원 초과 운영 → 업무정지 78일 적법.","src":"https://www.scourt.go.kr/portal/dcboard/DcNewsViewAction.work?gubun=44&seqnum=24822"},{"no":"2021누54202","ct":"서울고등법원","dt":"2022-07-15","rs":"원고 패","ty":"시간 부풀리기·가산","cat":"허위청구,방문목욕,인력·근무","sm":"인력추가배치 가산기준 위반 청구, 요양보호사가 다른 수급자 집에서 목욕 서비스를 제공하면서 서비스 시간을 늘려 청구 — \"거짓·부정한 방법\"은 허위자료·은폐를 요하지 않는다.","src":"https://www.lawbahn.com/care/cases/case-20220715-f611de38de9f"},{"no":"2015누37756","ct":"서울고등법원","dt":"2016-01-15","rs":"일부 승","ty":"대상·자격","cat":"공통","sm":"장애인 공동생활가정(보조금 미지원) 입소자에게 방문요양을 제공 — \"타 법령 사회복지시설 입소자 급여 제한\" 고시 중 무보조금 시설 부분은 평등권 침해로 위헌·무효.","src":"https://www.law.go.kr/LSW/precInfoP.do?precSeq=181040"},{"no":"2014구합4931","ct":"서울행정법원","dt":"2015-01-15","rs":"원고 패","ty":"숙박·미제공(복지용구 포함)","cat":"허위청구,주야간보호,복지용구","sm":"주·야간보호 시설 숙박 제공 후 급여 청구, 당월 서비스 미제공(복지용구 포함), 가정이 아닌 기관에서 방문요양 수가 산정, 일수·횟수 부풀리기 — 79,428,290원 환수.","src":"https://www.lawbahn.com/care/cases/case-20150115-16b1f4ae5257"},{"no":"2019두52980","ct":"대법원","dt":"2020-06-25","rs":"법리(판결문 인용)","ty":"거짓·부정한 방법 정의","cat":"공통","sm":"\"거짓이나 그 밖의 부정한 방법\"은 허위자료 제출·은폐를 요하지 않고, 법령상 지급받을 수 없는 비용을 청구하는 행위 일체를 포함한다(이후 재가 판결 다수 인용).","src":""},{"no":"2019헌바73","ct":"헌법재판소","dt":"2021-08-31","rs":"합헌","ty":"위임입법","cat":"공통","sm":"노인장기요양보험법 제39조③ 급여비용 산정 위임은 법률유보·포괄위임금지 원칙에 위배되지 않는다.","src":"https://www.law.go.kr/LSW/detcInfoP.do?detcSeq=168169"},{"no":"2021누77724","ct":"서울고등법원","dt":"2022-11-24","rs":"원고 승(업무정지 76일 취소)","ty":"행정절차","cat":"공통","sm":"1,313회 97,767,220원 부정청구로 76일 업무정지 — 청문 주재자가 처분 부서 소속 공무원이어서 절차 하자로 취소(실체 판단 아님).","src":"https://www.law.go.kr/LSW/precInfoP.do?precSeq=234423"},{"no":"2025구합55855","ct":"서울행정법원","dt":"2026-03-12","rs":"상세 미확인","ty":"RFID 태그 조작","cat":"허위청구,방문요양","sm":"방문요양 요양보호사가 수급자 가정 RFID 태그 기록을 실제와 다르게 만들어 급여비용을 청구한 사안 — 재가급여전자관리시스템 전송 의무·태그 기록 관련 판단(원문 미확인, 참고 인용).","src":""}];
   var CHK = [{"k":"disinfect","t":"대여 전 세정·소독 실시 및 일지·필증 비치","d":"세정·소독 제품만 대여(고시 제4조⑥·제5조②). 소독지침: 표면오염도 400RLU/100㎠ 이하, 일반세균 10CFU/25㎠ 이하, 황색포도상구균 미검출. 8품목(수동휠체어·전동침대·수동침대·욕창예방매트리스·이동욕조·목욕리프트·경사로 실외용·배회감지기).","opts":[["Y","실시 확인"],["N","미실시"]]},{"k":"ledger","t":"제품관리대장·급여제공기록지(별지 제16호의2) 매월 기록","d":"일자·수급자명·품목명·제품명·제품코드·구분·대여기간·배송구분 기록, 매월 기능·안전성·위생·수급자 상태 점검(고시 제5조③). 미보관은 현지조사 지적 사례.","opts":[["Y","작성 확인"],["N","미비"]]},{"k":"hospital","t":"입원 중 대여 한도(최대 15일)·입원 기간 이용금지 품목 준수","d":"입원기간 중 최대 15일 대여가격 산정(고시 제6조⑤), 입원 기간 전동침대·수동침대·이동욕조·목욕리프트 이용 불가(별표2 1.아). 초과 대여 청구는 2022년 현지조사 지적 사례.","opts":[["Y","이상 없음"],["N","초과·위반"]]},{"k":"dupItem","t":"내구연한 내 중복 구입·대여 없음 (품목당 1개·구입/대여 동시 불가)","d":"사용 가능 햇수 내 품목당 1개(성인용보행기 2·경사로 실내 6·배회감지기 태그형 2 예외), 구입·대여 동시 불가(경사로 예외), 연 한도(안전손잡이 10 등)(별표2 1.라~바).","opts":[["Y","이상 없음"],["N","중복·한도 초과"]]},{"k":"price","t":"배송·설치·철거·수리·소독비 별도 부담 없음","d":"가격에 포함된 비용을 별도 산정하거나 수급자에게 부담시킬 수 없음(고시 제6조④).","opts":[["Y","이상 없음"],["N","별도 부담"]]},{"k":"induce","t":"본인부담금 면제·할인·금품(사은품) 유인·알선 없음","d":"영리 목적 면제·감경 및 금품 제공 유인·알선 금지(법 제35조⑤⑥·고시 제4조⑦). 적발 시 현지 확인심사·업무정지.","opts":[["Y","이상 없음"],["N","있음"]]},{"k":"deliver","t":"명세서 교부·제품코드(제조번호) 일치·기관 변경신고 완료","d":"급여비용 명세서 교부 의무(법 제35조③), 제품코드·제조번호 불일치 제공 후 청구·소재지 변경 미신고는 2022년 현지조사 지적 사례.","opts":[["Y","이상 없음"],["N","미비"]]},{"k":"install","t":"설치(설명)대장·정기방문(상담) 기록·수리·교체 요구 처리","d":"설치 후 사용법 설명·설치대장, 매월 1회 점검·분기 1회 방문, 연장대여 동의서(별지 제26호), 고장·수리 요구 신속 대응(2026 평가 지표 3·5·7·10).","opts":[["Y","기록 확인"],["N","미비"]]}];
-  var NOTICE = [{"b":"2026.10.1. 시행","cls":"blue","t":"보건복지부고시 제2026-189호(2026.10.1. 시행 일부개정; 공고 표기 제2026-198호·부칙 제2026-679호) — 장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시"},{"b":"2026.1.20. 시행","cls":"blue","t":"복지용구 급여범위 및 급여기준 등에 관한 고시 <b>제2026-13호</b>(2026.1.20. 일부개정) — 연 한도액 160만원, 별표2 급여기준(사용 가능 햇수·급여 한도), 소독·운영기준. 부칙에는 제2026-12호로 표기되어 있어 원문 대조 필요."},{"b":"2026.1.1. 시행","cls":"blue","t":"고시 제2025-247호 · 세부사항 요양기획실-제2025-33호 — 2026년 수가 기준"},{"b":"행정예고","cls":"mute","t":"2026-12-21 「2027년 세부사항 개정안」 — 의견수렴 <b>~2026-12-30</b> (유급휴일 가산율 인상, 월 기준 근무시간 인정 사유 확대, 방문요양 사회복지사 등 배치가산 산정기준 개선 등)"},{"b":"표기 주의","cls":"warn","t":"2026.10.1. 시행 개정은 공고·배포 표기가 제2026-198호, 개정문 본문이 제2026-189호, 부칙이 제2026-679호로 달리 적혀 있어 원문 대조가 필요합니다(시행일·내용은 동일)."}];
-  var RULES = [{"t":"연 한도액 160만원 (복지용구 고시 제3조)","b":"수급자 1인당 연간 <b>160만원</b>(공단부담+본인부담). 적용기간은 최초 장기요양인정 유효기간 개시일부터 매 1년. 초과분은 전액 수급자 본인 부담."},{"t":"급여품목·23종 취급 (고시 제2조·제5조①)","b":"2026년 1월부터 23종(평가매뉴얼 기준) 전 품목을 구입·대여 모두 제공할 수 있어야 하며 수급자의 요청을 거부할 수 없다. 구입·대여·회수 구분, 제품코드·제조번호 관리."},{"t":"사용 가능 햇수·한도 (별표 2)","b":"사용 가능 햇수 이내 제품만 대여(경과 제품은 1/2 범위 연장 가능). 사용 가능 햇수가 정해진 품목은 품목당 1개만 구입·대여(전동침대·수동침대는 동일 품목; 성인용보행기 2개·경사로 실내용 6개·배회감지기(태그형) 2개 예외). 구입·대여 동시 불가(경사로 예외)."},{"t":"구입·대여 한도 (별표 2 1.바)","b":"사용 가능 햇수가 없는 품목의 연 한도 — 안전손잡이 10개, 미끄럼방지양말 6켤레, 미끄럼방지매트·액 5개, 간이변기 2개, 자세변환용구 5개, 요실금팬티 4개."},{"t":"입원·사망 시 산정 (고시 제6조)","b":"대여기간 도중 의료기관 입원 시 입원기간 중 최대 15일까지 대여가격 산정. 사망 시 사망일 다음날부터 최대 7일. 의료기관 입원 기간에는 전동침대·수동침대·이동욕조·목욕리프트 이용 불가(대여 도중 입원은 예외)."},{"t":"비용 산정·별도 부담 금지 (고시 제6조②~④)","b":"대여가격은 월 단위(월 중 시작·종료는 일자별, 연속 15일 미만은 월 15일로 산정 가능). 가격에 배송비·설치·철거비·수리·부품교체비·세정·소독비가 포함되므로 별도로 산정하거나 수급자에게 부담시킬 수 없다."},{"t":"소독·위생 (고시 제4조⑥·제5조②·제5조의2)","b":"세정·소독을 실시한 제품만 대여. 소독지침(표면오염도 400RLU/100㎠ 이하, 일반세균 10CFU/25㎠ 이하, 황색포도상구균 미검출) 준수. 대여 8품목(수동휠체어·전동침대·수동침대·욕창예방매트리스·이동욕조·목욕리프트·경사로 실외용·배회감지기). 소독일지·소독필증·차량소독일지 비치."},{"t":"정기점검·기록 (고시 제5조③)","b":"기능·안전성, 위생상태, 수급자 상태를 매월 점검해 규칙 별지 제16호의2 장기요양급여제공기록지를 기재·관리. 수리·교체 요구 처리와 설치(설명)대장, 정기방문(상담) 기록."},{"t":"유인·알선·본인부담금 (법 제35조⑤⑥·고시 제4조⑦)","b":"영리 목적의 본인부담금 면제·감경, 금품·사은품 제공 유인·알선 금지. 공단은 본인부담금 미수납·금품 제공 등이 있으면 현지 확인심사를 거쳐 지급할 수 있다."},{"t":"거짓·부정 청구 (법 제35조③④·제37조)","b":"명세서 교부 의무. 대여·구입하지 않은 품목 거짓 청구, 급여 제공 자료 거짓 작성, 제품코드·제조번호 불일치 제품 제공 후 청구는 환수·업무정지·형사고발 대상(양벌규정 제68조)."},{"t":"평가 (2026년 정기평가, 10지표 100점)","b":"우수(80점 이상)·보통(60점 이상)·미흡(60점 미만) 3단계. 등급은 3년마다 정기평가, 가산금 지급(대여품목 공단부담금의 1%·0.5%)과 지정갱신 심사에 활용."}];
+  var NOTICE = [{"b":"현행 고시","cls":"blue","t":"보건복지부고시 제2026-189호(2026-10-01 발령·시행, 일부개정) — 장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시 · 국가법령정보센터 원문 확인(admRulSeq 2100000285470)"},{"b":"2026.1.20. 시행","cls":"blue","t":"복지용구 급여범위 및 급여기준 등에 관한 고시 <b>제2026-13호</b>(2026.1.20. 시행·일부개정) — 연 한도액 160만원, 별표2 급여기준(사용 가능 햇수·급여 한도), 소독·운영기준. 부칙은 제2026-12호로 표기(공식 원문 확인)."},{"b":"2026.1.1. 시행","cls":"blue","t":"고시 제2025-247호 · 세부사항 요양기획실-제2025-33호 — 2026년 수가 기준"},{"b":"행정예고","cls":"mute","t":"2026-12-21 「2027년 세부사항 개정안」 — 의견수렴 <b>~2026-12-30</b> (유급휴일 가산율 인상, 월 기준 근무시간 인정 사유 확대, 방문요양 사회복지사 등 배치가산 산정기준 개선 등)"},{"b":"제품목록 고시","cls":"blue","t":"복지용구 품목별 제품목록 및 급여비용 등에 관한 고시 <b>제2026-180호</b>(2026-09-01 시행) — 구입 15·대여 6·구입/대여 5개 항목(경사로 실내·실외 분리 26개 행, 25종) · 제품코드·제조번호·가격 목록 · 원문(admRulSeq 2100000284504)"}];
+  var RULES = [{"t":"제품목록·급여비용 고시 제2026-180호 (2026.9.1. 시행)","b":"구입 15품목·대여 6품목·구입/대여 5개 항목(경사로 실내·실외 분리 기준 26개 행, 경사로를 묶으면 25종), 등재 제품 0개 품목 5개 포함. 제품코드·제조번호·급여비용은 원문(admRulSeq 2100000284504) 대조. 화면의 평가 매뉴얼 23종과 고시 26개 행은 기준이 다름."},{"t":"연 한도액 160만원 (복지용구 고시 제3조)","b":"수급자 1인당 연간 <b>160만원</b>(공단부담+본인부담). 적용기간은 최초 장기요양인정 유효기간 개시일부터 매 1년. 초과분은 전액 수급자 본인 부담."},{"t":"급여품목·23종 취급 (고시 제2조·제5조①)","b":"2026년 1월부터 23종(평가매뉴얼 기준) 전 품목을 구입·대여 모두 제공할 수 있어야 하며 수급자의 요청을 거부할 수 없다. 구입·대여·회수 구분, 제품코드·제조번호 관리."},{"t":"사용 가능 햇수·한도 (별표 2)","b":"사용 가능 햇수 이내 제품만 대여(경과 제품은 1/2 범위 연장 가능). 사용 가능 햇수가 정해진 품목은 품목당 1개만 구입·대여(전동침대·수동침대는 동일 품목; 성인용보행기 2개·경사로 실내용 6개·배회감지기(태그형) 2개 예외). 구입·대여 동시 불가(경사로 예외)."},{"t":"구입·대여 한도 (별표 2 1.바)","b":"사용 가능 햇수가 없는 품목의 연 한도 — 안전손잡이 10개, 미끄럼방지양말 6켤레, 미끄럼방지매트·액 5개, 간이변기 2개, 자세변환용구 5개, 요실금팬티 4개."},{"t":"입원·사망 시 산정 (고시 제6조)","b":"대여기간 도중 의료기관 입원 시 입원기간 중 최대 15일까지 대여가격 산정. 사망 시 사망일 다음날부터 최대 7일. 의료기관 입원 기간에는 전동침대·수동침대·이동욕조·목욕리프트 이용 불가(대여 도중 입원은 예외)."},{"t":"비용 산정·별도 부담 금지 (고시 제6조②~④)","b":"대여가격은 월 단위(월 중 시작·종료는 일자별, 연속 15일 미만은 월 15일로 산정 가능). 가격에 배송비·설치·철거비·수리·부품교체비·세정·소독비가 포함되므로 별도로 산정하거나 수급자에게 부담시킬 수 없다."},{"t":"소독·위생 (고시 제4조⑥·제5조②·제5조의2)","b":"세정·소독을 실시한 제품만 대여. 소독지침(표면오염도 400RLU/100㎠ 이하, 일반세균 10CFU/25㎠ 이하, 황색포도상구균 미검출) 준수. 대여 8품목(수동휠체어·전동침대·수동침대·욕창예방매트리스·이동욕조·목욕리프트·경사로 실외용·배회감지기). 소독일지·소독필증·차량소독일지 비치."},{"t":"정기점검·기록 (고시 제5조③)","b":"기능·안전성, 위생상태, 수급자 상태를 매월 점검해 규칙 별지 제16호의2 장기요양급여제공기록지를 기재·관리. 수리·교체 요구 처리와 설치(설명)대장, 정기방문(상담) 기록."},{"t":"유인·알선·본인부담금 (법 제35조⑤⑥·고시 제4조⑦)","b":"영리 목적의 본인부담금 면제·감경, 금품·사은품 제공 유인·알선 금지. 공단은 본인부담금 미수납·금품 제공 등이 있으면 현지 확인심사를 거쳐 지급할 수 있다."},{"t":"거짓·부정 청구 (법 제35조③④·제37조)","b":"명세서 교부 의무. 대여·구입하지 않은 품목 거짓 청구, 급여 제공 자료 거짓 작성, 제품코드·제조번호 불일치 제품 제공 후 청구는 환수·업무정지·형사고발 대상(양벌규정 제68조)."},{"t":"평가 (2026년 정기평가, 10지표 100점)","b":"우수(80점 이상)·보통(60점 이상)·미흡(60점 미만) 3단계. 등급은 3년마다 정기평가, 가산금 지급(대여품목 공단부담금의 1%·0.5%)과 지정갱신 심사에 활용."}];
   var LABELS = {"title":"복지용구","unit":"복지용구 (복지용구 고시 제2026-13호 · 2026 평가매뉴얼 10지표)","file":"복지용구"};
   var ctx = { host: null, rerender: null, go: null, q: '', cat: 'all' };
 
@@ -1423,7 +1429,7 @@ var COMP = (function () {
     var s = summary();
     var data = {
       generatedAt: new Date().toISOString(), system: TITLE,
-      basis: { fee: '보건복지부고시 제2026-189호(2026.10.1. 시행, 공고 표기 제2026-198호)', prior: '고시 제2025-247호(2026.1.1. 시행) · 세부사항 요양기획실-제2025-33호', draft: '2027년 세부사항 개정안 행정예고(2026-12-21, ~2026-12-30)' },
+      basis: { fee: '보건복지부고시 제2026-189호(2026-10-01 발령·시행, 일부개정)', prior: '고시 제2025-247호(2026.1.1. 시행) · 세부사항 요양기획실-제2025-33호', draft: '2027년 세부사항 개정안 행정예고(2026-12-21, ~2026-12-30)' },
       precedents: PREC.length,
       summary: { risk: s.risk, warn: s.warn, ok: s.ok, total: s.total },
       checklist: CHK.map(function (c) { return { key: c.k, item: c.t, value: cval(c.k) || '미확인', options: c.opts.map(function (o) { return o[1]; }) }; }),
@@ -1586,6 +1592,552 @@ function out160() {
 
 </script>
 <script>
+/* ============================================================
+   최신고시사항 · 고시 위배 자동 검토 (v2.1 · 2026-12-25) — 레스트리 복지용구 관리자
+   - 현행 고시: 보건복지부고시 제2026-189호 (2026-10-01 발령·시행, 일부개정)
+     「장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시」
+   - 원문: 국가법령정보센터 admRulSeq=2100000285470
+   - 단일 정형 데이터 블록 GOSI_MANIFEST + 규칙 기반 내부 검토·보완 가이드만 탑재
+     (외부 자동 크롤링·LLM 자동 작성·ML 사기탐지 없음 — FTO 회피 원칙)
+   ※ 점검 결과는 ERP에 입력된 데이터 기준의 자체 점검이며 공단 통보·처분이 아님.
+   ============================================================ */
+'use strict';
+var GOSI = (function () {
+  var BASE_DATE = '2026-12-25';
+  var SOURCE_URL = 'https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000285470&chrClsCd=010202';
+  var MANIFEST = {
+    schema_version: 1,
+    authority: '보건복지부 · 국가법령정보센터',
+    title: '장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시',
+    gosi_no: '보건복지부고시 제2026-189호',
+    revision_type: '일부개정',
+    issued_date: '2026-10-01',
+    effective_date: '2026-10-01',
+    status: '현행',
+    official_header: '[시행 2026. 10. 1.] [보건복지부고시 제2026-189호, 2026. 10. 1., 일부개정]',
+    adm_rul_seq: '2100000285470',
+    source_url: SOURCE_URL,
+    source_sha256_txt: '7e58839c5c1ec6f67681dfedc8d8ee8bf63d2d6ce860de0c5a32337ef5910615',
+    checked_at: BASE_DATE,
+    next_check_due: '2026-12-28',
+    previous_annual_gosi: { gosi_no: '보건복지부고시 제2025-247호', issued_date: '2025-12-30', effective_date: '2026-01-01' },
+    changes: [
+      { article: '제2026-180호 (2026-09-01 시행)', change: '복지용구 품목별 제품목록 및 급여비용 고시 — 구입 15·대여 6·구입/대여 5개 항목(경사로 실내·실외 분리 26개 행, 25종), 등재 제품 0개 품목 5개 포함' },
+      { article: '제2026-13호 제3조·별표2 (2026-01-20 시행)', change: '연 한도액 160만원, 사용 가능 햇수·수량 한도, 소독·운영기준 현행 확인' },
+      { article: '제2026-189호 (2026-10-01 시행 · 참고)', change: '제4조제5호 삭제·선임요양보호사(제11조의6·7)·제56조의2 만료 — 복지용구사업소 해당 조항 없음' }
+    ],
+    pending_2027: {
+      status: '행정예고 단계 — 2027.1.1 시행 고시는 2026-12-25 현재 국가법령정보센터에 게시되지 않음',
+      main_notice_period: '본고시 개정안 행정예고 2026-12-16 ~ 2026-12-23 (보도·협회 공문 기준)',
+      nhis_detail: '국민건강보험공단 요양심사실 세부사항 개정안 공고 요양심사실 제2026-1호 · 2026-12-21 · 의견수렴 ~2026-12-30',
+      caution: '위 2027 수치는 행정예고·보도 자료 기준의 잠정값입니다. 확정 고시 게시 전에는 계약·청구에 확정 반영하지 말고 참고 표로만 관리합니다.',
+      items: [
+        { item: '복지용구 연 한도액', value: '2027년 연 한도 인상 여부 — 확정 고시 확인 필요', status: '잠정' },
+        { item: '복지용구 품목·제품목록', value: '제2026-180호(2026-09-01 시행) 현행 유지 — 후속 개정 모니터링', status: '현행 확인' },
+        { item: '장기요양 수가·월 한도액', value: '3.3~3.8% 인상 (보도 기준)', status: '잠정' },
+        { item: '2027년 최저시급', value: '10,700원 — 예시값 · 최저시급 고시 확인 필요', status: '예시값·확인 필요' }
+      ]
+    },
+    related: [
+      { gosi_no: '보건복지부고시 제2026-13호', title: '복지용구 급여범위 및 급여기준 등에 관한 고시', effective_date: '2026-01-20', note: '연 한도 160만원(제3조) · 별표2 사용 가능 햇수·수량 한도 · 입원 15일·사망 7일 · 소독. 부칙은 제2026-12호로 표기(공식 확인).' },
+      { gosi_no: '보건복지부고시 제2026-180호', title: '복지용구 품목별 제품목록 및 급여비용 등에 관한 고시', effective_date: '2026-09-01', note: '구입 15 · 대여 6 · 구입/대여 5개 항목(경사로 실내·실외 분리 26개 행, 25종) · admRulSeq 2100000284504' }
+    ],
+    rules: [
+      {"id": "r", "article": "복지용구 제2026-13호 제3조", "title": "연 한도액 160만원", "cat": "복지용구", "effective": "2026-01-20", "expires": "", "summary": "수급자 1인당 연간 160만원(공단부담+본인부담). 적용기간은 최초 장기요양인정 유효기간 개시일부터 매 1년. 초과분은 전액 수급자 본인 부담.", "tags": "160만원 연한도 1,600,000 적용기간 1년 유효기간 개시일"},
+      {"id": "r", "article": "복지용구 제2026-13호 제4조⑥·제5조②", "title": "소독·위생 기준", "cat": "복지용구", "effective": "2026-01-20", "expires": "", "summary": "세정·소독을 실시한 제품만 대여. 표면오염도 400RLU/100㎠ 이하, 일반세균 10CFU/25㎠ 이하, 황색포도상구균 미검출. 대여 8품목(수동휠체어·전동침대·수동침대·욕창예방매트리스·이동욕조·목욕리프트·경사로 실외용·배회감지기). 소독일지·필증·차량소독일지 비치.", "tags": "소독 8품목 세정 소독필증 400RLU 10CFU 황색포도상구균"},
+      {"id": "r", "article": "복지용구 제2026-13호 제5조①", "title": "급여품목 전부 제공", "cat": "복지용구", "effective": "2026-01-20", "expires": "", "summary": "2026년 급여품목 전 품목을 구입·대여 모두 제공할 수 있어야 하며 수급자의 요청을 거부할 수 없음. 평가 매뉴얼 23종과 고시 품목(제2026-180호 구입 15·대여 6·구입/대여 5개 항목 = 26개 행)을 구분해 관리.", "tags": "품목 전부 제공 23종 26행 경사로 실내 실외"},
+      {"id": "r", "article": "복지용구 제2026-13호 제5조③", "title": "정기점검·기록", "cat": "복지용구", "effective": "2026-01-20", "expires": "", "summary": "기능·안전성, 위생상태, 수급자 상태를 매월 점검해 규칙 별지 제16호의2 장기요양급여제공기록지를 기재·관리. 수리·교체 요구 처리, 설치(설명)대장, 정기방문(상담) 기록.", "tags": "정기점검 월1회 급여제공기록지 수리 교체 설치대장"},
+      {"id": "r", "article": "복지용구 제2026-13호 제6조①", "title": "입원·사망 시 산정", "cat": "복지용구", "effective": "2026-01-20", "expires": "", "summary": "대여기간 도중 의료기관 입원 시 입원기간 중 최대 15일까지 대여가격 산정. 사망 시 사망일 다음날부터 최대 7일. 의료기관 입원 기간에는 전동침대·수동침대·이동욕조·목욕리프트 이용 불가(대여 도중 입원은 예외).", "tags": "입원 15일 사망 7일 대여 산정"},
+      {"id": "r", "article": "복지용구 제2026-13호 제6조②~④", "title": "가격 산정·별도 부담 금지", "cat": "복지용구", "effective": "2026-01-20", "expires": "", "summary": "대여가격은 월 단위(월 중 시작·종료는 일자별, 연속 15일 미만은 월 15일로 산정 가능). 가격에 배송비·설치·철거비·수리·부품교체비·세정·소독비가 포함되므로 별도로 산정하거나 수급자에게 부담시킬 수 없음.", "tags": "별도 부담 금지 배송비 설치비 철거비 수리비 소독비 월 단위"},
+      {"id": "r", "article": "복지용구 제2026-13호 제4조⑦", "title": "유인·알선·본인부담금 금지", "cat": "복지용구", "effective": "2026-01-20", "expires": "", "summary": "영리 목적의 본인부담금 면제·감경, 금품·사은품 제공 유인·알선 금지(법 제35조⑤⑥). 명세서 교부 의무, 거짓·부정 청구는 환수·업무정지·형사고발 대상.", "tags": "유인 알선 면제 할인 사은품 금품 명세서 거짓청구"},
+      {"id": "r", "article": "복지용구 제2026-13호 별표2", "title": "사용 가능 햇수·수량 한도", "cat": "복지용구", "effective": "2026-01-20", "expires": "", "summary": "사용 가능 햇수 이내 제품만 대여(경과 제품은 1/2 범위 연장 가능). 사용 가능 햇수가 정해진 품목은 품목당 1개만 구입·대여(전동침대·수동침대는 동일 품목, 성인용보행기 2개·경사로 실내용 6개·배회감지기(태그형) 2개 예외). 구입·대여 동시 불가(경사로 예외).", "tags": "사용가능햇수 수량한도 별표2 구입 대여 동시불가 예외"},
+      {"id": "r", "article": "제2026-180호", "title": "복지용구 품목별 제품목록 및 급여비용 등에 관한 고시", "cat": "복지용구", "effective": "2026-09-01", "expires": "", "summary": "2026-09-01 시행 현행 제품목록·급여비용. 구입 15품목·대여 6품목·구입/대여 5개 항목(경사로 실내·실외 분리 기준 26개 행; 경사로를 하나로 묶으면 25종). 등재 제품 0개 품목 5개 포함. 제품코드·제조번호·가격 목록은 국가법령정보센터 원문(admRulSeq 2100000284504) 확인.", "tags": "2026-180 제품목록 제품코드 제조번호 급여비용 26행 25종 2026-09-01"},
+      {"id": "r", "article": "제2026-189호 제4조", "title": "급여의 중복제공 금지", "cat": "기본·절차", "effective": "2026-10-01", "expires": "", "summary": "의료기관 입원 중·타 법령 사회복지시설 입소 중에는 급여제공 금지. 2026-10-01 제4조제5호 삭제.", "tags": "중복 입원 사회복지시설"},
+      {"id": "r", "article": "제2026-189호 제56조의2", "title": "노인요양시설 요양보호사 초과배치 한시가산 (복지용구 해당 없음)", "cat": "가산·감액", "effective": "2025-01-01", "expires": "2026-12-31", "summary": "노인요양시설(치매전담실 제외) 한시가산 — 2026-12-31까지 효력. 복지용구사업소는 적용 대상이 아님.", "tags": "56조의2 초과배치 한시가산 만료 2026-12-31 해당 없음"},
+      {"id": "r", "article": "법 제35조③ · 복지용구 고시 제6조", "title": "명세서 교부·기록 보관", "cat": "복지용구", "effective": "2026-01-20", "expires": "", "summary": "급여 제공 시 명세서 교부, 급여제공기록지·수납대장·소독일지 등 기록 보관. 기록 누락은 현지조사 지적·환수 사유.", "tags": "명세서 교부 수납대장 소독일지 기록 보관"},
+      {"id": "r", "article": "복지용구 고시 제2조", "title": "급여대상·급여범위", "cat": "복지용구", "effective": "2026-01-20", "expires": "", "summary": "장기요양인정자에게 복지용구 구입·대여 비용을 연 한도 내 지원. 품목·기준은 복지용구 고시와 제2026-180호 제품목록에 따름.", "tags": "급여대상 급여범위 품목 기준"}
+    ]
+  };
+
+  var STATE = { chk: 'ALL', q: '', cat: 'ALL', open: {} };
+  var CSS = [
+    '.gs-wrap{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#1D2A20;line-height:1.5}',
+    '.gs-wrap *{box-sizing:border-box}',
+    '.gs-verdict{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid #E1E6DA;border-radius:14px;padding:14px 16px;background:#fff;margin-bottom:12px}',
+    '.gs-verdict.violation{border-color:#EFC3B8;background:linear-gradient(180deg,#FFF7F5,#fff)}',
+    '.gs-verdict.caution,.gs-verdict.expiring{border-color:#E8D194;background:linear-gradient(180deg,#FFFBEF,#fff)}',
+    '.gs-verdict .vt{font-size:11px;color:#7A7168;font-weight:800}',
+    '.gs-verdict .vv{font-size:19px;font-weight:800;letter-spacing:-.5px}',
+    '.gs-verdict .vs{font-size:12px;color:#7A7168}',
+    '.gs-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}',
+    '.gs-kpi{border:1px solid #E1E6DA;border-radius:13px;padding:12px 13px;background:#fff;min-width:0}',
+    '.gs-kpi .lb{font-size:11px;color:#7A7168;font-weight:700}',
+    '.gs-kpi .vl{font-size:24px;font-weight:800;letter-spacing:-.7px;line-height:1.25;font-variant-numeric:tabular-nums}',
+    '.gs-kpi.red .vl{color:#A3221B}.gs-kpi.amber .vl{color:#8A5A0B}.gs-kpi.blue .vl{color:#1F5E8C}.gs-kpi.green .vl{color:#2E5A2F}',
+    '.gs-kpi .ds{font-size:10.5px;color:#8A9683;margin-top:2px;line-height:1.45}',
+    '.gs-card{border:1px solid #E1E6DA;border-radius:14px;background:#fff;margin-bottom:12px;overflow:hidden}',
+    '.gs-card>h3{margin:0;padding:11px 15px;font-size:14px;background:#F7F8F2;border-bottom:1px solid #ECEFE6;display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
+    '.gs-card>h3 .nt{margin-left:auto;font-size:11px;color:#8A9683;font-weight:500}',
+    '.gs-card .bd{padding:13px 15px}',
+    '.gs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}',
+    '.gs-tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}',
+    '.gs-tbl th{background:#FBFBF7;border-bottom:1px solid #E1E6DA;text-align:left;padding:8px 8px;font-size:11px;color:#51604F;white-space:nowrap}',
+    '.gs-tbl td{border-bottom:1px solid #EEF1E8;padding:8px 8px;vertical-align:top}',
+    '.gs-tbl td.num{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}',
+    '.gs-tbl td.nm{font-weight:800;min-width:120px}',
+    '.gs-tbl td.wrap{min-width:240px;line-height:1.55}',
+    '.gs-tbl td.basis{font-size:11px;color:#6C7A6E;min-width:130px;line-height:1.5}',
+    '.gs-tbl tr.lv-violation td{background:#FFF9F8}',
+    '.gs-tbl tr.lv-expiring td{background:#FFFDF6}',
+    '.gs-bdg{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;white-space:nowrap}',
+    '.gs-bdg.bad{background:#FBEAE8;color:#A3221B}.gs-bdg.warn{background:#FBF1DC;color:#8A5A0B}',
+    '.gs-bdg.ok{background:#EEF3E3;color:#33511B}.gs-bdg.blue{background:#E6EFF7;color:#1F5E8C}.gs-bdg.mute{background:#F1F2EC;color:#5D6757}.gs-bdg.exp{background:#FFF1D9;color:#8A5200}',
+    '.gs-btn{border:1px solid #DCD8C8;background:#fff;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;color:#33402F;white-space:nowrap}',
+    '.gs-btn:hover{background:#F1F5E9;border-color:#CBDCB4}',
+    '.gs-btn.pri{background:#234625;border-color:#234625;color:#F5F3E7}',
+    '.gs-btn.sm{padding:4px 8px;font-size:11px}',
+    '.gs-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}',
+    '.gs-chip{border:1px solid #DCD8C8;background:#fff;border-radius:20px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;color:#33402F}',
+    '.gs-chip.on{background:#234625;border-color:#234625;color:#F5F3E7}',
+    '.gs-chip .c{font-weight:800;margin-left:4px;opacity:.85}',
+    '.gs-search{display:flex;gap:6px;margin-bottom:8px}',
+    '.gs-search input{flex:1;min-width:0;border:1px solid #DCD8C8;border-radius:9px;padding:8px 10px;font-size:12.5px;font-family:inherit;background:#fff;color:#1D2A20;outline:none}',
+    '.gs-nline{font-size:12.3px;line-height:1.65;margin:5px 0}',
+    '.gs-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}',
+    '.gs-two>.gs-card{margin-bottom:0}',
+    '.gs-list{margin:0;padding-left:16px;font-size:12.3px;line-height:1.65}',
+    '.gs-list li{margin:4px 0}',
+    '.gs-gd{background:#F8FAF4;border-top:1px dashed #DDE3D2;font-size:12.3px;line-height:1.6}',
+    '.gs-gd b{display:block;margin:6px 0 2px;color:#234625}',
+    '.gs-gd .fm{display:inline-block;border:1px solid #D8DEC9;border-radius:6px;padding:1px 6px;margin:2px 4px 0 0;font-size:11px;background:#fff}',
+    '.gs-mini{font-size:11px;color:#8A9683;line-height:1.55;margin-top:8px}',
+    '.gs-exp{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid #E8D194;background:#FFFBEF;border-radius:12px;padding:10px 13px;margin-bottom:12px;font-size:12px;line-height:1.55}',
+    '.gs-exp.over{border-color:#E1E6DA;background:#F7F8F2}',
+    '.gs-verdict .vv{font-size:20px}',
+    '@media(max-width:640px){.gs-verdict .vv{font-size:16px}.gs-kpi .vl{font-size:20px}.gs-tbl{min-width:560px}}'
+  ].join('');
+
+  function ensureCss() { if (document.getElementById('gosiCss')) return; var s = document.createElement('style'); s.id = 'gosiCss'; s.textContent = CSS; (document.head || document.documentElement).appendChild(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function w(n) { return Number(Math.round(n || 0)).toLocaleString('ko-KR'); }
+  function dday(ds) { var a = new Date(BASE_DATE + 'T00:00:00'), b = new Date(ds + 'T00:00:00'); if (isNaN(a) || isNaN(b)) return 0; return Math.round((b - a) / 86400000); }
+  function fmtHash(str) { var h = 5381, s = String(str || ''); for (var i = 0; i < s.length; i++) h = (((h << 5) + h) ^ s.charCodeAt(i)) >>> 0; return ('00000000' + h.toString(16)).slice(-8); }
+  function manifestHash() { return fmtHash(JSON.stringify(MANIFEST)); }
+  function lvlLabel(l) { return ({ violation: '위배 위험', caution: '주의', expiring: '만료 임박', ok: '정상' })[l] || '정상'; }
+  function lvlBadge(l) { var cls = l === 'violation' ? 'bad' : l === 'expiring' ? 'exp' : l === 'caution' ? 'warn' : 'ok'; return '<span class="gs-bdg ' + cls + '">' + lvlLabel(l) + '</span>'; }
+
+  function fam() { return (typeof FAMILIES !== 'undefined' && Array.isArray(FAMILIES)) ? FAMILIES : []; }
+  function staffArr() { return (typeof STAFF !== 'undefined' && Array.isArray(STAFF)) ? STAFF : []; }
+
+  /* ---------- 자동 대조 규칙 — 복지용구 관리자 ERP 실시간 데이터 ---------- */
+  function _ls(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function _lss(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  var LEDGER_KEY = 'restree_welfare_ledger_v1';
+  function ledger() { var a = _ls(LEDGER_KEY, []); return Array.isArray(a) ? a : []; }
+  function ledgerSave(a) { _lss(LEDGER_KEY, a); }
+  function ledgerCalc(r) {
+    var start = String(r.start || '');
+    var end = '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(start)) { var d = new Date(start + 'T00:00:00'); d.setFullYear(d.getFullYear() + 1); d.setDate(d.getDate() - 1); end = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    var amt = Number(r.amt) || 0, over = Math.max(0, amt - 1600000), left = Math.max(0, 1600000 - amt);
+    var hosp = Number(r.hosp) || 0, death = Number(r.death) || 0;
+    var flags = [];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) flags.push('개시일 미입력/형식 오류');
+    if (over > 0) flags.push('연 160만원 초과 ' + w(over) + '원');
+    if (hosp > 15) flags.push('입원 ' + hosp + '일 — 최대 15일 초과');
+    if (death > 7) flags.push('사망 후 ' + death + '일 — 최대 7일 초과');
+    return { end: end, amt: amt, over: over, left: left, hosp: hosp, death: death, flags: flags };
+  }
+  function ledgerRows() { return ledger().map(function (r) { return { r: r, c: ledgerCalc(r) }; }); }
+
+  function checks() {
+    var out = []; var add = function (o) { out.push(o); };
+    var safe = function (fn) { try { return fn(); } catch (e) { return null; } };
+    var cv = function (k) { try { return (typeof COMP !== 'undefined' && COMP.val) ? String(COMP.val(k) || '') : ''; } catch (e) { return ''; } };
+    var lvOf = function (v, okWhenEmpty, emptyWhen) { return v === 'Y' ? 'ok' : (v === 'N' ? 'violation' : 'caution'); };
+    var ev = (typeof EVAL !== 'undefined') ? EVAL : {};
+
+    /* 1) 복지용구 고시 제3조 — 연 160만원 한도 (수급자별 원장) */
+    safe(function () {
+      var rows = ledgerRows();
+      var over = rows.filter(function (x) { return x.c.over > 0; });
+      var lv = over.length ? 'violation' : (rows.length ? 'ok' : 'caution');
+      add({ id: 'g160_limit', cat: '복지용구', article: '복지용구 제2026-13호 제3조', title: '연 한도액 160만원 — 수급자별 검토 원장(1년 주기)',
+        level: lv, count: over.length || (rows.length ? 0 : 1),
+        desc: rows.length
+          ? ('원장 등록 수급자 ' + rows.length + '명 · 한도 초과 ' + over.length + '명' + (over.length ? '(' + over.map(function (x) { return x.r.name + ' ' + w(x.c.over) + '원 초과'; }).join(', ') + ')' : '') + ' · ' + rows.slice(0, 4).map(function (x) { return x.r.name + ' ' + w(x.c.amt) + '원' + (x.c.end ? (' (' + x.r.start + '~' + x.c.end + ')') : ''); }).join(' · ') + ' — 초과분은 전액 수급자 본인 부담, 공단 청구 불가. 적용기간은 최초 장기요양인정 유효기간 개시일부터 매 1년.')
+          : '수급자별 원장 미입력 — 아래 [연 160만원 한도 · 수급자별 검토 원장]에 수급자명·인정 유효기간 개시일·연간 사용액을 입력해 확인하세요. 기존 단일 수동 입력(부당청구 예방)은 1명분만 검사할 수 있었습니다.',
+        basis: '복지용구 고시 제2026-13호 제3조 · 별표2',
+        guide: ['수급자 1인당 연간 한도는 160만원(공단부담+본인부담)입니다.', '한도 적용기간은 최초 장기요양인정 유효기간 개시일부터 매 1년입니다.', '초과분은 전액 수급자 본인이 부담하며 공단에 청구할 수 없습니다.', '수급자별 사용액·구입·대여·회수 내역을 원장에 입력해 두면 초과 청구를 미리 막을 수 있습니다.'],
+        forms: ['급여제공기록지', '수납대장', '연 한도액 사용 내역'], go: 'compl' });
+    });
+
+    /* 2) 복지용구 고시 제6조① — 적용기간 1년 주기 · 입원 15일 · 사망 7일 */
+    safe(function () {
+      var rows = ledgerRows();
+      var bad = rows.filter(function (x) { return x.c.flags.some(function (f) { return f.indexOf('연 160만원') < 0; }); });
+      var lv = bad.length ? 'violation' : (rows.length ? 'ok' : 'caution');
+      add({ id: 'g160_cycle', cat: '복지용구', article: '복지용구 제2026-13호 제6조①', title: '적용기간 1년 주기 · 입원 최대 15일 · 사망 다음날부터 최대 7일',
+        level: lv, count: bad.length || (rows.length ? 0 : 1),
+        desc: rows.length
+          ? ('원장 ' + rows.length + '명 중 확인 필요 ' + bad.length + '명' + (bad.length ? '(' + bad.map(function (x) { return x.r.name + ' — ' + x.c.flags.filter(function (f) { return f.indexOf('연 160만원') < 0; }).join('·'); }).join(' / ') + ')' : '') + ' · 입원기간 중 최대 15일까지 대여가격 산정, 사망 시 사망일 다음날부터 최대 7일 · 의료기관 입원 기간에는 전동침대·수동침대·이동욕조·목욕리프트 이용 불가(대여 도중 입원은 예외).')
+          : '수급자별 원장이 비어 있어 적용기간·입원·사망 일수를 검토할 수 없습니다 — 원장에 입력하세요.',
+        basis: '복지용구 고시 제2026-13호 제6조①',
+        guide: ['한도 적용기간은 최초 장기요양인정 유효기간 개시일부터 1년(같은 날 전일까지)입니다.', '대여기간 도중 의료기관 입원 시 입원기간 중 최대 15일까지 대여가격을 산정합니다.', '사망 시 사망일 다음날부터 최대 7일까지 산정합니다.', '의료기관 입원 기간에는 전동침대·수동침대·이동욕조·목욕리프트 이용이 불가합니다(대여 도중 입원은 예외).'],
+        forms: ['입퇴원 확인서', '사망 확인 서류', '대여 계약서·기록'], go: 'compl' });
+    });
+
+    /* 3) 제2026-180호 — 제품목록 고시(2026-09-01 시행) */
+    safe(function () {
+      var items23 = (ev.items23 || []).length || 23;
+      add({ id: 'g180_products', cat: '복지용구', article: '제2026-180호', title: '복지용구 품목별 제품목록 및 급여비용 고시 — 26개 행 · 제품코드·가격 대조',
+        level: 'caution', count: 1,
+        desc: '현행 제2026-180호(2026-09-01 시행) — 구입 15품목·대여 6품목·구입/대여 5개 항목(경사로 실내·실외 분리 26개 행, 경사로를 묶으면 25종), 등재 제품 0개 품목 5개 포함. 화면의 평가 매뉴얼 ' + items23 + '종 목록과 고시 26개 행은 기준이 다르므로 구분 표시 필요 · 제품코드·제조번호·급여비용 목록은 원문(admRulSeq 2100000284504) 대조.',
+        basis: '복지용구 품목별 제품목록 및 급여비용 등에 관한 고시 제2026-180호 (2026-09-01 시행)',
+        guide: ['제2026-180호는 2026-09-01 시행 현행 제품목록·급여비용 고시입니다.', '구입 15품목·대여 6품목·구입/대여 5개 항목(경사로 실내·실외 분리 26개 행)이며, 경사로를 하나로 묶으면 25종으로 셉니다.', '평가 매뉴얼의 23종 취급 품목과 고시 품목 26개 행을 구분해 관리하세요.', '청구 전 제품코드·제조번호·급여비용이 제2026-180호 목록과 일치하는지 확인하세요.'],
+        forms: ['제2026-180호 제품목록 출력물', '제품코드·제조번호 대장', '급여비용 산정 내역'], go: 'forms' });
+    });
+
+    /* 4) 별표2 — 사용 가능 햇수·수량 한도 */
+    safe(function () {
+      add({ id: 'g180_years', cat: '복지용구', article: '제2026-13호 별표2', title: '사용 가능 햇수·수량 한도 — 품목당 1개 · 예외 품목 확인',
+        level: 'caution', count: 1,
+        desc: '사용 가능 햇수 이내 제품만 대여(경과 제품은 1/2 범위 연장 가능). 사용 가능 햇수가 정해진 품목은 품목당 1개만 구입·대여(전동침대·수동침대는 동일 품목, 성인용보행기 2개·경사로 실내용 6개·배회감지기(태그형) 2개 예외). 구입·대여 동시 불가(경사로 예외). 연 한도 품목: 안전손잡이 10개, 미끄럼방지양말 6켤레, 미끄럼방지매트·액 5개, 간이변기 2개, 자세변환용구 5개, 요실금팬티 4개.',
+        basis: '복지용구 고시 제2026-13호 별표2',
+        guide: ['사용 가능 햇수 이내 제품만 대여하고, 경과 제품은 1/2 범위 내 연장할 수 있습니다.', '사용 가능 햇수가 정해진 품목은 품목당 1개만 구입·대여할 수 있습니다(성인용보행기 2개·경사로 실내용 6개·배회감지기(태그형) 2개 예외).', '구입·대여 동시 불가는 원칙이며 경사로는 예외입니다.', '연 한도 품목의 수량 한도를 확인하세요.'],
+        forms: ['별표2 사용 가능 햇수·수량 한도표', '대여·구입 대장'], go: 'compl' });
+    });
+
+    /* 5) 소독 대상 8품목 · 소독 확인 */
+    safe(function () {
+      var v = cv('disinfect');
+      var lv = v === 'Y' ? 'ok' : (v === 'N' ? 'violation' : 'caution');
+      var dis = (ev.disinfect && ev.disinfect.items) || ['수동휠체어', '전동침대', '수동침대', '욕창예방매트리스', '이동욕조', '목욕리프트', '경사로 실외용', '배회감지기'];
+      add({ id: 'g13_disinfect', cat: '복지용구', article: '복지용구 제2026-13호 제4조⑥·제5조②', title: '소독·위생 — 대여 전 세정·소독 실시 및 일지·필증 비치',
+        level: lv, count: lv === 'ok' ? 0 : 1,
+        desc: (v === 'Y' ? '소독 실시·일지 확인' : (v === 'N' ? '소독 미실시 확인 — 대여 불가·환수 사유' : '소독 실시·일지 미확인 — 증빙 확인 필요')) + ' · 대여 8품목: ' + dis.join(' · ') + ' · 기준: 표면오염도 400RLU/100㎠ 이하, 일반세균 10CFU/25㎠ 이하, 황색포도상구균 미검출 · 소독일지·소독필증·차량소독일지 비치.',
+        basis: '복지용구 고시 제4조⑥·제5조② · 제5조의2',
+        guide: ['세정·소독을 실시한 제품만 대여할 수 있습니다.', '대여 8품목(수동휠체어·전동침대·수동침대·욕창예방매트리스·이동욕조·목욕리프트·경사로 실외용·배회감지기)은 소독 필증을 보관하세요.', '소독 기준: 표면오염도 400RLU/100㎠ 이하, 일반세균 10CFU/25㎠ 이하, 황색포도상구균 미검출.', '소독일지·소독필증·차량소독일지를 비치하고 [부당청구 예방] 체크리스트에 확인 상태를 저장하세요.'],
+        forms: ['소독일지', '소독필증', '차량소독일지'], go: 'compl' });
+    });
+
+    /* 6) 2026년 23종 급여품목 전 품목 취급 */
+    safe(function () {
+      var owned = _ls('restree_welfare_owned_items_v1', {}) || {};
+      var items = ev.items23 || [];
+      var n = items.filter(function (x) { return !!owned[x]; }).length;
+      var lv = n >= 23 ? 'ok' : (n >= 20 ? 'caution' : (n === 0 ? 'caution' : 'violation'));
+      add({ id: 'g5_1_allitems', cat: '복지용구', article: '복지용구 제2026-13호 제5조①', title: '2026년 급여품목 전 품목 취급 (구입·대여 모두)',
+        level: lv, count: Math.max(0, items.length - n),
+        desc: '취급 확인 ' + n + ' / ' + items.length + '종' + (n < items.length && items.length ? ' — 미취득: ' + items.filter(function (x) { return !owned[x]; }).slice(0, 6).join(', ') + (items.length - n > 6 ? ' 외' : '') : '') + ' · 급여품목은 구입·대여 모두 제공할 수 있어야 하며 수급자의 요청을 거부할 수 없음(고시 제5조①).',
+        basis: '복지용구 고시 제5조① · 2026 평가 지표',
+        guide: ['2026년 급여품목은 구입·대여 모두 제공할 수 있어야 하며 수급자 요청을 거부할 수 없습니다.', '[필수서식·기록] 화면의 23종 취급 품목 체크를 모두 완료하세요.', '고시 품목 26개 행(제2026-180호)과 평가 23종을 구분해 관리하세요.'],
+        forms: ['취급 품목 현황', '사업자 등록·지정서'], go: 'forms' });
+    });
+
+    /* 7) 입원 중 대여 제한·사망 7일 */
+    safe(function () {
+      var v = cv('hospital');
+      var lv = v === 'Y' ? 'ok' : (v === 'N' ? 'violation' : 'caution');
+      add({ id: 'g6_hosp', cat: '복지용구', article: '복지용구 제2026-13호 제6조①', title: '의료기관 입원 중 대여 제한(최대 15일)·사망 7일 확인',
+        level: lv, count: lv === 'ok' ? 0 : 1,
+        desc: (v === 'Y' ? '이상 없음 확인' : (v === 'N' ? '입원기간 초과 대여 확인 — 부당청구 위험' : '입원기간 대여 확인 미확인 — 확인 필요')) + ' · 대여 도중 입원은 입원기간 중 최대 15일까지 산정, 사망 시 사망일 다음날부터 최대 7일 · 입원기간 중 전동침대·수동침대·이동욕조·목욕리프트 이용 불가(대여 도중 입원 예외).',
+        basis: '복지용구 고시 제2026-13호 제6조①',
+        guide: ['대여기간 도중 의료기관 입원 시 입원기간 중 최대 15일까지 대여가격을 산정합니다.', '사망 시 사망일 다음날부터 최대 7일까지 산정합니다.', '의료기관 입원 기간에는 전동침대·수동침대·이동욕조·목욕리프트 이용이 불가합니다(대여 도중 입원은 예외).', '입원·사망 기간을 급여제공기록지·대여대장에 기록하세요.'],
+        forms: ['입퇴원 확인서', '사망 확인 서류'], go: 'compl' });
+    });
+
+    /* 8) 별도 부담 금지 */
+    safe(function () {
+      var v = cv('price');
+      var lv = v === 'Y' ? 'ok' : (v === 'N' ? 'violation' : 'caution');
+      add({ id: 'g6_2_nofee', cat: '복지용구', article: '복지용구 제2026-13호 제6조②~④', title: '별도 부담 금지 — 배송·설치·철거·수리·부품교체·세정·소독비 포함',
+        level: lv, count: lv === 'ok' ? 0 : 1,
+        desc: (v === 'Y' ? '별도 부담 없음 확인' : (v === 'N' ? '별도 부담 확인 — 위법·환수 대상' : '별도 부담 여부 미확인 — 확인 필요')) + ' · 대여가격에 배송비·설치·철거비·수리·부품교체비·세정·소독비가 포함되므로 별도로 산정하거나 수급자에게 부담시킬 수 없음 · 대여가격은 월 단위(월 중 시작·종료는 일자별, 연속 15일 미만은 월 15일로 산정 가능).',
+        basis: '복지용구 고시 제2026-13호 제6조②~④',
+        guide: ['대여가격에 배송비·설치·철거비·수리·부품교체비·세정·소독비가 포함되어 있습니다.', '이를 별도로 산정하거나 수급자에게 부담시킬 수 없습니다.', '대여가격은 월 단위이며, 월 중 시작·종료는 일자별로, 연속 15일 미만은 월 15일로 산정할 수 있습니다.'],
+        forms: ['가격표·계약서', '수납대장'], go: 'compl' });
+    });
+
+    /* 9) 정기점검·기록 */
+    safe(function () {
+      var v1 = cv('install'), v2 = cv('ledger');
+      var lv = (v1 === 'N' || v2 === 'N') ? 'violation' : ((v1 === 'Y' && v2 === 'Y') ? 'ok' : 'caution');
+      add({ id: 'g5_3_check', cat: '복지용구', article: '복지용구 제2026-13호 제5조③', title: '정기점검·기록 — 매월 1회 점검 · 제품관리대장',
+        level: lv, count: lv === 'ok' ? 0 : 1,
+        desc: '설치(설명)·정기방문: ' + (v1 === 'Y' ? '확인' : (v1 === 'N' ? '미비 확인' : '미확인')) + ' · 제품관리대장: ' + (v2 === 'Y' ? '확인' : (v2 === 'N' ? '미비 확인' : '미확인')) + ' · 기능·안전성, 위생상태, 수급자 상태를 매월 점검해 별지 제16호의2 급여제공기록지를 기재·관리하고 수리·교체 요구 처리와 설치(설명)대장, 정기방문(상담) 기록을 보관.',
+        basis: '복지용구 고시 제2026-13호 제5조③',
+        guide: ['매월 1회 기능·안전성, 위생상태, 수급자 상태를 점검하세요.', '규칙 별지 제16호의2 장기요양급여제공기록지를 기재·관리하세요.', '수리·교체 요구 처리, 설치(설명)대장, 정기방문(상담) 기록을 보관하세요.', '제품관리대장에 제품코드·제조번호·대여·회수 내역을 기록하세요.'],
+        forms: ['급여제공기록지(별지 제16호의2)', '제품관리대장', '설치(설명)대장'], go: 'compl' });
+    });
+
+    /* 10) 유인·알선·면제·할인 금지 */
+    safe(function () {
+      var v = cv('induce');
+      var lv = v === 'Y' ? 'ok' : (v === 'N' ? 'violation' : 'caution');
+      add({ id: 'g4_induce', cat: '복지용구', article: '복지용구 제2026-13호 제4조⑦', title: '유인·알선·본인부담금 면제·할인 금지',
+        level: lv, count: lv === 'ok' ? 0 : 1,
+        desc: (v === 'Y' ? '이상 없음 확인' : (v === 'N' ? '유인·알선·면제·할인 확인 — 업무정지·환수 사유' : '유인·알선 여부 미확인 — 확인 필요')) + ' · 영리 목적의 본인부담금 면제·감경, 금품·사은품 제공 유인·알선 금지(법 제35조⑤⑥). 명세서 교부 의무, 거짓·부정 청구는 환수·업무정지·형사고발 대상.',
+        basis: '복지용구 고시 제4조⑦ · 법 제35조⑤⑥',
+        guide: ['영리 목적의 본인부담금 면제·감경은 금지입니다.', '금품·사은품 제공 등 유인·알선 행위를 하지 마세요.', '급여 제공 시 명세서를 교부하세요.', '거짓·부정 청구는 환수·업무정지·형사고발 대상입니다.'],
+        forms: ['명세서 교부 내역', '수납대장'], go: 'compl' });
+    });
+
+    out.forEach(function (x, i) { x.no = i + 1; });
+    return out;
+  }
+
+  function summary() {
+    var cs = checks(); var s = { violation: 0, caution: 0, expiring: 0, ok: 0 };
+    cs.forEach(function (c) { s[c.level] = (s[c.level] || 0) + 1; });
+    s.total = cs.length;
+    s.level = s.violation ? 'violation' : (s.expiring ? 'expiring' : (s.caution ? 'caution' : 'ok'));
+    s.badge = s.violation + s.caution + s.expiring;
+    s.checks = cs;
+    return s;
+  }
+
+  function filtered() { var f = STATE.chk; var all = summary().checks; return f === 'ALL' ? all : all.filter(function (c) { return c.level === f; }); }
+  function rules() {
+    var q = String(STATE.q || '').trim().toLowerCase(); var tok = q ? q.split(/\s+/).filter(Boolean) : [];
+    return MANIFEST.rules.filter(function (r) {
+      if (STATE.cat !== 'ALL' && r.cat !== STATE.cat) return false;
+      if (!tok.length) return true;
+      var hay = (r.article + ' ' + r.title + ' ' + r.summary + ' ' + r.tags + ' ' + r.cat).toLowerCase();
+      return tok.every(function (t) { return hay.indexOf(t) >= 0; });
+    });
+  }
+  function chkFilterBar() {
+    var s = summary(); var cur = STATE.chk;
+    var items = [['ALL', '전체', s.total], ['violation', '위배 위험', s.violation], ['caution', '주의', s.caution], ['expiring', '만료 임박', s.expiring], ['ok', '정상', s.ok]];
+    return '<div class="gs-chips">' + items.map(function (it) {
+      return '<button class="gs-chip' + (cur === it[0] ? ' on' : '') + '" data-gs-chk="' + it[0] + '">' + it[1] + '<span class="c">' + it[2] + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function checksHtml() {
+    var all = summary().checks, list = filtered();
+    var order = { violation: 0, expiring: 1, caution: 2, ok: 3 };
+    list = list.slice().sort(function (a, b) { return order[a.level] - order[b.level] || a.no - b.no; });
+    var h = '<div class="gs-scroll"><table class="gs-tbl"><thead><tr><th>판정</th><th>조문</th><th>점검 항목</th><th>건수</th><th>내용</th><th>보완</th></tr></thead><tbody>';
+    if (!list.length) h += '<tr><td colspan="6" style="text-align:center;color:#8A9683">해당 판정의 점검 항목이 없습니다</td></tr>';
+    list.forEach(function (c) {
+      h += '<tr id="gc-' + c.id + '" class="lv-' + c.level + '"><td>' + lvlBadge(c.level) + '</td>' +
+        '<td class="nm">' + esc(c.article) + '</td><td><b>' + esc(c.title) + '</b></td><td class="num">' + c.count + '</td>' +
+        '<td class="wrap">' + esc(c.desc) + '<div style="font-size:11px;color:#8A9683;margin-top:3px">근거: ' + esc(c.basis) + '</div></td>' +
+        '<td><button class="gs-btn sm" data-gs-guide="' + c.id + '">보완 가이드</button>' +
+        (c.go ? ' <button class="gs-btn sm" data-gs-go="' + c.go + '" data-gs-tab="' + esc(c.tab || '') + '">이동 →</button>' : '') + '</td></tr>';
+      h += '<tr id="gd-' + c.id + '" style="display:none"><td colspan="6" class="gs-gd">' +
+        '<b>보완 가이드 · 체크리스트</b><ul class="gs-list">' + (c.guide || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        '<b>필요 서식·증빙</b><div>' + (c.forms || []).map(function (x) { return '<span class="fm">' + esc(x) + '</span>'; }).join('') + '</div></td></tr>';
+    });
+    h += '</tbody></table></div><div class="gs-mini">자동 대조 ' + all.length + '항목 · 기관 입력 데이터 실시간 기준 · 점검 결과는 자체 점검이며 공단 처분이 아닙니다.</div>';
+    return h;
+  }
+  function rulesHtml() {
+    var list = rules();
+    if (!list.length) return '<div style="padding:12px;color:#8A9683;font-size:12.5px">조건에 맞는 조문이 없습니다 — 검색어를 바꾸거나 [전체 조문]을 누르세요.</div>';
+    var h = '<div class="gs-scroll"><table class="gs-tbl"><thead><tr><th>조문</th><th>제목</th><th>핵심 기준</th><th>시행·만료</th><th>구분</th></tr></thead><tbody>';
+    list.forEach(function (r) {
+      h += '<tr><td class="nm">' + esc(r.article) + '</td><td><b>' + esc(r.title) + '</b></td><td class="wrap">' + esc(r.summary) + '</td>' +
+        '<td>' + esc(r.effective || '-') + (r.expires ? '<div><span class="gs-bdg bad">만료 ' + esc(r.expires) + '</span></div>' : '') + '</td>' +
+        '<td><span class="gs-bdg mute">' + esc(r.cat) + '</span></td></tr>';
+    });
+    h += '</tbody></table></div>';
+    return h;
+  }
+  function catChips() {
+    var cats = ['ALL', '기본·절차', '인력·지원금', '재가급여', '가산·감액'];
+    return cats.map(function (c) { return '<button class="gs-chip' + (STATE.cat === c ? ' on' : '') + '" data-gs-cat="' + c + '">' + (c === 'ALL' ? '전체 조문' : c) + '</button>'; }).join('');
+  }
+
+  /* ---------- 수급자별 연 160만원 한도 원장 UI ---------- */
+  function ledgerHtml() {
+    var rows = ledgerRows();
+    var h = '<div class="gs-scroll"><table class="gs-tbl" id="gsLedgerTbl"><thead><tr><th>수급자</th><th>인정 유효기간 개시일</th><th>적용기간(1년)</th><th class="num">연간 사용액</th><th class="num">잔여/초과</th><th>입원·사망 일수</th><th>판정</th><th></th></tr></thead><tbody>';
+    if (!rows.length) h += '<tr><td colspan="8" style="text-align:center;color:#8A9683">등록된 원장이 없습니다 — 아래에서 수급자를 추가하세요</td></tr>';
+    rows.forEach(function (x, i) {
+      var c = x.c, bad = c.flags.length > 0;
+      h += '<tr class="' + (bad ? 'lv-violation' : 'lv-ok') + '"><td class="nm">' + esc(x.r.name || '-') + '</td><td>' + esc(x.r.start || '-') + '</td><td>' + esc(x.r.start && c.end ? (x.r.start + ' ~ ' + c.end) : '-') + '</td>' +
+        '<td class="num">' + w(c.amt) + '원</td><td class="num">' + (c.over > 0 ? ('<b style="color:#A3221B">초과 ' + w(c.over) + '원</b>') : ('잔여 ' + w(c.left) + '원')) + '</td>' +
+        '<td>' + (c.hosp ? ('입원 ' + c.hosp + '일 ') : '') + (c.death ? ('사망 후 ' + c.death + '일') : '') + ((c.hosp || c.death) ? '' : '-') + '</td>' +
+        '<td>' + (bad ? ('<span class="gs-bdg bad">' + esc(c.flags.join(' · ')) + '</span>') : '<span class="gs-bdg ok">정상</span>') + '</td>' +
+        '<td><button class="gs-btn sm" data-gs-ledger-del="' + i + '">삭제</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<div class="gs-ledger-form" style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">' +
+      '<label style="font-size:11.5px;color:#6C7A6E">수급자명<br><input id="gsLgName" type="text" placeholder="예) 김복순" style="border:1px solid #DCD8C8;border-radius:8px;padding:6px 8px;font-size:12.5px;font-family:inherit;width:110px"></label>' +
+      '<label style="font-size:11.5px;color:#6C7A6E">인정 유효기간 개시일<br><input id="gsLgStart" type="date" style="border:1px solid #DCD8C8;border-radius:8px;padding:6px 8px;font-size:12.5px;font-family:inherit"></label>' +
+      '<label style="font-size:11.5px;color:#6C7A6E">연간 사용액(원)<br><input id="gsLgAmt" type="number" min="0" step="10000" placeholder="예) 1250000" style="border:1px solid #DCD8C8;border-radius:8px;padding:6px 8px;font-size:12.5px;font-family:inherit;width:120px"></label>' +
+      '<label style="font-size:11.5px;color:#6C7A6E">입원 일수<br><input id="gsLgHosp" type="number" min="0" style="border:1px solid #DCD8C8;border-radius:8px;padding:6px 8px;font-size:12.5px;font-family:inherit;width:70px"></label>' +
+      '<label style="font-size:11.5px;color:#6C7A6E">사망 후 일수<br><input id="gsLgDeath" type="number" min="0" style="border:1px solid #DCD8C8;border-radius:8px;padding:6px 8px;font-size:12.5px;font-family:inherit;width:70px"></label>' +
+      '<button class="gs-btn pri" id="gsLgAdd">원장에 추가</button></div>';
+    h += '<div class="gs-mini">한도 적용기간은 최초 장기요양인정 유효기간 개시일부터 매 1년 · 초과분은 전액 수급자 본인 부담 · 입원 최대 15일 · 사망 다음날부터 최대 7일 · 입력한 원장은 이 브라우저(localStorage)에 저장됩니다.</div>';
+    return h;
+  }
+  function ledgerAdd() {
+    var g = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+    var name = String(g('gsLgName') || '').trim();
+    if (!name) { if (typeof toast === 'function') toast('수급자명을 입력하세요'); return; }
+    var arr = ledger();
+    arr.push({ name: name, start: String(g('gsLgStart') || ''), amt: Number(g('gsLgAmt') || 0) || 0, hosp: Number(g('gsLgHosp') || 0) || 0, death: Number(g('gsLgDeath') || 0) || 0, at: new Date().toISOString().slice(0, 10) });
+    ledgerSave(arr); rerender();
+    if (typeof toast === 'function') toast('원장에 추가했습니다');
+  }
+  function ledgerDel(i) {
+    var arr = ledger(); arr.splice(Number(i), 1); ledgerSave(arr); rerender();
+  }
+
+  function view() {
+    ensureCss();
+    var M = MANIFEST, s = summary(), mh = manifestHash();
+    var h = '<div class="gs-wrap">';
+    h += '<div class="gs-verdict ' + s.level + '"><div><div class="vt">고시 대조 종합</div>' +
+      '<div class="vv">' + (s.violation ? ('위배 위험 ' + s.violation + '건') : (s.caution ? ('주의 ' + s.caution + '건') : '정상 — 위배 없음')) + '</div>' +
+      '<div class="vs">자동 대조 ' + s.total + '항목 · 위배 ' + s.violation + ' · 주의 ' + s.caution + ' · 만료 임박 ' + s.expiring + ' · 정상 ' + s.ok + '</div></div>' +
+      '<div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">' +
+      '<button class="gs-btn" id="gosiRefreshBtn">고시 대조 다시 실행</button>' +
+      '<button class="gs-btn" id="gosiJsonBtn">고시 점검 JSON</button>' +
+      '<button class="gs-btn pri" id="gosiPrintBtn">A4 보고서</button></div></div>';
+
+    h += '<div class="gs-card"><h3>현행 고시 · 최종 대조 <span class="nt">국가법령정보센터 현행 원문 기준</span></h3><div class="bd">' +
+      '<div class="gs-nline"><span class="gs-bdg blue">현행 고시</span> <b>' + esc(M.gosi_no) + '</b> · ' + esc(M.official_header) + '</div>' +
+      '<div class="gs-nline"><span class="gs-bdg mute">최종 대조일</span> <b>' + esc(M.checked_at) + '</b> (다음 확인 ' + esc(M.next_check_due) + ') · 고시 버전 해시 <code>' + esc(mh) + '</code> · 원문 SHA-256 <code>' + esc(M.source_sha256_txt.slice(0, 16)) + '…</code></div>' +
+      '<div class="gs-nline"><span class="gs-bdg mute">원문</span> <a href="' + esc(M.source_url) + '" target="_blank" rel="noopener">국가법령정보센터 현행 고시 원문 (admRulSeq ' + esc(M.adm_rul_seq) + ')</a></div>' +
+      '<div class="gs-nline"><span class="gs-bdg mute">직전 연간 고시</span> ' + esc(M.previous_annual_gosi.gosi_no) + ' (' + esc(M.previous_annual_gosi.effective_date) + ' 시행) — 2026년 수가표 유지</div>' +
+      '<div class="gs-nline" style="color:#8A5A0B"><span class="gs-bdg warn">참고</span> 제56조의2 노인요양시설 요양보호사 초과배치 한시가산은 2026-12-31 효력 만료 예정(2027-01-01 서비스분부터 자동 소멸)이나 <b>복지용구사업소는 적용 대상이 아닙니다.</b></div>' +
+      '</div></div>';
+
+    h += '<div class="gs-kpis">' +
+      '<div class="gs-kpi ' + (s.violation ? 'red' : '') + '"><div class="lb">위배 위험</div><div class="vl">' + s.violation + '</div><div class="ds">청구·지급 전 즉시 보완</div></div>' +
+      '<div class="gs-kpi amber"><div class="lb">주의</div><div class="vl">' + s.caution + '</div><div class="ds">증빙·요건 확인 항목</div></div>' +
+      '<div class="gs-kpi amber"><div class="lb">만료 임박</div><div class="vl">' + s.expiring + '</div><div class="ds">효력 종료·개정 예정</div></div>' +
+      '<div class="gs-kpi"><div class="lb">정상</div><div class="vl">' + s.ok + '</div><div class="ds">현행 고시 기준 충족</div></div></div>';
+
+    h += '<div class="gs-card" id="gosiChecks"><h3>고시 위배 여부 자동 검토 <span class="nt">기관 실시간 데이터 대조 · 조문 근거·보완 가이드 포함 · 판정별 필터</span></h3>' +
+      '<div class="bd" style="padding-bottom:6px">' + chkFilterBar() + '</div>' +
+      '<div id="gosiCheckList" class="bd" style="padding-top:6px">' + checksHtml() + '</div></div>';
+
+    h += '<div class="gs-two" style="margin-bottom:12px">' +
+      '<div class="gs-card"><h3>2026.10.1. 개정 핵심 3건 <span class="nt">' + esc(M.gosi_no) + ' · ' + esc(M.issued_date) + ' 발령·시행</span></h3><div class="bd">' +
+      '<ul class="gs-list">' + M.changes.map(function (c) { return '<li><b>' + esc(c.article) + '</b> — ' + esc(c.change) + '</li>'; }).join('') + '</ul></div></div>' +
+      '<div class="gs-card"><h3>2027년 시행 예정 — 행정예고 요약 <span class="gs-bdg bad">확정 전 잠정값 — 자동 적용 금지</span></h3><div class="bd">' +
+      '<div style="font-size:11.5px;color:#6C7A6E;line-height:1.55">' + esc(M.pending_2027.main_notice_period) + '<br>' + esc(M.pending_2027.nhis_detail) + '<br>' + esc(M.pending_2027.status) + '</div>' +
+      '<div class="gs-scroll" style="margin-top:8px"><table class="gs-tbl" style="min-width:420px"><thead><tr><th>항목</th><th>잠정값·예고 내용</th><th>상태</th></tr></thead><tbody>' +
+      M.pending_2027.items.map(function (it) { return '<tr><td class="nm">' + esc(it.item) + '</td><td class="wrap">' + esc(it.value) + '</td><td><span class="gs-bdg warn">' + esc(it.status) + '</span></td></tr>'; }).join('') +
+      '</tbody></table></div><div class="gs-mini">' + esc(M.pending_2027.caution) + '</div></div></div></div>';
+
+    h += '<div class="gs-card" id="gsLedgerCard"><h3>연 160만원 한도 · 수급자별 검토 원장 <span class="nt">최초 인정 유효기간 개시일부터 1년 주기 · 입원 최대 15일 · 사망 다음날부터 최대 7일</span></h3><div class="bd" id="gsLedgerBody">' + ledgerHtml() + '</div></div>';
+
+    h += '<div class="gs-card"><h3>조문별 고시 요약 · 검색 <span class="nt">현행 ' + esc(M.gosi_no) + ' 원문 기준 정형 규칙 데이터 · ' + M.rules.length + '개 조문</span></h3>' +
+      '<div class="bd" style="padding-bottom:8px">' +
+      '<div class="gs-search"><input id="gosiQ" type="search" placeholder="조문·키워드 검색 (예: 13시간, 3시간, 선임요양보호사, 미이용일, 가산, 대체공휴일)" value="' + esc(STATE.q) + '" autocomplete="off" aria-label="조문 검색"></div>' +
+      '<div class="gs-chips">' + catChips() + '</div>' +
+      '<div class="gs-mini" id="gosiRuleCnt">' + rules().length + ' / ' + M.rules.length + '개 조문</div></div>' +
+      '<div id="gosiRules" class="bd" style="padding-top:0">' + rulesHtml() + '</div></div>';
+
+    h += '<div class="gs-card"><h3>고시 버전 메타데이터 <span class="nt">주 1회 대조·갱신용 단일 정형 데이터 블록(GOSI_MANIFEST)</span></h3><div class="bd"><div class="gs-scroll"><table class="gs-tbl" style="min-width:520px"><tbody>' +
+      [['고시 번호', M.gosi_no + ' (' + M.revision_type + ')'],
+       ['공식 표기', M.official_header],
+       ['발령일 · 시행일', M.issued_date + ' 발령 / ' + M.effective_date + ' 시행'],
+       ['직전 연간 고시', M.previous_annual_gosi.gosi_no + ' (' + M.previous_annual_gosi.issued_date + ' 발령, ' + M.previous_annual_gosi.effective_date + ' 시행)'],
+       ['국가법령정보센터', 'admRulSeq ' + M.adm_rul_seq + ' · ' + M.source_url],
+       ['원문 TXT SHA-256', M.source_sha256_txt],
+       ['매니페스트 해시', mh + ' (GOSI_MANIFEST ' + JSON.stringify(M).length + '자)'],
+       ['최종 대조일 · 다음 확인', M.checked_at + ' · ' + M.next_check_due]
+      ].map(function (r) { return '<tr><td class="nm" style="width:150px;color:#6C7A6E">' + esc(r[0]) + '</td><td class="wrap" style="word-break:break-all">' + esc(r[1]) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>' +
+      '<div class="gs-mini">관련 복지용구 고시: ' + M.related.map(function (r) { return esc(r.gosi_no) + ' (' + esc(r.effective_date) + ' 시행) — ' + esc(r.title); }).join(' / ') + '</div>' +
+      '</div></div>';
+
+    h += '</div>';
+    return h;
+  }
+
+  function rerender() { var host = document.getElementById('gosiHost'); if (host) { host.innerHTML = view(); bind(); } }
+  function refresh() { rerender(); if (typeof toast === 'function') toast('현행 고시 기준으로 다시 대조했습니다'); }
+
+  function bind() {
+    var host = document.getElementById('gosiHost'); if (!host) return;
+    Array.prototype.forEach.call(host.querySelectorAll('[data-gs-chk]'), function (b) {
+      b.addEventListener('click', function () { STATE.chk = b.getAttribute('data-gs-chk'); rerender(); });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-gs-cat]'), function (b) {
+      b.addEventListener('click', function () { STATE.cat = b.getAttribute('data-gs-cat'); rerender(); });
+    });
+    var q = document.getElementById('gosiQ');
+    if (q) q.addEventListener('input', function () {
+      STATE.q = q.value;
+      var rr = document.getElementById('gosiRules'); if (rr) rr.innerHTML = rulesHtml();
+      var cc = document.getElementById('gosiRuleCnt'); if (cc) cc.textContent = rules().length + ' / ' + MANIFEST.rules.length + '개 조문';
+      bindGuide();
+    });
+    bindGuide();
+    var la = document.getElementById('gsLgAdd'); if (la) la.addEventListener('click', ledgerAdd);
+    Array.prototype.forEach.call(host.querySelectorAll('[data-gs-ledger-del]'), function (b) { b.addEventListener('click', function () { ledgerDel(b.getAttribute('data-gs-ledger-del')); }); });
+    var rb = document.getElementById('gosiRefreshBtn'); if (rb) rb.addEventListener('click', refresh);
+    var jb = document.getElementById('gosiJsonBtn'); if (jb) jb.addEventListener('click', exportJson);
+    var pb = document.getElementById('gosiPrintBtn'); if (pb) pb.addEventListener('click', print);
+  }
+  function bindGuide() {
+    var host = document.getElementById('gosiHost'); if (!host) return;
+    Array.prototype.forEach.call(host.querySelectorAll('[data-gs-guide]'), function (b) {
+      b.addEventListener('click', function () {
+        var tr = document.getElementById('gd-' + b.getAttribute('data-gs-guide')); if (!tr) return;
+        tr.style.display = tr.style.display === 'none' ? '' : 'none';
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-gs-go]'), function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-gs-go'), tab = b.getAttribute('data-gs-tab');
+        if (typeof go === 'function') { if (tab && typeof ERP !== 'undefined' && ERP.go) ERP.go(v, tab); else go(v); }
+      });
+    });
+  }
+
+  function exportJson() {
+    var s = summary();
+    var data = {
+      generatedAt: new Date().toISOString(), system: '복지용구', org: '복지용구 관리자',
+      manifest: { gosi_no: MANIFEST.gosi_no, official_header: MANIFEST.official_header, issued_date: MANIFEST.issued_date, effective_date: MANIFEST.effective_date, adm_rul_seq: MANIFEST.adm_rul_seq, source_url: MANIFEST.source_url, source_sha256_txt: MANIFEST.source_sha256_txt, manifest_hash: manifestHash(), checked_at: MANIFEST.checked_at, next_check_due: MANIFEST.next_check_due },
+      summary: { violation: s.violation, caution: s.caution, expiring: s.expiring, ok: s.ok, total: s.total },
+      checks: s.checks.map(function (c) { return { no: c.no, id: c.id, article: c.article, title: c.title, level: c.level, count: c.count, detail: c.desc, basis: c.basis, guide: c.guide, forms: c.forms }; }),
+      changes_2026_10_01: MANIFEST.changes, pending_2027: MANIFEST.pending_2027, rules: MANIFEST.rules
+    };
+    var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = '복지용구ERP_최신고시사항_' + BASE_DATE + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    if (typeof toast === 'function') toast('고시 점검 JSON을 내려받았습니다');
+  }
+
+  function print() {
+    var s = summary(), M = MANIFEST;
+    var css = CSS + 'body{margin:0;padding:18px;background:#fff;font-family:"Malgun Gothic","맑은 고딕",sans-serif}.gs-wrap{max-width:1020px;margin:0 auto}';
+    var body = '<h1 style="font-size:18px;margin:0 0 6px">최신고시사항 — 고시 위배 자동 검토 보고서</h1>' +
+      '<div style="font-size:12px;color:#555;margin-bottom:10px">' + esc(M.gosi_no) + ' (' + esc(M.issued_date) + ' 발령·시행, ' + esc(M.revision_type) + ') · 최종 대조 ' + esc(M.checked_at) + ' · 위배 ' + s.violation + ' · 주의 ' + s.caution + ' · 만료 임박 ' + s.expiring + ' · 정상 ' + s.ok + '</div>' +
+      '<table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr><th>판정</th><th>조문</th><th>점검 항목</th><th>건수</th><th>내용</th></tr></thead><tbody>' +
+      s.checks.map(function (c) { return '<tr><td>' + lvlLabel(c.level) + '</td><td>' + esc(c.article) + '</td><td>' + esc(c.title) + '</td><td>' + c.count + '</td><td>' + esc(c.desc) + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<h2 style="font-size:15px;margin:14px 0 6px">2026-10-01 개정 핵심 3건 (' + esc(M.gosi_no) + ')</h2><table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:11.5px"><tbody>' +
+      M.changes.map(function (c) { return '<tr><td>' + esc(c.article) + '</td><td>' + esc(c.change) + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<h2 style="font-size:15px;margin:14px 0 6px">2027년 시행 예정 — 행정예고 (확정 전 잠정값 · 자동 적용 금지)</h2><table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr><th>항목</th><th>잠정값·예고 내용</th><th>상태</th></tr></thead><tbody>' +
+      M.pending_2027.items.map(function (it) { return '<tr><td>' + esc(it.item) + '</td><td>' + esc(it.value) + '</td><td>' + esc(it.status) + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<p style="font-size:11px;color:#666">' + esc(M.pending_2027.caution) + '</p>' +
+      '<p style="font-size:11px;color:#666">※ 본 보고서는 ERP 입력 데이터 기준 자체 점검이며 공단 통보·처분이 아닙니다. 원문: ' + esc(M.source_url) + '</p>';
+    var w1 = window.open('', '_blank', 'width=1020,height=1100'); if (!w1) return;
+    w1.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>복지용구 최신고시사항 점검</title><style>' + css + '</style></head><body><div class="gs-wrap">' + body + '</div></body></html>');
+    w1.document.close(); w1.focus();
+    setTimeout(function () { try { w1.print(); } catch (e) { } }, 350);
+  }
+
+  return {
+    MANIFEST: MANIFEST, checks: checks, summary: summary, view: view, bind: bind,
+    rerender: rerender, refresh: refresh, exportJson: exportJson, print: print,
+    dday: dday, manifestHash: manifestHash, rules: function () { return rules(); }
+  };
+})();
+
+</script>
+<script>
 (function(){
 "use strict";
 const LS_BID='restree_welfare_bids_v1';
@@ -1629,13 +2181,22 @@ const VIEW_META={
   forms:['필수서식·기록','대장·서식 보유 확인, 23종 취급 품목'],
   care:['수급자 요구·불만 처리','수리·교체 요구 접수와 처리 결과 기록'],
   send:['카톡·문자 발송','알림톡·문자 연동 설정, 발송 작성, 발송 이력'],
-  compl:['부당청구 예방 · 현지조사 점검','판례·2026 고시 기반 자동 점검 · 현지조사 대응']
+  compl:['부당청구 예방 · 현지조사 점검','판례·2026 고시 기반 자동 점검 · 현지조사 대응'],
+  gosi:['최신고시사항 · 고시 위배 자동 검토','현행 고시 제2026-189호 · 복지용구 고시 2026-13·2026-180 · 연 160만원 원장']
 };
 function renderCompl(){
   const h=$('#compHost'); if(!h||typeof COMP==='undefined') return;
   h.innerHTML=COMP.view(); COMP.bind();
   const s=COMP.summary(); const nb=document.querySelector('#nav button[data-view="compl"]');
   if(nb) nb.innerHTML='<span class="em">⚖️</span>부당청구 예방'+(s.risk?' <span class="cmp-bdg bad">위험 '+s.risk+'</span>':(s.warn?' <span class="cmp-bdg warn">주의 '+s.warn+'</span>':''));
+}
+function renderGosiBadge(){
+  try{ if(typeof GOSI==='undefined') return; const gs=GOSI.summary(); const nb=document.querySelector('#nav button[data-view="gosi"]');
+    if(nb) nb.innerHTML='<span class="em">📜</span>최신고시사항'+(gs.badge?' <span class="cmp-bdg warn">'+gs.badge+'</span>':''); }catch(e){}
+}
+function renderGosi(){
+  const h=$('#gosiHost'); if(!h||typeof GOSI==='undefined') return;
+  h.innerHTML=GOSI.view(); GOSI.bind(); renderGosiBadge();
 }
 function goView(v){
   if(!VIEW_META[v]) v='dash';
@@ -1644,6 +2205,7 @@ function goView(v){
   $('#viewTitle').textContent=VIEW_META[v][0];
   $('#viewSub').textContent=VIEW_META[v][1];
   if(v==='compl') renderCompl();
+  if(v==='gosi') renderGosi();
   if(v==='dash' && typeof COMP!=='undefined'){ const cb=$('#compBanner'); if(cb) cb.innerHTML=COMP.banner(); }
   window.scrollTo({top:0,behavior:'smooth'});
   try{history.replaceState(null,'','#'+v);}catch(e){}
@@ -1654,6 +2216,7 @@ $('#btnPrint').addEventListener('click',()=>window.print());
 
 /* ---------------- sidebar search ---------------- */
 const SEARCH_IDX=[];
+SEARCH_IDX.push({kind:'메뉴', key:'최신고시사항 고시 고시사항 2026-189 2026-180 2026-13 160만원 연한도 원장 제품목록 소독 위배 검토', view:'gosi', title:'최신고시사항', sub:'고시 위배 자동 검토 · 연 160만원 수급자별 원장'});
 BUSINESSES.forEach(b=>SEARCH_IDX.push({
   kind:'업체', key:b.name+' '+b.area+' '+b.addr, id:b.id,
   title:b.name, sub:b.area+' · '+(b.grade?b.grade+'등급':'등급 없음')+' · '+b.tel
@@ -2519,6 +3082,7 @@ if(RS){
 /* ---------------- init ---------------- */
 function init(){
   if(typeof COMP!=='undefined') COMP.init(renderCompl, goView);
+  renderGosiBadge();
   renderAll();
   renderEval(); renderForms(); renderCmp();
   renderSendKinds(); renderSendSettings(); applyKind(); updateSgMeta(); renderSendLog();
