@@ -1369,6 +1369,85 @@ table.msgtbl .msg-empty{text-align:center;color:var(--muted-2);padding:22px 10px
   .comp-verdict .vv{font-size:20.8px}
   .comp-slim .ct span{white-space:normal}
 }
+
+/* ---------- v1.15: 보고서 체크·월별 / 항목 체크 상세 / 개인별 확인 / 퇴소자 / 프로그램 반응 ---------- */
+.rep-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;margin-bottom:12px}
+.rep-bar .rv-m{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rep-bar .rv-m b{display:inline-flex;gap:5px;align-items:center;font-size:15.6px;color:var(--primary-d)}
+.rep-bar .rv-m b svg{width:15px;height:15px}
+.rep-bar .rep-ym{font-size:17.55px;font-weight:800;letter-spacing:-.3px;min-width:92px;text-align:center}
+.rep-bar .rep-ms{display:flex;gap:5px;flex-wrap:wrap}
+.rep-bar .rv-s{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto;font-size:14.3px}
+.rep-chk{display:inline-flex;align-items:center;gap:5px;font-size:14.3px;color:var(--ink-2);font-weight:600;cursor:pointer;user-select:none}
+.rep-chk input{width:16px;height:16px;accent-color:var(--primary);margin:0}
+.rep .rep-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rep.sel{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft),var(--sh)}
+.rep-hint{display:flex;gap:8px;align-items:flex-start;padding:12px 14px;margin-top:12px;border:1px dashed #c7d5cc;border-radius:12px;background:#fbfdfb;color:var(--muted);font-size:14.95px;line-height:1.6}
+.rep-hint svg{width:17px;height:17px;flex:none;margin-top:2px;color:var(--primary)}
+.rep-det{margin-top:12px}
+.rep-det .card-h .right{flex-wrap:wrap;max-width:100%}
+.rep .row{flex-wrap:wrap}
+.rep-kpis{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.rep-kpis .rk{display:inline-flex;gap:6px;align-items:baseline;padding:4px 10px;border-radius:20px;background:var(--primary-soft);color:var(--primary-d);font-size:14.3px}
+.rep-kpis .rk i{font-style:normal;color:#5b7a6d;font-weight:600}
+.rep-kpis .rk b{font-weight:800}
+.rep-tbl th,.rep-tbl td{font-size:14.3px}
+.rep-tbl td.wrap{white-space:normal;min-width:120px}
+.rp-extra{margin-top:12px}
+.rp-extra-h{font-size:15.6px;font-weight:700;color:var(--primary-d);margin:0 0 6px;padding-left:8px;border-left:3px solid var(--primary)}
+.rp-note{font-size:13.65px;color:var(--muted);line-height:1.6;margin-top:10px}
+.rep-empty{padding:12px 6px;font-size:14.3px;color:var(--muted)}
+.qc-cell.pend{outline:2px dashed var(--amber);outline-offset:1px}
+.ckcol{width:44px;text-align:center}
+.ckcol input{width:16px;height:16px;accent-color:var(--primary)}
+tr.ckon td{background:#f6fbf8}
+.chkd-wrap{margin-top:12px}
+.chkd-hint{display:flex;gap:6px;align-items:center;padding:9px 12px;border:1px dashed #c7d5cc;border-radius:10px;background:#fbfdfb;color:var(--muted);font-size:14.3px}
+.chkd-list{display:grid;gap:10px}
+.chkd-item{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fdfefd}
+.chkd-item .chkd-t{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.chkd-item .chkd-t b{font-size:16.25px}
+.chkd-item .chkd-t .btn{margin-left:auto}
+.det-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 14px}
+.det-fields .f{padding:4px 0;border-bottom:1px dashed var(--line-2);min-width:0}
+.det-fields .f label{display:block;font-size:12.7px;color:var(--muted);font-weight:600}
+.det-fields .f span{font-size:15.6px;color:var(--ink);word-break:break-word}
+.det-none{color:var(--muted-2)}
+.rchk-bar,.hc-bar{margin-bottom:12px}
+.rchk-chips,.hc-chips{display:flex;gap:6px;flex-wrap:wrap}
+.rchk-chip{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.rchk-chip input{width:14px;height:14px;accent-color:var(--primary);margin:0}
+.rc-card{margin-top:10px}
+.rc-sec{margin-top:12px}
+.rc-sec-h{font-size:15.6px;font-weight:700;color:var(--primary-d);margin:0 0 6px;padding-left:8px;border-left:3px solid var(--primary)}
+.rc-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 14px}
+.rc-kv .f{padding:4px 0;border-bottom:1px dashed var(--line-2)}
+.rc-kv .f label{display:block;font-size:12.7px;color:var(--muted);font-weight:600}
+.rc-kv .f span{font-size:15.6px}
+.dis-months{display:flex;gap:6px;flex-wrap:wrap}
+/* 프로그램 수급자 반응 및 특이사항 */
+.pr-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fbfdfb}
+.pr-bar b{font-size:16.25px}
+.pr-bar .right{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pr-cnt{font-size:14.95px;color:var(--muted)}
+.pr-cnt b{color:var(--primary-d);font-size:16.9px}
+.pr-tbl th,.pr-tbl td{font-size:14.3px}
+.pr-chk{display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;font-size:14.3px;color:var(--ink-2)}
+.pr-chk input{width:17px;height:17px;accent-color:var(--primary);margin:0}
+.pr-chk.off{color:var(--amber)}
+.pr-in{width:100%;border:1px solid var(--line);border-radius:7px;padding:5px 7px;font-size:14.3px;background:#fff;color:var(--ink);outline:none}
+.pr-in:focus{border-color:#a9c4b6;box-shadow:0 0 0 3px rgba(22,107,81,.07)}
+.pr-in[disabled]{background:#f3f5f2;color:var(--muted-2);border-color:var(--line-2);cursor:not-allowed}
+.pr-abs{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.pr-abs .pr-reason{flex:1;min-width:120px}
+.pr-abs .pr-rt{flex:1;min-width:96px}
+.pr-abs.off{opacity:.35}
+@media (max-width:640px){
+  .rep-bar .rv-s{margin-left:0}
+  .det-fields{
+    grid-template-columns:1fr 1fr
+  }
+}
 </style>
 </head>
 <body>
@@ -2093,6 +2172,22 @@ case:{menu:'assess',nm:'사례관리',desc:'현원 30인 이상 분기 1회 사�
      [dAgo(29),6,'체중 2kg 감소·식사 거부','영양사·간호사·사회복지사','저염식 조정, 간식 추가, 식사 관찰 기록. 전원 찬성',dAgo(22),'진행중'],
      [dAgo(36),5,'낙상 2회 발생','간호사·요양보호사·물리치료사·사회복지사','낙상 고위험 등록, 침상 난간·미끄럼방지, 이동 보조 강화. 전원 찬성',dAgo(30),'해결']]},
 
+/* v1.15 ⑧⑨ 퇴소자 현황 — 퇴소일·재원기간·퇴소사유·퇴소처·연계상담·사후관리, 월별 재원자·퇴소자 */
+discharged:{menu:'assess',nm:'퇴소자 현황',desc:'퇴소자 현황(퇴소일·재원기간·퇴소사유·퇴소처·연계상담·사후관리)과 월별 재원자·퇴소자 현황',sign:true,
+ f:[{k:'no',l:'번호',t:'text',w:64},{k:'name',l:'성명',t:'text',w:70,req:1},
+    {k:'gender',l:'성별',t:'select',o:['여','남'],w:50},{k:'birth',l:'생년월일',t:'text',w:95},
+    {k:'grade',l:'인정등급',t:'select',o:['1등급','2등급','3등급','4등급','5등급','인지지원'],w:80},
+    {k:'admit',l:'입소일',t:'date',w:100,req:1},{k:'disDate',l:'퇴소일',t:'date',w:100,req:1},
+    {k:'reason',l:'퇴소사유',t:'select',o:['사망','요양병원 전원','타 기관 이동','재가 복귀','가족 요청','건강 회복','기타'],w:130},
+    {k:'place',l:'퇴소처',t:'text',w:110},{k:'consult',l:'퇴소 상담·연계',t:'text',w:200},
+    {k:'followup',l:'사후관리',t:'text',w:160},{k:'note',l:'비고',t:'text',w:150}],
+ sd:[['D-01','강옥순','여','1938-03-15','3등급','2025-02-10','2026-01-20','요양병원 전원','한빛요양병원','퇴소 상담·급여이용종료 연계기록지 제공','전원 후 1회 유선 안부 확인',''],
+     ['D-02','윤정숙','여','1941-08-02','2등급','2024-11-05','2026-03-14','재가 복귀','자택','재가장기요양 연계 안내·보호자 교육','재가 연계 후 1회 유선 안부',''],
+     ['D-03','이병철','남','1939-12-21','1등급','2025-06-18','2026-05-30','사망','—','임종 돌봄·보호자 사별 상담·연계기록지 제공','유가족 1회 유선 안부',''],
+     ['D-04','마순례','여','1936-07-09','4등급','2026-02-01','2026-08-27','타 기관 이동','새솔요양원','기관 이동 연계기록지·진료정보 제공','이동 후 1회 유선 안부',''],
+     ['D-05','박용수','남','1944-01-30','3등급','2025-09-12','2026-10-09','건강 회복','자택','재가 복귀 상담·이용계획서 제공','2회 유선 안부',''],
+     ['D-06','조정희','여','1940-05-17','2등급','2025-12-01','2026-12-03','요양병원 전원','푸른요양병원','전원 연계기록지 제공·보호자 상담','전원 후 안부 확인 예정','']]},
+
 /* ---------- 일상·요양케어 ---------- */
 oral:{menu:'care',nm:'구강관리',desc:'구강 상태 관찰·개별 구강도구 관리·문제 시 조치 기록',sign:true,
  f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
@@ -2210,7 +2305,13 @@ healthchk:{menu:'health',nm:'건강진단·접종',desc:'수급자 결핵검진 
      [2,dAgo(22),'인플루엔자 접종','보건소','접종완료','2027-10-01',''], [3,dAgo(25),'결핵검진','보건소','정상','2027-12-31',''],
      [4,dAgo(24),'COVID19 접종','보건소','접종완료','2027-10-01',''], [6,dAgo(26),'일반건강진단','협약의원','요관찰','2027-12-31','신장기능 관찰'],
      [7,dAgo(30),'일반건강진단','협약의원','정상','2027-12-31','신규 입소 검진'], [8,dAgo(28),'인플루엔자 접종','보건소','접종완료','2027-10-01',''],
-     [9,dAgo(18),'일반건강진단','협약병원','치료중','2027-12-31','폐렴 치료 병행'], [5,dAgo(33),'결핵검진','보건소','정상','2027-12-31','']]},
+     [9,dAgo(18),'일반건강진단','협약병원','치료중','2027-12-31','폐렴 치료 병행'], [5,dAgo(33),'결핵검진','보건소','정상','2027-12-31',''],
+     /* v1.15 ⑦ 이전 접종 내용 — 지난 시즌(2025년) 접종 기록(가상) */
+     [0,'2025-10-14','인플루엔자 접종','보건소','접종완료','2026-10-01','2025년 접종'], [1,'2025-10-16','인플루엔자 접종','보건소','접종완료','2026-10-01','2025년 접종'],
+     [2,'2025-10-21','인플루엔자 접종','보건소','접종완료','2026-10-01','2025년 접종'], [3,'2025-10-14','인플루엔자 접종','보건소','접종완료','2026-10-01','2025년 접종'],
+     [4,'2025-11-04','COVID19 접종','보건소','접종완료','2026-11-01','동절기 접종'], [5,'2025-10-16','인플루엔자 접종','보건소','접종완료','2026-10-01','2025년 접종'],
+     [6,'2025-10-16','인플루엔자 접종','보건소','접종완료','2026-10-01','2025년 접종'], [7,'2026-10-20','인플루엔자 접종','보건소','접종완료','2027-10-01','입소 후 첫 접종'],
+     [8,'2025-10-21','인플루엔자 접종','보건소','접종완료','2026-10-01','2025년 접종'], [9,'2025-10-14','인플루엔자 접종','보건소','접종완료','2026-10-01','2025년 접종']]},
 
 nursing:{menu:'health',nm:'간호기록',desc:'활력징후·증상·간호조치, 진찰·의료적 조치 및 연계기록지',sign:true,
  f:[{k:'date',l:'일자',t:'date',w:105,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
@@ -2377,6 +2478,16 @@ MODULES.night.hl=function(rows,all){
           {l:'이번 달 점검',v:m,s:'건'},
           {l:'야간 인계 누락',v:all.filter(n=>!n.note).length,s:'건'},
           {l:'표시 기록',v:rows.length,s:'건'}];
+};
+/* v1.15 ⑧ 퇴소자 현황 — 전체 퇴소자·올해 퇴소·평균 재원기간·주요 퇴소사유 */
+MODULES.discharged.hl=function(rows,all){
+  const yr=String(TODAY.getFullYear());
+  const ty=all.filter(r=>String(r.disDate||'').slice(0,4)===yr).length;
+  const avg=all.length?Math.round(all.reduce((s,r)=>{ const a=new Date((r.admit||'')+'T00:00:00'), b=new Date((r.disDate||'')+'T00:00:00'); return s+(isNaN(b-a)?0:Math.max(0,(b-a)/86400000)); },0)/all.length):0;
+  const cnt={}; all.forEach(r=>{ if(r.reason) cnt[r.reason]=(cnt[r.reason]||0)+1; });
+  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||'-';
+  return [{l:'퇴소자',v:all.length,s:'명'},{l:yr+'년 퇴소',v:ty,s:'명'},
+          {l:'평균 재원기간',v:avg,s:'일'},{l:'주요 퇴소사유',v:top,s:'',d:top!=='-'?cnt[top]+'명':''}];
 };
 </script>
 <script>
@@ -2613,7 +2724,7 @@ areaScore(c){
 
 /* ---------- 모달 ---------- */
 openModal(html){ document.getElementById('modalBox').innerHTML=html; document.getElementById('modalRoot').classList.add('on'); },
-closeModal(){ document.getElementById('modalRoot').classList.remove('on'); UI.modalCb=null; },
+closeModal(){ document.getElementById('modalRoot').classList.remove('on'); const mb=document.getElementById('modalBox'); if(mb) mb.classList.remove('wide'); UI.modalCb=null; },
 ask(title,msg,okLabel,cb,danger){
   UI.modalCb=cb;
   this.openModal(
@@ -2752,11 +2863,13 @@ filtered(modId){
 tbl(modId){
   const m=MODULES[modId], cols=this.colsOf(m), arr=this.filtered(modId);
   const s=UI.sort[modId]||{};
+  const ck=(typeof CHKD!=='undefined' && CHKD.on(modId));
   if(!arr.length) return '<div class="empty"><div class="em">'+ic('doc')+'</div>조건에 맞는 기록이 없습니다.<br><span style="font-size:14.95px">오른쪽 위 <b>새 기록</b>으로 추가하세요.</span></div>';
   return '<div class="tbl-wrap"><table class="tbl"><thead><tr>'+
+    (ck?'<th class="ckcol" title="체크하면 아래에 그 항목의 상세가 펼쳐집니다">선택</th>':'')+
     cols.map(c=>'<th class="srt" onclick="ERP.sortBy(\''+modId+'\',\''+c.k+'\')">'+esc(c.l)+(s.k===c.k?'<span class="ar">'+(s.d==='d'?'▼':'▲')+'</span>':'')+'</th>').join('')+
     '<th style="text-align:right;width:70px">관리</th></tr></thead><tbody>'+
-    arr.map(r=>'<tr>'+cols.map((c,i)=>{
+    arr.map(r=>'<tr'+(ck&&CHKD.isSel(modId,r._id)?' class="ckon"':'')+'>'+(ck?'<td class="ckcol"><input type="checkbox" class="rowchk" data-mod="'+modId+'" data-id="'+esc(r._id)+'"'+(CHKD.isSel(modId,r._id)?' checked':'')+' onchange="CHKD.toggle(\''+modId+'\',\''+esc(r._id)+'\',this.checked)" title="체크하면 이 항목의 상세를 아래에 펼칩니다"></td>':'')+cols.map((c,i)=>{
       let v=r[c.k]; if(v===undefined||v===null) v='';
       let cls=(i===0?'name ':'')+(c.t==='num'?'num ':'')+((c.t==='area'||String(v).length>22)?'wrap':'');
       if(c.t==='check') return '<td class="'+(i===0?'name':'')+'">'+(v?'<span class="bdg ok">예</span>':'<span class="bdg mute">-</span>')+'</td>';
@@ -2830,7 +2943,9 @@ moduleView(modId,noKpi,noBar){
       '<div class="mod-body">'+this.tbl(modId)+'</div>'+
       '<div class="tbl-foot">'+esc(m.nm)+' · 총 <span id="tot-'+modId+'">'+this.rows(modId).length+'</span>건 저장 · 화면 표시 <span id="vis-'+modId+'">'+arr.length+'</span>건 '+
         '<span style="margin-left:auto">자동 저장(localStorage)</span></div>'+
-    '</div></div>';
+    '</div>'+
+    ((typeof CHKD!=='undefined' && CHKD.on(modId))?'<div class="chkd-wrap" id="chkd-'+modId+'">'+CHKD.panel(modId)+'</div>':'')+
+    '</div>';
 },
 
 /* ---------- 내보내기 ---------- */
@@ -3247,7 +3362,7 @@ const MS_KW_M={
   ops:'기관운영 운영규정 사업계획 운영위원회 직원교육 질향상',
   safe:'시설 안전 환경점검 낙상 재난 소방 설비 감염 소독 응급',
   rights:'수급자권리 상담 교류 인권 신체제한 야간 생애말기 정보공개 개인정보',
-  assess:'입소 사정 계획 수급자대장 욕구사정 급여제공계획 결과평가 사례관리',
+  assess:'입소 사정 계획 수급자대장 욕구사정 급여제공계획 결과평가 사례관리 퇴소자 퇴소 월별 재원자',
   care:'일상 요양케어 구강 목욕 배설 체중 식사 욕창 체위',
   prog:'프로그램 기능회복 주간편성표 여가 인지 신체활동',
   health:'건강 간호 투약 약품 접종 건강진단 활력징후',
@@ -3284,15 +3399,16 @@ const MS_KW_T={
   careplan:'급여제공계획 계획서 별지11호의4 목표 제공내용 횟수 종합의견 변경이력',
   result:'결과평가 급여제공결과 재작성 30일 평가',
   case:'사례관리 사례회의 30일 반영',
+  discharged:'퇴소자 퇴소자현황 퇴소 퇴소일 퇴소사유 퇴소처 재원기간 사후관리 월별 재원자 퇴소자현황 연계 상담',
   oral:'구강 양치 구강도구 구강상태',
   bath:'목욕 샤워 침상목욕 부분목욕 피부 월5회',
   toilet:'배설 소변 대변 기저귀 72시간 집중배설관찰 실금',
   weight:'체중 몸무게 감소 측정',
   meal:'식사 간식 식단 섭취량 4찬 조식 중식 석식',
   pressure:'욕창 체위 체위변경 2시간 앙와위 좌위',
-  program:'프로그램 신체 인지 여가 참석자 그룹 진행자 주별',
+  program:'프로그램 신체 인지 여가 참석자 그룹 진행자 주별 반응 특이사항 참여 미참여 사유',
   rehab:'기능회복 훈련 재활 일상생활동작 기본동작',
-  healthchk:'건강진단 접종 결핵검진 예방접종 신규검진',
+  healthchk:'건강진단 접종 결핵검진 예방접종 신규검진 이전접종 접종이력',
   nursing:'간호기록 활력징후 증상 간호조치 진찰 의료 연계',
   med:'투약 약품 잔량 아침 점심 저녁 취침전 보관 점검',
   shift:'근무표 근무일정 교대 상근 주간 야간 퐁 당직 24시간 직접설정 슬롯 휴가 연차 반차 병가 경조 대체휴일 공가 교육 단축 상세신고 달력 편성 공단 엑셀 24열 업로드',
@@ -5760,21 +5876,24 @@ const QC = {
     const TIMES=['08','10','12','14','16','18','20','22'];
     const STAGES=['없음','1기','2기','3기','4기'];
     const recOf=nm=>(db.mods.pressure||[]).find(x=>x.date===d&&x.resident===nm);
+    const pend=this.st.pressure&&this.st.pressure.pending;
     let done=0;
     rs.forEach(r=>{ const rec=recOf(r.name); if(rec) done+=Object.keys(qcPosMap(rec)).length; });
     let h='<div class="qc card" id="qcg-pressure">';
-    h+=this.head('욕창 · 체위변경 — 시간대 스탬프','시간 칸을 누를 때마다 좌 → 앙 → 우 → 비움 으로 체위가 찍히고, 욕창 단계는 칩을 눌러 바꿉니다.',
+    h+=this.head('욕창 · 체위변경 — 시간대 스탬프','시간 칸을 누르면 좌 → 앙 → 우 → 비움 으로 바뀌고, 저장하시겠습니까? 확인 창에서 [저장]을 누르면 저장 완료됩니다. 욕창 단계는 칩을 눌러 바꿉니다.',
       this.dateBar(mod),
-      '오늘 체위변경 <b>'+done+'</b>회 · '+koDate(d));
+      '오늘 체위변경 <b>'+done+'</b>회 · '+koDate(d)+(pend?' · <b style="color:var(--amber)">저장 확인 중: '+esc(pend.nm)+' '+esc(pend.t)+'시</b>':''));
     h+='<div class="qc-body qc-scroll"><table class="qcgrid"><thead><tr><th class="l" style="width:104px">수급자</th><th style="width:150px">욕창 단계</th>'+
       TIMES.map(t=>'<th>'+t+'시</th>').join('')+'</tr></thead><tbody>';
     rs.forEach(r=>{
-      const rec=recOf(r.name)||{}, pm=qcPosMap(rec);
+      const rec=recOf(r.name)||{};
+      const isP=!!(pend&&pend.d===d&&pend.nm===r.name);
+      const pm=qcPosMap({pos:(isP?pend.pos:(rec.pos||''))});
       h+='<tr><td class="nm">'+esc(r.name)+'<span class="rm"> '+esc(r.room||'')+'</span></td>';
       h+='<td>'+this.chipRow(STAGES,rec.stage||'없음',v=>'QC.presStage(\''+esc(r.name)+'\',\''+v+'\')','sm')+'</td>';
       TIMES.forEach(t=>{
         const v=pm[t]||'';
-        const cls=v==='좌'?'on':v==='앙'?'half':(v==='우'?'blue':'');
+        const cls=(v==='좌'?'on':v==='앙'?'half':(v==='우'?'blue':''))+(isP&&v?' pend':'');
         h+='<td><button class="qc-cell '+cls+'" onclick="QC.presPos(\''+esc(r.name)+'\',\''+t+'\')">'+(v||'·')+'</button></td>';
       });
       h+='</tr>';
@@ -5793,16 +5912,48 @@ const QC = {
     const rec=this.presRec(nm,stage);
     rec.stage=stage; rec.site=rec.site||''; ERP.save(); this.refresh('pressure');
   },
+  /* v1.15 ⑥ 체위변경 — 마우스 클릭 입력 후 "저장하시겠습니까?" 확인 창 → [저장] 눌러야 저장 + 저장 완료 안내.
+     클릭한 값은 확인을 받을 때까지 pending에만 둔다(취소하면 클릭 전 상태로 돌아감). */
   presPos(nm,t){
-    const rec=this.presRec(nm);
-    const pm=qcPosMap(rec);
+    const d=this.date('pressure');
+    const rec=(db.mods.pressure||[]).find(x=>x.date===d&&x.resident===nm);
+    const base=rec?qcPosMap(rec):{};
+    const pm=Object.assign({},base);
     const CYC=['','좌','앙','우'];
     pm[t]=CYC[(CYC.indexOf(pm[t]||'')+1)%CYC.length];
     if(!pm[t]) delete pm[t];
-    rec.pos=qcPosStr(pm);
-    rec.turn=Math.max(1,Object.keys(pm).length);
-    rec.care=rec.care||'체위변경 2시간';
-    ERP.save(); this.refresh('pressure');
+    const pos=qcPosStr(pm), turn=Math.max(1,Object.keys(pm).length);
+    this.st.pressure=this.st.pressure||{};
+    this.st.pressure.pending={d:d, nm:nm, t:t, pos:pos, turn:turn, label:(pm[t]||'비움')};
+    this.refresh('pressure');
+    ERP.openModal(
+      '<div class="modal-h"><b>체위변경 저장 확인</b><button class="x" onclick="QC.presCancel()">✕</button></div>'+
+      '<div class="modal-b"><div style="font-size:16.9px;color:#3d4f47;line-height:1.7"><b>'+esc(nm)+'</b> · <b>'+esc(t)+'시</b> 체위를 <b>'+esc(pm[t]||'비움')+'</b>'+(pm[t]?'(으)로 바꿉니다.':'으로 지웁니다.')+'<br>이 내용을 <b>저장하시겠습니까?</b></div>'+
+        '<div class="qc-note" style="padding:8px 0 0;margin:0">'+koDate(d)+' · [저장]을 누르면 이 어르신의 오늘 체위변경 '+Object.keys(pm).length+'회가 저장됩니다. [취소]하면 클릭 전 상태로 돌아갑니다.</div></div>'+
+      '<div class="modal-f"><button class="btn" onclick="QC.presCancel()">취소</button><button class="btn pri" id="presSaveBtn" onclick="QC.presSave()">저장</button></div>');
+  },
+  presPosCommit(){
+    const p=this.st.pressure&&this.st.pressure.pending; if(!p) return null;
+    const rec=(db.mods.pressure||[]).find(x=>x.date===p.d&&x.resident===p.nm);
+    if(rec){ rec.pos=p.pos; rec.turn=p.turn; rec.care=rec.care||'체위변경 2시간'; }
+    else {
+      this.up('pressure',x=>x.date===p.d&&x.resident===p.nm,
+        {date:p.d,resident:p.nm,stage:'없음',site:'',size:'',turn:p.turn,care:'체위변경 2시간',staff:STAFF_NAMES[0],pos:p.pos});
+    }
+    ERP.save();
+    this.st.pressure.pending=null;
+    return p;
+  },
+  presSave(){
+    const p=this.presPosCommit(); if(!p) return;
+    ERP.closeModal();
+    this.refresh('pressure');
+    toast('저장 완료 — '+p.nm+' '+p.t+'시 체위변경('+(p.label||'비움')+')을 저장했습니다');
+  },
+  presCancel(){
+    if(this.st.pressure) this.st.pressure.pending=null;
+    ERP.closeModal();
+    this.refresh('pressure');
   },
 
   /* ============================================================
@@ -11130,6 +11281,593 @@ function vPayroll(tab){
 </script>
 <script>
 /* ============================================================
+   eval2025 v1.15 — 사용자 직접 지시 11개 수정사항 (2026-12-25)
+   ① 업무 보고서·출력: 항목별 체크 → 개별 상세 확인 (REP)
+   ② 업무 보고서·출력: 월별로 확인 (REP.month / REP.bar)
+   ③ 급여제공계획 목록: 급여제공 결과평가(반기별) 함께 확인 + 계획 미수립 수급자 (REP.careplan / CPN)
+   ④ 입소·사정·계획: 수급자 체크 → 개인별 확인 (RCHK)
+   ⑤ 기관 운영·시설/안전: 항목 개별 체크 → 상세 (CHKD)
+   ⑥ 체위변경 마우스 클릭 → 저장 확인 문구 → 저장 완료 (05c QC.presPos/presSave/presCancel)
+   ⑦ 건강·간호: 어르신별 개별 선택 → 이전 접종 내용 (HC)
+   ⑧ 퇴소자 현황 (DIS / 퇴소자 현황 탭)
+   ⑨ 재원자·퇴소자 월별 현황 (DIS / vDischarged)
+   ⑩ 월간 상담일지 미등록 수급자 (CONS / REP consult)
+   ⑪ 프로그램 수급자 반응 및 특이사항 — 수급자별 참여 여부 체크·미참여 사유 (PR)
+   ============================================================ */
+'use strict';
+
+/* ---------------- 공통 날짜·표시 ---------------- */
+function repEnd(ym){ const a=String(ym).split('-').map(Number); return ym+'-'+String(new Date(a[0], a[1], 0).getDate()).padStart(2,'0'); }
+function repHalf(d){ const s=String(d||''); const y=s.slice(0,4), m=Number(s.slice(5,7)); if(!y||!m) return '-'; return y+'년 '+(m<=6?'상반기':'하반기'); }
+function repMLabel(ym){ const p=String(ym||thisMonth()).split('-'); return p[0]+'년 '+Number(p[1])+'월'; }
+function repStay(admit,dis){ if(!admit||!dis) return '-'; const a=new Date(admit+'T00:00:00'), b=new Date(dis+'T00:00:00'); const d=Math.max(0,Math.round((b-a)/86400000)); return d+'일 ('+Math.floor(d/30)+'개월)'; }
+function repVal(v,t){
+  if(v===undefined||v===null||v==='') return '';
+  if(t==='check') return v?'예':'-';
+  if(t==='date') return koDate(v);
+  if(t==='num'&&!isNaN(Number(v))) return Number(v).toLocaleString('ko-KR');
+  return String(v);
+}
+function repTbl(cols, rows, empty){
+  if(!rows||!rows.length) return '<div class="rep-empty">'+esc(empty||'해당 기준의 기록이 없습니다.')+'</div>';
+  return '<div class="tbl-wrap"><table class="tbl rep-tbl"><thead><tr>'+cols.map(c=>'<th'+(c.w?' style="width:'+c.w+'"':'')+'>'+esc(c.l)+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr>'+cols.map(c=>{ const v=repVal(r[c.k],c.t); const cls=(c.k==='name'||c.k==='resident'||c.k==='staff')?' class="name"':(c.t==='num'?' class="num"':''); return '<td'+cls+'>'+esc(v)+'</td>'; }).join('')+'</tr>').join('')+
+    '</tbody></table></div>';
+}
+function repKpis(list){ return '<div class="rep-kpis">'+(list||[]).map(k=>'<span class="rk"><i>'+esc(k[0])+'</i><b>'+esc(String(k[1]))+'</b></span>').join('')+'</div>'; }
+
+/* ============================================================
+   REP — 업무 보고서·출력 ①체크 상세 ②월별 ③급여제공계획 ⑩상담 미등록
+   ============================================================ */
+const REP = {
+  sel:{},
+  month(){ return UI.repMonth || thisMonth(); },
+  label(m){ return repMLabel(m||this.month()); },
+  months(){
+    const set={}; const add=m=>{ if(m&&/^\d{4}-\d{2}$/.test(m)) set[m]=1; };
+    const d=new Date(TODAY);
+    for(let i=0;i<6;i++) add(ymd(new Date(d.getFullYear(), d.getMonth()-i, 1)).slice(0,7));
+    ['consult','night','program','result','assess','careplan','weight'].forEach(id=>{(db.mods[id]||[]).forEach(r=>add(monthKey(r.date||r.written)));});
+    (db.mods.bill||[]).forEach(r=>add(r.month));
+    (db.mods.discharged||[]).forEach(r=>add(monthKey(r.disDate)));
+    return Object.keys(set).sort().reverse().slice(0,12);
+  },
+  setMonth(m){ UI.repMonth=m; ERP.route(); },
+  stepMonth(dir){ const p=this.month().split('-').map(Number); this.setMonth(ymd(new Date(p[0], p[1]-1-dir, 1)).slice(0,7)); },
+  toggle(id,on){
+    if(on) this.sel[id]=1; else delete this.sel[id];
+    const cb=document.querySelector('.rep-sel[data-rep="'+id+'"]'); if(cb) cb.checked=!!on;
+    const card=document.querySelector('.rep[data-rep="'+id+'"]'); if(card) card.classList.toggle('sel',!!on);
+    this.draw();
+  },
+  draw(){
+    const box=document.getElementById('repDetail'); if(box) box.innerHTML=this.detailHTML();
+    const n=Object.keys(this.sel).length;
+    const c=document.getElementById('repSelCnt'); if(c) c.textContent=n;
+    const cl=document.getElementById('repSelClear'); if(cl) cl.disabled=!n;
+    const al=document.getElementById('repSelAll'); if(al) al.checked=(n===REPORTS.length);
+  },
+  all(on){ this.sel={}; if(on) REPORTS.forEach(r=>{ this.sel[r.id]=1; }); ERP.route(); },
+  bar(){
+    const cur=this.month(), ms=this.months(), n=Object.keys(this.sel).length;
+    return '<div class="rep-bar card">'+
+      '<div class="rv-m"><b>'+ic('cal')+'월별 확인</b>'+
+        '<button class="btn sm" onclick="REP.stepMonth(1)" title="이전 달">◀</button>'+
+        '<span class="rep-ym" id="repYm">'+esc(this.label(cur))+'</span>'+
+        '<button class="btn sm" onclick="REP.stepMonth(-1)" title="다음 달">▶</button>'+
+        '<button class="btn sm" onclick="REP.setMonth(\''+thisMonth()+'\')">이번 달</button>'+
+        '<span class="rep-ms">'+ms.map(m=>'<button class="fchip'+(m===cur?' on':'')+'" onclick="REP.setMonth(\''+m+'\')">'+m.replace('-','.')+'</button>').join('')+'</span>'+
+      '</div>'+
+      '<div class="rv-s"><label class="rep-chk"><input type="checkbox" id="repSelAll" onchange="REP.all(this.checked)"'+(n===REPORTS.length&&n?' checked':'')+'><span>전체 선택</span></label>'+
+        '<span class="note">선택 <b id="repSelCnt">'+n+'</b>개</span>'+
+        '<button class="btn sm ghost" id="repSelClear" onclick="REP.all(false)"'+(n?'':' disabled')+'>선택 해제</button>'+
+        '<span class="note">선택한 달('+esc(this.label(cur))+') 기준으로 상세·미리보기·인쇄</span>'+
+      '</div></div>';
+  },
+  /* 월말 기준 재원자 (현재 대장 재원자 + 그 달에 재원 중이던 퇴소자) */
+  active(ym){
+    const end=repEnd(ym); const out=[];
+    (db.residents||[]).forEach(r=>{ if(r.status==='퇴소') return; if(r.admit && r.admit>end) return; out.push({name:r.name, room:r.room||'', grade:r.grade||'', admit:r.admit||'', src:'res'}); });
+    (db.mods.discharged||[]).forEach(r=>{ if(r.admit && r.admit>end) return; if(r.disDate && r.disDate<=end) return; out.push({name:r.name, room:'', grade:r.grade||'', admit:r.admit||'', src:'dis', disDate:r.disDate}); });
+    return out;
+  },
+  out(ym){ return (db.mods.discharged||[]).filter(r=>monthKey(r.disDate)===ym).slice().sort((a,b)=>String(a.disDate).localeCompare(String(b.disDate))); },
+  missConsult(ym){
+    const all=db.mods.consult||[];
+    return this.active(ym).filter(a=>!all.some(c=>c.resident===a.name&&monthKey(c.date)===ym)).map(a=>{
+      const r=(db.residents||[]).find(x=>x.name===a.name)||{};
+      return {no:r.no||'-', name:a.name, grade:a.grade||'-', room:a.room||'-', admit:a.admit||'', note:repMLabel(ym)+' 상담일지 없음'};
+    });
+  },
+  /* ③ 급여제공계획 + 반기별 결과평가 + 계획 미수립 수급자 */
+  careplan(ym){
+    const end=repEnd(ym), half=repHalf(ym);
+    const act=this.active(ym), plans=db.mods.careplan||[], results=db.mods.result||[];
+    const planOf=nm=>plans.filter(p=>p.resident===nm && String(p.written||'')<=end).sort((a,b)=>String(b.written).localeCompare(String(a.written)))[0];
+    const resOf=nm=>results.filter(r=>r.resident===nm).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const rows=[], missing=[];
+    act.forEach(a=>{
+      const p=planOf(a.name);
+      if(!p){ missing.push({name:a.name, grade:a.grade||'-', room:a.room||'-', admit:a.admit||'', reason:repMLabel(ym)+' 기준 계획 미수립'}); return; }
+      const rr=resOf(a.name).filter(r=>repHalf(r.date)===half);
+      const r=rr[0]||resOf(a.name)[0];
+      let resTxt='결과평가 없음';
+      if(r){ const sm=String(r.summary||''); resTxt=r.date+' · '+(sm.length>26?sm.slice(0,26)+'…':sm)+' · 재작성 '+(r.done?'완료':'필요'); }
+      rows.push({name:a.name, written:p.written, writer:p.writer, goal:p.goal, body:p.body, freq:p.freq, half:repHalf(p.written), res:resTxt, review:p.review});
+    });
+    const halfRows=results.filter(r=>repHalf(r.date)===half).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))
+      .map(r=>({resident:r.resident, half:repHalf(r.date), date:r.date, summary:r.summary, writer:r.writer, replanDue:r.replanDue, done:r.done?'완료':'미완료'}));
+    const halfMissing=act.filter(a=>!results.some(r=>r.resident===a.name&&repHalf(r.date)===half))
+      .map(a=>({name:a.name, grade:a.grade||'-', room:a.room||'-', admit:a.admit||'', note:half+' 결과평가 없음'}));
+    return {end:end, half:half, active:act, rows:rows, missing:missing, halfRows:halfRows, halfMissing:halfMissing};
+  },
+  data(id, ym){
+    ym=ym||this.month();
+    const R=(REPORTS||[]).find(r=>r.id===id)||{nm:id};
+    const D={id:id, nm:R.nm, sub:'', kpis:[], cols:[], rows:[], extra:[], note:''};
+    const M=repMLabel(ym);
+
+    if(id==='eval'){
+      const s=scoreAll();
+      D.sub='자체 점검 결과 — 현재 점검 상태 기준 (월 구분 없음)';
+      D.kpis=[['총점',s.total+'점'],['확인 완료',s.done+'/45'],['충족',s.cnt.Y||0],['부분',s.cnt.P||0],['미충족',s.cnt.N||0],['제외',s.cnt.X||0]];
+      D.cols=[{l:'영역',k:'a'},{l:'배점',k:'m',t:'num',w:'70px'},{l:'획득',k:'e',t:'num',w:'70px'},{l:'충족률(%)',k:'p',t:'num',w:'80px'}];
+      D.rows=AREAS.map(a=>{const x=areaScore(a.c); return {a:a.c+'. '+a.nm, m:x.max, e:x.earned, p:x.pct};});
+      D.extra=[{title:'지표별 판정 (45개)', cols:[{l:'번호',k:'n',w:'46px'},{l:'평가지표',k:'nm'},{l:'배점',k:'pts',t:'num',w:'46px'},{l:'판정',k:'st',w:'64px'},{l:'점수',k:'sc',t:'num',w:'54px'}],
+        rows:IND.map(x=>{const st=db.ind[x.n]||{}; return {n:x.n, nm:x.nm, pts:x.pts, st:{Y:'충족',P:'부분',N:'미충족',X:'제외'}[st.st]||'미확인', sc:(ERP.indScore(x.n)===null?'-':ERP.indScore(x.n))};})}];
+      D.note='※ 자체 점검 결과표입니다. 해당없음(제외) 지표는 총점에서 빼고 100점으로 환산합니다. 평가 지표표는 월별 구분 없이 현재 점검 상태를 보여줍니다.';
+      return D;
+    }
+    if(id==='evalchk'){
+      let tot=0, done=0, noChk=0;
+      IND.forEach(x=>{const s=db.ind[x.n]||{}; tot+=x.c.length; const c=x.c.filter((_,i)=>s.chk&&s.chk['c'+i]).length; done+=c; if(!(s.chk&&x.c.every((_,i)=>s.chk['c'+i]))) noChk++;});
+      D.sub='45개 지표 평가기준·확인방법·증빙·판정';
+      D.kpis=[['지표',IND.length],['확인 기준',done+'/'+tot],['미확인 지표',noChk]];
+      D.cols=[{l:'번호',k:'n',w:'46px'},{l:'평가지표',k:'nm'},{l:'배점',k:'pts',t:'num',w:'46px'},{l:'판정',k:'st',w:'66px'},{l:'기준 확인',k:'ck',w:'78px'},{l:'증빙 서식',k:'doc'},{l:'담당',k:'owner',w:'70px'}];
+      D.rows=IND.map(x=>{const s=db.ind[x.n]||{}; const c=x.c.filter((_,i)=>s.chk&&s.chk['c'+i]).length;
+        return {n:x.n, nm:x.nm, pts:x.pts, st:{Y:'충족',P:'부분',N:'미충족',X:'제외'}[s.st]||'미확인', ck:c+'/'+x.c.length, doc:x.doc, owner:s.owner||''};});
+      D.note='※ 평가기준 확인 체크는 [평가 지표] 화면의 지표 펼침에서 합니다.';
+      return D;
+    }
+    if(id==='committee'){
+      const q=Math.floor((Number(ym.slice(5,7))-1)/3)+1, yr=ym.slice(0,4);
+      const rows=(db.mods.committee||[]).filter(r=>{const d=new Date((r.date||'')+'T00:00:00'); return String(r.date||'').slice(0,4)===yr && Math.floor(d.getMonth()/3)+1===q;})
+        .slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)))
+        .map(r=>({date:r.date, round:r.round, attendees:r.attendees, s:r.staffRep?'참여':'미참여', u:r.userRep?'참여':'미참여', agenda:r.agenda, decisions:r.decisions}));
+      D.sub=yr+'년 '+q+'분기 · 분기 1회 이상 개최';
+      D.kpis=[['이 분기 회의',rows.length+'회'],['참석 인원',rows.reduce((s,r)=>s+(Number(r.attendees)||0),0)+'명']];
+      D.cols=[{l:'회의일',k:'date',t:'date',w:'82px'},{l:'차수',k:'round',w:'104px'},{l:'참석',k:'attendees',t:'num',w:'46px'},{l:'종사자대표',k:'s',w:'70px'},{l:'수급자·보호자',k:'u',w:'90px'},{l:'안건',k:'agenda'},{l:'결정사항',k:'decisions'}];
+      D.rows=rows;
+      D.note='※ 선택한 달이 속한 분기의 운영위원회 회의록입니다. (분기 1회 이상 개최 기준)';
+      return D;
+    }
+    if(id==='consult'){
+      const all=db.mods.consult||[];
+      const rows=all.filter(r=>monthKey(r.date)===ym).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))
+        .map(r=>({date:r.date, resident:r.resident, kind:r.kind, topic:r.topic, content:r.content, action:r.action, reflect:r.reflect?1:'', staff:r.staff}));
+      const miss=this.missConsult(ym);
+      D.sub=M+' · 상담일지 '+rows.length+'건';
+      D.kpis=[['이 달 상담',rows.length+'건'],['상담 수급자',new Set(rows.map(r=>r.resident)).size+'명'],['상담일지 미등록',miss.length+'명'],['유선 만족도',rows.filter(r=>r.kind==='유선 만족도').length+'건']];
+      D.cols=[{l:'일자',k:'date',t:'date',w:'82px'},{l:'수급자',k:'resident',w:'66px'},{l:'방법',k:'kind',w:'76px'},{l:'상담주제',k:'topic',w:'92px'},{l:'상담내용',k:'content'},{l:'조치',k:'action'},{l:'급여반영',k:'reflect',t:'check',w:'56px'},{l:'상담자',k:'staff',w:'58px'}];
+      D.rows=rows;
+      D.extra=[{title:'이 달 상담일지 미등록 수급자 ('+miss.length+'명)', cols:[{l:'번호',k:'no',w:'52px'},{l:'성명',k:'name',w:'72px'},{l:'인정등급',k:'grade',w:'64px'},{l:'생활실',k:'room',w:'54px'},{l:'입소일',k:'admit',t:'date',w:'82px'},{l:'비고',k:'note'}], rows:miss, empty:'이 달 상담일지를 재원자 모두 등록했습니다.'}];
+      D.note='※ 재원자(월말 기준) 중 이 달 상담일지가 없는 수급자입니다. 평가 지표 13-① 분기 1회 이상 상담 기준.';
+      return D;
+    }
+    if(id==='night'){
+      const rows=(db.mods.night||[]).filter(r=>monthKey(r.date)===ym).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.time||'').localeCompare(String(a.time||'')))
+        .map(r=>({date:r.date, time:r.time, resident:r.resident, state:r.state, safety:r.safety, note:r.note, staff:r.staff}));
+      const days=new Set(rows.map(r=>r.date)).size;
+      D.sub=M+' · 야간점검일지 '+rows.length+'건';
+      D.kpis=[['이 달 점검',rows.length+'건'],['작성 일자',days+'일'],['인계 누락',rows.filter(r=>!r.note).length+'건'],['점검자',new Set(rows.map(r=>r.staff).filter(Boolean)).size+'명']];
+      D.cols=[{l:'일자',k:'date',t:'date',w:'82px'},{l:'시간',k:'time',w:'52px'},{l:'수급자',k:'resident',w:'66px'},{l:'상태',k:'state',w:'66px'},{l:'안전점검',k:'safety'},{l:'특이사항·인계',k:'note'},{l:'점검자',k:'staff',w:'58px'}];
+      D.rows=rows;
+      D.note='※ 일자·점검시간·수급자 상태·안전점검내용·점검자명·특이사항(야간·주간 인계) 기준.';
+      return D;
+    }
+    if(id==='careplan'){
+      const c=this.careplan(ym);
+      D.sub=M+' 기준 · 재원자 '+c.active.length+'명 · 계획 수립 '+c.rows.length+'명 · 미수립 '+c.missing.length+'명';
+      D.kpis=[['재원자',c.active.length+'명'],['계획 수립',c.rows.length+'명'],['계획 미수립',c.missing.length+'명'],['이 반기 결과평가',c.halfRows.length+'건'],['결과평가 미실시',c.halfMissing.length+'명']];
+      D.cols=[{l:'수급자',k:'name',w:'66px'},{l:'작성일',k:'written',t:'date',w:'82px'},{l:'작성자',k:'writer',w:'58px'},{l:'목표',k:'goal'},{l:'세부 제공내용',k:'body'},{l:'횟수·시간',k:'freq',w:'80px'},{l:'반기',k:'half',w:'92px'},{l:'결과평가(반기별)',k:'res'},{l:'재수립 예정',k:'review',t:'date',w:'82px'}];
+      D.rows=c.rows;
+      D.extra=[
+        {title:'급여제공 결과평가 — '+c.half+' ('+c.halfRows.length+'건)', cols:[{l:'평가일',k:'date',t:'date',w:'82px'},{l:'수급자',k:'resident',w:'66px'},{l:'총평·종합소견',k:'summary'},{l:'작성자',k:'writer',w:'58px'},{l:'재작성 기한',k:'replanDue',t:'date',w:'82px'},{l:'재작성',k:'done',w:'58px'}], rows:c.halfRows, empty:'이 반기 결과평가 기록이 없습니다.'},
+        {title:'급여제공계획 미수립 수급자 ('+c.missing.length+'명)', cols:[{l:'성명',k:'name',w:'76px'},{l:'인정등급',k:'grade',w:'70px'},{l:'생활실',k:'room',w:'56px'},{l:'입소일',k:'admit',t:'date',w:'82px'},{l:'사유',k:'reason'}], rows:c.missing, empty:'재원자 모두 급여제공계획을 수립했습니다.'},
+        {title:'반기별 결과평가 미실시 수급자 ('+c.halfMissing.length+'명)', cols:[{l:'성명',k:'name',w:'76px'},{l:'인정등급',k:'grade',w:'70px'},{l:'생활실',k:'room',w:'56px'},{l:'입소일',k:'admit',t:'date',w:'82px'},{l:'비고',k:'note'}], rows:c.halfMissing, empty:'이 반기 결과평가를 모두 실시했습니다.'}
+      ];
+      D.note='※ 급여제공계획은 반기 1회 이상 수립, 급여제공 결과평가는 반기별 실시 후 30일 이내 재작성 기준입니다.';
+      return D;
+    }
+    if(id==='program'){
+      const rows=(db.mods.program||[]).filter(r=>monthKey(r.date)===ym).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)))
+        .map(r=>({date:r.date, kind:r.kind, name:r.name, group:r.group, leader:r.leader, participants:r.participants, content:r.content, feedback:r.feedback}));
+      const c=k=>rows.filter(r=>r.kind===k).length;
+      D.sub=M+' · 프로그램 실시일지 '+rows.length+'건';
+      D.kpis=[['이 달 실시',rows.length+'회'],['신체기능',c('신체기능')+'회'],['인지기능',c('인지기능')+'회'],['여가활동',c('여가활동')+'회'],['참석 인원 합계',rows.reduce((s,r)=>s+(Number(r.participants)||0),0)+'명']];
+      D.cols=[{l:'일자',k:'date',t:'date',w:'82px'},{l:'영역',k:'kind',w:'66px'},{l:'프로그램',k:'name'},{l:'그룹',k:'group',w:'62px'},{l:'진행자',k:'leader',w:'58px'},{l:'참석',k:'participants',t:'num',w:'46px'},{l:'진행내용',k:'content'},{l:'의견·반영',k:'feedback',w:'110px'}];
+      D.rows=rows;
+      D.note='※ 신체기능 주 2회, 인지기능 주 3회, 여가활동 주 2회 이상(그룹별 주 1회 이상) 기준. 수급자별 참여·미참여 사유는 [기능회복·프로그램 → 프로그램] 화면 아래 「프로그램 수급자 반응 및 특이사항」에서 입력합니다.';
+      return D;
+    }
+    if(id==='bill'){
+      const rows=(db.mods.bill||[]).filter(r=>r.month===ym).slice().sort((a,b)=>String(a.resident).localeCompare(String(b.resident)))
+        .map(r=>({resident:r.resident, copay:r.copay, benefit:r.benefit, self:r.self, meal:r.meal, extra:r.extra, status:r.status, paidDate:r.paidDate}));
+      const sm=k=>rows.reduce((s,r)=>s+(Number(r[k])||0),0);
+      D.sub=M+' · 청구 '+rows.length+'건';
+      D.kpis=[['청구 건수',rows.length+'건'],['급여비(공단)',money(sm('benefit'))+'원'],['본인부담',money(sm('self'))+'원'],['식사재료비·비급여',money(sm('meal')+sm('extra'))+'원'],['수납',rows.filter(r=>r.status==='수납').length+'건']];
+      D.cols=[{l:'수급자',k:'resident',w:'66px'},{l:'본인부담률',k:'copay',w:'70px'},{l:'급여비(공단)',k:'benefit',t:'num'},{l:'본인부담',k:'self',t:'num'},{l:'식사재료비',k:'meal',t:'num'},{l:'비급여',k:'extra',t:'num'},{l:'수납',k:'status',w:'56px'},{l:'수납일',k:'paidDate',t:'date',w:'82px'}];
+      D.rows=rows;
+      D.note='※ 월별 급여비·본인부담·식사재료비·비급여·수납 상태입니다. 공단 전송은 하지 않습니다.';
+      return D;
+    }
+    if(id==='staff'){
+      const tr=db.mods.training||[];
+      const rows=(db.staff||[]).map(s=>{ const t=tr.filter(x=>x.staff===s.name), tm=t.filter(x=>monthKey(x.date)===ym);
+        return {name:s.name, role:s.role, empDate:s.empDate, health:s.health||'-', msk:s.msk||'-', ins:s.insurance?'가입':'미가입', mon:tm.length?tm.length+'회 ('+tm.map(x=>x.kind).join(', ')+')':'-', tr:t.length+'회'}; });
+      D.sub=M+' 기준 · 직원 '+rows.length+'명';
+      D.kpis=[['직원',rows.length+'명'],['이 달 교육',rows.filter(r=>r.mon!=='-').length+'명'],['이 달 교육 건수',tr.filter(x=>monthKey(x.date)===ym).length+'건'],['건강검진 미확인',(db.staff||[]).filter(s=>!s.health||s.health<'2026-01-01').length+'명']];
+      D.cols=[{l:'성명',k:'name',w:'64px'},{l:'직종',k:'role',w:'74px'},{l:'입사일',k:'empDate',t:'date',w:'82px'},{l:'건강검진',k:'health',t:'date',w:'82px'},{l:'근골격계',k:'msk',t:'date',w:'82px'},{l:'4대보험',k:'ins',w:'52px'},{l:'이 달 교육 ('+M+')',k:'mon'},{l:'누적 교육',k:'tr',w:'56px'}];
+      D.rows=rows;
+      D.note='※ 직원별 교육 이수(선택한 달)·건강검진·근골격계 검사·4대보험 현황입니다.';
+      return D;
+    }
+    if(id==='census'){
+      const act=this.active(ym), out=this.out(ym);
+      const rows=act.map(a=>{ const r=(db.residents||[]).find(x=>x.name===a.name)||(db.mods.discharged||[]).find(x=>x.name===a.name)||{};
+        return {no:r.no||'-', name:a.name, gender:r.gender||'', birth:r.birth||'', grade:r.grade||'', room:r.room||'-', admit:r.admit||'', disease:r.disease||'-', g:(r.guardian||'-')+(r.relation?'('+r.relation+')':'')}; });
+      const newIn=act.filter(a=>monthKey(a.admit)===ym).length;
+      D.sub=M+' 말일 기준 재원자 '+act.length+'명 · 이 달 퇴소 '+out.length+'명';
+      D.kpis=[['월말 재원자',act.length+'명'],['이 달 퇴소',out.length+'명'],['이 달 신규 입소',newIn+'명'],['정원',(db.org.capacity||0)+'인']];
+      D.cols=[{l:'번호',k:'no',w:'50px'},{l:'성명',k:'name',w:'62px'},{l:'성별',k:'gender',w:'40px'},{l:'생년월일',k:'birth',w:'82px'},{l:'등급',k:'grade',w:'58px'},{l:'생활실',k:'room',w:'52px'},{l:'입소일',k:'admit',t:'date',w:'82px'},{l:'주요질환',k:'disease'},{l:'보호자',k:'g',w:'96px'}];
+      D.rows=rows;
+      D.extra=[{title:'이 달 퇴소자 ('+out.length+'명)', cols:[{l:'성명',k:'name',w:'70px'},{l:'성별',k:'gender',w:'44px'},{l:'입소일',k:'admit',t:'date',w:'82px'},{l:'퇴소일',k:'disDate',t:'date',w:'82px'},{l:'재원기간',k:'stay',w:'96px'},{l:'퇴소사유',k:'reason'},{l:'퇴소처',k:'place'}],
+        rows:out.map(r=>({name:r.name, gender:r.gender, admit:r.admit, disDate:r.disDate, stay:repStay(r.admit,r.disDate), reason:r.reason, place:r.place})), empty:'이 달 퇴소자는 없습니다.'}];
+      D.note='※ 매월 말일 기준 재원자 명단과 그 달 퇴소자입니다. 월별 재원자·퇴소자 현황은 [입소·사정·계획 → 퇴소자 현황]에서도 볼 수 있습니다.';
+      return D;
+    }
+
+    /* 어르신 검색(RS) 필터 — 그 어르신 기록만 */
+    const rs=(typeof RS!=='undefined')?RS.set('report'):null;
+    if(rs && ['consult','night','careplan','program','bill','census'].indexOf(id)>=0){
+      const flt=(id==='program') ? (r=>String(r.members||'').split(',').map(s=>s.trim()).some(n=>rs.has(n)))
+                                : (r=>rs.has(String(r.resident||r.name||'')));
+      D.rows=D.rows.filter(flt);
+      D.extra=(D.extra||[]).map(e=>Object.assign({},e,{rows:(e.rows||[]).filter(flt)}));
+    }
+    return D;
+  },
+  section(id){
+    const d=this.data(id);
+    const extra=(d.extra||[]).map(e=>'<div class="rp-extra"><div class="rp-extra-h">'+esc(e.title)+'</div>'+repTbl(e.cols,e.rows,e.empty)+'</div>').join('');
+    return '<div class="card rep-det" id="repdet-'+id+'">'+
+      '<div class="card-h"><h2>'+esc(d.nm)+'</h2><span class="note">'+esc(d.sub)+'</span>'+
+      '<div class="right">'+
+        '<button class="btn sm" onclick="REP.open(\''+id+'\')">'+ic('doc')+'개별 상세</button>'+
+        '<button class="btn sm" onclick="ERP.printRep(\''+id+'\',1)">'+ic('doc')+'A4 미리보기</button>'+
+        '<button class="btn sm" onclick="ERP.printRep(\''+id+'\')">'+ic('print')+'A4 인쇄</button>'+
+        '<button class="btn sm ghost" onclick="REP.toggle(\''+id+'\',false)">선택 해제</button>'+
+      '</div></div>'+
+      '<div class="card-b">'+repKpis(d.kpis)+repTbl(d.cols,d.rows)+extra+(d.note?'<div class="rp-note">'+esc(d.note)+'</div>':'')+'</div>'+
+    '</div>';
+  },
+  detailHTML(){
+    const ids=REPORTS.map(r=>r.id).filter(id=>this.sel[id]);
+    if(!ids.length) return '<div class="rep-hint">'+ic('check')+'<span><b>각 항목의 「선택」 체크박스</b>를 누르면 그 항목의 상세 내용을 이 자리에서 펼쳐서 확인할 수 있습니다. 위의 <b>월별 확인</b>에서 고른 달('+esc(this.label())+') 기준으로 상세 표·미리보기·인쇄가 함께 바뀝니다.</span></div>';
+    return ids.map(id=>this.section(id)).join('');
+  },
+  open(id){
+    const d=this.data(id);
+    const extra=(d.extra||[]).map(e=>'<div class="rp-extra"><div class="rp-extra-h">'+esc(e.title)+'</div>'+repTbl(e.cols,e.rows,e.empty)+'</div>').join('');
+    ERP.openModal('<div class="modal-h"><div><b>'+esc(d.nm)+' · 상세</b><div class="sub">'+esc(d.sub)+'</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>'+
+      '<div class="modal-b">'+repKpis(d.kpis)+repTbl(d.cols,d.rows)+extra+(d.note?'<div class="rp-note">'+esc(d.note)+'</div>':'')+'</div>'+
+      '<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">닫기</button>'+
+      '<button class="btn" onclick="ERP.printRep(\''+id+'\',1)">'+ic('doc')+'A4 미리보기</button>'+
+      '<button class="btn pri" onclick="ERP.printRep(\''+id+'\')">'+ic('print')+'A4 인쇄</button></div>');
+    const mb=document.getElementById('modalBox'); if(mb) mb.classList.add('wide');
+  }
+};
+
+/* ============================================================
+   CHKD — ⑤ 기관 운영·시설/안전 항목 개별 체크 → 상세
+   ============================================================ */
+const CHKD = {
+  sel:{},
+  on(mod){ const m=MODULES[mod]; return !!m && (m.menu==='ops'||m.menu==='safe'); },
+  isSel(mod,id){ return !!(this.sel[mod] && this.sel[mod][id]); },
+  list(mod){ const s=this.sel[mod]||{}; const rows=ERP.rows(mod)||[]; return Object.keys(s).map(id=>rows.find(r=>r._id===id)).filter(Boolean); },
+  toggle(mod,id,on){ const s=this.sel[mod]=this.sel[mod]||{}; if(on) s[id]=1; else delete s[id]; this.refresh(mod); },
+  clear(mod){ delete this.sel[mod]; this.refresh(mod); },
+  untick(mod,id){ if(this.sel[mod]) delete this.sel[mod][id]; this.refresh(mod); },
+  refresh(mod){
+    const box=document.getElementById('mod-'+mod); if(!box) return;
+    const body=box.querySelector('.mod-body'); if(body) body.innerHTML=ERP.tbl(mod);
+    const p=document.getElementById('chkd-'+mod); if(p) p.innerHTML=this.panel(mod);
+  },
+  title(mod,r){
+    if(mod==='rules') return (r.no?r.no+'. ':'')+(r.item||'');
+    if(r.item) return r.item; if(r.title) return r.title;
+    if(mod==='committee'||mod==='training'||mod==='disaster'||mod==='facility') return (r.date?koDate(r.date):'')+(r.kind?' · '+r.kind:'');
+    if(r.date) return koDate(r.date)+(r.zone?' · '+r.zone:'');
+    return MODULES[mod].nm;
+  },
+  val(f,v){
+    if(v===undefined||v===null||v==='') return '<span class="det-none">-</span>';
+    if(f.t==='check') return v?'예':'-';
+    if(f.t==='date') return esc(koDate(v));
+    if(f.t==='num'&&!isNaN(Number(v))) return esc(Number(v).toLocaleString('ko-KR'));
+    return esc(String(v));
+  },
+  panel(mod){
+    const m=MODULES[mod]; const list=this.list(mod);
+    if(!list.length) return '<div class="chkd-hint">'+ic('check')+'<span><b>각 항목을 체크</b>하면 그 항목의 상세 내용(표에 숨은 항목까지 전부)을 이 자리에서 확인할 수 있습니다 — '+esc(m.nm)+'</span></div>';
+    return '<div class="card chkd-card"><div class="card-h"><h2>'+esc(m.nm)+' · 체크한 항목 상세</h2><span class="note">'+list.length+'건 선택 — 항목마다 상세를 펼쳐 보여줍니다</span>'+
+      '<div class="right"><button class="btn sm ghost" onclick="CHKD.clear(\''+mod+'\')">선택 해제</button></div></div>'+
+      '<div class="card-b chkd-list">'+list.map(r=>'<div class="chkd-item" data-id="'+esc(r._id)+'">'+
+        '<div class="chkd-t"><b>'+esc(this.title(mod,r))+'</b><span style="font-size:13.65px;color:var(--muted)">'+esc(r.date?koDate(r.date):'')+'</span>'+
+          '<button class="btn sm ghost" onclick="CHKD.untick(\''+mod+'\',\''+esc(r._id)+'\')">체크 해제</button></div>'+
+        '<div class="det-fields">'+m.f.map(f=>'<div class="f"><label>'+esc(f.l)+'</label>'+this.val(f,r[f.k])+'</div>').join('')+'</div>'+
+      '</div>').join('')+'</div></div>';
+  }
+};
+
+/* ============================================================
+   RCHK — ④ 입소·사정·계획: 수급자 체크 → 개인별 확인
+   ============================================================ */
+const RCHK = {
+  sel:{},
+  names(){ return (db.residents||[]).map(r=>r.name); },
+  toggle(name,on){ if(on) this.sel[name]=1; else delete this.sel[name]; this.draw(); },
+  clear(){ this.sel={}; this.draw(); },
+  all(on){ this.sel={}; if(on) this.names().forEach(n=>this.sel[n]=1); this.draw(); },
+  draw(){
+    const box=document.getElementById('rchkDetail'); if(box) box.innerHTML=this.detailHTML();
+    document.querySelectorAll('.rchk-cb').forEach(cb=>{ const on=!!this.sel[cb.getAttribute('data-name')]; cb.checked=on; const chip=cb.closest('.rchk-chip'); if(chip) chip.classList.toggle('on',on); });
+    const c=document.getElementById('rchkCnt'); if(c) c.textContent=Object.keys(this.sel).length;
+  },
+  panel(){
+    const rs=db.residents||[]; const n=Object.keys(this.sel).length;
+    return '<div class="card rchk-bar" id="rchkBar"><div class="card-h"><h2>수급자별 개인 확인</h2>'+
+      '<span class="note">수급자를 체크하면 그 어르신의 <b>입소 정보·욕구사정·급여제공계획·결과평가·사례관리</b>를 개인별로 펼쳐서 확인합니다</span>'+
+      '<div class="right"><span class="note">선택 <b id="rchkCnt">'+n+'</b>명</span>'+
+        '<button class="btn sm" onclick="RCHK.all(true)">전체 체크</button>'+
+        '<button class="btn sm ghost" onclick="RCHK.clear()">선택 해제</button></div></div>'+
+      '<div class="card-b"><div class="rchk-chips">'+rs.map(r=>'<label class="qc-chip rchk-chip '+(this.sel[r.name]?'on':'')+'" title="'+esc(r.name)+' 개인별 확인">'+
+          '<input type="checkbox" class="rchk-cb" data-name="'+esc(r.name)+'"'+(this.sel[r.name]?' checked':'')+' onchange="RCHK.toggle(this.getAttribute(\'data-name\'),this.checked)">'+
+          '<span>'+esc(r.name)+'</span>'+(r.room?'<span class="rm"> '+esc(r.room)+'</span>':'')+'</label>').join('')+'</div>'+
+        '<div id="rchkDetail">'+this.detailHTML()+'</div>'+
+      '</div></div>';
+  },
+  detailHTML(){
+    const names=this.names().filter(n=>this.sel[n]);
+    if(!names.length) return '<div class="rep-hint">'+ic('check')+'<span>위에서 <b>수급자를 체크</b>하면 개인별 상세(입소 정보·욕구사정·급여제공계획·결과평가·사례관리)가 이 자리에 나타납니다.</span></div>';
+    return names.map(n=>this.card(n)).join('');
+  },
+  card(name){
+    const r=(db.residents||[]).find(x=>x.name===name); if(!r) return '';
+    const M=id=>(db.mods[id]||[]).filter(x=>x.resident===name);
+    const as=M('assess').slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const cp=M('careplan').slice().sort((a,b)=>String(b.written).localeCompare(String(a.written)));
+    const rs=M('result').slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const cs=M('case').slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const age=(r.birth&&/^\d{4}/.test(String(r.birth)))?(TODAY.getFullYear()-Number(String(r.birth).slice(0,4)))+'세':'';
+    let h='<div class="card rc-card" data-rc="'+esc(name)+'">';
+    h+='<div class="card-h"><h2>'+esc(name)+' <span style="font-weight:600;font-size:14.95px;color:var(--muted)">'+esc(r.room||'')+'호 · '+esc(r.grade||'')+' · '+esc(age)+'</span></h2>'+
+      '<span class="note">'+esc(r.status||'')+' · 입소일 '+esc(koDate(r.admit))+'</span>'+
+      '<div class="right"><button class="btn sm ghost" onclick="RCHK.toggle(\''+esc(name)+'\',false)">선택 해제</button></div></div>';
+    h+='<div class="card-b">';
+    h+='<div class="rc-kv">'+[['수급자번호',r.no],['성별',r.gender],['생년월일',r.birth+(age?' ('+age+')':'')],['인정등급',r.grade],['본인부담률',r.copay],['생활실',r.room],['입소일',r.admit?koDate(r.admit):''],['인정번호',r.cert],['인정기간',r.certPeriod],['주요질환',r.disease],['보호자',(r.guardian||'')+(r.relation?' ('+r.relation+')':'')],['보호자 연락처',r.mobile]]
+      .map(kv=>'<div class="f"><label>'+esc(kv[0])+'</label><span>'+esc(kv[1]||'-')+'</span></div>').join('')+'</div>';
+    h+='<div class="rc-sec"><div class="rc-sec-h">통합 욕구사정 ('+as.length+'건)</div>'+repTbl([{l:'사정일',k:'date',t:'date',w:'82px'},{l:'구분',k:'period',w:'110px'},{l:'ADL',k:'adl',t:'num',w:'46px'},{l:'인지',k:'cog',w:'58px'},{l:'낙상',k:'fall',w:'50px'},{l:'욕창',k:'pres',w:'50px'},{l:'관절',k:'joint',w:'70px'},{l:'작성자',k:'staff',w:'58px'},{l:'종합의견',k:'note'}], as, '욕구사정 기록이 없습니다.')+'</div>';
+    h+='<div class="rc-sec"><div class="rc-sec-h">급여제공계획 ('+cp.length+'건)'+(cp.length?'':' <span class="bdg bad">계획 미수립</span>')+'</div>'+repTbl([{l:'작성일',k:'written',t:'date',w:'82px'},{l:'작성자',k:'writer',w:'58px'},{l:'목표',k:'goal'},{l:'세부 제공내용',k:'body'},{l:'횟수·시간',k:'freq',w:'82px'},{l:'종합의견',k:'opinion'},{l:'재수립 예정',k:'review',t:'date',w:'82px'}], cp, '급여제공계획이 없습니다 — 계획 수립이 필요합니다.')+'</div>';
+    h+='<div class="rc-sec"><div class="rc-sec-h">급여제공 결과평가 ('+rs.length+'건)</div>'+repTbl([{l:'평가일',k:'date',t:'date',w:'82px'},{l:'총평·종합소견',k:'summary'},{l:'작성자',k:'writer',w:'58px'},{l:'재작성 기한',k:'replanDue',t:'date',w:'82px'},{l:'재작성 완료',k:'done',t:'check',w:'70px'}], rs, '결과평가 기록이 없습니다.')+'</div>';
+    h+='<div class="rc-sec"><div class="rc-sec-h">사례관리 ('+cs.length+'건)</div>'+repTbl([{l:'회의일',k:'date',t:'date',w:'82px'},{l:'선정사유',k:'reason'},{l:'회의 내용',k:'content'},{l:'급여 반영일',k:'reflectDate',t:'date',w:'82px'},{l:'해결여부',k:'resolved',w:'60px'}], cs, '사례관리 기록이 없습니다.')+'</div>';
+    h+='</div></div>';
+    return h;
+  }
+};
+
+/* ============================================================
+   CPN — ③ 급여제공계획 탭 상단 요약 (반기별 결과평가·계획 미수립)
+   ============================================================ */
+const CPN = {
+  panel(){
+    const ym=thisMonth(); const c=REP.careplan(ym);
+    return '<div class="card" id="cpnPanel" style="margin-bottom:12px"><div class="card-h"><h2>급여제공계획 · 반기별 결과평가 현황</h2><span class="note">'+esc(repMLabel(ym))+' 기준 · 재원자 '+c.active.length+'명</span></div><div class="card-b">'+
+      repKpis([['계획 수립',c.rows.length+'명'],['계획 미수립',c.missing.length+'명'],['이 반기('+c.half+') 결과평가',c.halfRows.length+'건'],['결과평가 미실시',c.halfMissing.length+'명']])+
+      '<div class="rp-extra"><div class="rp-extra-h">급여제공계획 미수립 수급자 ('+c.missing.length+'명)</div>'+
+        repTbl([{l:'성명',k:'name',w:'76px'},{l:'인정등급',k:'grade',w:'70px'},{l:'생활실',k:'room',w:'56px'},{l:'입소일',k:'admit',t:'date',w:'82px'},{l:'사유',k:'reason'}], c.missing, '재원자 모두 급여제공계획을 수립했습니다.')+'</div>'+
+      '<div class="rp-extra"><div class="rp-extra-h">반기별 결과평가 — '+esc(c.half)+' ('+c.halfRows.length+'건)</div>'+
+        repTbl([{l:'평가일',k:'date',t:'date',w:'82px'},{l:'수급자',k:'resident',w:'66px'},{l:'총평·종합소견',k:'summary'},{l:'작성자',k:'writer',w:'58px'},{l:'재작성 기한',k:'replanDue',t:'date',w:'82px'},{l:'재작성',k:'done',w:'58px'}], c.halfRows, '이 반기 결과평가 기록이 없습니다.')+'</div>'+
+    '</div></div>';
+  }
+};
+
+/* ============================================================
+   CONS — ⑩ 월간 상담일지 미등록 수급자 (상담일지 탭 상단)
+   ============================================================ */
+const CONS = {
+  panel(){
+    const ym=thisMonth(), miss=REP.missConsult(ym), m=repMLabel(ym);
+    const act=REP.active(ym).length;
+    return '<div class="card" style="margin-bottom:12px" id="consMiss"><div class="card-h"><h2>'+esc(m)+' 상담일지 미등록 수급자</h2><span class="note">재원자 '+act+'명 중 미등록 <b>'+miss.length+'</b>명</span></div><div class="card-b">'+
+      repKpis([['이 달 미등록',miss.length+'명'],['이 달 등록',(act-miss.length)+'명']])+
+      repTbl([{l:'번호',k:'no',w:'52px'},{l:'성명',k:'name',w:'72px'},{l:'인정등급',k:'grade',w:'64px'},{l:'생활실',k:'room',w:'54px'},{l:'입소일',k:'admit',t:'date',w:'82px'},{l:'비고',k:'note'}],
+        miss, '이 달 상담일지를 재원자 모두 등록했습니다.')+
+    '</div></div>';
+  }
+};
+
+/* ============================================================
+   HC — ⑦ 건강·간호: 어르신별 개별 선택 → 이전 접종 내용
+   ============================================================ */
+const HC = {
+  res:'',
+  recs(nm){ return (db.mods.healthchk||[]).filter(r=>r.resident===nm).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))); },
+  pick(nm){ this.res=(this.res===nm?'':nm); this.refresh(); },
+  refresh(){
+    const el=document.getElementById('hcPanel');
+    if(el){ el.outerHTML=this.panel(); }
+    const node=document.getElementById('hcPanel'); if(node&&node.scrollIntoView&&this.res){ try{ node.scrollIntoView({block:'start'}); }catch(e){} }
+  },
+  panel(){
+    const rs=(db.residents||[]).filter(r=>r.status!=='퇴소');
+    const nm=this.res; let body='';
+    if(nm){
+      const list=this.recs(nm);
+      const vac=list.filter(r=>String(r.kind||'').indexOf('접종')>=0);
+      const chk=list.filter(r=>String(r.kind||'').indexOf('접종')<0);
+      const last=vac[0];
+      body+='<div style="margin-top:10px">'+repKpis([['어르신',nm],['접종 기록',vac.length+'건'],['건강진단',chk.length+'건'],['최근 접종',last?(last.date+' '+last.kind):'-'],['차기 예정',(last&&last.nextDue)?last.nextDue:'-']])+'</div>';
+      body+='<div class="rp-extra"><div class="rp-extra-h">이전 접종 내용 — '+esc(nm)+'</div>'+
+        repTbl([{l:'접종일',k:'date',t:'date',w:'86px'},{l:'접종 종류',k:'kind',w:'110px'},{l:'기관',k:'place',w:'90px'},{l:'결과',k:'result',w:'70px'},{l:'차기 예정',k:'nextDue',t:'date',w:'86px'},{l:'비고',k:'note'}],
+          vac.map(r=>({date:r.date, kind:r.kind, place:r.place, result:r.result, nextDue:r.nextDue, note:r.note})), '이 어르신의 예방접종 기록이 없습니다.')+'</div>';
+      body+='<div class="rp-extra"><div class="rp-extra-h">건강진단(검진) 내용 — '+esc(nm)+'</div>'+
+        repTbl([{l:'검진일',k:'date',t:'date',w:'86px'},{l:'구분',k:'kind',w:'110px'},{l:'기관',k:'place',w:'90px'},{l:'결과',k:'result',w:'70px'},{l:'차기 예정',k:'nextDue',t:'date',w:'86px'},{l:'비고',k:'note'}],
+          chk.map(r=>({date:r.date, kind:r.kind, place:r.place, result:r.result, nextDue:r.nextDue, note:r.note})), '이 어르신의 건강진단 기록이 없습니다.')+'</div>';
+    } else {
+      body+='<div class="rep-hint" style="margin-top:10px">'+ic('pill')+'<span>어르신 이름을 누르면 <b>이전 접종 내용</b>(접종일·종류·기관·결과·차기 예정)과 건강진단 기록을 모아서 보여줍니다.</span></div>';
+    }
+    return '<div class="card hc-bar" id="hcPanel"><div class="card-h"><h2>어르신별 이전 접종 내용</h2>'+
+      '<span class="note">어르신을 개별 선택하면 그 어르신의 지난 접종·검진 기록을 확인할 수 있습니다</span>'+
+      (nm?'<div class="right"><button class="btn sm ghost" onclick="HC.pick(\'\')">선택 해제</button></div>':'')+'</div>'+
+      '<div class="card-b"><div class="qc-chips hc-chips">'+rs.map(r=>'<button class="qc-chip sm'+(nm===r.name?' on':'')+'" onclick="HC.pick(\''+esc(r.name)+'\')">'+esc(r.name)+(this.recs(r.name).length?' <span class="rm">'+this.recs(r.name).length+'</span>':'')+'</button>').join('')+'</div>'+body+'</div></div>';
+  }
+};
+
+/* ============================================================
+   DIS — ⑧ 퇴소자 현황 ⑨ 재원자·퇴소자 월별
+   ============================================================ */
+const DIS = {
+  months(){
+    const set={}; const d=new Date(TODAY);
+    for(let i=0;i<12;i++) set[ymd(new Date(d.getFullYear(), d.getMonth()-i, 1)).slice(0,7)]=1;
+    (db.mods.discharged||[]).forEach(r=>{ if(/^\d{4}-\d{2}/.test(String(r.disDate||''))) set[monthKey(r.disDate)]=1; });
+    return Object.keys(set).sort().reverse();
+  },
+  ym(){ return UI.disMonth || thisMonth(); },
+  setMonth(m){ UI.disMonth=m; ERP.route(); },
+  stat(ym){
+    const end=repEnd(ym); const active=[]; const newIn=[];
+    (db.residents||[]).forEach(r=>{ if(r.status==='퇴소') return; if(r.admit && r.admit>end) return;
+      active.push({no:r.no||'-', name:r.name, gender:r.gender||'', grade:r.grade||'', room:r.room||'-', admit:r.admit||'', kind:'재원'});
+      if(monthKey(r.admit)===ym) newIn.push(r.name); });
+    (db.mods.discharged||[]).forEach(r=>{ if(r.admit && r.admit>end) return; if(r.disDate && r.disDate<=end) return;
+      active.push({no:r.no||'-', name:r.name, gender:r.gender||'', grade:r.grade||'', room:'-', admit:r.admit||'', kind:'재원(이후 퇴소)'}); });
+    const out=(db.mods.discharged||[]).filter(r=>monthKey(r.disDate)===ym).slice().sort((a,b)=>String(a.disDate).localeCompare(String(b.disDate)));
+    return {active:active, out:out, newIn:newIn};
+  }
+};
+function vDischarged(){
+  const ym=DIS.ym(), m=repMLabel(ym), st=DIS.stat(ym), ms=DIS.months();
+  let html='<div class="ind-toolbar" style="border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:12px;flex-wrap:wrap">'+
+    '<b style="font-size:15.6px;color:var(--primary-d)">월별 재원자 · 퇴소자</b>'+
+    ms.map(x=>'<button class="fchip'+(x===ym?' on':'')+'" onclick="DIS.setMonth(\''+x+'\')">'+x.replace('-','.')+'</button>').join('')+
+    '<span style="margin-left:auto;font-size:14.3px;color:var(--muted)">'+esc(m)+' 말일 기준 · 달을 누르면 그 달의 재원자·퇴소자를 봅니다</span></div>';
+  html+='<div class="kpis">'+
+    '<div class="kpi"><div class="lb">'+esc(m)+' 재원자</div><div class="vl">'+st.active.length+'<small>명</small></div><div class="dsc">월말 기준 재원</div></div>'+
+    '<div class="kpi '+(st.out.length?'amber':'')+'"><div class="lb">'+esc(m)+' 퇴소자</div><div class="vl">'+st.out.length+'<small>명</small></div><div class="dsc">그 달 퇴소</div></div>'+
+    '<div class="kpi blue"><div class="lb">이 달 신규 입소</div><div class="vl">'+st.newIn.length+'<small>명</small></div></div>'+
+    '<div class="kpi"><div class="lb">누적 퇴소자</div><div class="vl">'+(db.mods.discharged||[]).length+'<small>명</small></div><div class="dsc">전체 퇴소자 현황</div></div></div>';
+  html+='<div class="card" style="margin-bottom:12px" id="disMonth"><div class="card-h"><h2>'+esc(m)+' 재원자 ('+st.active.length+'명)</h2><span class="note">'+esc(m)+' 말일 기준 재원 중인 수급자</span></div><div class="card-b">'+
+    repTbl([{l:'번호',k:'no',w:'56px'},{l:'성명',k:'name',w:'70px'},{l:'성별',k:'gender',w:'44px'},{l:'인정등급',k:'grade',w:'66px'},{l:'생활실',k:'room',w:'54px'},{l:'입소일',k:'admit',t:'date',w:'86px'},{l:'구분',k:'kind'}], st.active, '이 달 재원자가 없습니다.')+
+    '</div></div>';
+  html+='<div class="card" style="margin-bottom:12px" id="disOut"><div class="card-h"><h2>'+esc(m)+' 퇴소자 ('+st.out.length+'명)</h2><span class="note">'+esc(m)+' 중 퇴소한 수급자</span></div><div class="card-b">'+
+    repTbl([{l:'성명',k:'name',w:'66px'},{l:'성별',k:'gender',w:'44px'},{l:'입소일',k:'admit',t:'date',w:'86px'},{l:'퇴소일',k:'disDate',t:'date',w:'86px'},{l:'재원기간',k:'stay',w:'104px'},{l:'퇴소사유',k:'reason'},{l:'퇴소처',k:'place',w:'96px'}],
+      st.out.map(r=>({name:r.name, gender:r.gender, admit:r.admit, disDate:r.disDate, stay:repStay(r.admit,r.disDate), reason:r.reason, place:r.place})), '이 달 퇴소자는 없습니다.')+
+    '</div></div>';
+  html+=ERP.moduleView('discharged');
+  return html;
+}
+
+/* ============================================================
+   PR — ⑪ 프로그램 수급자 반응 및 특이사항 (참여 여부·미참여 사유)
+   ============================================================ */
+const PR_REASONS=['컨디션 저하','외출·외박','면회','병원 진료','거부·불참','수면 중','기타'];
+const PR = {
+  recs(){ return (db.mods.program||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(a.name).localeCompare(String(b.name))); },
+  cur(){
+    const list=this.recs(); if(!list.length) return null;
+    let r=list.find(x=>x._id===UI.prRec); if(!r){ r=list[0]; UI.prRec=r._id; }
+    return r;
+  },
+  map(rec){ let m={}; try{ m=JSON.parse((rec&&rec.part)||'{}')||{}; }catch(e){ m={}; } return m; },
+  state(rec,nm){
+    const e=this.map(rec)[nm];
+    if(e) return {j:(Number(e.j)===0?0:1), m:e.m||'', r:e.r||'', rt:e.rt||''};
+    return {j:1, m:'', r:'', rt:''};   /* 참여 여부를 아직 안 적은 회차는 참여로 시작 */
+  },
+  commit(rec,map){
+    /* 참여 여부를 건드리지 않은 수급자도 '참여'로 채워 집계·인원이 항상 전체 기준이 되게 한다 */
+    this.rs().forEach(r=>{ if(!map[r.name]) map[r.name]={j:1, m:'', r:'', rt:''}; });
+    rec.part=JSON.stringify(map);
+    const names=Object.keys(map).filter(n=>Number(map[n].j)!==0);
+    rec.participants=names.length;
+    rec.members=names.join(', ');
+    ERP.save();
+  },
+  rs(){ return (db.residents||[]).filter(r=>r.status!=='퇴소'); },
+  counts(rec){
+    const m=this.map(rec); const rs=this.rs(); const j=rs.filter(r=>this.state(rec,r.name).j).length;
+    return {join:j, abs:rs.length-j, total:rs.length};
+  },
+  pick(id){ UI.prRec=id; this.refresh(); },
+  refresh(){ const el=document.getElementById('prPanel'); if(el) el.outerHTML=this.panel(); },
+  join(nm,on){
+    const rec=this.cur(); if(!rec) return;
+    const m=this.map(rec); const cur=this.state(rec,nm);
+    m[nm]={j:on?1:0, m:cur.m, r:on?'':cur.r, rt:on?'':cur.rt};
+    this.commit(rec,m); this.refresh();
+  },
+  all(on){
+    const rec=this.cur(); if(!rec) return;
+    const m=this.map(rec);
+    this.rs().forEach(r=>{ const cur=this.state(rec,r.name); m[r.name]={j:on?1:0, m:cur.m, r:on?'':cur.r, rt:on?'':cur.rt}; });
+    this.commit(rec,m); this.refresh();
+    toast(on?'전체 참여로 표시했습니다':'전체 미참여로 표시했습니다');
+  },
+  memo(nm,v){ const rec=this.cur(); if(!rec) return; const m=this.map(rec); const cur=this.state(rec,nm); m[nm]={j:cur.j, m:v, r:cur.r, rt:cur.rt}; this.commit(rec,m); this.cnts(rec); },
+  reason(nm,v){ const rec=this.cur(); if(!rec) return; const m=this.map(rec); const cur=this.state(rec,nm); m[nm]={j:0, m:cur.m, r:v, rt:cur.rt}; this.commit(rec,m); },
+  rt(nm,v){ const rec=this.cur(); if(!rec) return; const m=this.map(rec); const cur=this.state(rec,nm); m[nm]={j:0, m:cur.m, r:cur.r, rt:v}; this.commit(rec,m); },
+  save(toastIt){
+    const rec=this.cur(); if(!rec) return;
+    this.commit(rec,this.map(rec));
+    if(toastIt){ const c=this.counts(rec); toast('저장 완료 — 참여 '+c.join+'명 / 미참여 '+c.abs+'명'); }
+  },
+  cnts(rec){ const c=this.counts(rec); const a=document.getElementById('prJoin'), b=document.getElementById('prAbs'); if(a) a.textContent=c.join; if(b) b.textContent=c.abs; },
+  panel(){
+    const rec=this.cur(); if(!rec) return '';
+    const list=this.recs().slice(0,10); const rs=this.rs(); const c=this.counts(rec);
+    let h='<div class="card" id="prPanel" style="margin-top:14px">';
+    h+='<div class="card-h"><h2>프로그램 수급자 반응 및 특이사항</h2>'+
+      '<span class="note">각 수급자별 <b>참여 여부 체크</b> — 참여하면 반응·특이사항 입력, 미참여면 미참여 사유 입력이 열립니다</span>'+
+      '<div class="right"><span class="pr-cnt">참여 <b id="prJoin">'+c.join+'</b>명 / 미참여 <b id="prAbs">'+c.abs+'</b>명</span></div></div>';
+    h+='<div class="card-b">';
+    h+='<div class="qc-lab">실시 회차 선택 (최근 10회차)</div><div class="qc-chips" id="prSessions">'+
+      list.map(p=>'<button class="qc-chip sm'+(p._id===rec._id?' on':'')+'" onclick="PR.pick(\''+esc(p._id)+'\')">'+esc(String(p.date).slice(5).replace('-','.'))+' · '+esc(p.kind||'')+' · '+esc(p.name)+'</button>').join('')+'</div>';
+    h+='<div class="pr-bar"><b>'+esc(rec.date)+' · '+esc(rec.kind||'')+' · '+esc(rec.name)+'</b>'+
+      '<span style="font-size:13.65px;color:var(--muted)">'+(rec.group?esc(rec.group)+' · ':'')+(rec.leader?esc(rec.leader)+' · ':'')+'참석 '+(rec.participants||0)+'명</span>'+
+      '<div class="right"><button class="btn sm" onclick="PR.all(1)">전체 참여</button><button class="btn sm" onclick="PR.all(0)">전체 미참여</button>'+
+        '<button class="btn sm pri" onclick="PR.save(true)">'+ic('ok')+'저장</button></div></div>';
+    h+='<div class="tbl-wrap"><table class="tbl pr-tbl" id="prTbl"><thead><tr><th style="width:110px">수급자</th><th style="width:96px">참여 여부</th><th>수급자 반응 · 특이사항</th><th style="width:310px">미참여 사유</th></tr></thead><tbody>';
+    rs.forEach(r=>{
+      const s=this.state(rec,r.name);
+      h+='<tr data-nm="'+esc(r.name)+'" class="'+(s.j?'':'pr-absent')+'"><td class="name">'+esc(r.name)+'<span class="rm"> '+esc(r.room||'')+'</span></td>'+
+        '<td><label class="pr-chk'+(s.j?'':' off')+'"><input type="checkbox" class="pr-join" data-nm="'+esc(r.name)+'"'+(s.j?' checked':'')+' onchange="PR.join(this.getAttribute(\'data-nm\'),this.checked)"><span>'+(s.j?'참여':'미참여')+'</span></label></td>'+
+        '<td><input type="text" class="pr-in pr-memo" data-nm="'+esc(r.name)+'" placeholder="'+(s.j?'반응·특이사항 입력':'참여 체크 시 입력')+'" value="'+esc(s.m)+'"'+(s.j?'':' disabled')+' oninput="PR.memo(this.getAttribute(\'data-nm\'),this.value)"></td>'+
+        '<td><div class="pr-abs'+(s.j?' off':'')+'">'+
+          '<select class="pr-in pr-reason" data-nm="'+esc(r.name)+'"'+(s.j?' disabled':'')+' onchange="PR.reason(this.getAttribute(\'data-nm\'),this.value)"><option value="">미참여 사유 선택</option>'+PR_REASONS.map(x=>'<option'+(s.r===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+
+          '<input type="text" class="pr-in pr-rt" data-nm="'+esc(r.name)+'" placeholder="직접 입력(기타)" value="'+esc(s.rt)+'"'+(s.j?' disabled':'')+' oninput="PR.rt(this.getAttribute(\'data-nm\'),this.value)"></div></td></tr>';
+    });
+    h+='</tbody></table></div>';
+    h+='<div style="font-size:13.65px;color:var(--muted);line-height:1.6;margin-top:8px">미참여 사유: '+esc(PR_REASONS.join(' / '))+' — 미참여로 바꾸면 사유 입력란이 바로 열리고, 참여로 바꾸면 반응·특이사항 입력란이 열립니다. 변경하면 자동 저장되고 [저장]을 누르면 저장 완료 안내가 나옵니다.</div>';
+    h+='</div></div>';
+    return h;
+  }
+};
+</script>
+<script>
+/* ============================================================
    시드 · 화면(대시보드·지표·메뉴·면회·수납·보고서) · 시작
    ============================================================ */
 /* ============================================================
@@ -11427,9 +12165,12 @@ function vMenu(menuId){
          '<button class="btn pri" onclick="ERP.form(\''+cur+'\')">'+ic('plus')+'새 기록</button>':'');
   if(typeof AUDIT!=='undefined') html+=AUDIT.banner(menuId);
   html+='<div class="tabs">'+tabs.map(t=>'<button class="tab '+(t.id===cur?'on':'')+'" onclick="ERP.go(\''+menuId+'\',\''+t.id+'\')">'+esc(t.nm)+(t.cnt!==null?'<span class="n">'+t.cnt+'</span>':'')+'</button>').join('')+'</div>';
+  /* v1.15 ④ 입소·사정·계획 — 수급자 체크 → 개인별 확인 (퇴소자 현황 탭 제외) */
+  if(menuId==='assess' && cur!=='discharged' && typeof RCHK!=='undefined') html+=RCHK.panel();
   if(cur==='week') html+=vWeek();
   else if(cur==='tenure') html+=vTenure();
   else if(cur==='msg') html+=vMsgCenter();
+  else if(cur==='discharged' && typeof DIS!=='undefined') html+=vDischarged();
   else if(typeof QC!=='undefined' && QC.CARD[cur]){
     const mode=QC.modeOf(cur);
     html+=QC.modeBar(cur);
@@ -11440,7 +12181,15 @@ function vMenu(menuId){
       html+=QC.card(cur);
     }
   }
-  else html+=ERP.moduleView(cur);
+  else {
+    /* v1.15 ⑦ 건강진단·접종 이전 접종 내용 / ③ 급여제공계획 반기별 결과평가·미수립 / ⑩ 상담일지 미등록 */
+    if(cur==='healthchk' && typeof HC!=='undefined') html+=HC.panel();
+    if(cur==='careplan' && typeof CPN!=='undefined') html+=CPN.panel();
+    if(cur==='consult' && typeof CONS!=='undefined') html+=CONS.panel();
+    html+=ERP.moduleView(cur);
+  }
+  /* v1.15 ⑪ 프로그램 수급자 반응 및 특이사항 — 수급자별 참여 여부 체크·미참여 사유 */
+  if(cur==='program' && typeof PR!=='undefined') html+=PR.panel();
   return html;
 }
 
@@ -11708,10 +12457,15 @@ function vReport(){
   html+='<div class="rep-grid">'+LEGAL.map(r=>'<div class="rep legal"><div class="ic">'+ic(r.ic)+'</div><b>'+esc(r.nm)+'</b><p>'+esc(r.d)+'</p>'+
     '<div class="row"><button class="btn sm pri" onclick="ERP.openLegal(\''+r.id+'\',\'\')">'+ic('doc')+'미리보기</button>'+
     (r.all?'<button class="btn sm" onclick="ERP.legalAll(\''+r.id+'\')">'+ic('print')+'전체 일괄</button>':'')+'</div></div>').join('')+'</div>';
-  html+='<div class="sec-h" style="margin-top:20px">업무 보고서 · 출력<span>평가 대비 산출물 10종</span></div>';
-  html+='<div class="rep-grid">'+REPORTS.map(r=>'<div class="rep"><div class="ic">'+ic(r.ic)+'</div><b>'+esc(r.nm)+'</b><p>'+esc(r.d)+'</p>'+
+  html+='<div class="sec-h" style="margin-top:20px">업무 보고서 · 출력<span>평가 대비 산출물 10종 · 항목별 체크 → 개별 상세 확인 · 월별 확인</span></div>';
+  html+=REP.bar();
+  html+='<div class="rep-grid">'+REPORTS.map(r=>'<div class="rep'+(REP.sel[r.id]?' sel':'')+'" data-rep="'+r.id+'">'+
+    '<div class="rep-top"><div class="ic">'+ic(r.ic)+'</div><label class="rep-chk" title="체크하면 아래에 이 항목의 상세가 펼쳐집니다"><input type="checkbox" class="rep-sel" data-rep="'+r.id+'"'+(REP.sel[r.id]?' checked':'')+' onchange="REP.toggle(\''+r.id+'\',this.checked)"><span>선택</span></label></div>'+
+    '<b>'+esc(r.nm)+'</b><p>'+esc(r.d)+'</p>'+
     '<div class="row"><button class="btn sm pri" onclick="ERP.printRep(\''+r.id+'\',1)">'+ic('doc')+'미리보기</button>'+
-    '<button class="btn sm" onclick="ERP.printRep(\''+r.id+'\')">'+ic('print')+'A4 인쇄</button></div></div>').join('')+'</div>';
+    '<button class="btn sm" onclick="ERP.printRep(\''+r.id+'\')">'+ic('print')+'A4 인쇄</button>'+
+    '<button class="btn sm" onclick="REP.open(\''+r.id+'\')">'+ic('check')+'상세</button></div></div>').join('')+'</div>';
+  html+='<div id="repDetail">'+REP.detailHTML()+'</div>';
   return html;
 }
 
@@ -11787,65 +12541,18 @@ ERP.printBill=function(){
 function docFor(id){
   if(id==='eval') return docEvalResult();
   if(id==='evalchk') return docEvalCheck();
-  /* 어르신 검색(보고서·출력 화면) — 선택한 어르신 기록만 문서에 담는다 */
+  /* v1.15: 업무 보고서 8종 — 월별(REP.month) 기준, REP.data 상세 표와 같은 데이터로 A4 출력 */
   const repSet=(typeof RS!=='undefined')?RS.set('report'):null;
   const repNm=repSet? RS.hits(RS.q.report).slice(0,2).map(r=>r.name).join('·'):'';
   const rtag=repSet? ' · 「'+repNm+'」':'';
-  const rf=(mod,rows)=>(repSet? rows.filter(r=>RS.rowMatch(mod,r,repSet)) : rows);
-  const R={committee:()=>{
-      let h=ERP.docHead('운영위원회 회의록 모음','2026년도 · '+db.mods.committee.length+'회');
-      h+=ERP.docTable([{l:'회의일',k:'date',w:'13%'},{l:'차수',k:'round',w:'15%'},{l:'참석',k:'attendees',t:'num',w:'7%'},{l:'종사자대표',k:'s',w:'9%'},{l:'수급자·보호자',k:'u',w:'11%'},{l:'안건',k:'agenda'},{l:'결정사항',k:'decisions'}],
-        db.mods.committee.map(r=>({date:r.date,round:r.round,attendees:r.attendees,s:r.staffRep?'참여':'미참여',u:r.userRep?'참여':'미참여',agenda:r.agenda,decisions:r.decisions})));
-      return h;
-    },
-    consult:()=>{
-      const m=thisMonth(); const rows=rf('consult',db.mods.consult.filter(r=>monthKey(r.date)===m));
-      let h=ERP.docHead('월간 상담일지',m.replace('-','년 ')+'월'+rtag+' · '+rows.length+'건');
-      h+=ERP.docTable([{l:'일자',k:'date',w:'12%'},{l:'수급자',k:'resident',w:'11%'},{l:'방법',k:'kind',w:'10%'},{l:'주제',k:'topic',w:'14%'},{l:'상담내용',k:'content'},{l:'조치',k:'action',w:'18%'},{l:'상담자',k:'staff',w:'10%'}],rows);
-      return h;
-    },
-    night:()=>{
-      const m=thisMonth(); const rows=rf('night',db.mods.night.filter(r=>monthKey(r.date)===m));
-      let h=ERP.docHead('야간점검일지',m.replace('-','년 ')+'월'+rtag+' · '+rows.length+'건');
-      h+=ERP.docTable([{l:'일자',k:'date',w:'12%'},{l:'시간',k:'time',w:'8%'},{l:'수급자',k:'resident',w:'11%'},{l:'상태',k:'state',w:'10%'},{l:'안전점검',k:'safety'},{l:'특이사항·인계',k:'note'},{l:'점검자',k:'staff',w:'10%'}],rows);
-      return h;
-    },
-    careplan:()=>{
-      const rows=rf('careplan',db.mods.careplan);
-      let h=ERP.docHead('급여제공계획 목록','수급자별 개별 급여제공계획'+rtag+' · '+rows.length+'건');
-      h+=ERP.docTable([{l:'수급자',k:'resident',w:'10%'},{l:'작성일',k:'written',w:'11%'},{l:'작성자',k:'writer',w:'9%'},{l:'목표',k:'goal',w:'24%'},{l:'세부 제공내용',k:'body'},{l:'재수립',k:'review',w:'11%'}],rows);
-      return h;
-    },
-    program:()=>{
-      const m=thisMonth(); const rows=rf('program',db.mods.program.filter(r=>monthKey(r.date)===m));
-      let h=ERP.docHead('프로그램 실시일지',m.replace('-','년 ')+'월'+rtag+' · '+rows.length+'건');
-      h+=ERP.docTable([{l:'일자',k:'date',w:'12%'},{l:'영역',k:'kind',w:'11%'},{l:'프로그램',k:'name',w:'20%'},{l:'그룹',k:'group',w:'10%'},{l:'진행자',k:'leader',w:'10%'},{l:'참석',k:'participants',t:'num',w:'7%'},{l:'진행내용',k:'content'}],rows);
-      return h;
-    },
-    bill:()=>{
-      const cur=UI.billMonth||(db.mods.bill[0]||{}).month||thisMonth();
-      const rows=rf('bill',(db.mods.bill||[]).filter(r=>r.month===cur));
-      let h=ERP.docHead('월별 청구·수납 대장',cur.replace('-','년 ')+'월'+rtag);
-      h+=ERP.docTable([{l:'수급자',k:'resident',w:'12%'},{l:'본인부담률',k:'copay',w:'11%'},{l:'급여비(공단)',k:'benefit',t:'num'},{l:'본인부담',k:'self',t:'num'},{l:'식사재료비',k:'meal',t:'num'},{l:'비급여',k:'extra',t:'num'},{l:'수납',k:'status',w:'9%'}],rows);
-      return h;
-    },
-    staff:()=>{
-      let h=ERP.docHead('직원 교육·건강검진 현황','직원 '+db.staff.length+'명');
-      h+=ERP.docTable([{l:'성명',k:'name',w:'12%'},{l:'직종',k:'role',w:'14%'},{l:'입사일',k:'empDate',w:'12%'},{l:'건강검진',k:'health',w:'12%'},{l:'근골격계',k:'msk',w:'12%'},{l:'4대보험',k:'ins',w:'9%'},{l:'교육 이수',k:'tr'}],
-        db.staff.map(s=>{const t=db.mods.training.filter(x=>x.staff===s.name);return {name:s.name,role:s.role,empDate:s.empDate,health:s.health,msk:s.msk,ins:s.insurance?'가입':'미가입',tr:t.length+'회 ('+t.map(x=>x.kind).slice(-2).join(', ')+')'};}));
-      return h;
-    },
-    census:()=>{
-      const base=db.residents.filter(r=>r.status!=='퇴소');
-      const list=repSet? base.filter(r=>repSet.has(r.name)) : base;
-      let h=ERP.docHead('수급자 현황표(재원자 명단)',ymd(TODAY)+' 기준'+rtag+' · '+list.length+'명');
-      h+=ERP.docTable([{l:'번호',k:'no',w:'8%'},{l:'성명',k:'name',w:'9%'},{l:'성별',k:'gender',w:'6%'},{l:'생년월일',k:'birth',w:'11%'},{l:'등급',k:'grade',w:'8%'},{l:'생활실',k:'room',w:'7%'},{l:'입소일',k:'admit',w:'11%'},{l:'주요질환',k:'disease'},{l:'보호자',k:'g',w:'14%'}],
-        list.map(r=>({no:r.no,name:r.name,gender:r.gender,birth:r.birth,grade:r.grade,room:r.room,admit:r.admit,disease:r.disease,g:r.guardian+'('+r.relation+')'})));
-      h+='<div class="note">※ 개인정보가 포함된 출력물입니다. 보관·폐기 시 개인정보 보호 규정을 준수하세요.</div>'+ERP.docFoot();
-      return h;
-    }};
-  let h=R[id]?R[id]():'';
-  if(!h) return '';
+  if(typeof REP==='undefined') return '';
+  const d=REP.data(id);
+  if(!d || !d.cols || !d.cols.length) return '';
+  let h=ERP.docHead(d.nm, d.sub+rtag);
+  if(d.kpis && d.kpis.length) h+='<div class="sum">'+d.kpis.map(k=>'<div>'+esc(k[0])+' <b>'+esc(String(k[1]))+'</b></div>').join('')+'</div>';
+  h+=ERP.docTable(d.cols.map(c=>({l:c.l,k:c.k,t:c.t,w:c.w})), d.rows);
+  (d.extra||[]).forEach(e=>{ h+='<h3>'+esc(e.title)+'</h3>'+ERP.docTable(e.cols.map(c=>({l:c.l,k:c.k,t:c.t,w:c.w})), e.rows); });
+  if(d.note) h+='<div class="note">'+esc(d.note)+'</div>';
   h+='<div class="sig"><div><i></i>작성자</div><div><i></i>확인자(시설장)</div></div>'+ERP.docFoot();
   return h;
 }
