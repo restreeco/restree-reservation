@@ -12963,12 +12963,12 @@ const ROBAN={
     const docs4=['arest_opin','arest_agree','arest_review','arest_release'];
     const miss4=docs4.filter(k=>!this.get(k)).length;
     const altOk=this.get('arest_alt');
-    let rstLv='ok', rstDesc='신체제한 기록 0건';
+    let rstLv='ok', rstDesc='신체제한 기록 0건 · 4서류 증빙 '+(4-miss4)+'/4'+(altOk?' · 대안 검토 기록 확인':' · 대안 검토 기록 미확인');
     if(rst.length){
       rstLv=rstOver?'risk':(miss4?'warn':'ok');
       rstDesc='신체제한 기록 '+rst.length+'건 · 2시간 초과 '+rstOver+'건 · 4서류 증빙 '+(4-miss4)+'/4'+(altOk?' · 대안 검토 기록 확인':' · 대안 검토 기록 미확인')+' — 소견서·동의서·정기 재검토·사용·해제 기록';
     }
-    push({grp:'abuse', id:'ab_restraint', title:'신체억제대 4서류·대안 검토', level:rstLv, count:rstOver||miss4||(rst.length&&!altOk?1:0),
+    push({grp:'abuse', id:'ab_restraint', title:'신체억제대 4서류·대안 검토', level:rstLv, count:rst.length?(rstOver||miss4||(altOk?0:1)):0,
       desc:rstDesc, basis:'2권 pp.69~70, 214~223 · 1권 p.75', go:['rights','restraint']});
 
     const tr=(db.mods.training||[]).filter(t=>String(t.date||'')>=dAgo(365)&&/노인인권|학대/.test(String(t.kind||'')));
