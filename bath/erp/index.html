@@ -1,5 +1,5 @@
 <!--
-  레스트리 재가급여 시스템 v2.0 — 방문목욕 간소화 ERP
+  레스트리 재가급여 시스템 v2.3 — 방문목욕 간소화 ERP
   © 2026 김종문 (Restree). All rights reserved.
   무단 복제·배포·유출 금지. 이 파일은 레스트리 업무용 저작물입니다.
   평가기준: 국민건강보험공단 2026년 재가급여 평가매뉴얼 · 고시 별표1 <개정 2025.12.16>
@@ -9,8 +9,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>방문목욕 간소화 ERP | 레스트리</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>방문목욕 간소화 ERP v2.3 | 레스트리</title>
 <style>@charset "utf-8";
 /* ==========================================================================
    레스트리 재가급여 시스템 v2.0 — 공통 디자인 시스템
@@ -604,6 +607,300 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 60px}
 .big{font-size:1.6rem;font-weight:900;color:var(--olive);font-variant-numeric:tabular-nums}
 </style>
 <style id="rpDocCss">__PAYROLL_CSS__</style>
+<style>/* ============================================================
+   AUTH 공통 UI — 로그인 게이트 · 첫 로그인 PW 변경 · 사용자 칩 · 계정·권한 관리 · 모바일
+   (eval2025 v1.18 / 재가 4종 v2.3 공통)
+   ============================================================ */
+#authGate, #authPwModal, #authPwTip, #authToast, .rb-wrap, .auth-deny, #authUserBox, #authUserBox * {
+  font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
+  box-sizing: border-box;
+}
+#authGate * { box-sizing: border-box; }
+
+/* ---------- 로그인 게이트 ---------- */
+#authGate {
+  position: fixed; inset: 0; z-index: 100000;
+  display: none; align-items: flex-start; justify-content: center;
+  overflow-y: auto; padding: 26px 16px 40px;
+  background: radial-gradient(1100px 620px at 12% -10%, #1e5544 0%, transparent 60%),
+              radial-gradient(900px 600px at 100% 110%, #0f5540 0%, transparent 55%),
+              linear-gradient(160deg, #0c241d 0%, #123a2e 52%, #0f2f26 100%);
+  -webkit-overflow-scrolling: touch;
+}
+#authGate.on { display: flex; }
+body.auth-locked { overflow: hidden !important; }
+body.auth-locked #app, body.auth-locked .shell, body.auth-locked .main, body.auth-locked #main,
+body.auth-locked .content, body.auth-locked .app-head, body.auth-locked .topnav { pointer-events: none !important; }
+
+.ag-card {
+  width: 100%; max-width: 430px; margin: auto 0; background: #fff; color: #12211c;
+  border-radius: 20px; padding: 24px 24px 18px;
+  box-shadow: 0 30px 80px -24px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .08);
+  font-size: 15px; line-height: 1.5; text-align: left;
+}
+.ag-card.ag-shake { animation: agShake .32s ease; }
+@keyframes agShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 50%{transform:translateX(6px)} 75%{transform:translateX(-4px)} }
+.ag-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.ag-mark { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(150deg, #166b51, #0f2f26); color: #cdeadd; display: grid; place-items: center; font-weight: 900; font-size: 20px; flex: 0 0 40px; }
+.ag-logo b { display: block; font-size: 16px; letter-spacing: -.3px; }
+.ag-logo em { display: block; font-style: normal; font-size: 12px; color: #6d7d75; margin-top: 1px; }
+.ag-h { margin: 0 0 4px; font-size: 24px; letter-spacing: -.6px; color: #0f2f26; }
+.ag-sub { margin: 0 0 14px; font-size: 13px; color: #5d6d66; line-height: 1.55; }
+.ag-field { margin-bottom: 11px; }
+.ag-field label { display: block; font-size: 12.5px; font-weight: 800; color: #33453e; margin-bottom: 5px; }
+.ag-field label small { font-weight: 600; color: #8a988f; font-size: 11.5px; margin-left: 4px; }
+.ag-card input[type="text"], .ag-card input[type="password"], .ag-card input[type="number"] {
+  width: 100%; height: 48px; border: 1.5px solid #cfd9d2; border-radius: 11px; padding: 0 13px;
+  font-size: 16.5px; color: #12211c; background: #fbfcfb; outline: none; -webkit-appearance: none; appearance: none;
+}
+.ag-card input:focus { border-color: #166b51; background: #fff; box-shadow: 0 0 0 3px rgba(22, 107, 81, .14); }
+.ag-pw { position: relative; }
+.ag-pw input { padding-right: 46px !important; }
+.ag-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: 0; background: none; font-size: 17px; cursor: pointer; color: #6d7d75; }
+.ag-err { min-height: 18px; font-size: 12.5px; color: #b8432f; font-weight: 700; margin: 2px 0 6px; line-height: 1.45; }
+.ag-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 48px;
+  border: 0; border-radius: 12px; background: linear-gradient(160deg, #1a7559, #0f5540); color: #fff;
+  font-size: 16.5px; font-weight: 800; letter-spacing: -.2px; cursor: pointer; padding: 0 16px; font-family: inherit;
+}
+.ag-btn:hover { filter: brightness(1.06); }
+.ag-btn:active { transform: translateY(1px); }
+.ag-btn.rb-sm { width: auto; min-height: 38px; font-size: 13.5px; padding: 0 14px; border-radius: 10px; }
+.ag-skip { display: block; width: 100%; margin-top: 8px; min-height: 42px; border: 0; background: none; color: #6d7d75; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; font-family: inherit; }
+.ag-master { margin-top: 14px; padding: 9px 12px; border-radius: 10px; background: #f4f6f2; border: 1px solid #e2e7e1; font-size: 12px; color: #5d6d66; line-height: 1.55; }
+.ag-master b { color: #12211c; }
+.ag-demo { margin-top: 12px; }
+.ag-demo-h { display: flex; flex-direction: column; gap: 1px; margin-bottom: 6px; }
+.ag-demo-h b { font-size: 12.5px; color: #33453e; }
+.ag-demo-h span { font-size: 11.5px; color: #8a988f; }
+.ag-demo-item {
+  display: flex; align-items: center; gap: 7px; width: 100%; min-height: 40px; margin-bottom: 4px; padding: 4px 10px;
+  border: 1px solid #dbe5de; border-radius: 10px; background: #f8fbf9; cursor: pointer; text-align: left; font-family: inherit;
+}
+.ag-demo-item:hover { border-color: #166b51; background: #eef7f2; }
+.ag-demo-item b { font-size: 13.5px; color: #12211c; }
+.ag-demo-item em { font-style: normal; font-size: 11.5px; color: #166b51; font-weight: 700; }
+.ag-demo-item span { margin-left: auto; font-size: 11.5px; color: #6d7d75; font-variant-numeric: tabular-nums; }
+.ag-demo-note { font-size: 11.5px; color: #8a988f; margin-top: 4px; line-height: 1.5; }
+.ag-foot { margin-top: 14px; text-align: center; font-size: 11px; color: #9aa79f; }
+
+/* ---------- 첫 로그인 비밀번호 변경 모달 ---------- */
+#authPwModal { position: fixed; inset: 0; z-index: 100002; display: none; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 26px 16px 40px; background: rgba(9, 26, 21, .62); }
+#authPwModal.on { display: flex; }
+#authPwModal .ag-pwm { margin: auto 0; max-width: 400px; }
+#authPwModal .ag-pwm .ag-h { font-size: 21px; }
+
+/* ---------- 초기 비밀번호 안내 띠 ---------- */
+#authPwTip {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(20px); z-index: 99990;
+  display: none; align-items: center; gap: 8px; max-width: calc(100vw - 20px); padding: 8px 10px 8px 13px;
+  background: #1c2f27; color: #f3f7f4; border-radius: 99px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); font-size: 12.5px;
+}
+#authPwTip.on { display: flex; }
+#authPwTip button { border: 0; border-radius: 99px; background: #d9b46a; color: #221a08; font-weight: 800; font-size: 12px; min-height: 32px; padding: 0 12px; cursor: pointer; font-family: inherit; }
+
+/* ---------- 헤더 사용자 칩 ---------- */
+#authUserBox { display: inline-flex; align-items: center; gap: 5px; }
+.au-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 3px; border-radius: 99px; background: rgba(22, 107, 81, .1); border: 1px solid rgba(22, 107, 81, .22); color: #143d31; font-size: 12px; white-space: nowrap; max-width: 100%; }
+.au-chip i { width: 24px; height: 24px; border-radius: 50%; background: #166b51; color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 12px; flex: 0 0 24px; }
+.au-chip b { font-size: 12.5px; letter-spacing: -.2px; }
+.au-chip em { font-style: normal; color: #5d6d66; font-size: 11.5px; }
+.au-out { min-height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid #cfd9d2; background: #fff; color: #4a5b54; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit; }
+.au-out:hover { border-color: #b8432f; color: #b8432f; }
+
+/* ---------- 조회 권한 배너 · 접근 거부 ---------- */
+.auth-ro-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 12px; padding: 9px 13px; border-radius: 11px; background: #fbf2e2; border: 1px solid #eeddbd; color: #6b4a12; font-size: 13px; line-height: 1.45; }
+.auth-ro-banner b { color: #5a3d0c; }
+.auth-ro-banner span { margin-left: auto; font-size: 11.5px; color: #8a6a32; }
+.auth-deny { max-width: 520px; margin: 40px auto; padding: 30px 22px; text-align: center; background: #fff; border: 1px solid #e2e7e1; border-radius: 18px; font-family: "Malgun Gothic", "맑은 고딕", sans-serif; }
+.auth-deny-ic { font-size: 40px; }
+.auth-deny h1 { font-size: 22px; margin: 6px 0 8px; color: #12211c; }
+.auth-deny p { margin: 0 0 6px; font-size: 14.5px; color: #33453e; line-height: 1.6; }
+.auth-deny p.sub { font-size: 12.5px; color: #7d8b84; }
+.auth-deny-btn { width: auto; margin-top: 14px; padding: 0 20px; }
+
+/* ---------- 토스트 ---------- */
+#authToast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(14px); z-index: 100003; background: #1c2f27; color: #f6f8f6; padding: 10px 16px; border-radius: 12px; font-size: 13px; box-shadow: 0 12px 30px rgba(0, 0, 0, .3); opacity: 0; pointer-events: none; transition: .22s; max-width: 88vw; text-align: center; }
+#authToast.on { opacity: 1; transform: translateX(-50%); }
+
+/* ---------- [계정·권한 관리] ---------- */
+.rb-wrap { max-width: 1220px; margin: 0 auto; color: #12211c; font-size: 14px; line-height: 1.5; }
+.rb-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.rb-head h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: -.6px; }
+.rb-head p { margin: 0; font-size: 13px; color: #6d7d75; line-height: 1.55; max-width: 760px; }
+.rb-me { margin-left: auto; }
+.rb-me-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px 4px 4px; border-radius: 99px; background: #e6f1eb; border: 1px solid #cfe3d8; font-size: 12px; }
+.rb-me-chip i { width: 26px; height: 26px; border-radius: 50%; background: #166b51; color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 800; }
+.rb-me-chip em { font-style: normal; color: #4f6a60; }
+.rb-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.rb-kpi { background: #fff; border: 1px solid #e2e7e1; border-radius: 13px; padding: 10px 12px; }
+.rb-kpi span { display: block; font-size: 11.5px; color: #6d7d75; font-weight: 700; }
+.rb-kpi b { display: block; font-size: 24px; letter-spacing: -.5px; line-height: 1.2; }
+.rb-kpi em { display: block; font-style: normal; font-size: 11px; color: #8a988f; }
+.rb-kpi.warn { border-color: #e7bfb7; background: #fdf1ee; }
+.rb-kpi.warn b { color: #b8432f; }
+.rb-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.rb-tabs::-webkit-scrollbar { display: none; }
+.rb-tab { flex: 0 0 auto; text-align: left; border: 1px solid #dfe6e1; background: #fff; border-radius: 11px; padding: 7px 12px; cursor: pointer; font-family: inherit; }
+.rb-tab b { display: block; font-size: 13px; color: #33453e; }
+.rb-tab em { display: block; font-style: normal; font-size: 11px; color: #8a988f; }
+.rb-tab.on { background: #166b51; border-color: #166b51; }
+.rb-tab.on b { color: #fff; }
+.rb-tab.on em { color: #cfe6db; }
+.rb-msg { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: #e6f1eb; border: 1px solid #cfe3d8; color: #154a39; font-size: 12.5px; font-weight: 700; }
+.rb-sec { background: #fff; border: 1px solid #e2e7e1; border-radius: 15px; padding: 14px; box-shadow: 0 1px 2px rgba(18, 33, 28, .03); }
+.rb-sec-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.rb-sec-h h2 { margin: 0; font-size: 17px; letter-spacing: -.3px; }
+.rb-sec-h h2 em { font-style: normal; font-size: 12px; color: #6d7d75; font-weight: 700; margin-left: 4px; }
+.rb-acts { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.rb-hint { font-size: 12px; color: #6d7d75; background: #f6f8f5; border-radius: 9px; padding: 7px 10px; line-height: 1.55; margin-bottom: 9px; }
+.rb-hint b { color: #33453e; }
+.rb-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e8ede9; border-radius: 11px; }
+.rb-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 760px; }
+.rb-tbl th { background: #f3f6f3; color: #4a5b54; font-size: 11.5px; font-weight: 800; text-align: left; padding: 7px 8px; white-space: nowrap; border-bottom: 1px solid #e2e7e1; }
+.rb-tbl td { padding: 6px 8px; border-bottom: 1px solid #eef1ec; vertical-align: middle; }
+.rb-tbl tr:last-child td { border-bottom: 0; }
+.rb-tbl small { color: #8a988f; font-size: 10.5px; }
+.rb-tbl td select.rb-sel { min-height: 34px; border: 1px solid #cfd9d2; border-radius: 8px; background: #fff; font-size: 12px; padding: 0 4px; max-width: 150px; font-family: inherit; }
+.rb-mtx { min-width: 980px; }
+.rb-mtx th.rb-mtx-menu { position: sticky; left: 0; background: #f3f6f3; z-index: 1; min-width: 128px; }
+.rb-mtx td { text-align: center; padding: 4px 4px; }
+.rb-mtx td select.rb-cell { width: 100%; max-width: none; min-width: 66px; font-size: 11.5px; padding: 0 2px; }
+.rb-mtx td select[disabled] { background: #eef1ec; color: #66756e; opacity: 1; }
+.rb-badge { display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+.rb-badge.ok { background: #e3f2ea; color: #166b51; }
+.rb-badge.gold { background: #fbf2e2; color: #8a5a0b; }
+.rb-badge.red { background: #fbece8; color: #b8432f; }
+.rb-badge.gray { background: #eef1ec; color: #5d6d66; }
+.rb-btn { min-height: 34px; padding: 0 9px; border-radius: 8px; border: 1px solid #cfd9d2; background: #fff; color: #33453e; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
+.rb-btn:hover { border-color: #166b51; color: #166b51; }
+.rb-btn.red { border-color: #e7c9c2; color: #b8432f; }
+.rb-acts-cell { white-space: nowrap; }
+.rb-acts-cell .rb-btn { margin-right: 3px; min-height: 30px; }
+.rb-policy { display: flex; flex-direction: column; gap: 12px; }
+.rb-chk { display: flex; gap: 9px; align-items: flex-start; padding: 10px 12px; border: 1px solid #dfe6e1; border-radius: 11px; background: #fafcfa; cursor: pointer; }
+.rb-chk input { width: 20px; height: 20px; margin-top: 1px; accent-color: #166b51; }
+.rb-chk b { display: block; font-size: 14px; }
+.rb-chk em { display: block; font-style: normal; font-size: 12px; color: #6d7d75; line-height: 1.5; }
+.rb-prow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: 13px; font-weight: 700; color: #33453e; }
+.rb-prow input { width: 66px; height: 40px; margin: 0 4px; border: 1.5px solid #cfd9d2; border-radius: 9px; text-align: center; font-size: 15px; font-family: inherit; }
+.rb-log .rb-tbl { min-width: 860px; }
+
+/* RBAC 모달 */
+#rbModal { position: fixed; inset: 0; z-index: 100001; display: none; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 14px 40px; }
+#rbModal:not(:empty) { display: flex; }
+.rb-mask { position: fixed; inset: 0; background: rgba(9, 26, 21, .55); }
+.rb-modal { position: relative; width: 100%; max-width: 560px; margin: auto; background: #fff; border-radius: 16px; box-shadow: 0 26px 70px -18px rgba(0, 0, 0, .5); overflow: hidden; font-family: "Malgun Gothic", "맑은 고딕", sans-serif; }
+.rb-mh { display: flex; align-items: center; gap: 8px; padding: 13px 15px; border-bottom: 1px solid #e8ede9; }
+.rb-mh b { font-size: 15px; }
+.rb-x { margin-left: auto; border: 0; background: #f0f3f0; width: 34px; height: 34px; border-radius: 9px; cursor: pointer; font-size: 14px; }
+.rb-mb { padding: 13px 15px; max-height: 62vh; overflow-y: auto; }
+.rb-mf { display: flex; justify-content: flex-end; gap: 7px; padding: 11px 15px; border-top: 1px solid #e8ede9; background: #fafcfa; }
+.rb-lb { display: block; font-size: 12px; font-weight: 800; color: #33453e; margin: 9px 0 4px; }
+.rb-in { width: 100%; height: 44px; border: 1.5px solid #cfd9d2; border-radius: 10px; padding: 0 11px; font-size: 16px; font-family: inherit; background: #fbfcfb; }
+
+/* ============================================================
+   모바일 (≤768 / ≤480) — 공통 컴포넌트
+   ============================================================ */
+@media (max-width: 768px) {
+  #authGate { padding: 14px 10px 30px; }
+  .ag-card { padding: 20px 16px 14px; border-radius: 16px; max-width: 440px; }
+  .ag-h { font-size: 22px; }
+  .ag-card input[type="text"], .ag-card input[type="password"], .ag-card input[type="number"] { font-size: 16.5px; height: 48px; }
+  .ag-btn { min-height: 48px; }
+  .ag-demo-item { min-height: 44px; }
+  .ag-eye { width: 44px; height: 44px; }
+  .rb-head h1 { font-size: 21px; }
+  .rb-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rb-me { margin-left: 0; }
+  .rb-sec { padding: 11px 10px; border-radius: 13px; }
+  .rb-tab { padding: 8px 11px; min-height: 44px; }
+  .rb-btn { min-height: 40px; }
+  .rb-acts-cell .rb-btn { min-height: 38px; }
+  .rb-tbl td select.rb-sel { min-height: 40px; font-size: 13px; }
+  .rb-in { height: 46px; font-size: 16px; }
+  .rb-mh .rb-x { width: 40px; height: 40px; }
+  .rb-modal { max-height: 92vh; }
+  .au-out { min-height: 36px; padding: 0 9px; }
+  #authUserBox { max-width: 100%; }
+  .auth-ro-banner span { margin-left: 0; flex-basis: 100%; }
+}
+@media (max-width: 480px) {
+  .ag-card { padding: 16px 13px 12px; }
+  .ag-logo b { font-size: 15px; }
+  .ag-demo-item { gap: 5px; padding: 4px 8px; }
+  .ag-demo-item em { display: none; }
+  .rb-kpis { gap: 6px; }
+  .rb-kpi b { font-size: 21px; }
+  .rb-tab em { display: none; }
+  .au-chip em { display: none; }
+  .au-chip b { font-size: 12px; }
+}
+
+/* ============================================================
+   재가 4종(방문목욕·방문재가 ERP) v2.3 — 모바일(≤768/≤480) 보강
+   · 상단 탭 메뉴 → 햄버거 드로어(권한 있는 메뉴만, 선택 시 자동 닫힘)
+   · 터치 영역 44px+ · 표 가로 스크롤 · 모달 1열 · PC 1280px+ 레이아웃 보존
+   ============================================================ */
+.rc-navbtn { display: none; }
+@media (max-width: 1500px) {
+  .app-head .inner { gap: 8px; }
+}
+@media (max-width: 768px) {
+  .rc-navbtn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 44px; padding: 0 13px; border-radius: 11px;
+    border: 1.5px solid #CFD9C8; background: #fff; color: #2F4F22;
+    font-family: "Malgun Gothic", "맑은 고딕", sans-serif; font-weight: 800; font-size: 14px;
+    cursor: pointer; margin-left: auto; white-space: nowrap;
+  }
+  .topnav { display: none; }
+  .topnav.open {
+    display: block; position: fixed; inset: 0; z-index: 500;
+    background: rgba(14, 28, 14, .48);
+  }
+  .topnav.open .in {
+    display: flex; flex-direction: column; gap: 6px; align-items: stretch;
+    position: absolute; left: 0; top: 0; bottom: 0; width: min(84vw, 310px);
+    max-width: none; margin: 0; padding: 14px 12px 22px;
+    background: #fff; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    box-shadow: 0 0 40px rgba(0, 0, 0, .3);
+  }
+  .topnav.open .in button {
+    width: 100%; text-align: left; white-space: normal; min-height: 46px;
+    border: 1px solid #E2E8DC; border-radius: 11px; padding: 10px 12px;
+    font-size: 15px; border-bottom: 1px solid #E2E8DC; display: flex; align-items: center; gap: 8px;
+  }
+  .topnav.open .in button.on { background: #EEF3E3; color: #2F4F22; border-color: #C9D9BC; }
+  .topnav.open .in:before {
+    content: "☰ 메뉴"; display: block; font-weight: 900; font-size: 16px; color: #2F4F22;
+    padding: 4px 4px 10px; border-bottom: 2px solid #EEF3E3; margin-bottom: 4px;
+  }
+  .app-head .inner { padding: 8px 10px; gap: 6px; }
+  .app-head .brand-txt .sub { display: none; }
+  .head-right { gap: 4px; margin-left: 0; }
+  .head-right .pill { font-size: 11.5px; padding: 4px 8px; }
+  .btn { min-height: 44px; }
+  .btn.sm { min-height: 40px; }
+  .modal { padding: 8px; }
+  .modal .sheet { margin: 8px auto; border-radius: 16px; }
+  .modal .mb { padding: 12px; }
+  .modal .mh button { min-height: 40px; padding: 7px 12px; }
+  input, select, textarea { font-size: 16px; }
+  /* 넓은 표는 컨테이너 안에서 가로 스크롤 */
+  main table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #authUserBox .au-out { min-height: 36px; }
+}
+@media (max-width: 480px) {
+  .app-head .inner { padding: 7px 8px; }
+  .brand-txt h1 { font-size: 16px; }
+  .head-right .pill#datePill { display: none; }
+  #authUserBox .au-chip b { display: none; }
+  #authUserBox .au-out { padding: 0 8px; font-size: 11.5px; }
+  .menu-search .searchbox input { font-size: 16px; }
+  main { padding: 12px 10px 50px; }
+}
+</style>
 </head>
 <body>
 <header class="app-head"><div class="inner" style="flex-wrap:wrap">
@@ -612,7 +909,9 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 60px}
     <div class="brand-txt"><h1>방문목욕 간소화 ERP</h1><div class="sub">방문목욕센터(비봉) · 청구·평가</div></div>
     <span class="home-ic">⌂ 홈</span>
   </button>
+  <button type="button" class="rc-navbtn" id="rcNavToggle" aria-label="메뉴 열기">☰ 메뉴</button>
   <div class="head-right">
+    <div id="authUserBox" class="auth-userbox"></div>
     <span class="pill gold" id="evalPill">평가 0점</span>
     <span class="pill" id="datePill">2026.12.15</span>
     <button class="pill gray" id="msgPill" style="cursor:pointer;font-family:inherit" title="카톡·문자 발송 연동 설정">카톡·문자 연동</button>
@@ -6260,6 +6559,964 @@ function rpZip(files){
 window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.migrate) PAY.migrate(); } catch (e) { } };
 </script>
 <script>
+/* ============================================================
+   AUTH — 아이디+비밀번호 로그인 · 직종별 접근권한(RBAC) · 계정·권한 관리 · audit_log
+   레스트리 판매용 ERP 공통 모듈 (eval2025 v1.18 · 재가 4종 v2.3)
+   - 저장: SHA-256 + salt 반복 해시(1500회) — 평문 비밀번호 저장 없음
+   - 5회 연속 실패 → 10분 잠금(관리자 해제 가능) · 첫 로그인 PW 변경 유도
+   - 직종별 메뉴 권한 0(없음)/1(조회)/2(편집) · 개별 계정 perms 우선
+   - audit_log: 로그인/로그아웃/저장/수정/삭제/권한변경 등 개인 ID·성명·직종·시각·메뉴·동작
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.AUTH) return;
+
+  var ITER = 1500;
+
+  /* ---------- SHA-256 (bytes → 32 bytes) ---------- */
+  var K256 = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ]);
+  function sha256(bytes) {
+    var l = bytes.length, bitLen = l * 8;
+    var pad = new Uint8Array((((l + 9 + 63) >> 6) << 6));
+    pad.set(bytes); pad[l] = 0x80;
+    var dv = new DataView(pad.buffer);
+    dv.setUint32(pad.length - 4, bitLen >>> 0);
+    dv.setUint32(pad.length - 8, Math.floor(bitLen / 4294967296));
+    var H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+    var w = new Uint32Array(64), off, i, s0, s1, a, b, c, d, e, f, g, h, S0, S1, ch, maj, t1, t2;
+    for (off = 0; off < pad.length; off += 64) {
+      for (i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+      for (i = 16; i < 64; i++) {
+        s0 = ((w[i-15] >>> 7) | (w[i-15] << 25)) ^ ((w[i-15] >>> 18) | (w[i-15] << 14)) ^ (w[i-15] >>> 3);
+        s1 = ((w[i-2] >>> 17) | (w[i-2] << 15)) ^ ((w[i-2] >>> 19) | (w[i-2] << 13)) ^ (w[i-2] >>> 10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+      }
+      a = H[0]; b = H[1]; c = H[2]; d = H[3]; e = H[4]; f = H[5]; g = H[6]; h = H[7];
+      for (i = 0; i < 64; i++) {
+        S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        ch = (e & f) ^ (~e & g);
+        t1 = (h + S1 + ch + K256[i] + w[i]) >>> 0;
+        S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        maj = (a & b) ^ (a & c) ^ (b & c);
+        t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    var out = new Uint8Array(32), o = new DataView(out.buffer);
+    for (i = 0; i < 8; i++) o.setUint32(i * 4, H[i]);
+    return out;
+  }
+  function utf8(s) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s);
+    var esc = unescape(encodeURIComponent(s)), a = new Uint8Array(esc.length);
+    for (var i = 0; i < esc.length; i++) a[i] = esc.charCodeAt(i);
+    return a;
+  }
+  function toHex(u8) { var s = '', i; for (i = 0; i < u8.length; i++) s += ('0' + u8[i].toString(16)).slice(-2); return s; }
+  function rndHex(n) {
+    var a = new Uint8Array(n), i;
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
+    else for (i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
+    return toHex(a);
+  }
+  /* SHA-256 + salt 반복 해시 (평문 비밀번호 저장 없음) */
+  function hashPw(pw, salt, iter) {
+    iter = iter || ITER;
+    var base = utf8(String(salt) + ':' + String(pw));
+    var h = sha256(base);
+    for (var i = 1; i < iter; i++) {
+      var m = new Uint8Array(32 + base.length);
+      m.set(h, 0); m.set(base, 32);
+      h = sha256(m);
+    }
+    return toHex(h);
+  }
+  function makeCred(pw) {
+    var salt = rndHex(8);
+    return { alg: 'sha256-salt', iter: ITER, salt: salt, hash: hashPw(pw, salt, ITER) };
+  }
+  function verifyCred(pw, acc) {
+    if (!acc || !acc.salt || !acc.hash) return false;
+    return hashPw(pw, acc.salt, acc.iter || ITER) === acc.hash;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function nowIso() { return new Date().toISOString(); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtTs(ts) {
+    if (!ts) return '-';
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return String(ts);
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+  function fmtTsShort(ts) {
+    if (!ts) return '-';
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return String(ts);
+    return pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function uid(pre) { return (pre || 'a') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  /* ============================================================
+     AUTH 본체
+     ============================================================ */
+  var AUTH = {
+    cfg: null,
+    data: null,          /* { v, rbac:[{_id,matrix,policy}], accounts:[], audit:[] } */
+    sess: null,          /* {userId,name,role,master} */
+    ready: false, booted: false,
+    current: null,
+    rbTab: 'acc',
+    _rbMsg: '',
+    _lockTimer: null,
+
+    /* ---------- 초기화 ---------- */
+    init: function (cfg) {
+      var self = this;
+      this.cfg = cfg;
+      this._load();
+      this._seedIfNeeded();
+      this._restoreSession();
+      this._injectGate();
+      if (this.sess) this._enter(true);
+      else this._showGate();
+      this.ready = true; this.booted = true;
+      return this;
+    },
+
+    _load: function () {
+      var d = null;
+      try {
+        if (this.cfg.store && this.cfg.store.load) d = this.cfg.store.load();
+        else { var raw = localStorage.getItem(this.cfg.storeKey); if (raw) d = JSON.parse(raw); }
+      } catch (e) { d = null; }
+      this.data = (d && d.rbac && d.accounts) ? d : null;
+    },
+    _persist: function () {
+      var d = this.data;
+      try {
+        if (this.cfg.store && this.cfg.store.save) this.cfg.store.save(d);
+        else localStorage.setItem(this.cfg.storeKey, JSON.stringify(d));
+      } catch (e) {}
+    },
+    _rb: function () { return this.data.rbac[0]; },
+
+    _seedIfNeeded: function () {
+      var c = this.cfg, self = this;
+      if (this.data) {
+        /* 기존 저장본에 없는 메뉴·직종 키가 있으면 기본값으로 보완 (마이그레이션) */
+        var mtx = this.data.rbac[0].matrix, ch = false;
+        c.roles.forEach(function (r) {
+          if (!mtx[r.key]) { mtx[r.key] = Object.assign({}, c.matrix[r.key] || {}); ch = true; }
+          c.menus.forEach(function (m) { if (mtx[r.key][m.key] === undefined) { mtx[r.key][m.key] = (c.matrix[r.key] && c.matrix[r.key][m.key] != null) ? c.matrix[r.key][m.key] : 0; ch = true; } });
+        });
+        if (!this.data.rbac[0].policy) { this.data.rbac[0].policy = { forcePwChange: false, lockMax: 5, lockMin: 10 }; ch = true; }
+        if (!Array.isArray(this.data.audit)) { this.data.audit = []; ch = true; }
+        if (ch) this._persist();
+        return;
+      }
+      var matrix = {};
+      c.roles.forEach(function (r) {
+        matrix[r.key] = {};
+        c.menus.forEach(function (m) {
+          var v = c.matrix[r.key] && c.matrix[r.key][m.key];
+          matrix[r.key][m.key] = (v == null ? 0 : v);
+        });
+      });
+      var accounts = [];
+      var used = {};
+      (c.accounts || []).forEach(function (a) {
+        var id = a.id || a.name;
+        if (used[id]) id = a.name + '·' + String(a.birth || '').slice(0, 2);
+        used[id] = 1;
+        var cred = makeCred(a.birth);
+        accounts.push({
+          _id: uid('acc'), userId: id, name: a.name, role: a.role,
+          alg: cred.alg, iter: cred.iter, salt: cred.salt, hash: cred.hash,
+          mustChange: true, disabled: !!a.disabled, perms: null,
+          failCount: 0, lockedUntil: 0, lastLogin: '', createdAt: nowIso(),
+          note: a.note || '', virtual: true
+        });
+      });
+      this.data = {
+        v: c.version || 'v1',
+        rbac: [{ _id: 'v118', matrix: matrix, policy: { forcePwChange: false, lockMax: 5, lockMin: 10 }, updatedAt: nowIso() }],
+        accounts: accounts,
+        audit: []
+      };
+      this._persist();
+    },
+
+    _restoreSession: function () {
+      var s = null;
+      try { s = JSON.parse(sessionStorage.getItem(this._sessKey()) || 'null'); } catch (e) {}
+      if (!s || !s.userId) { this.sess = null; return; }
+      if (s.master) { this.sess = s; return; }
+      var acc = this.account(s.userId);
+      if (!acc || acc.disabled) { this.sess = null; return; }
+      this.sess = { userId: acc.userId, name: acc.name, role: acc.role };
+    },
+    _sessKey: function () { return 'restree.auth.session.' + this.cfg.app; },
+    _saveSession: function () {
+      try { sessionStorage.setItem(this._sessKey(), JSON.stringify(this.sess)); } catch (e) {}
+    },
+    _clearSession: function () { try { sessionStorage.removeItem(this._sessKey()); } catch (e) {} this.sess = null; },
+
+    /* ---------- 조회 ---------- */
+    account: function (userId) {
+      var a = this.data ? this.data.accounts : [];
+      for (var i = 0; i < a.length; i++) if (a[i].userId === userId) return a[i];
+      return null;
+    },
+    roleDef: function (key) {
+      var r = this.cfg.roles, i;
+      for (i = 0; i < r.length; i++) if (r[i].key === key) return r[i];
+      return { key: key, nm: key };
+    },
+    roleName: function (key) { return this.roleDef(key).nm; },
+    menuDef: function (ref) {
+      var m = this.cfg.menus, i;
+      for (i = 0; i < m.length; i++) if (m[i].id === ref) return m[i];
+      for (i = 0; i < m.length; i++) if (m[i].key === ref) return m[i];
+      return null;
+    },
+    menuKey: function (ref) { var d = this.menuDef(ref); return d ? d.key : ref; },
+    menuName: function (ref) { var d = this.menuDef(ref); return d ? d.nm : ref; },
+    isAdmin: function (role) {
+      if (!role) return false;
+      var rd = this.roleDef(role);
+      return !!(rd && rd.admin);
+    },
+    isMaster: function () { return !!(this.sess && this.sess.master); },
+
+    /* 권한 레벨: 0 없음 · 1 조회 · 2 편집 */
+    level: function (ref) {
+      if (!this.sess) return 0;
+      if (this.sess.master) return 2;
+      var key = this.menuKey(ref);
+      var acc = this.account(this.sess.userId);
+      if (acc && acc.perms && acc.perms[key] != null) return Number(acc.perms[key]) || 0;
+      var mtx = this._rb().matrix;
+      var row = mtx[this.sess.role];
+      if (!row) return 0;
+      return Number(row[key]) || 0;
+    },
+    can: function (ref) { return this.level(ref) >= 1; },
+    canEdit: function (ref) { return this.level(ref) >= 2; },
+    requireEdit: function (ref, toastFn) {
+      if (this.canEdit(ref)) return true;
+      var msg = this.can(ref) ? '조회 권한(1)만 있습니다 — 저장·수정이 차단되었습니다.' : '이 메뉴의 접근 권한이 없습니다.';
+      if (typeof toastFn === 'function') toastFn(msg);
+      else this.flash(msg);
+      return false;
+    },
+
+    /* ---------- 로그인 화면 ---------- */
+    _injectGate: function () {
+      if (document.getElementById('authGate')) return;
+      var g = document.createElement('div');
+      g.id = 'authGate';
+      g.setAttribute('role', 'dialog');
+      g.setAttribute('aria-modal', 'true');
+      g.setAttribute('aria-label', '로그인');
+      g.innerHTML = this._gateHtml();
+      document.body.appendChild(g);
+      var self = this;
+      var form = document.getElementById('authForm');
+      if (form) form.addEventListener('submit', function (e) { e.preventDefault(); self._loginSubmit(); });
+      var eye = document.getElementById('authEye');
+      if (eye) eye.addEventListener('click', function () {
+        var p = document.getElementById('authPw'); if (!p) return;
+        p.type = (p.type === 'password') ? 'text' : 'password';
+        eye.textContent = (p.type === 'password') ? '👁' : '🙈';
+      });
+      var demo = document.getElementById('authDemo');
+      if (demo) demo.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-demo-id]') : null;
+        if (!b) return;
+        document.getElementById('authId').value = b.getAttribute('data-demo-id');
+        document.getElementById('authPw').value = b.getAttribute('data-demo-pw');
+        document.getElementById('authPw').focus();
+      });
+      /* 첫 로그인 비밀번호 변경 모달 (버튼 리스너는 _ensurePwModal 에서 붙임) */
+      var lo = document.getElementById('authLogoutBtn');
+      if (lo) lo.addEventListener('click', function () { self.logout(); });
+    },
+    _gateHtml: function () {
+      var c = this.cfg;
+      var demo = '';
+      var list = (c.demo || []).map(function (id) {
+        var a = null;
+        (c.accounts || []).forEach(function (x) { if ((x.id || x.name) === id) a = x; });
+        if (!a) return '';
+        var rd = c.roles.filter(function (r) { return r.key === a.role; })[0] || { nm: a.role };
+        return '<button type="button" class="ag-demo-item" data-demo-id="' + esc(a.id || a.name) + '" data-demo-pw="' + esc(a.birth) + '">' +
+          '<b>' + esc(a.id || a.name) + '</b><em>' + esc(rd.nm) + '</em><span>초기 PW ' + esc(a.birth) + '</span></button>';
+      }).join('');
+      if (list) {
+        demo = '<div class="ag-demo" id="authDemo">' +
+          '<div class="ag-demo-h"><b>체험 계정</b><span>아이디 = 직원 성명 · 초기 비밀번호 = 생년월일 6자리(YYMMDD) · 누르면 자동 입력</span></div>' +
+          list +
+          '<div class="ag-demo-note">그 밖의 계정·직종별 권한은 시설장·관리자 로그인 후 <b>[계정·권한 관리]</b>에서 확인할 수 있습니다.</div>' +
+          '</div>';
+      }
+      var mpw = this._masterPw();
+      return '<div class="ag-card">' +
+        '<div class="ag-logo"><span class="ag-mark">R</span><div><b>' + esc(c.appTitle) + '</b><em>' + esc(c.orgLine) + '</em></div></div>' +
+        '<h1 class="ag-h">로그인</h1>' +
+        '<p class="ag-sub">직원 성명(아이디)과 비밀번호로 접속하세요. 직종에 따라 접근할 수 있는 메뉴가 다릅니다.</p>' +
+        '<form id="authForm" autocomplete="off" novalidate>' +
+        '<div class="ag-field"><label for="authId">아이디 (직원 성명)</label><input id="authId" name="authId" type="text" placeholder="예) 김도현" autocomplete="username" spellcheck="false" inputmode="text"></div>' +
+        '<div class="ag-field"><label for="authPw">비밀번호 <small>초기 비밀번호 = 생년월일 6자리</small></label>' +
+        '<div class="ag-pw"><input id="authPw" name="authPw" type="password" placeholder="••••••" autocomplete="current-password" inputmode="numeric"><button type="button" class="ag-eye" id="authEye" aria-label="비밀번호 보기">👁</button></div></div>' +
+        '<div class="ag-err" id="authErr" role="alert" aria-live="assertive"></div>' +
+        '<button type="submit" class="ag-btn" id="authBtn">로그인</button>' +
+        '</form>' +
+        '<div class="ag-master">관리자 마스터 계정 — 아이디 <b>마스터</b>(또는 master·빈칸) · 비밀번호 <b>' + esc(mpw) + '</b> · 시설장 전체 권한</div>' +
+        demo +
+        '<div class="ag-foot">© 2026 레스트리(김종문) · 무단 복제·배포 금지</div>' +
+        '</div>';
+    },
+    _masterPw: function () {
+      if (this.cfg.masterPw) { try { return String(this.cfg.masterPw()); } catch (e) {} }
+      return String((this.cfg.master && this.cfg.master.pw) || '0000');
+    },
+    _showGate: function () {
+      var g = document.getElementById('authGate'); if (!g) return;
+      g.classList.add('on');
+      document.body.classList.add('auth-locked');
+      var idEl = document.getElementById('authId'); if (idEl) { try { idEl.value = ''; } catch (e) {} }
+      var pwEl = document.getElementById('authPw'); if (pwEl) { try { pwEl.value = ''; } catch (e) {} }
+      var er = document.getElementById('authErr'); if (er) er.textContent = '';
+      setTimeout(function () { try { (idEl || pwEl).focus(); } catch (e) {} }, 60);
+      this._tickLock();
+    },
+    _hideGate: function () {
+      var g = document.getElementById('authGate'); if (g) g.classList.remove('on');
+      document.body.classList.remove('auth-locked');
+    },
+    _loginSubmit: function () {
+      var idEl = document.getElementById('authId'), pwEl = document.getElementById('authPw'), er = document.getElementById('authErr');
+      var id = String(idEl ? idEl.value : '').trim();
+      var pw = String(pwEl ? pwEl.value : '');
+      if (!pw || (!id && !/^(master|마스터)?$/i.test(id))) { if (er) er.textContent = '아이디와 비밀번호를 입력하세요.'; return; }
+      if (er) er.textContent = '';
+      this.login(id, pw);
+    },
+    _err: function (t) { var er = document.getElementById('authErr'); if (er) er.textContent = t || ''; },
+
+    /* ---------- 로그인 ---------- */
+    login: function (idRaw, pwRaw) {
+      var id = String(idRaw || '').trim(), pw = String(pwRaw || '');
+      var isMasterId = (id === '' || /^(master|마스터)$/i.test(id));
+      if (isMasterId) {
+        if (pw === this._masterPw()) {
+          this.sess = { userId: 'master', name: '마스터', role: (this.cfg.master && this.cfg.master.role) || 'director', master: true };
+          this._saveSession();
+          this.audit('로그인', 'home', '마스터 계정');
+          this._enter();
+          return true;
+        }
+        this._err('아이디 또는 비밀번호가 맞지 않습니다.'); this._bumpGateShake(); return false;
+      }
+      var acc = this.account(id);
+      if (!acc) { this._err('아이디 또는 비밀번호가 맞지 않습니다.'); this._bumpGateShake(); return false; }
+      if (acc.disabled) { this._err('비활성화된 계정입니다. 시설장에게 문의하세요.'); return false; }
+      var now = Date.now();
+      if (acc.lockedUntil && acc.lockedUntil > now) {
+        var left = Math.ceil((acc.lockedUntil - now) / 60000);
+        this._err('비밀번호를 ' + (this._rb().policy.lockMax || 5) + '회 연속 틀려 잠겼습니다. ' + left + '분 후에 다시 시도하세요.');
+        this._tickLock();
+        return false;
+      }
+      if (!verifyCred(pw, acc)) {
+        acc.failCount = (acc.failCount || 0) + 1;
+        var lmax = this._rb().policy.lockMax || 5, lmin = this._rb().policy.lockMin || 10;
+        if (acc.failCount >= lmax) {
+          acc.lockedUntil = now + lmin * 60000;
+          this.audit('로그인 실패', 'home', '연속 ' + lmax + '회 실패 — ' + lmin + '분 잠금 (' + id + ')');
+          this._persist();
+          this._err('비밀번호를 ' + lmax + '회 연속 틀려 ' + lmin + '분 동안 잠겼습니다. 시설장이 [계정·권한 관리]에서 해제할 수 있습니다.');
+          this._tickLock();
+          return false;
+        }
+        this.audit('로그인 실패', 'home', (acc.failCount) + '/' + lmax + ' 실패 (' + id + ')');
+        this._persist();
+        this._err('아이디 또는 비밀번호가 맞지 않습니다. (' + acc.failCount + '/' + lmax + ')');
+        this._bumpGateShake();
+        return false;
+      }
+      acc.failCount = 0; acc.lockedUntil = 0; acc.lastLogin = nowIso();
+      this.sess = { userId: acc.userId, name: acc.name, role: acc.role };
+      this._saveSession();
+      this._persist();
+      this.audit('로그인', 'home', '직종 ' + this.roleName(acc.role));
+      this._enter();
+      return true;
+    },
+    _bumpGateShake: function () {
+      var c = document.querySelector('#authGate .ag-card');
+      if (!c) return; c.classList.remove('ag-shake'); void c.offsetWidth; c.classList.add('ag-shake');
+    },
+    _tickLock: function () {
+      var self = this;
+      if (this._lockTimer) { clearInterval(this._lockTimer); this._lockTimer = null; }
+      var g = document.getElementById('authGate');
+      if (!g || !g.classList.contains('on') || !this.data) return;
+      var locked = this.data.accounts.filter(function (a) { return a.lockedUntil && a.lockedUntil > Date.now(); });
+      if (!locked.length) return;
+      this._lockTimer = setInterval(function () {
+        var now = Date.now(), live = self.data.accounts.filter(function (a) { return a.lockedUntil && a.lockedUntil > now; });
+        if (!live.length) { clearInterval(self._lockTimer); self._lockTimer = null; self._err(''); return; }
+        if (self.sess === null) {
+          var er = document.getElementById('authErr');
+          if (er && /잠겼습니다/.test(er.textContent || '')) {
+            var left = Math.ceil((Math.max.apply(null, live.map(function (a) { return a.lockedUntil; })) - now) / 1000);
+            er.textContent = '비밀번호를 연속 틀려 잠겼습니다. ' + (left > 60 ? Math.ceil(left / 60) + '분' : left + '초') + ' 후에 다시 시도하세요.';
+          }
+        }
+      }, 1000);
+    },
+
+    /* ---------- 로그인 후 진입 ---------- */
+    _enter: function (restore) {
+      this._hideGate();
+      this._ensurePwModal();
+      this.renderUserBox();
+      this._updatePwTip();
+      try { if (this.cfg.onEnter) this.cfg.onEnter(!!restore); } catch (e) { if (window.console) console.error(e); }
+      var acc = (!this.sess.master) ? this.account(this.sess.userId) : null;
+      if (acc && acc.mustChange) {
+        var force = !!(this._rb().policy.forcePwChange);
+        if (force || !acc.changeSkipped) this.openChangeModal(force);
+      }
+      this.note(this.currentMenu());
+    },
+    currentMenu: function () {
+      try { if (this.cfg.currentMenu) return this.cfg.currentMenu(); } catch (e) {}
+      return this.current || 'home';
+    },
+    logout: function () {
+      if (this.sess) this.audit('로그아웃', this.currentMenu(), '');
+      this._clearSession();
+      try { sessionStorage.removeItem(this._sessKey()); } catch (e) {}
+      /* 게이트로 복귀 — 앱 화면도 다시 잠금 */
+      this.sess = null;
+      try { if (this.cfg.onLogout) this.cfg.onLogout(); } catch (e) {}
+      this._showGate();
+      this.note(this.currentMenu());
+    },
+
+    /* ---------- 헤더 사용자 표시 ---------- */
+    renderUserBox: function () {
+      var box = document.querySelector(this.cfg.userBox || '#authUserBox');
+      if (!box || !this.sess) return;
+      var roleNm = this.roleName(this.sess.role);
+      var initial = String(this.sess.name || '?').slice(0, 1);
+      box.innerHTML = '<span class="au-chip" title="' + esc(this.sess.userId + ' · ' + roleNm) + '"><i>' + esc(initial) + '</i><b>' + esc(this.sess.name) + '</b><em>' + esc(roleNm) + '</em></span>' +
+        '<button type="button" class="au-out" id="authLogoutBtn">로그아웃</button>';
+      var lo = document.getElementById('authLogoutBtn');
+      if (lo) { var self = this; lo.addEventListener('click', function () { self.logout(); }); }
+    },
+
+    /* ---------- 첫 로그인 PW 변경 모달 ---------- */
+    _ensurePwModal: function () {
+      if (document.getElementById('authPwModal')) return;
+      var d = document.createElement('div');
+      d.id = 'authPwModal';
+      d.setAttribute('role', 'dialog');
+      d.setAttribute('aria-modal', 'true');
+      d.innerHTML =
+        '<div class="ag-card ag-pwm">' +
+        '<h2 class="ag-h" id="authPwTitle">비밀번호 변경</h2>' +
+        '<p class="ag-sub" id="authPwSub">첫 로그인입니다. 초기 비밀번호(생년월일 6자리)를 본인만 아는 비밀번호로 바꿔 주세요.</p>' +
+        '<div class="ag-field"><label for="authNewPw">새 비밀번호 <small>4자 이상</small></label><input id="authNewPw" type="password" autocomplete="new-password" placeholder="새 비밀번호"></div>' +
+        '<div class="ag-field"><label for="authNewPw2">새 비밀번호 확인</label><input id="authNewPw2" type="password" autocomplete="new-password" placeholder="새 비밀번호 다시 입력"></div>' +
+        '<div class="ag-err" id="authChgErr" role="alert"></div>' +
+        '<button type="button" class="ag-btn" id="authChgBtn">비밀번호 변경</button>' +
+        '<button type="button" class="ag-skip" id="authSkipBtn">나중에 하기 (변경 전까지 배너로 다시 안내)</button>' +
+        '</div>';
+      document.body.appendChild(d);
+      var tip = document.createElement('div');
+      tip.id = 'authPwTip';
+      tip.innerHTML = '<span>🔐 초기 비밀번호를 사용 중입니다 — 본인 비밀번호로 변경해 주세요.</span><button type="button" id="authPwTipBtn">변경하기</button>';
+      document.body.appendChild(tip);
+      document.getElementById('authPwTipBtn').addEventListener('click', function () { AUTH.openChangeModal(false); });
+      document.getElementById('authChgBtn').addEventListener('click', function () { AUTH._chgSubmit(); });
+      document.getElementById('authSkipBtn').addEventListener('click', function () { AUTH._skipChange(); });
+      document.getElementById('authNewPw2').addEventListener('keydown', function (e) { if (e.key === 'Enter') AUTH._chgSubmit(); });
+    },
+    openChangeModal: function (force) {
+      var m = document.getElementById('authPwModal'); if (!m) return;
+      var acc = (!this.sess || this.sess.master) ? null : this.account(this.sess.userId);
+      if (!acc && !force) return;
+      m.classList.add('on');
+      var fo = document.getElementById('authPwTitle'),
+          sb = document.getElementById('authPwSub'),
+          sk = document.getElementById('authSkipBtn'),
+          er = document.getElementById('authChgErr');
+      if (er) er.textContent = '';
+      ['authNewPw', 'authNewPw2'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
+      if (force) {
+        if (fo) fo.textContent = '비밀번호 변경 (필수)';
+        if (sb) sb.textContent = '시설장이 첫 로그인 시 비밀번호 변경을 필수로 설정했습니다. 새 비밀번호를 정해야 계속 사용할 수 있습니다.';
+        if (sk) sk.style.display = 'none';
+      } else {
+        if (fo) fo.textContent = '첫 로그인 — 비밀번호 변경';
+        if (sb) sb.textContent = '초기 비밀번호(생년월일 6자리)는 추측하기 쉽습니다. 나중에 하더라도 되도록 빨리 본인 비밀번호로 바꿔 주세요.';
+        if (sk) sk.style.display = 'block';
+      }
+      setTimeout(function () { var el = document.getElementById('authNewPw'); if (el) { try { el.focus(); } catch (e) {} } }, 60);
+    },
+    _closeChangeModal: function () { var m = document.getElementById('authPwModal'); if (m) m.classList.remove('on'); },
+    _chgSubmit: function () {
+      var a = document.getElementById('authNewPw'), b = document.getElementById('authNewPw2'), er = document.getElementById('authChgErr');
+      var p1 = String(a ? a.value : '').trim(), p2 = String(b ? b.value : '').trim();
+      if (p1.length < 4) { if (er) er.textContent = '새 비밀번호는 4자 이상으로 정해 주세요.'; return; }
+      if (p1 !== p2) { if (er) er.textContent = '새 비밀번호 확인이 서로 다릅니다.'; return; }
+      if (this.changePw(p1)) {
+        this._closeChangeModal();
+        this._updatePwTip();
+        this.flash('비밀번호를 변경했습니다.');
+      }
+    },
+    _skipChange: function () {
+      if (this._rb().policy.forcePwChange) return;
+      var acc = (!this.sess || this.sess.master) ? null : this.account(this.sess.userId);
+      if (acc) { acc.changeSkipped = true; this._persist(); }
+      this._closeChangeModal();
+      this._updatePwTip();
+      this.flash('나중에 [프로필]에서 비밀번호를 변경할 수 있습니다.');
+    },
+    changePw: function (newPw) {
+      if (!this.sess || this.sess.master) return false;
+      var acc = this.account(this.sess.userId); if (!acc) return false;
+      var cred = makeCred(newPw);
+      acc.alg = cred.alg; acc.iter = cred.iter; acc.salt = cred.salt; acc.hash = cred.hash;
+      acc.mustChange = false; acc.changeSkipped = false; acc.failCount = 0; acc.lockedUntil = 0;
+      this._persist();
+      this.audit('비밀번호 변경', 'rbac', acc.userId);
+      return true;
+    },
+    _updatePwTip: function () {
+      var tip = document.getElementById('authPwTip'); if (!tip) return;
+      var show = false;
+      if (this.sess && !this.sess.master) {
+        var acc = this.account(this.sess.userId);
+        show = !!(acc && acc.mustChange);
+      }
+      tip.classList.toggle('on', show);
+    },
+
+    /* ---------- 현재 메뉴 · 조회 권한 배너 ---------- */
+    note: function (menuId) {
+      if (menuId) this.current = menuId;
+      var sel = this.cfg.contentSel || '#view';
+      var el = typeof sel === 'function' ? sel() : document.querySelector(sel);
+      var old = document.querySelectorAll('.auth-ro-banner');
+      for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+      if (el && this.sess && this.level(menuId) === 1) {
+        var d = document.createElement('div');
+        d.className = 'auth-ro-banner';
+        d.innerHTML = '👁 <b>조회 권한(1)으로 접속 중</b> — 이 화면은 보기만 가능하며 저장·수정·삭제가 차단됩니다. <span>' + esc(this.menuName(menuId)) + ' · ' + esc(this.roleName(this.sess.role)) + '</span>';
+        el.insertBefore(d, el.firstChild);
+      }
+    },
+
+    /* ---------- 감사 로그 ---------- */
+    audit: function (action, menuRef, detail) {
+      if (!this.data) return;
+      if (!Array.isArray(this.data.audit)) this.data.audit = [];
+      var s = this.sess || { userId: '-', name: '-', role: '-' };
+      this.data.audit.push({
+        _id: uid('au'), ts: nowIso(),
+        userId: s.userId, name: s.name, role: s.role,
+        action: action || '', targetMenu: menuRef ? this.menuKey(menuRef) : '', detail: detail || ''
+      });
+      if (this.data.audit.length > 3000) this.data.audit = this.data.audit.slice(-3000);
+      this._persist();
+    },
+
+    /* ---------- 토스트 ---------- */
+    flash: function (msg) {
+      var t = document.getElementById('authToast');
+      if (!t) { t = document.createElement('div'); t.id = 'authToast'; document.body.appendChild(t); }
+      t.textContent = msg; t.classList.add('on');
+      clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 2400);
+    },
+
+    /* ---------- 접근 거부 화면 ---------- */
+    denyHtml: function (menuRef) {
+      var nm = this.menuName(menuRef);
+      var role = this.sess ? this.roleName(this.sess.role) : '';
+      return '<div class="auth-deny" id="authDeny">' +
+        '<div class="auth-deny-ic">🔒</div>' +
+        '<h1>접근 권한이 없습니다</h1>' +
+        '<p><b>' + esc(nm) + '</b> 메뉴는 현재 직종(<b>' + esc(role) + '</b>)에 허용되지 않았습니다.</p>' +
+        '<p class="sub">직종별 메뉴 권한은 시설장·사무국장이 [계정·권한 관리]에서 변경할 수 있습니다.</p>' +
+        '<button type="button" class="ag-btn auth-deny-btn" id="authDenyHome">허용된 첫 화면으로 이동</button>' +
+        '</div>';
+    },
+    firstAllowedMenu: function () {
+      var c = this.cfg.menus, i;
+      for (i = 0; i < c.length; i++) if (c[i].key !== 'rbac' && this.can(c[i].id)) return c[i].id;
+      return null;
+    },
+    /* 접근 거부 화면을 host 에 그려 넣는다 */
+    showDeny: function (host, menuRef) {
+      if (!host) return;
+      host.innerHTML = this.denyHtml(menuRef);
+      var b = document.getElementById('authDenyHome');
+      if (b) { var self = this; b.addEventListener('click', function () { if (self.cfg.goMenu) self.cfg.goMenu(self.firstAllowedMenu() || 'home'); }); }
+    },
+
+    /* ============================================================
+       [계정·권한 관리] 화면
+       ============================================================ */
+    viewRbac: function () {
+      if (!this.sess) return '';
+      if (!this.can('rbac') && !this.isAdmin(this.sess.role)) return this.denyHtml('rbac');
+      var r = this._rb(), pol = r.policy, tab = this.rbTab || 'acc';
+      var accs = this.data.accounts, roles = this.cfg.roles, menus = this.cfg.menus;
+      var active = accs.filter(function (a) { return !a.disabled; }).length;
+      var locked = accs.filter(function (a) { return a.lockedUntil && a.lockedUntil > Date.now(); }).length;
+      var h = '<div class="rb-wrap">';
+      h += '<div class="rb-head"><div><h1>계정·권한 관리</h1>' +
+        '<p>공단 평가매뉴얼 기준 직종별 접속 권한(RBAC) — 직종별 메뉴 권한 ON/OFF·수준(조회/편집), 계정 추가·비밀번호 초기화·비활성화, 접속·변경 이력을 관리합니다.</p></div>' +
+        '<div class="rb-me"><span class="rb-me-chip"><i>' + esc(String(this.sess.name).slice(0, 1)) + '</i><b>' + esc(this.sess.name) + '</b><em>' + esc(this.roleName(this.sess.role)) + '</em></span></div></div>';
+      h += '<div class="rb-kpis">' +
+        '<div class="rb-kpi"><span>계정</span><b>' + accs.length + '</b><em>활성 ' + active + ' · 중지 ' + (accs.length - active) + '</em></div>' +
+        '<div class="rb-kpi"><span>직종</span><b>' + roles.length + '</b><em>' + esc(roles.map(function (x) { return x.nm; }).slice(0, 3).join('·')) + ' 등</em></div>' +
+        '<div class="rb-kpi"><span>메뉴</span><b>' + menus.length + '</b><em>메뉴별 0/1/2 수준</em></div>' +
+        '<div class="rb-kpi"><span>이력</span><b>' + this.data.audit.length + '</b><em>audit_log 기록</em></div>' +
+        '<div class="rb-kpi' + (locked ? ' warn' : '') + '"><span>잠긴 계정</span><b>' + locked + '</b><em>' + (locked ? '잠금 해제 필요' : '없음') + '</em></div>' +
+        '</div>';
+      h += '<div class="rb-tabs" role="tablist">' +
+        ['acc|계정 목록|아이디·직종·초기화·비활성화', 'matrix|직종별 메뉴 권한|ON/OFF · 조회(1)/편집(2)', 'policy|정책 설정|첫 로그인 변경 강제·잠금', 'log|접속·변경 이력|audit_log ' + this.data.audit.length + '건'].map(function (t) {
+          var p = t.split('|');
+          return '<button type="button" role="tab" class="rb-tab' + (p[0] === tab ? ' on' : '') + '" data-rb-tab="' + p[0] + '"><b>' + p[1] + '</b><em>' + p[2] + '</em></button>';
+        }).join('') + '</div>';
+      if (this._rbMsg) { h += '<div class="rb-msg">' + esc(this._rbMsg) + '</div>'; }
+
+      if (tab === 'acc') h += this._viewAccounts();
+      else if (tab === 'matrix') h += this._viewMatrix();
+      else if (tab === 'policy') h += this._viewPolicy();
+      else h += this._viewLog();
+
+      h += '<div id="rbModal"></div></div>';
+      return h;
+    },
+
+    _viewAccounts: function () {
+      var self = this, roles = this.cfg.roles;
+      var h = '<div class="rb-sec">' +
+        '<div class="rb-sec-h"><h2>계정 목록 <em>' + this.data.accounts.length + '개</em></h2>' +
+        '<div class="rb-acts"><button type="button" class="ag-btn rb-sm" id="rbAddAcc">＋ 계정 추가</button></div></div>' +
+        '<div class="rb-hint">초기 아이디는 <b>직원 성명</b>, 초기 비밀번호는 <b>생년월일 6자리(YYMMDD)</b>입니다. 동명이인은 아이디를 <b>성명·출생연도 2자리</b>(예: 김민지·90)로 구분합니다. 비밀번호는 해시(SHA-256+salt)로만 저장되며 평문은 보관하지 않습니다.</div>' +
+        '<div class="rb-scroll"><table class="rb-tbl"><thead><tr><th>아이디</th><th>성명</th><th>직종</th><th>상태</th><th>첫 로그인</th><th>최근 로그인</th><th>실패·잠금</th><th>관리</th></tr></thead><tbody>';
+      this.data.accounts.forEach(function (a) {
+        var locked = a.lockedUntil && a.lockedUntil > Date.now();
+        var opts = roles.map(function (r) { return '<option value="' + r.key + '"' + (r.key === a.role ? ' selected' : '') + '>' + esc(r.nm) + '</option>'; }).join('');
+        h += '<tr data-acc="' + esc(a._id) + '">' +
+          '<td><b>' + esc(a.userId) + '</b>' + (a.virtual ? ' <span class="rb-badge gray">가상</span>' : '') + '</td>' +
+          '<td>' + esc(a.name) + '<br><small>' + esc(a.note || '') + '</small></td>' +
+          '<td><select class="rb-sel" data-acc-role="' + esc(a._id) + '">' + opts + '</select></td>' +
+          '<td>' + (a.disabled ? '<span class="rb-badge red">중지</span>' : '<span class="rb-badge ok">사용</span>') + '</td>' +
+          '<td>' + (a.mustChange ? '<span class="rb-badge gold">변경 필요</span>' : '<span class="rb-badge ok">완료</span>') + '</td>' +
+          '<td>' + (a.lastLogin ? fmtTsShort(a.lastLogin) : '-') + '</td>' +
+          '<td>' + (locked ? '<span class="rb-badge red">잠금</span> <button type="button" class="rb-btn" data-acc-act="unlock" data-uid="' + esc(a._id) + '">해제</button>' : (a.failCount ? a.failCount + '회' : '-')) + '</td>' +
+          '<td class="rb-acts-cell">' +
+          '<button type="button" class="rb-btn" data-acc-act="reset" data-uid="' + esc(a._id) + '">PW 초기화</button>' +
+          '<button type="button" class="rb-btn" data-acc-act="perms" data-uid="' + esc(a._id) + '">개별 권한</button>' +
+          '<button type="button" class="rb-btn' + (a.disabled ? '' : ' red') + '" data-acc-act="toggle" data-uid="' + esc(a._id) + '">' + (a.disabled ? '사용' : '비활성화') + '</button>' +
+          '</td></tr>';
+      });
+      h += '</tbody></table></div></div>';
+      return h;
+    },
+
+    _viewMatrix: function () {
+      var roles = this.cfg.roles, menus = this.cfg.menus, r = this._rb();
+      var h = '<div class="rb-sec">' +
+        '<div class="rb-sec-h"><h2>직종별 메뉴 권한 <em>' + roles.length + '직종 × ' + menus.length + '메뉴</em></h2></div>' +
+        '<div class="rb-hint">각 칸에서 <b>없음(0) · 조회(1) · 편집(2)</b>을 고르면 바로 저장되고 <b>audit_log</b>에 기록됩니다. 권한 없는 메뉴는 사이드바에서 숨겨지고 주소로 직접 들어와도 차단됩니다. 조회(1)는 화면은 보이지만 저장·수정·삭제가 차단됩니다.</div>' +
+        '<div class="rb-scroll"><table class="rb-tbl rb-mtx"><thead><tr><th class="rb-mtx-menu">메뉴</th>';
+      roles.forEach(function (ro) { h += '<th>' + esc(ro.nm) + (ro.admin ? ' <span class="rb-badge gold">관리</span>' : '') + '</th>'; });
+      h += '</tr></thead><tbody>';
+      menus.forEach(function (m) {
+        h += '<tr><th class="rb-mtx-menu"><b>' + esc(m.nm) + '</b><small>' + esc(m.key) + '</small></th>';
+        roles.forEach(function (ro) {
+          var v = (r.matrix[ro.key] && r.matrix[ro.key][m.key] != null) ? r.matrix[ro.key][m.key] : 0;
+          var dis = (ro.key === 'director' || m.key === 'rbac' && ro.key !== 'director' && ro.key !== 'admin');
+          h += '<td><select class="rb-sel rb-cell" data-rb-cell="1" data-role="' + ro.key + '" data-menu="' + m.key + '"' + (dis ? ' disabled' : '') + '>' +
+            '<option value="0"' + (v === 0 ? ' selected' : '') + '>0 없음</option>' +
+            '<option value="1"' + (v === 1 ? ' selected' : '') + '>1 조회</option>' +
+            '<option value="2"' + (v === 2 ? ' selected' : '') + '>2 편집</option></select></td>';
+        });
+        h += '</tr>';
+      });
+      h += '</tbody></table></div>' +
+        '<div class="rb-hint">※ 시설장(director)은 항상 전체 편집 권한이 고정됩니다. [계정·권한 관리] 메뉴는 시설장·사무국장만 열 수 있습니다. 개별 계정에 따로 지정한 권한(개별 권한)이 있으면 직종 기본 권한보다 우선합니다.</div></div>';
+      return h;
+    },
+
+    _viewPolicy: function () {
+      var p = this._rb().policy;
+      return '<div class="rb-sec">' +
+        '<div class="rb-sec-h"><h2>정책 설정</h2></div>' +
+        '<div class="rb-policy">' +
+        '<label class="rb-chk"><input type="checkbox" id="rbPolForce"' + (p.forcePwChange ? ' checked' : '') + '><span><b>첫 로그인 시 비밀번호 변경 강제</b><em>켜면 첫 로그인 직원이 새 비밀번호를 정하기 전까지 앱을 쓸 수 없습니다. 끄면 변경을 권장(나중에 하기 가능)만 합니다.</em></span></label>' +
+        '<div class="rb-prow"><label>연속 실패 잠금 기준 <input type="number" id="rbPolMax" min="3" max="10" value="' + (p.lockMax || 5) + '"> 회</label>' +
+        '<label>잠금 시간 <input type="number" id="rbPolMin" min="1" max="60" value="' + (p.lockMin || 10) + '"> 분</label>' +
+        '<button type="button" class="ag-btn rb-sm" id="rbPolSave">정책 저장</button></div>' +
+        '<div class="rb-hint">현재 기본값: 5회 연속 실패 → 10분 잠금(시설장이 계정 목록에서 즉시 해제 가능). 변경 내용은 audit_log에 기록됩니다.</div>' +
+        '</div></div>';
+    },
+
+    _viewLog: function () {
+      var list = this.data.audit.slice().reverse();
+      var roleNm = this.roleName.bind(this), self = this;
+      var h = '<div class="rb-sec">' +
+        '<div class="rb-sec-h"><h2>접속·변경 이력 <em>audit_log ' + list.length + '건</em></h2>' +
+        '<div class="rb-acts"><button type="button" class="rb-btn" id="rbLogExport">JSON 내려받기</button></div></div>' +
+        '<div class="rb-hint">로그인·로그아웃·저장·수정·삭제·권한 변경·계정 관리 시 <b>개인 아이디·성명·직종·시각·대상 메뉴·동작</b>이 기록됩니다. 최신순 300건 표시.</div>' +
+        '<div class="rb-scroll rb-log"><table class="rb-tbl"><thead><tr><th>시각</th><th>아이디</th><th>성명</th><th>직종</th><th>동작</th><th>대상 메뉴</th><th>상세</th></tr></thead><tbody>';
+      list.slice(0, 300).forEach(function (e) {
+        h += '<tr><td>' + fmtTs(e.ts) + '</td><td><b>' + esc(e.userId) + '</b></td><td>' + esc(e.name) + '</td><td>' + esc(roleNm(e.role)) + '</td>' +
+          '<td><span class="rb-badge ' + (/실패|삭제|중지|비활성/.test(e.action) ? 'red' : (/로그인|로그아웃/.test(e.action) ? 'gray' : 'ok')) + '">' + esc(e.action) + '</span></td>' +
+          '<td>' + esc(self.menuName(e.targetMenu)) + ' <small>' + esc(e.targetMenu || '') + '</small></td><td>' + esc(e.detail || '') + '</td></tr>';
+      });
+      if (!list.length) h += '<tr><td colspan="7" style="text-align:center;padding:18px">아직 기록이 없습니다.</td></tr>';
+      h += '</tbody></table></div></div>';
+      return h;
+    },
+
+    /* ---------- 이벤트 바인딩 (viewRbac 렌더 후 호출) ---------- */
+    bindRbac: function () {
+      var self = this;
+      var wrap = document.querySelector('.rb-wrap'); if (!wrap) return;
+      var host = wrap.parentNode;
+      function rerender() { host.innerHTML = self.viewRbac(); self.bindRbac(); }
+
+      wrap.querySelectorAll('[data-rb-tab]').forEach(function (b) {
+        b.addEventListener('click', function () { self.rbTab = b.getAttribute('data-rb-tab'); self._rbMsg = ''; rerender(); });
+      });
+
+      /* 계정: 직종 변경 */
+      wrap.querySelectorAll('select[data-acc-role]').forEach(function (s) {
+        s.addEventListener('change', function () {
+          var acc = self._byId(s.getAttribute('data-acc-role')); if (!acc) return;
+          var before = self.roleName(acc.role);
+          acc.role = s.value;
+          if (self.sess && self.sess.userId === acc.userId && !self.sess.master) self.sess.role = acc.role;
+          self._persist();
+          self.audit('직종 변경', 'rbac', acc.userId + ': ' + before + ' → ' + self.roleName(acc.role));
+          self._rbMsg = acc.name + ' 직종을 ' + before + ' → ' + self.roleName(acc.role) + '(으)로 바꿨습니다.';
+          if (self.cfg.applyNav) { try { self.cfg.applyNav(); } catch (e) {} }
+          rerender();
+        });
+      });
+
+      /* 계정: 동작 버튼 */
+      wrap.querySelectorAll('[data-acc-act]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var acc = self._byId(b.getAttribute('data-uid')); if (!acc) return;
+          var act = b.getAttribute('data-acc-act');
+          if (act === 'toggle') {
+            acc.disabled = !acc.disabled;
+            if (acc.disabled) { acc.failCount = 0; acc.lockedUntil = 0; }
+            self._persist();
+            self.audit(acc.disabled ? '계정 비활성화' : '계정 활성화', 'rbac', acc.userId + '(' + acc.name + ')');
+            self._rbMsg = acc.name + ' 계정을 ' + (acc.disabled ? '비활성화' : '활성화') + '했습니다.';
+            rerender();
+          } else if (act === 'unlock') {
+            acc.failCount = 0; acc.lockedUntil = 0;
+            self._persist();
+            self.audit('잠금 해제', 'rbac', acc.userId + '(' + acc.name + ')');
+            self._rbMsg = acc.name + ' 계정의 잠금을 해제했습니다.';
+            rerender();
+          } else if (act === 'reset') {
+            self._openModal('<div class="rb-mh"><b>비밀번호 초기화 · ' + esc(acc.name) + ' (' + esc(acc.userId) + ')</b><button type="button" class="rb-x" data-rb-close="1">✕</button></div>' +
+              '<div class="rb-mb"><div class="rb-hint">초기 비밀번호를 다시 정합니다(권장: 생년월일 6자리 YYMMDD). 다음 로그인 시 비밀번호 변경을 다시 안내하고, 잠금·실패 횟수를 초기화합니다.</div>' +
+              '<label class="rb-lb">새 초기 비밀번호</label><input id="rbPwInput" class="rb-in" type="text" inputmode="numeric" maxlength="12" placeholder="예) 790512" autocomplete="off">' +
+              '<div class="ag-err" id="rbPwErr"></div></div>' +
+              '<div class="rb-mf"><button type="button" class="rb-btn" data-rb-close="1">취소</button><button type="button" class="ag-btn rb-sm" id="rbPwSave">초기화</button></div>');
+            document.getElementById('rbPwSave').addEventListener('click', function () {
+              var v = String(document.getElementById('rbPwInput').value || '').trim();
+              if (v.length < 4) { document.getElementById('rbPwErr').textContent = '4자 이상 입력하세요.'; return; }
+              var cred = makeCred(v);
+              acc.alg = cred.alg; acc.iter = cred.iter; acc.salt = cred.salt; acc.hash = cred.hash;
+              acc.mustChange = true; acc.changeSkipped = false; acc.failCount = 0; acc.lockedUntil = 0;
+              self._persist();
+              self.audit('PW 초기화', 'rbac', acc.userId + '(' + acc.name + ')');
+              self._rbMsg = acc.name + ' 계정의 비밀번호를 초기화했습니다. 다음 로그인 시 변경을 안내합니다.';
+              rerender();
+            });
+          } else if (act === 'perms') {
+            self._openPermsModal(acc, rerender);
+          }
+        });
+      });
+
+      /* 계정 추가 */
+      var addBtn = document.getElementById('rbAddAcc');
+      if (addBtn) addBtn.addEventListener('click', function () {
+        var opts = self.cfg.roles.map(function (r) { return '<option value="' + r.key + '">' + esc(r.nm) + '</option>'; }).join('');
+        self._openModal('<div class="rb-mh"><b>계정 추가</b><button type="button" class="rb-x" data-rb-close="1">✕</button></div>' +
+          '<div class="rb-mb"><div class="rb-hint">아이디는 직원 성명을 그대로 씁니다. 동명이인이면 <b>성명·출생연도 2자리</b>(예: 김민지·90)로 구분하세요.</div>' +
+          '<label class="rb-lb">아이디 (성명)</label><input id="rbAddId" class="rb-in" type="text" placeholder="예) 김도현" autocomplete="off">' +
+          '<label class="rb-lb">직종</label><select id="rbAddRole" class="rb-in">' + opts + '</select>' +
+          '<label class="rb-lb">초기 비밀번호 (생년월일 6자리 YYMMDD)</label><input id="rbAddPw" class="rb-in" type="text" inputmode="numeric" maxlength="12" placeholder="예) 790512" autocomplete="off">' +
+          '<label class="rb-lb">비고</label><input id="rbAddNote" class="rb-in" type="text" placeholder="예) 신규 입사" autocomplete="off">' +
+          '<div class="ag-err" id="rbAddErr"></div></div>' +
+          '<div class="rb-mf"><button type="button" class="rb-btn" data-rb-close="1">취소</button><button type="button" class="ag-btn rb-sm" id="rbAddSave">계정 추가</button></div>');
+        document.getElementById('rbAddSave').addEventListener('click', function () {
+          var id = String(document.getElementById('rbAddId').value || '').trim();
+          var role = document.getElementById('rbAddRole').value;
+          var pw = String(document.getElementById('rbAddPw').value || '').trim();
+          var note = String(document.getElementById('rbAddNote').value || '').trim();
+          var err = document.getElementById('rbAddErr');
+          if (!id) { err.textContent = '아이디(성명)를 입력하세요.'; return; }
+          if (self.account(id)) { err.textContent = '이미 같은 아이디가 있습니다. 동명이인이면 아이디를 성명·출생연도 2자리(예: ' + id + '·90)로 구분하세요.'; return; }
+          if (pw.length < 4) { err.textContent = '초기 비밀번호는 4자 이상(생년월일 6자리 권장)으로 입력하세요.'; return; }
+          var cred = makeCred(pw);
+          var name = id.indexOf('·') > 0 ? id.split('·')[0] : id;
+          self.data.accounts.push({ _id: uid('acc'), userId: id, name: name, role: role, alg: cred.alg, iter: cred.iter, salt: cred.salt, hash: cred.hash,
+            mustChange: true, disabled: false, perms: null, failCount: 0, lockedUntil: 0, lastLogin: '', createdAt: nowIso(), note: note, virtual: false });
+          self._persist();
+          self.audit('계정 추가', 'rbac', id + ' · ' + self.roleName(role));
+          self._rbMsg = id + ' 계정을 추가했습니다 (직종 ' + self.roleName(role) + ').';
+          rerender();
+        });
+      });
+
+      /* 권한 매트릭스 */
+      wrap.querySelectorAll('select[data-rb-cell]').forEach(function (s) {
+        s.addEventListener('change', function () {
+          var role = s.getAttribute('data-role'), menu = s.getAttribute('data-menu'), v = Number(s.value) || 0;
+          var r = self._rb();
+          if (!r.matrix[role]) r.matrix[role] = {};
+          var before = r.matrix[role][menu];
+          r.matrix[role][menu] = v;
+          r.updatedAt = nowIso();
+          self._persist();
+          self.audit('권한 변경', menu, self.roleName(role) + ': ' + (before == null ? 0 : before) + ' → ' + v);
+          self._rbMsg = self.roleName(role) + ' · ' + self.menuName(menu) + ' 권한을 ' + v + '(' + (v === 2 ? '편집' : v === 1 ? '조회' : '없음') + ')로 바꿨습니다.';
+          if (self.cfg.applyNav) { try { self.cfg.applyNav(); } catch (e) {} }
+          self._flashMsgInPlace();
+        });
+      });
+
+      /* 정책 */
+      var polBtn = document.getElementById('rbPolSave');
+      if (polBtn) polBtn.addEventListener('click', function () {
+        var r = self._rb();
+        r.policy.forcePwChange = !!document.getElementById('rbPolForce').checked;
+        r.policy.lockMax = Math.max(3, Math.min(10, Number(document.getElementById('rbPolMax').value) || 5));
+        r.policy.lockMin = Math.max(1, Math.min(60, Number(document.getElementById('rbPolMin').value) || 10));
+        self._persist();
+        self.audit('정책 변경', 'rbac', '첫 로그인 변경 ' + (r.policy.forcePwChange ? '강제' : '권장') + ' · ' + r.policy.lockMax + '회/' + r.policy.lockMin + '분');
+        self._rbMsg = '정책을 저장했습니다. 첫 로그인 비밀번호 변경 ' + (r.policy.forcePwChange ? '강제' : '권장') + ' · ' + r.policy.lockMax + '회 연속 실패 시 ' + r.policy.lockMin + '분 잠금';
+        rerender();
+      });
+
+      /* 이력 내려받기 */
+      var exp = document.getElementById('rbLogExport');
+      if (exp) exp.addEventListener('click', function () {
+        try {
+          var blob = new Blob([JSON.stringify(self.data.audit, null, 1)], { type: 'application/json' });
+          var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+          a.download = 'audit_log_' + self.cfg.app + '_' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          self.flash('audit_log 를 내려받았습니다 (' + self.data.audit.length + '건)');
+        } catch (e) {}
+      });
+
+      /* 모달 닫기 */
+      wrap.querySelectorAll('[data-rb-close]').forEach(function (b) {
+        b.addEventListener('click', function () { var m = document.getElementById('rbModal'); if (m) m.innerHTML = ''; });
+      });
+    },
+
+    _flashMsgInPlace: function () {
+      var wrap = document.querySelector('.rb-wrap'); if (!wrap) return;
+      var old = wrap.querySelector('.rb-msg'); if (old) old.parentNode.removeChild(old);
+      if (!this._rbMsg) return;
+      var d = document.createElement('div'); d.className = 'rb-msg'; d.textContent = this._rbMsg;
+      var tabs = wrap.querySelector('.rb-tabs'); if (tabs && tabs.nextSibling) wrap.insertBefore(d, tabs.nextSibling);
+    },
+
+    _byId: function (id) {
+      var a = this.data.accounts;
+      for (var i = 0; i < a.length; i++) if (a[i]._id === id) return a[i];
+      return null;
+    },
+    _openModal: function (html) {
+      var m = document.getElementById('rbModal'); if (!m) return;
+      m.innerHTML = '<div class="rb-mask" data-rb-close="1"></div><div class="rb-modal">' + html + '</div>';
+      var wrap = document.querySelector('.rb-wrap');
+      if (wrap) wrap.querySelectorAll('#rbModal [data-rb-close]').forEach(function (b) {
+        b.addEventListener('click', function (ev) { ev.preventDefault(); m.innerHTML = ''; });
+      });
+    },
+    _openPermsModal: function (acc, rerender) {
+      var self = this, r = this._rb();
+      var h = '<div class="rb-mh"><b>개별 권한 · ' + esc(acc.name) + ' (' + esc(acc.role ? self.roleName(acc.role) : '') + ')</b><button type="button" class="rb-x" data-rb-close="1">✕</button></div>' +
+        '<div class="rb-mb"><div class="rb-hint">이 계정에만 따로 줄 권한입니다. <b>직종 기본</b>을 고르면 아래 직종별 매트릭스를 따르고, 0/1/2를 고르면 이 계정에서만 그 값이 우선합니다.</div>' +
+        '<div class="rb-scroll"><table class="rb-tbl"><thead><tr><th>메뉴</th><th>직종 기본</th><th>개별 지정</th></tr></thead><tbody>';
+      this.cfg.menus.forEach(function (m) {
+        var base = (r.matrix[acc.role] && r.matrix[acc.role][m.key] != null) ? r.matrix[acc.role][m.key] : 0;
+        var cur = (acc.perms && acc.perms[m.key] != null) ? String(acc.perms[m.key]) : '';
+        h += '<tr><td><b>' + esc(m.nm) + '</b> <small>' + esc(m.key) + '</small></td><td>' + base + ' (' + (base === 2 ? '편집' : base === 1 ? '조회' : '없음') + ')</td>' +
+          '<td><select class="rb-sel rb-pcell" data-key="' + m.key + '">' +
+          '<option value=""' + (cur === '' ? ' selected' : '') + '>직종 기본</option>' +
+          '<option value="0"' + (cur === '0' ? ' selected' : '') + '>0 없음</option>' +
+          '<option value="1"' + (cur === '1' ? ' selected' : '') + '>1 조회</option>' +
+          '<option value="2"' + (cur === '2' ? ' selected' : '') + '>2 편집</option></select></td></tr>';
+      });
+      h += '</tbody></table></div></div><div class="rb-mf"><button type="button" class="rb-btn" data-rb-close="1">취소</button><button type="button" class="ag-btn rb-sm" id="rbPermsSave">개별 권한 저장</button></div>';
+      this._openModal(h);
+      document.getElementById('rbPermsSave').addEventListener('click', function () {
+        var perms = {}, n = 0;
+        document.querySelectorAll('.rb-pcell').forEach(function (s) {
+          if (s.value !== '') { perms[s.getAttribute('data-key')] = Number(s.value); n++; }
+        });
+        acc.perms = n ? perms : null;
+        self._persist();
+        self.audit('개별 권한 변경', 'rbac', acc.userId + ' · 개별 지정 ' + n + '개 메뉴');
+        self._rbMsg = acc.name + ' 계정의 개별 권한을 저장했습니다(지정 ' + n + '개, 나머지는 직종 기본).';
+        if (self.cfg.applyNav) { try { self.cfg.applyNav(); } catch (e) {} }
+        if (rerender) rerender();
+      });
+    }
+  };
+
+  window.AUTH = AUTH;
+  /* 앱 설정과 합쳐 init 하는 헬퍼: AUTH.init(Object.assign({}, AUTH_CFG_DATA, hooks)) */
+  AUTH.dataConfig = function (hooks) { return Object.assign({}, window.AUTH_CFG_DATA || {}, hooks || {}); };
+})();
+
+</script>
+<script>
+window.AUTH_CFG_DATA = {"app":"bath","version":"v2.3","appTitle":"레스트리 방문목욕 ERP","orgLine":"레스트리 방문목욕센터(비봉) · 간소화 ERP v2.3","roles":[{"key":"director","nm":"센터장","admin":true},{"key":"social","nm":"사회복지사","admin":false},{"key":"nurse","nm":"간호(조무)사","admin":false},{"key":"care","nm":"요양보호사","admin":false},{"key":"clerk","nm":"사무원","admin":false}],"menus":[{"key":"home","id":"dashboard","nm":"대시보드","grp":"운영"},{"key":"schedule","id":"schedule","nm":"오늘 배차","grp":"운영"},{"key":"assess","id":"clients","nm":"수급자","grp":"운영"},{"key":"records","id":"records","nm":"급여기록","grp":"돌봄"},{"key":"care","id":"care","nm":"처치기록","grp":"돌봄"},{"key":"bill","id":"billing","nm":"청구·수납","grp":"운영"},{"key":"notify","id":"msg","nm":"카톡·문자","grp":"운영"},{"key":"labor","id":"labor","nm":"인건비","grp":"운영"},{"key":"payroll","id":"payroll","nm":"직원 급여","grp":"운영"},{"key":"ind","id":"eval","nm":"2026 평가","grp":"평가"},{"key":"compliance","id":"compliance","nm":"부당청구 예방","grp":"평가"},{"key":"gosi","id":"gosi","nm":"최신고시사항","grp":"평가"},{"key":"roban","id":"roban","nm":"법률리스크 점검","grp":"평가"},{"key":"forms","id":"forms","nm":"서식 모음","grp":"평가"},{"key":"basis","id":"basis","nm":"수가·기준","grp":"평가"},{"key":"rbac","id":"rbac","nm":"계정·권한 관리","grp":"설정"}],"matrix":{"director":{"home":2,"schedule":2,"assess":2,"records":2,"care":2,"bill":2,"notify":2,"labor":2,"payroll":2,"ind":2,"compliance":2,"gosi":2,"roban":2,"forms":2,"basis":2,"rbac":2},"social":{"home":2,"schedule":2,"assess":2,"records":2,"care":2,"bill":2,"notify":2,"labor":0,"payroll":0,"ind":2,"compliance":2,"gosi":2,"roban":2,"forms":2,"basis":1,"rbac":0},"nurse":{"home":2,"schedule":2,"assess":2,"records":2,"care":2,"bill":0,"notify":1,"labor":0,"payroll":0,"ind":2,"compliance":2,"gosi":2,"roban":2,"forms":2,"basis":1,"rbac":0},"care":{"home":2,"schedule":2,"assess":1,"records":2,"care":2,"bill":0,"notify":0,"labor":0,"payroll":0,"ind":1,"compliance":0,"gosi":0,"roban":1,"forms":1,"basis":0,"rbac":0},"clerk":{"home":2,"schedule":2,"assess":2,"records":2,"care":1,"bill":2,"notify":2,"labor":2,"payroll":2,"ind":2,"compliance":2,"gosi":2,"roban":2,"forms":2,"basis":2,"rbac":0}},"accounts":[{"id":"최은주","name":"최은주","role":"director","birth":"720518","note":"센터장 · 가상 계정"},{"id":"윤소정","name":"윤소정","role":"social","birth":"850710","note":"사회복지사"},{"id":"강도현","name":"강도현","role":"nurse","birth":"880923","note":"간호조무사"},{"id":"이순희","name":"이순희","role":"care","birth":"700412","note":"요양보호사"},{"id":"김영자","name":"김영자","role":"care","birth":"660905","note":"요양보호사"},{"id":"박말순","name":"박말순","role":"care","birth":"740221","note":"요양보호사"},{"id":"정미경","name":"정미경","role":"care","birth":"890616","note":"요양보호사"},{"id":"한정숙","name":"한정숙","role":"care","birth":"770903","note":"요양보호사"},{"id":"오세라","name":"오세라","role":"care","birth":"750214","note":"요양보호사"},{"id":"김하늘","name":"김하늘","role":"clerk","birth":"950327","note":"사무원 · 가상 계정"}],"demo":["최은주","윤소정","이순희","박말순","김하늘"],"master":{"pw":"0000","name":"마스터","role":"director"},"storeKey":"restree.auth.bath.v23"};
+
+</script>
+<script>
 (function () {
   "use strict";
   const LS_LABOR = 'restree_v2_bath_labor';
@@ -6283,7 +7540,8 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
     ['gosi', 'tag', '최신고시사항', '고시 위배 자동 검토 · 위배·주의·만료'],
     ['roban', 'check', '법률리스크 점검', '로반 1·2·3권 자동 점검'],
     ['forms', 'doc', '서식 모음', '법정 별지'],
-    ['basis', 'tag', '수가·기준', '2026 수가']
+    ['basis', 'tag', '수가·기준', '2026 수가'],
+    ['rbac', 'user', '계정·권한 관리', '직종별 메뉴 권한 · 계정 초기화 · 이력']
   ];
   let view = 'dashboard', evalFilter = 'all', fq = '';
   const selClient = id => BATH.clients.find(c => c.id === id);
@@ -6612,10 +7870,21 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
   function nav() {
     const cr = (typeof COMP !== 'undefined') ? COMP.summary() : { risk: 0, warn: 0 };
     const gs = (typeof GOSI !== 'undefined') ? GOSI.summary() : { badge: 0 };
-    $('#nav').innerHTML = VIEWS.map(v => `<button data-v="${v[0]}" class="${view === v[0] ? 'on' : ''}">${RS.icon(v[1], 16)} ${v[2]}${v[0] === 'compliance' && cr.risk ? ' <span class="badge red">위험 ' + cr.risk + '</span>' : (v[0] === 'compliance' && cr.warn ? ' <span class="badge gold">주의 ' + cr.warn + '</span>' : '')}${v[0] === 'gosi' && gs.badge ? ' <span class="badge gold">' + gs.badge + '</span>' : ''}${v[0] === 'roban' && typeof ROBAN !== 'undefined' ? (function(){ try{ var rs = ROBAN.summary(); var n = (rs.risk||0)+(rs.warn||0); return n ? ' <span class="badge gold">' + n + '</span>' : ''; }catch(e){ return ''; } })() : ''}</button>`).join('');
+    $('#nav').innerHTML = VIEWS.filter(v => !(typeof AUTH !== 'undefined' && AUTH.ready && !AUTH.can(v[0]))).map(v => `<button data-v="${v[0]}" class="${view === v[0] ? 'on' : ''}">${RS.icon(v[1], 16)} ${v[2]}${v[0] === 'compliance' && cr.risk ? ' <span class="badge red">위험 ' + cr.risk + '</span>' : (v[0] === 'compliance' && cr.warn ? ' <span class="badge gold">주의 ' + cr.warn + '</span>' : '')}${v[0] === 'gosi' && gs.badge ? ' <span class="badge gold">' + gs.badge + '</span>' : ''}${v[0] === 'roban' && typeof ROBAN !== 'undefined' ? (function(){ try{ var rs = ROBAN.summary(); var n = (rs.risk||0)+(rs.warn||0); return n ? ' <span class="badge gold">' + n + '</span>' : ''; }catch(e){ return ''; } })() : ''}</button>`).join('');
     $$('#nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
   }
   function go(v, clientId) {
+    const _tn = document.querySelector('.topnav'); if (_tn) _tn.classList.remove('open');
+    /* v2.3 — 직종별 접근권한(RBAC): 권한 없는 화면은 차단 */
+    if (typeof AUTH !== 'undefined' && AUTH.ready && !AUTH.can(v)) {
+      view = v; fq = '';
+      nav();
+      const host = $('#main');
+      if (host) AUTH.showDeny(host, v);
+      AUTH.note(v);
+      window.scrollTo({ top: 0 });
+      return;
+    }
     view = v; fq = '';
     nav(); render();
     if (clientId) setTimeout(() => openRec(clientId), 60);
@@ -6631,7 +7900,9 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
     else if (view === 'eval') $('#main').innerHTML = ERPUI.evalView('bath', evalFilter);
     else if (view === 'forms') $('#main').innerHTML = ERPUI.formsView('bath');
     else if (view === 'basis') $('#main').innerHTML = ERPUI.basisView('bath');
+    else if (view === 'rbac' && typeof AUTH !== 'undefined') { $('#main').innerHTML = AUTH.viewRbac(); AUTH.bindRbac(); }
     bindMain();
+    if (typeof AUTH !== 'undefined' && AUTH.ready) AUTH.note(view);
     const s = ERPUI.summary('bath');
     $('#evalPill').textContent = '평가 ' + s.got + '점 · ' + s.answered + '/25';
     $('#datePill').textContent = '2026.12.15';
@@ -6714,6 +7985,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
     }));
     $('#rCancel').addEventListener('click', () => m.classList.remove('show'));
     $('#rSave').addEventListener('click', () => {
+      if (typeof AUTH !== 'undefined' && AUTH.ready && !AUTH.canEdit('care')) { RS.toast(AUTH.can('care') ? '조회 권한만 있습니다 — 저장이 차단되었습니다.' : '처치기록 편집 권한이 없습니다.'); return; }
       const d = cur.dur;
       const rec = {
         date: BATH.date,
@@ -6751,10 +8023,12 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
         if (el) { el.scrollIntoView({ block: 'center' }); el.style.background = 'var(--gold-bg)'; }
       }));
       $$('#main select[data-no]').forEach(sel => sel.addEventListener('change', () => {
+        if (typeof AUTH !== 'undefined' && AUTH.ready && !AUTH.canEdit('eval')) { RS.toast(AUTH.can('eval') ? '조회 권한만 있습니다 — 저장이 차단되었습니다.' : '평가 자가점검 편집 권한이 없습니다.'); render(); return; }
         const st = ERPUI.load('bath'); st.scores[sel.dataset.no] = sel.value; ERPUI.save('bath', st);
         const y = window.scrollY; render(); window.scrollTo({ top: y });
       }));
       $$('input[data-crit]').forEach(cb => cb.addEventListener('change', () => {
+        if (typeof AUTH !== 'undefined' && AUTH.ready && !AUTH.canEdit('eval')) { RS.toast(AUTH.can('eval') ? '조회 권한만 있습니다 — 저장이 차단되었습니다.' : '평가 자가점검 편집 권한이 없습니다.'); render(); return; }
         const st = ERPUI.load('bath'); const k = cb.dataset.crit; st.crit[k] = st.crit[k] || [];
         const i = Number(cb.dataset.i), p = st.crit[k].indexOf(i);
         if (cb.checked && p < 0) st.crit[k].push(i);
@@ -6769,6 +8043,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
         $('#laborRatio').textContent = r.toFixed(1) + '%';
       });
       $('#btnLabor').addEventListener('click', () => {
+        if (typeof AUTH !== 'undefined' && AUTH.ready && !AUTH.canEdit('labor')) { RS.toast('조회 권한만 있습니다 — 저장이 차단되었습니다.'); return; }
         const all = RS.lsGet(LS_LABOR, {}); all['2026-12'] = { paid: Number($('#laborPaid').value || 0) };
         RS.lsSet(LS_LABOR, all); RS.toast('인건비 지출을 저장했습니다'); render();
       });
@@ -6784,7 +8059,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
   $('#mClose').addEventListener('click', () => $('#modal').classList.remove('show'));
   $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').classList.remove('show'); });
   RS.bindHome(() => go('dashboard'));
-  RS.legalFoot('방문목욕 간소화 ERP v2.0 (부당청구 예방 모듈 포함)');
+  RS.legalFoot('방문목욕 간소화 ERP v2.3 (부당청구 예방 모듈 포함)');
   RS.msg.init({ kind: 'bath', org: '레스트리 방문목욕센터(비봉)', tel: '031-000-0000' });
   RS.msg.bindPill('msgPill');
 
@@ -6823,8 +8098,31 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
   if (window.PAY_MIGRATE) window.PAY_MIGRATE();
 
   /* GOSI(최신고시사항) 조회용 브리지 — 내부 함수 노출 */
+  window.__rcGo = go; window.__rcView = function(){ return view; };
   window.ERPB = { feeOf: feeOf, billing: billing, totals: totals, statusOf: statusOf, careOf: careOf, statusRec: statusRec };
   if (typeof COMP !== 'undefined') COMP.init(render, go);
+
+  /* 모바일 햄버거 드로어 */
+  const _tn = document.querySelector('.topnav'), _nt = document.getElementById('rcNavToggle');
+  if (_nt && _tn) {
+    _nt.addEventListener('click', () => _tn.classList.toggle('open'));
+    _tn.addEventListener('click', e => { if (e.target === _tn) _tn.classList.remove('open'); });
+  }
+  /* ── v2.3 AUTH(RBAC) — 아이디+비밀번호 로그인 · 직종별 접근권한 · 계정·권한 관리 ── */
+  if (typeof AUTH !== 'undefined') {
+    AUTH.init(AUTH.dataConfig({
+      store: {
+        load: function () { return RS.lsGet('restree.auth.bath.v23', null); },
+        save: function (o) { RS.lsSet('restree.auth.bath.v23', o); }
+      },
+      currentMenu: function () { return view; },
+      contentSel: function () { return document.querySelector('#main'); },
+      userBox: '#authUserBox',
+      goMenu: function (id) { go(id); },
+      onEnter: function () { AUTH.renderUserBox(); if (!AUTH.can(view)) go('dashboard'); else { nav(); render(); } },
+      applyNav: function () { AUTH.renderUserBox(); if (!AUTH.can(view)) go('dashboard'); else { nav(); render(); } }
+    }));
+  }
   nav(); render();
 })();
 </script>
