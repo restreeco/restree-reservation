@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  레스트리 복지용구 관리자 v2.0 — 입찰·수수료 정산 + 공단 복지용구 평가 자가점검
+  레스트리 복지용구 관리자 v2.3 — 입찰·수수료 정산 + 공단 복지용구 평가 자가점검
   © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·판매 및 불법 유출 금지.
   적용 기준: 국민건강보험공단 2026년 장기요양기관 재가급여(복지용구) 평가 매뉴얼(2025.12)
   빌드: work/welfare/build.py (템플릿 → downloads/레스트리_복지용구_관리자_수익화.html)
@@ -622,8 +622,7 @@ body.auth-locked .content, body.auth-locked .app-head, body.auth-locked .topnav 
       <button data-view="rbac"><span class="em">🔐</span>계정·권한 관리</button>
     </nav>
     <div class="foot">
-      <a id="openApp" href="./레스트리_복지용구_연결앱_프로토타입.html#step2" target="_blank" rel="noopener">소비자 앱 열기 ↗</a>
-      <a id="openMall" href="./레스트리_복지용구_온라인몰_결합.html" target="_blank" rel="noopener">온라인몰 열기 ↗</a>
+      <a id="openMall" href="../online/" target="_blank" rel="noopener">온라인몰 열기 ↗</a>
       <button id="btnLock">잠금</button>
     </div>
   </aside>
@@ -4611,7 +4610,7 @@ $('#btnResetCalls').addEventListener('click',()=>{
 $('#btnSaveOn').addEventListener('click',()=>{ lsSet(LS_ON_BIDS,ocfg); renderAll(); toast('온라인 광고를 저장했습니다 · 온라인몰에 반영됩니다'); });
 $('#btnAddOn').addEventListener('click',()=>{ ocfg.sellers.push({sellerId:'',amount:100000,status:'bid',end:''}); renderOn(); renderKpi(); });
 $('#btnClearOn').addEventListener('click',()=>{ if(!confirm('온라인 판매처 광고를 모두 해제할까요? 온라인몰의 유료광고 영역이 사라집니다.'))return; ocfg.sellers=[]; lsSet(LS_ON_BIDS,ocfg); renderAll(); toast('온라인 광고를 모두 해제했습니다'); });
-$('#btnPreviewOn').addEventListener('click',()=>{ lsSet(LS_ON_BIDS,ocfg); window.open('./레스트리_복지용구_온라인몰_결합.html','_blank','noopener'); });
+$('#btnPreviewOn').addEventListener('click',()=>{ lsSet(LS_ON_BIDS,ocfg); window.open('../online/','_blank','noopener'); });
 $('#btnSaveOnFee').addEventListener('click',()=>{ ocfg.commission=Number($('#onFeeRate').value||0); lsSet(LS_ON_BIDS,ocfg); renderAll(); toast('온라인 중개 수수료율을 저장했습니다'); });
 $('#onFeeRate').addEventListener('change',()=>{ ocfg.commission=Number($('#onFeeRate').value||0); renderKpi(); renderOn(); renderSettle(); });
 $('#btnResetOrders').addEventListener('click',()=>{ if(!confirm('온라인 주문·상담 기록을 지울까요?'))return; lsSet(LS_ORDERS,[]); renderAll(); toast('주문 기록을 지웠습니다'); });

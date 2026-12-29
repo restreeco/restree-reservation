@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  레스트리 복지용구 온라인몰 v2.0 — 전국배송 주문 + 내 주변 매장 + 공단 평가등급 근거
+  레스트리 복지용구 온라인몰 v2.3 — 전국배송 주문 + 내 주변 매장 + 공단 평가등급 근거
   © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·판매 및 불법 유출 금지.
   적용 기준: 국민건강보험공단 2026년 장기요양기관 재가급여(복지용구) 평가 매뉴얼(2025.12)
   빌드: work/welfare/build.py (템플릿 → downloads/레스트리_복지용구_온라인몰_결합.html)
@@ -418,7 +418,7 @@ footer.legal-foot{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     </a>
     <div class="head-right">
       <span class="pill ship">26개 고시 품목</span>
-      <a class="mini-link" href="./레스트리_복지용구_연결앱_프로토타입.html#step2">오프라인 연결앱 ↗</a>
+      <a class="mini-link" href="../#step2">오프라인 연결앱 ↗</a>
     </div>
   </div>
   <div class="switch" role="tablist" aria-label="온라인·오프라인 전환">
@@ -664,7 +664,7 @@ footer.legal-foot{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
     <div class="bridge" style="margin-top:14px">
       <span class="ic">🧭</span>
       <div>매장 선택 후 <b>품목·본인부담 계산 → 상담·거래 연결</b> 3단계는 오프라인 연결앱에서 이어집니다.</div>
-      <a href="./레스트리_복지용구_연결앱_프로토타입.html#step2" target="_blank" rel="noopener">연결앱 열기 ↗</a>
+      <a href="../#step2" target="_blank" rel="noopener">연결앱 열기 ↗</a>
     </div>
   </div>
   <footer class="legal legal-foot">
@@ -1831,7 +1831,7 @@ function renderOffline(){
   $$('[data-pick]').forEach(el=>el.addEventListener('click',ev=>{
     ev.stopPropagation();
     try{localStorage.setItem(LS_PICK,JSON.stringify(el.dataset.pick));}catch(e){}
-    location.href='./레스트리_복지용구_연결앱_프로토타입.html?biz='+encodeURIComponent(el.dataset.pick)+'#step3';
+    location.href='../?biz='+encodeURIComponent(el.dataset.pick)+'#step3';
   }));
   $$('[data-call]').forEach(el=>el.addEventListener('click',()=>{
     const c=lsGet(LS_CALLS,{}); const r=c[el.dataset.call]||{count:0,last:null};
