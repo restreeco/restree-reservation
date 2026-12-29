@@ -656,7 +656,12 @@ body.auth-locked .content, body.auth-locked .app-head, body.auth-locked .topnav 
 .ag-card input:focus { border-color: #166b51; background: #fff; box-shadow: 0 0 0 3px rgba(22, 107, 81, .14); }
 .ag-pw { position: relative; }
 .ag-pw input { padding-right: 46px !important; }
-.ag-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: 0; background: none; font-size: 17px; cursor: pointer; color: #6d7d75; }
+.ag-eye { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); min-width: 38px; min-height: 38px; width: 38px; height: 38px; border: 0; border-radius: 9px; background: none; font-size: 17px; cursor: pointer; color: #6d7d75; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.ag-eye svg { display: block; pointer-events: none; }
+.ag-eye:hover { background: rgba(20,32,115,.06); color: #142073; }
+.ag-eye.on { color: #1b4fa8; background: rgba(27,79,168,.10); }
+.ag-eye:focus-visible { outline: 2px solid #1b4fa8; outline-offset: 1px; }
+.rb-wrap .ag-pw input, .rb-modal .ag-pw input { padding-right: 46px !important; }
 .ag-err { min-height: 18px; font-size: 12.5px; color: #b8432f; font-weight: 700; margin: 2px 0 6px; line-height: 1.45; }
 .ag-btn {
   display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 48px;
@@ -809,7 +814,8 @@ body.auth-locked .content, body.auth-locked .app-head, body.auth-locked .topnav 
   .ag-card input[type="text"], .ag-card input[type="password"], .ag-card input[type="number"] { font-size: 16.5px; height: 48px; }
   .ag-btn { min-height: 48px; }
   .ag-demo-item { min-height: 44px; }
-  .ag-eye { width: 44px; height: 44px; }
+  .ag-eye { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .ag-pw input { padding-right: 52px !important; }
   .rb-head h1 { font-size: 21px; }
   .rb-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rb-me { margin-left: 0; }
@@ -6678,6 +6684,17 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
   }
   function uid(pre) { return (pre || 'a') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
+  /* ---------- 비밀번호 보기/숨기기 (SVG 눈 아이콘 · 36px+ 터치 영역) ---------- */
+  var EYE_ON = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.6 12S5.6 4.6 12 4.6 22.4 12 22.4 12 18.4 19.4 12 19.4 1.6 12 1.6 12z"/><circle cx="12" cy="12" r="3.2"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.6 12S5.6 4.6 12 4.6 22.4 12 22.4 12 18.4 19.4 12 19.4 1.6 12 1.6 12z"/><circle cx="12" cy="12" r="3.2"/><path d="M3.2 3.2l17.6 17.6"/></svg>';
+  function eyeBtnHtml(id, targetId) {
+    return '<button type="button" class="ag-eye" id="' + id + '" data-pw-eye="' + targetId + '" aria-label="비밀번호 보기" title="비밀번호 보기" aria-pressed="false">' + EYE_ON + '</button>';
+  }
+  function pwFieldHtml(id, label, small, ph, ac) {
+    return '<div class="ag-field"><label for="' + id + '">' + label + (small ? ' <small>' + small + '</small>' : '') + '</label>' +
+      '<div class="ag-pw"><input id="' + id + '" type="password" autocomplete="' + ac + '" placeholder="' + ph + '">' + eyeBtnHtml(id + 'Eye', id) + '</div></div>';
+  }
+
   /* ============================================================
      AUTH 본체
      ============================================================ */
@@ -6715,10 +6732,45 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
     },
     _persist: function () {
       var d = this.data;
+      if (!d) return;
+      /* 다른 탭·이전 메모리 사본이 최신 비밀번호 변경(mustChange=false·새 해시)을 되돌리지 않도록
+         저장 직전에 가장 최신 저장본과 계정 단위(upd 시각)로 병합한다 */
+      try { d = this._mergeLatest(d); } catch (e) {}
       try {
         if (this.cfg.store && this.cfg.store.save) this.cfg.store.save(d);
         else localStorage.setItem(this.cfg.storeKey, JSON.stringify(d));
       } catch (e) {}
+    },
+    _mergeLatest: function (cur) {
+      var c = this.cfg, latest = null;
+      try {
+        if (c.store && c.store.loadFresh) latest = c.store.loadFresh();
+        else if (!(c.store && c.store.load)) { var raw = localStorage.getItem(c.storeKey); if (raw) latest = JSON.parse(raw); }
+      } catch (e) { latest = null; }
+      if (!latest || !latest.accounts || !latest.rbac) return cur;
+      var byId = {}, order = [];
+      function add(a, isCur) {
+        if (!a || !a.userId) return;
+        var ex = byId[a.userId];
+        if (!ex) { byId[a.userId] = { a: a, cur: !!isCur }; order.push(a.userId); return; }
+        var t1 = ex.a.upd || ex.a.createdAt || '', t2 = a.upd || a.createdAt || '';
+        if (t2 > t1) { byId[a.userId] = { a: a, cur: !!isCur }; }
+        else if (t2 === t1 && isCur && !ex.cur) { byId[a.userId] = { a: a, cur: true }; }
+      }
+      latest.accounts.forEach(function (a) { add(a, false); });
+      cur.accounts.forEach(function (a) { add(a, true); });
+      var merged = order.map(function (k) { return byId[k].a; });
+      /* matrix/policy: updatedAt 이 더 최신인 쪽 */
+      var curRb = cur.rbac[0], latRb = latest.rbac[0];
+      var rb = curRb;
+      if (latRb && ((latRb.updatedAt || '') > (curRb.updatedAt || ''))) rb = latRb;
+      var aud = {}, arr = [];
+      (cur.audit || []).concat(latest.audit || []).forEach(function (e) { if (e && e._id && !aud[e._id]) { aud[e._id] = 1; arr.push(e); } });
+      arr.sort(function (x, y) { return String(x.ts || '').localeCompare(String(y.ts || '')); });
+      if (arr.length > 3000) arr = arr.slice(-3000);
+      var out = { v: cur.v, rbac: [rb], accounts: merged, audit: arr };
+      this.data = out;
+      return out;
     },
     _rb: function () { return this.data.rbac[0]; },
 
@@ -6845,12 +6897,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
       var self = this;
       var form = document.getElementById('authForm');
       if (form) form.addEventListener('submit', function (e) { e.preventDefault(); self._loginSubmit(); });
-      var eye = document.getElementById('authEye');
-      if (eye) eye.addEventListener('click', function () {
-        var p = document.getElementById('authPw'); if (!p) return;
-        p.type = (p.type === 'password') ? 'text' : 'password';
-        eye.textContent = (p.type === 'password') ? '👁' : '🙈';
-      });
+      this._bindPwToggles(document.getElementById('authGate'));
       var demo = document.getElementById('authDemo');
       if (demo) demo.addEventListener('click', function (e) {
         var b = e.target.closest ? e.target.closest('[data-demo-id]') : null;
@@ -6862,6 +6909,47 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
       /* 첫 로그인 비밀번호 변경 모달 (버튼 리스너는 _ensurePwModal 에서 붙임) */
       var lo = document.getElementById('authLogoutBtn');
       if (lo) lo.addEventListener('click', function () { self.logout(); });
+    },
+    /* 비밀번호 보기/숨기기 토글 바인딩 — data-pw-eye 로 대상 input 지정, 값·포커스 유지 */
+    _bindPwToggles: function (root) {
+      if (!root) return;
+      var btns = root.querySelectorAll('[data-pw-eye]');
+      for (var i = 0; i < btns.length; i++) {
+        (function (b) {
+          if (b._pwBound) return; b._pwBound = true;
+          b.addEventListener('click', function (ev) {
+            ev.preventDefault(); ev.stopPropagation();
+            var t = document.getElementById(b.getAttribute('data-pw-eye')); if (!t) return;
+            var show = t.type === 'password';
+            t.type = show ? 'text' : 'password';
+            b.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+            b.setAttribute('title', show ? '비밀번호 숨기기' : '비밀번호 보기');
+            b.setAttribute('aria-pressed', show ? 'true' : 'false');
+            b.classList.toggle('on', show);
+            b.innerHTML = show ? EYE_OFF : EYE_ON;
+            try { t.focus(); var v = t.value; if (typeof t.setSelectionRange === 'function') t.setSelectionRange(v.length, v.length); } catch (e) {}
+          });
+        })(btns[i]);
+      }
+    },
+    /* type=password 인데 토글 버튼이 없는 입력칸에 자동으로 눈 버튼을 붙인다 */
+    enhancePwInputs: function (root) {
+      if (!root) root = document;
+      var ins = root.querySelectorAll('input[type="password"]');
+      for (var i = 0; i < ins.length; i++) {
+        var inp = ins[i];
+        if (inp._pwEnhanced || inp.closest('.ag-pw')) continue;
+        if (inp.id || !inp.getAttribute('data-yepw')) { if (!inp.id) inp.id = 'pwauto' + i + '_' + Math.random().toString(36).slice(2, 6); }
+        var w = document.createElement('div'); w.className = 'ag-pw';
+        inp.parentNode.insertBefore(w, inp);
+        w.appendChild(inp);
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'ag-eye'; btn.setAttribute('data-pw-eye', inp.id);
+        btn.setAttribute('aria-label', '비밀번호 보기'); btn.setAttribute('title', '비밀번호 보기'); btn.innerHTML = EYE_ON;
+        w.appendChild(btn);
+        inp._pwEnhanced = true;
+      }
+      this._bindPwToggles(root);
     },
     _gateHtml: function () {
       var c = this.cfg;
@@ -6889,7 +6977,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
         '<form id="authForm" autocomplete="off" novalidate>' +
         '<div class="ag-field"><label for="authId">아이디 (직원 성명)</label><input id="authId" name="authId" type="text" placeholder="예) 김도현" autocomplete="username" spellcheck="false" inputmode="text"></div>' +
         '<div class="ag-field"><label for="authPw">비밀번호 <small>초기 비밀번호 = 생년월일 6자리</small></label>' +
-        '<div class="ag-pw"><input id="authPw" name="authPw" type="password" placeholder="••••••" autocomplete="current-password" inputmode="numeric"><button type="button" class="ag-eye" id="authEye" aria-label="비밀번호 보기">👁</button></div></div>' +
+        '<div class="ag-pw"><input id="authPw" name="authPw" type="password" placeholder="••••••" autocomplete="current-password" inputmode="numeric">' + eyeBtnHtml('authEye', 'authPw') + '</div></div>' +
         '<div class="ag-err" id="authErr" role="alert" aria-live="assertive"></div>' +
         '<button type="submit" class="ag-btn" id="authBtn">로그인</button>' +
         '</form>' +
@@ -7051,8 +7139,8 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
         '<div class="ag-card ag-pwm">' +
         '<h2 class="ag-h" id="authPwTitle">비밀번호 변경</h2>' +
         '<p class="ag-sub" id="authPwSub">첫 로그인입니다. 초기 비밀번호(생년월일 6자리)를 본인만 아는 비밀번호로 바꿔 주세요.</p>' +
-        '<div class="ag-field"><label for="authNewPw">새 비밀번호 <small>4자 이상</small></label><input id="authNewPw" type="password" autocomplete="new-password" placeholder="새 비밀번호"></div>' +
-        '<div class="ag-field"><label for="authNewPw2">새 비밀번호 확인</label><input id="authNewPw2" type="password" autocomplete="new-password" placeholder="새 비밀번호 다시 입력"></div>' +
+        pwFieldHtml('authNewPw', '새 비밀번호', '4자 이상', '새 비밀번호', 'new-password') +
+        pwFieldHtml('authNewPw2', '새 비밀번호 확인', '', '새 비밀번호 다시 입력', 'new-password') +
         '<div class="ag-err" id="authChgErr" role="alert"></div>' +
         '<button type="button" class="ag-btn" id="authChgBtn">비밀번호 변경</button>' +
         '<button type="button" class="ag-skip" id="authSkipBtn">나중에 하기 (변경 전까지 배너로 다시 안내)</button>' +
@@ -7065,6 +7153,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
       document.getElementById('authPwTipBtn').addEventListener('click', function () { AUTH.openChangeModal(false); });
       document.getElementById('authChgBtn').addEventListener('click', function () { AUTH._chgSubmit(); });
       document.getElementById('authSkipBtn').addEventListener('click', function () { AUTH._skipChange(); });
+      AUTH._bindPwToggles(d);
       document.getElementById('authNewPw2').addEventListener('keydown', function (e) { if (e.key === 'Enter') AUTH._chgSubmit(); });
     },
     openChangeModal: function (force) {
@@ -7078,6 +7167,8 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
           er = document.getElementById('authChgErr');
       if (er) er.textContent = '';
       ['authNewPw', 'authNewPw2'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
+      this._bindPwToggles(m);
+      try { this.enhancePwInputs(m); } catch (e) {}
       if (force) {
         if (fo) fo.textContent = '비밀번호 변경 (필수)';
         if (sb) sb.textContent = '시설장이 첫 로그인 시 비밀번호 변경을 필수로 설정했습니다. 새 비밀번호를 정해야 계속 사용할 수 있습니다.';
@@ -7104,7 +7195,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
     _skipChange: function () {
       if (this._rb().policy.forcePwChange) return;
       var acc = (!this.sess || this.sess.master) ? null : this.account(this.sess.userId);
-      if (acc) { acc.changeSkipped = true; this._persist(); }
+      if (acc) { acc.changeSkipped = true; acc.upd = nowIso(); this._persist(); }
       this._closeChangeModal();
       this._updatePwTip();
       this.flash('나중에 [프로필]에서 비밀번호를 변경할 수 있습니다.');
@@ -7115,6 +7206,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
       var cred = makeCred(newPw);
       acc.alg = cred.alg; acc.iter = cred.iter; acc.salt = cred.salt; acc.hash = cred.hash;
       acc.mustChange = false; acc.changeSkipped = false; acc.failCount = 0; acc.lockedUntil = 0;
+      acc.upd = nowIso();
       this._persist();
       this.audit('비밀번호 변경', 'rbac', acc.userId);
       return true;
@@ -7317,6 +7409,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
       var self = this;
       var wrap = document.querySelector('.rb-wrap'); if (!wrap) return;
       var host = wrap.parentNode;
+      try { self.enhancePwInputs(wrap); } catch (e) {}
       function rerender() { host.innerHTML = self.viewRbac(); self.bindRbac(); }
 
       wrap.querySelectorAll('[data-rb-tab]').forEach(function (b) {
@@ -7330,6 +7423,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
           var before = self.roleName(acc.role);
           acc.role = s.value;
           if (self.sess && self.sess.userId === acc.userId && !self.sess.master) self.sess.role = acc.role;
+          acc.upd = nowIso();
           self._persist();
           self.audit('직종 변경', 'rbac', acc.userId + ': ' + before + ' → ' + self.roleName(acc.role));
           self._rbMsg = acc.name + ' 직종을 ' + before + ' → ' + self.roleName(acc.role) + '(으)로 바꿨습니다.';
@@ -7346,6 +7440,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
           if (act === 'toggle') {
             acc.disabled = !acc.disabled;
             if (acc.disabled) { acc.failCount = 0; acc.lockedUntil = 0; }
+            acc.upd = nowIso();
             self._persist();
             self.audit(acc.disabled ? '계정 비활성화' : '계정 활성화', 'rbac', acc.userId + '(' + acc.name + ')');
             self._rbMsg = acc.name + ' 계정을 ' + (acc.disabled ? '비활성화' : '활성화') + '했습니다.';
@@ -7368,6 +7463,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
               var cred = makeCred(v);
               acc.alg = cred.alg; acc.iter = cred.iter; acc.salt = cred.salt; acc.hash = cred.hash;
               acc.mustChange = true; acc.changeSkipped = false; acc.failCount = 0; acc.lockedUntil = 0;
+              acc.upd = nowIso();
               self._persist();
               self.audit('PW 초기화', 'rbac', acc.userId + '(' + acc.name + ')');
               self._rbMsg = acc.name + ' 계정의 비밀번호를 초기화했습니다. 다음 로그인 시 변경을 안내합니다.';
@@ -7403,7 +7499,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
           var cred = makeCred(pw);
           var name = id.indexOf('·') > 0 ? id.split('·')[0] : id;
           self.data.accounts.push({ _id: uid('acc'), userId: id, name: name, role: role, alg: cred.alg, iter: cred.iter, salt: cred.salt, hash: cred.hash,
-            mustChange: true, disabled: false, perms: null, failCount: 0, lockedUntil: 0, lastLogin: '', createdAt: nowIso(), note: note, virtual: false });
+            mustChange: true, disabled: false, perms: null, failCount: 0, lockedUntil: 0, lastLogin: '', createdAt: nowIso(), note: note, virtual: false, upd: nowIso() });
           self._persist();
           self.audit('계정 추가', 'rbac', id + ' · ' + self.roleName(role));
           self._rbMsg = id + ' 계정을 추가했습니다 (직종 ' + self.roleName(role) + ').';
@@ -7503,6 +7599,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
           if (s.value !== '') { perms[s.getAttribute('data-key')] = Number(s.value); n++; }
         });
         acc.perms = n ? perms : null;
+        acc.upd = nowIso();
         self._persist();
         self.audit('개별 권한 변경', 'rbac', acc.userId + ' · 개별 지정 ' + n + '개 메뉴');
         self._rbMsg = acc.name + ' 계정의 개별 권한을 저장했습니다(지정 ' + n + '개, 나머지는 직종 기본).';
@@ -7519,7 +7616,7 @@ window.PAY_MIGRATE = function(){ try { if (typeof PAY !== 'undefined' && PAY.mig
 
 </script>
 <script>
-window.AUTH_CFG_DATA = {"app":"bath","version":"v2.3","appTitle":"레스트리 방문목욕 ERP","orgLine":"레스트리 방문목욕센터(비봉) · 간소화 ERP v2.3","roles":[{"key":"director","nm":"센터장","admin":true},{"key":"social","nm":"사회복지사","admin":false},{"key":"nurse","nm":"간호(조무)사","admin":false},{"key":"care","nm":"요양보호사","admin":false},{"key":"clerk","nm":"사무원","admin":false}],"menus":[{"key":"home","id":"dashboard","nm":"대시보드","grp":"운영"},{"key":"schedule","id":"schedule","nm":"오늘 배차","grp":"운영"},{"key":"assess","id":"clients","nm":"수급자","grp":"운영"},{"key":"records","id":"records","nm":"급여기록","grp":"돌봄"},{"key":"care","id":"care","nm":"처치기록","grp":"돌봄"},{"key":"bill","id":"billing","nm":"청구·수납","grp":"운영"},{"key":"notify","id":"msg","nm":"카톡·문자","grp":"운영"},{"key":"labor","id":"labor","nm":"인건비","grp":"운영"},{"key":"payroll","id":"payroll","nm":"직원 급여","grp":"운영"},{"key":"ind","id":"eval","nm":"2026 평가","grp":"평가"},{"key":"compliance","id":"compliance","nm":"부당청구 예방","grp":"평가"},{"key":"gosi","id":"gosi","nm":"최신고시사항","grp":"평가"},{"key":"roban","id":"roban","nm":"법률리스크 점검","grp":"평가"},{"key":"forms","id":"forms","nm":"서식 모음","grp":"평가"},{"key":"basis","id":"basis","nm":"수가·기준","grp":"평가"},{"key":"rbac","id":"rbac","nm":"계정·권한 관리","grp":"설정"}],"matrix":{"director":{"home":2,"schedule":2,"assess":2,"records":2,"care":2,"bill":2,"notify":2,"labor":2,"payroll":2,"ind":2,"compliance":2,"gosi":2,"roban":2,"forms":2,"basis":2,"rbac":2},"social":{"home":2,"schedule":2,"assess":2,"records":2,"care":2,"bill":2,"notify":2,"labor":0,"payroll":0,"ind":2,"compliance":2,"gosi":2,"roban":2,"forms":2,"basis":1,"rbac":0},"nurse":{"home":2,"schedule":2,"assess":2,"records":2,"care":2,"bill":0,"notify":1,"labor":0,"payroll":0,"ind":2,"compliance":2,"gosi":2,"roban":2,"forms":2,"basis":1,"rbac":0},"care":{"home":2,"schedule":2,"assess":1,"records":2,"care":2,"bill":0,"notify":0,"labor":0,"payroll":0,"ind":1,"compliance":0,"gosi":0,"roban":1,"forms":1,"basis":0,"rbac":0},"clerk":{"home":2,"schedule":2,"assess":2,"records":2,"care":1,"bill":2,"notify":2,"labor":2,"payroll":2,"ind":2,"compliance":2,"gosi":2,"roban":2,"forms":2,"basis":2,"rbac":0}},"accounts":[{"id":"최은주","name":"최은주","role":"director","birth":"720518","note":"센터장 · 가상 계정"},{"id":"윤소정","name":"윤소정","role":"social","birth":"850710","note":"사회복지사"},{"id":"강도현","name":"강도현","role":"nurse","birth":"880923","note":"간호조무사"},{"id":"이순희","name":"이순희","role":"care","birth":"700412","note":"요양보호사"},{"id":"김영자","name":"김영자","role":"care","birth":"660905","note":"요양보호사"},{"id":"박말순","name":"박말순","role":"care","birth":"740221","note":"요양보호사"},{"id":"정미경","name":"정미경","role":"care","birth":"890616","note":"요양보호사"},{"id":"한정숙","name":"한정숙","role":"care","birth":"770903","note":"요양보호사"},{"id":"오세라","name":"오세라","role":"care","birth":"750214","note":"요양보호사"},{"id":"김하늘","name":"김하늘","role":"clerk","birth":"950327","note":"사무원 · 가상 계정"}],"demo":["최은주","윤소정","이순희","박말순","김하늘"],"master":{"pw":"0000","name":"마스터","role":"director"},"storeKey":"restree.auth.bath.v23"};
+window.AUTH_CFG_DATA = {"app":"bath","version":"v2.3","appTitle":"레스트리 방문목욕 ERP","orgLine":"레스트리 방문목욕센터(비봉) · 간소화 ERP v2.3","roles":[{"key":"director","nm":"센터장","admin":true},{"key":"social","nm":"사회복지사","admin":false},{"key":"nurse","nm":"간호(조무)사","admin":false},{"key":"care","nm":"요양보호사","admin":false},{"key":"clerk","nm":"사무원","admin":false}],"menus":[{"key":"home","id":"dashboard","nm":"대시보드","grp":"운영"},{"key":"schedule","id":"schedule","nm":"오늘 배차","grp":"운영"},{"key":"assess","id":"clients","nm":"수급자","grp":"운영"},{"key":"records","id":"records","nm":"급여기록","grp":"돌봄"},{"key":"care","id":"care","nm":"처치기록","grp":"돌봄"},{"key":"bill","id":"billing","nm":"청구·수납","grp":"운영"},{"key":"yearend","id":"yearend","nm":"연말정산·현금영수증","grp":"운영"},{"key":"notify","id":"msg","nm":"카톡·문자","grp":"운영"},{"key":"labor","id":"labor","nm":"인건비","grp":"운영"},{"key":"payroll","id":"payroll","nm":"직원 급여","grp":"운영"},{"key":"ind","id":"eval","nm":"2026 평가","grp":"평가"},{"key":"compliance","id":"compliance","nm":"부당청구 예방","grp":"평가"},{"key":"gosi","id":"gosi","nm":"최신고시사항","grp":"평가"},{"key":"roban","id":"roban","nm":"법률리스크 점검","grp":"평가"},{"key":"forms","id":"forms","nm":"서식 모음","grp":"평가"},{"key":"basis","id":"basis","nm":"수가·기준","grp":"평가"},{"key":"rbac","id":"rbac","nm":"계정·권한 관리","grp":"설정"}],"matrix":{"director":{"home":2,"schedule":2,"assess":2,"records":2,"care":2,"bill":2,"yearend":2,"notify":2,"labor":2,"payroll":2,"ind":2,"compliance":2,"gosi":2,"roban":2,"forms":2,"basis":2,"rbac":2},"social":{"home":2,"schedule":2,"assess":2,"records":2,"care":2,"bill":2,"yearend":2,"notify":2,"labor":0,"payroll":0,"ind":2,"compliance":2,"gosi":2,"roban":2,"forms":2,"basis":1,"rbac":0},"nurse":{"home":2,"schedule":2,"assess":2,"records":2,"care":2,"bill":0,"yearend":1,"notify":1,"labor":0,"payroll":0,"ind":2,"compliance":2,"gosi":2,"roban":2,"forms":2,"basis":1,"rbac":0},"care":{"home":2,"schedule":2,"assess":1,"records":2,"care":2,"bill":0,"yearend":0,"notify":0,"labor":0,"payroll":0,"ind":1,"compliance":0,"gosi":0,"roban":1,"forms":1,"basis":0,"rbac":0},"clerk":{"home":2,"schedule":2,"assess":2,"records":2,"care":1,"bill":2,"yearend":2,"notify":2,"labor":2,"payroll":2,"ind":2,"compliance":2,"gosi":2,"roban":2,"forms":2,"basis":2,"rbac":0}},"accounts":[{"id":"최은주","name":"최은주","role":"director","birth":"720518","note":"센터장 · 가상 계정"},{"id":"윤소정","name":"윤소정","role":"social","birth":"850710","note":"사회복지사"},{"id":"강도현","name":"강도현","role":"nurse","birth":"880923","note":"간호조무사"},{"id":"이순희","name":"이순희","role":"care","birth":"700412","note":"요양보호사"},{"id":"김영자","name":"김영자","role":"care","birth":"660905","note":"요양보호사"},{"id":"박말순","name":"박말순","role":"care","birth":"740221","note":"요양보호사"},{"id":"정미경","name":"정미경","role":"care","birth":"890616","note":"요양보호사"},{"id":"한정숙","name":"한정숙","role":"care","birth":"770903","note":"요양보호사"},{"id":"오세라","name":"오세라","role":"care","birth":"750214","note":"요양보호사"},{"id":"김하늘","name":"김하늘","role":"clerk","birth":"950327","note":"사무원 · 가상 계정"}],"demo":["최은주","윤소정","이순희","박말순","김하늘"],"master":{"pw":"0000","name":"마스터","role":"director"},"storeKey":"restree.auth.bath.v23"};
 
 </script>
 <script>
@@ -7538,6 +7635,7 @@ window.AUTH_CFG_DATA = {"app":"bath","version":"v2.3","appTitle":"레스트리 �
     ['records', 'note', '급여기록', '별지 제13호'],
     ['care', 'list', '처치기록', '목욕 전·후 원클릭'],
     ['billing', 'card', '청구·수납', '명세서·수납대장'],
+    ['yearend', 'card', '연말정산·현금영수증', '의료비공제·현금영수증'],
     ['msg', 'send', '카톡·문자', '보호자 발송·이력'],
     ['labor', 'wallet', '인건비', '49.7% 준수'],
     ['payroll', 'wallet', '직원 급여', '급여대장·급여계약·퇴직적립금'],
@@ -7907,6 +8005,7 @@ window.AUTH_CFG_DATA = {"app":"bath","version":"v2.3","appTitle":"레스트리 �
     else if (view === 'forms') $('#main').innerHTML = ERPUI.formsView('bath');
     else if (view === 'basis') $('#main').innerHTML = ERPUI.basisView('bath');
     else if (view === 'rbac' && typeof AUTH !== 'undefined') { $('#main').innerHTML = AUTH.viewRbac(); AUTH.bindRbac(); }
+    else if (view === 'yearend') { $('#main').innerHTML = '<div id="yearendHost"></div>'; if (typeof YE_RC !== 'undefined') YE_RC.mount(); }
     bindMain();
     if (typeof AUTH !== 'undefined' && AUTH.ready) AUTH.note(view);
     const s = ERPUI.summary('bath');
@@ -8104,6 +8203,25 @@ window.AUTH_CFG_DATA = {"app":"bath","version":"v2.3","appTitle":"레스트리 �
   if (window.PAY_MIGRATE) window.PAY_MIGRATE();
 
   /* GOSI(최신고시사항) 조회용 브리지 — 내부 함수 노출 */
+  /* YE — 연말정산·현금영수증 어댑터 (재가: 이번 달 청구를 12개월로 환산) */
+  window.__yeOrg = function(){ try { return ((typeof VISIT !== 'undefined') ? VISIT : BATH).center.name; } catch(e){ return '재가센터'; } };
+  window.__yeRows = function(year){
+    var out = [], seen = {};
+    try {
+      billing().forEach(function(r){
+        var c = r.c; seen[c.id] = 1;
+        var total = (Number(r.total)||0) * 12, self = (Number(r.self)||0) * 12, gov = (Number(r.gov)||0) * 12;
+        out.push({ key: c.id, name: c.name, birth: c.birth || '', guardian: (c.guardian && c.guardian.name) ? c.guardian.name : '', status: '이용중',
+          room: '', no: c.inNo || c.id, cert: c.inNo || '', gov: gov, self: self, card: 0, cashReceipt: 0, cash: self, nonBenefit: 0, total: total });
+      });
+      var all = ((typeof VISIT !== 'undefined') ? VISIT : BATH).clients || [];
+      all.forEach(function(c){
+        if (seen[c.id]) return;
+        out.push({ key: c.id, name: c.name, birth: c.birth || '', guardian: (c.guardian && c.guardian.name) ? c.guardian.name : '', status: '이용중', room: '', no: c.inNo || c.id, cert: c.inNo || '', gov: 0, self: 0, card: 0, cashReceipt: 0, cash: 0, nonBenefit: 0, total: 0 });
+      });
+    } catch(e){}
+    return out;
+  };
   window.__rcGo = go; window.__rcView = function(){ return view; };
   window.ERPB = { feeOf: feeOf, billing: billing, totals: totals, statusOf: statusOf, careOf: careOf, statusRec: statusRec };
   if (typeof COMP !== 'undefined') COMP.init(render, go);
@@ -8131,6 +8249,642 @@ window.AUTH_CFG_DATA = {"app":"bath","version":"v2.3","appTitle":"레스트리 �
   }
   nav(); render();
 })();
+</script>
+<style id="ye-style">
+/* ============================================================
+   YE — 연말정산·현금영수증 공통 스타일 (PC + 모바일 앱형 ≤768px / 360px)
+   ============================================================ */
+.ye-wrap{--ye-ink:#16203a;--ye-mut:#5d6b8a;--ye-line:#dbe3f0;--ye-ok:#1d6f42;--ye-ok-bg:#e8f5ec;--ye-blue:#1b4fa8;--ye-blue-bg:#e9f1ff;--ye-warn:#8a5a00;--ye-warn-bg:#fff5dd;--ye-red:#9b2c2c;--ye-red-bg:#fdecec;color:var(--ye-ink);font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',system-ui,sans-serif;font-size:14.95px;line-height:1.5}
+.ye-wrap *{box-sizing:border-box}
+.ye-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.ye-head-t h2{margin:0 0 4px;font-size:21px;letter-spacing:-.4px}
+.ye-head-t p{margin:0;color:var(--ye-mut);font-size:13px;line-height:1.55;max-width:820px}
+.ye-yr{font-size:13px;color:var(--ye-mut);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ye-yr select{height:38px;padding:0 10px;border:1.5px solid var(--ye-line);border-radius:10px;font-family:inherit;font-size:14px;font-weight:700;background:#fff;color:var(--ye-ink)}
+.ye-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ye-tab{flex:1 1 200px;min-height:52px;padding:9px 14px;border:1.5px solid var(--ye-line);background:#fff;border-radius:12px;cursor:pointer;text-align:left;font-family:inherit;display:flex;flex-direction:column;justify-content:center}
+.ye-tab b{font-size:15px;color:var(--ye-ink)}
+.ye-tab em{font-style:normal;font-size:11.5px;color:var(--ye-mut);margin-top:2px}
+.ye-tab.on{border-color:var(--ye-blue);background:var(--ye-blue-bg);box-shadow:0 0 0 3px rgba(27,79,168,.10)}
+.ye-tab.on b{color:var(--ye-blue)}
+.ye-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ye-kpi{background:#fff;border:1px solid var(--ye-line);border-radius:12px;padding:11px 12px;min-width:0}
+.ye-kpi span{display:block;font-size:12px;color:var(--ye-mut)}
+.ye-kpi b{display:inline-block;font-size:19px;letter-spacing:-.5px;margin-top:2px;word-break:break-all}
+.ye-kpi em{font-style:normal;font-size:11.5px;color:var(--ye-mut);margin-left:3px}
+.ye-kpi.blue{border-color:#bcd2f5;background:var(--ye-blue-bg)}.ye-kpi.blue b{color:var(--ye-blue)}
+.ye-kpi.blue em{display:block;margin-left:0;margin-top:2px;line-height:1.35}
+.ye-kpi.green{border-color:#bfe0cb;background:var(--ye-ok-bg)}.ye-kpi.green b{color:var(--ye-ok)}
+.ye-kpi.amber{border-color:#f0d9a4;background:var(--ye-warn-bg)}.ye-kpi.amber b{color:var(--ye-warn)}
+.ye-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ye-filterfield{display:flex;gap:6px;flex-wrap:wrap}
+.ye-filterfield .ye-chip{height:38px}
+.ye-chip{min-height:38px;padding:0 14px;border:1.5px solid var(--ye-line);border-radius:999px;background:#fff;font-family:inherit;font-size:13px;font-weight:700;color:var(--ye-mut);cursor:pointer;white-space:nowrap}
+.ye-chip.on{border-color:var(--ye-blue);background:var(--ye-blue);color:#fff}
+.ye-search{flex:1 1 200px;min-width:0;height:40px;padding:0 12px;border:1.5px solid var(--ye-line);border-radius:10px;font-family:inherit;font-size:14px;background:#fff;color:var(--ye-ink)}
+.ye-acts{display:flex;gap:8px;flex-wrap:wrap}
+.ye-btn{min-height:40px;padding:0 14px;border:1.5px solid var(--ye-blue);border-radius:10px;background:#fff;color:var(--ye-blue);font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.ye-btn.sm{min-height:36px;padding:0 10px;font-size:12.5px}
+.ye-btn.pri{background:var(--ye-blue);color:#fff}
+.ye-btn.full{width:100%;min-height:48px;font-size:15px;margin-top:8px}
+.ye-btn:active{transform:translateY(1px)}
+.ye-note{font-size:12px;color:var(--ye-mut);background:#f6f8fc;border:1px solid var(--ye-line);border-radius:10px;padding:8px 11px;margin-bottom:10px;line-height:1.6;word-break:keep-all}
+.ye-note.warn{background:var(--ye-warn-bg);border-color:#f0d9a4;color:var(--ye-warn)}
+.ye-badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap;vertical-align:1px}
+.ye-badge.ok{background:var(--ye-ok-bg);color:var(--ye-ok);border-color:#bfe0cb}
+.ye-badge.gray{background:#eef1f6;color:#65718c;border-color:#d8dfeb}
+.ye-badge.amber{background:var(--ye-warn-bg);color:var(--ye-warn);border-color:#f0d9a4}
+.ye-badge.warn{background:#fff0d6;color:#8a4b00;border-color:#f0c98a}
+.ye-dup{color:#8a4b00;font-weight:800}
+.ye-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--ye-line);border-radius:12px;background:#fff;margin-bottom:12px}
+.ye-tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:1100px}
+.ye-tbl th,.ye-tbl td{padding:8px 8px;border-bottom:1px solid #edf1f8;text-align:left;vertical-align:middle}
+.ye-tbl thead th{background:#f3f6fb;font-size:12px;color:var(--ye-mut);white-space:nowrap;position:sticky;top:0}
+.ye-tbl td.r,.ye-tbl th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ye-tbl td small{color:var(--ye-mut);font-size:11.5px}
+.ye-tbl tfoot td{background:#f8fafd;font-weight:800;border-top:2px solid var(--ye-line)}
+.ye-tbl tr:hover td{background:#fafcff}
+.ye-tbl .ye-in{width:100%;min-width:140px}
+.ye-tbl .ye-sel{min-width:118px}
+.ye-in{height:38px;padding:0 8px;border:1.5px solid var(--ye-line);border-radius:8px;font-family:inherit;font-size:13.5px;background:#fff;color:var(--ye-ink);width:100%}
+.ye-empty{text-align:center;color:var(--ye-mut);padding:18px 10px}
+.ye-chk{display:flex;align-items:flex-start;gap:8px;min-height:44px;padding:6px 10px;border:1.5px solid var(--ye-line);border-radius:10px;background:#fff;cursor:pointer;flex:0 1 auto}
+.ye-chk input{width:20px;height:20px;margin:3px 0 0;flex:0 0 20px;accent-color:var(--ye-blue)}
+.ye-chk span{font-size:13px;line-height:1.45}
+.ye-chk em{display:block;font-style:normal;font-size:11.5px;color:var(--ye-mut)}
+.ye-cashbar{gap:8px}
+.ye-cashbar .ye-btn{min-height:44px}
+.ye-guide-i{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--ye-line);border-radius:12px;padding:12px 13px;margin-bottom:8px;cursor:pointer}
+.ye-guide-i input{width:22px;height:22px;flex:0 0 22px;margin:2px 0 0;accent-color:var(--ye-ok)}
+.ye-guide-i b{display:block;font-size:14.5px;margin-bottom:2px}
+.ye-guide-i em{font-style:normal;font-size:13px;color:var(--ye-mut);line-height:1.6;word-break:keep-all}
+.ye-cards{display:none}
+.ye-sticky{display:none}
+
+/* ---------- 모바일 앱형 (≤768px, 360px 검증) ---------- */
+@media (max-width:768px){
+  .ye-wrap{font-size:15px}
+  .ye-head{align-items:flex-start}
+  .ye-head-t h2{font-size:19px}
+  .ye-head-t p{font-size:12.5px}
+  .ye-yr{width:100%;justify-content:space-between}
+  .ye-yr select{height:44px;font-size:16px;flex:1 1 auto}
+  .ye-tabs{position:sticky;top:0;z-index:6;background:#fff;padding:6px 0;margin:0 -2px 10px;gap:5px;flex-wrap:nowrap;overflow:visible}
+  .ye-tab{flex:1 1 0;min-width:0;min-height:48px;padding:6px 6px;border-radius:11px;align-items:center;text-align:center}
+  .ye-tab b{font-size:12.5px;white-space:normal;line-height:1.2;letter-spacing:-.3px;word-break:keep-all}
+  .ye-tab em{display:none}
+  .ye-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .ye-kpi{padding:10px 11px;border-radius:11px}
+  .ye-kpi span{font-size:11.5px}
+  .ye-kpi b{font-size:18px}
+  .ye-kpi:first-child{grid-column:1 / -1}
+  .ye-bar{gap:8px}
+  .ye-filterfield{width:100%}
+  .ye-filterfield .ye-chip{flex:1}
+  .ye-chip{min-height:44px;font-size:13.5px}
+  .ye-search{flex:1 1 100%;height:46px;font-size:16px}
+  .ye-acts{width:100%}
+  .ye-acts .ye-btn{flex:1;min-height:46px;font-size:14px}
+  .ye-pc{display:none !important}
+  .ye-cards{display:block}
+  .ye-card{background:#fff;border:1px solid var(--ye-line);border-radius:14px;padding:12px 13px;margin-bottom:10px;box-shadow:0 1px 4px rgba(22,32,58,.05)}
+  .ye-card-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:16px}
+  .ye-card-h b{margin-right:auto;font-size:16.5px}
+  .ye-card-sub{font-size:12px;color:var(--ye-mut);margin:3px 0 8px;line-height:1.5}
+  .ye-card-amt{display:flex;gap:8px;align-items:stretch;background:#f5f8fd;border-radius:10px;padding:9px 10px;margin-bottom:8px}
+  .ye-card-amt>div{flex:1;min-width:0}
+  .ye-card-amt span{display:block;font-size:11.5px;color:var(--ye-mut)}
+  .ye-card-amt b{font-size:17px;color:var(--ye-ok);letter-spacing:-.3px}
+  .ye-card-amt em{font-style:normal;font-size:13.5px;color:var(--ye-mut);font-weight:700}
+  .ye-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+  .ye-card-grid>div{background:#fafbfe;border:1px solid #edf1f8;border-radius:8px;padding:6px 7px;min-width:0}
+  .ye-card-grid span{display:block;font-size:11px;color:var(--ye-mut)}
+  .ye-card-grid b{font-size:13px;letter-spacing:-.2px;word-break:break-all}
+  .ye-fl{display:block;font-size:12px;color:var(--ye-mut);margin:8px 0 0;font-weight:700}
+  .ye-fl .ye-in{height:46px;font-size:16px;margin-top:4px}
+  .ye-chk{flex:1 1 100%;min-height:52px}
+  .ye-cashbar .ye-btn{flex:1;min-height:48px;font-size:14px}
+  .ye-sticky{display:flex;position:sticky;bottom:0;z-index:8;background:#16203a;color:#fff;border-radius:12px 12px 0 0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));margin:10px -2px -2px;gap:8px;box-shadow:0 -6px 18px rgba(22,32,58,.22)}
+  .ye-wrap{padding-bottom:6px}
+  .ye-sticky>div{flex:1;min-width:0}
+  .ye-sticky span{display:block;font-size:10.5px;color:#b9c4dd}
+  .ye-sticky b{font-size:14.5px;white-space:nowrap}
+  .ye-note{font-size:12px;padding:8px 10px}
+  .ye-guide-i{padding:12px}
+}
+@media (max-width:380px){
+  .ye-kpi b{font-size:16px}
+  .ye-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ye-tab b{font-size:11.5px}
+  .ye-tab{padding:6px 8px}
+}
+
+</style>
+<script>
+/* ============================================================
+   YE — 연말정산 의료비공제 · 현금영수증 일괄발급 · 납부확인서 (공통 모듈)
+   레스트리 ERP 6종 공통 (eval2025 · hwplus-erp · 주야간보호 · 방문목욕 · 방문재가 · 복지용구 관리자)
+   - 탭1 연말정산 의료비공제: 수급자별 급여 총액/공단부담/수급자부담(총계·카드·현금영수증·현금)/비급여/소득공제 대상액
+     · 동명이인 구분(생년월일·보호자·상태) · 장기요양급여비 납부확인서 개별 A4 인쇄 / 일괄 미리보기
+   - 탭2 현금영수증 일괄발급: 급여 > 수급자부담 > 현금(계) 자동 집계, 카드·현금영수증 기발급 차감,
+     부가가치세 = 0 고정 · 총거래금액 = 공급가액(정수, 수식 없음), 0원 행 제외(기본, 국세청 C03 방지),
+     퇴소자 포함, 용도구분(0 소득공제 / 1 지출증빙), 발급수단번호 입력·저장, 자진발급 010-000-1234 안내,
+     CSV / Excel(국세청 6열 양식: 용도구분·발급수단번호·총거래금액(합계)·공급가액·부가가치세·메모) 내려받기
+   - 탭3 안내·체크리스트: 발급 기한·유의사항(비급여 제외, 부가세 0원 면세, 0원 C03 오류, 동명이인, 국세청 오류코드)
+   - 모바일(≤768px, 360px) 카드형 목록 + 가로 넘침 0
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.YE) return;
+
+  var TABS = [
+    ['med', '연말정산 의료비공제', '7-2-1 대응'],
+    ['cash', '현금영수증 일괄발급', '국세청 6열 양식'],
+    ['guide', '안내·체크리스트', '기한·유의사항']
+  ];
+  var AUTO_NO = '010-000-1234'; /* 자진발급(고객 미요청) 발급수단번호 */
+
+  var cfg = null, tab = 'med', q = '', st = 'all', includeOut = false, excludeZero = true, year = null;
+  var host = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function n(v) { var x = Number(v); return isFinite(x) ? Math.round(x) : 0; }
+  function num(v) { return n(v).toLocaleString('ko-KR'); }
+  function won(v) { return num(v) + '원'; }
+  function pad2(x) { return (x < 10 ? '0' : '') + x; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+
+  function skey() { return 'restree.yearend.' + (cfg.app || 'erp') + '.v1'; }
+  function loadState() {
+    try { var o = JSON.parse(localStorage.getItem(skey()) || 'null'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+  }
+  function saveState(s) { try { localStorage.setItem(skey(), JSON.stringify(s)); } catch (e) {} }
+  var S = null;
+  function state() { if (!S) S = loadState(); if (!S.issued) S.issued = {}; return S; }
+
+  function curYear() { return year == null ? String(new Date().getFullYear()) : String(year); }
+
+  /* ---------- 행 정규화 ---------- */
+  function allRows() {
+    var raw = [];
+    try { raw = (cfg && cfg.rows) ? (cfg.rows(curYear()) || []) : []; } catch (e) { raw = []; }
+    return raw.map(function (r, i) {
+      var gov = n(r.gov), self = n(r.self);
+      var card = n(r.card), cr = n(r.cashReceipt);
+      var cash = (r.cash != null) ? n(r.cash) : Math.max(0, self - card - cr);
+      var non = n(r.nonBenefit);
+      var total = r.total != null ? n(r.total) : (gov + self);
+      return {
+        key: String(r.key || (r.no || r.name || 'r') + '#' + i),
+        name: String(r.name || ''), birth: String(r.birth || ''), guardian: String(r.guardian || ''),
+        status: String(r.status || '이용중'), room: String(r.room || ''), no: String(r.no || ''), cert: String(r.cert || ''),
+        gov: gov, self: self, card: card, cashReceipt: cr, cash: cash, nonBenefit: non, total: total,
+        target: self
+      };
+    });
+  }
+  function nameCounts(rows) {
+    var m = {}; rows.forEach(function (r) { m[r.name] = (m[r.name] || 0) + 1; }); return m;
+  }
+  function isOut(r) { return /퇴소/.test(r.status); }
+  function filtered(rows) {
+    var nq = String(q || '').replace(/\s+/g, '').toLowerCase();
+    return rows.filter(function (r) {
+      if (st === 'in' && isOut(r)) return false;
+      if (st === 'out' && !isOut(r)) return false;
+      if (nq) {
+        var hay = (r.name + r.birth + r.guardian + r.room + r.no + r.cert).replace(/\s+/g, '').toLowerCase();
+        if (hay.indexOf(nq) < 0) return false;
+      }
+      return true;
+    });
+  }
+  function sum(rows, k) { return rows.reduce(function (s, r) { return s + (Number(r[k]) || 0); }, 0); }
+  function dupBadge(r, cnt) {
+    if ((cnt[r.name] || 0) < 2) return '';
+    return ' <span class="ye-badge warn">동명이인</span>';
+  }
+  function statusBadge(r) {
+    if (isOut(r)) return '<span class="ye-badge gray">퇴소</span>';
+    if (/외출|외박|병원/.test(r.status)) return '<span class="ye-badge amber">' + esc(r.status) + '</span>';
+    return '<span class="ye-badge ok">' + esc(r.status || '입소중') + '</span>';
+  }
+  function subLine(r, cnt) {
+    var p = [];
+    if (r.birth) p.push('생년 ' + esc(r.birth));
+    if (r.guardian) p.push('보호자 ' + esc(r.guardian));
+    if (r.room) p.push(esc(r.room) + '호');
+    if (r.no) p.push('번호 ' + esc(r.no));
+    return p.join(' · ') + ((cnt[r.name] || 0) > 1 ? ' · <b class="ye-dup">동명이인 — 생년·보호자로 구분</b>' : '');
+  }
+
+  function headHtml() {
+    return '<div class="ye-head">' +
+      '<div class="ye-head-t">' +
+        '<h2>연말정산 · 현금영수증</h2>' +
+        '<p>연말에 어르신 의료비 소득공제(의료비공제) 증빙과 현금영수증 일괄발급을 처리합니다. 케어포 <b>7-2-1.의료비공제(연말정산)</b> · <b>7-2 현금영수증 관리</b> 구조에 맞췄습니다.</p>' +
+      '</div>' +
+      '<div class="ye-head-r">' +
+        '<label class="ye-yr">기준 연도 <select id="yeYear">' +
+          [String(new Date().getFullYear() - 1), String(new Date().getFullYear())].map(function (y) {
+            return '<option value="' + y + '"' + (y === curYear() ? ' selected' : '') + '>' + y + '년</option>';
+          }).join('') +
+        '</select></label>' +
+      '</div>' +
+    '</div>' +
+    (function () { var h = ''; try { h = (typeof cfg.hint === 'function') ? cfg.hint() : (cfg.hint || ''); } catch (e) { h = ''; } return h ? '<div class="ye-note warn">' + h + '</div>' : ''; })() +
+    '<div class="ye-tabs" role="tablist">' +
+      TABS.map(function (t) {
+        return '<button type="button" role="tab" class="ye-tab' + (t[0] === tab ? ' on' : '') + '" data-ye-tab="' + t[0] + '" aria-selected="' + (t[0] === tab) + '"><b>' + t[1] + '</b><em>' + t[2] + '</em></button>';
+      }).join('') +
+    '</div>';
+  }
+
+  /* ---------- 탭 1: 연말정산 의료비공제 ---------- */
+  function medHtml(rows, cnt) {
+    var list = filtered(rows);
+    var gov = sum(list, 'gov'), self = sum(list, 'self'), card = sum(list, 'card'), cr = sum(list, 'cashReceipt'), cash = sum(list, 'cash');
+    var non = sum(list, 'nonBenefit'), total = sum(list, 'total'), target = sum(list, 'target');
+    var h = '<div class="ye-kpis">' +
+      '<div class="ye-kpi"><span>급여 총액</span><b>' + num(total) + '</b><em>원</em></div>' +
+      '<div class="ye-kpi"><span>공단부담액</span><b>' + num(gov) + '</b><em>원</em></div>' +
+      '<div class="ye-kpi blue"><span>수급자부담 총계</span><b>' + num(self) + '</b><em>카드 ' + num(card) + ' · 현금영수증 ' + num(cr) + ' · 현금 ' + num(cash) + '</em></div>' +
+      '<div class="ye-kpi amber"><span>비급여(소득공제 제외)</span><b>' + num(non) + '</b><em>원</em></div>' +
+      '<div class="ye-kpi green"><span>소득공제 대상액 (=③)</span><b>' + num(target) + '</b><em>원 · ' + list.length + '명</em></div>' +
+    '</div>';
+    h += '<div class="ye-bar">' +
+      '<div class="ye-filters" role="group" aria-label="현황 필터">' +
+        ['all|전체', 'in|입소중', 'out|퇴소'].map(function (o) {
+          var p = o.split('|');
+          return '<button type="button" class="ye-chip' + (st === p[0] ? ' on' : '') + '" data-ye-st="' + p[0] + '">' + p[1] + '</button>';
+        }).join('') +
+      '</div>' +
+      '<input type="search" id="yeQ" class="ye-search" placeholder="성명·생년·보호자·호실 검색" value="' + esc(q) + '" aria-label="수급자 검색">' +
+      '<div class="ye-acts">' +
+        '<button type="button" class="ye-btn" id="yePrintAll">납부확인서 일괄 미리보기</button>' +
+      '</div>' +
+    '</div>';
+    h += '<div class="ye-note">※ ①급여 총액 = 공단부담 + 수급자부담 · ③수급자부담(총계) = 카드 + 현금영수증 + 현금 · ④비급여는 소득공제 제외 · ⑦소득공제 대상액 = ③수급자부담 총계. 납부일 기준(수납)으로 집계합니다.</div>';
+
+    /* PC 표 */
+    h += '<div class="ye-table-wrap ye-pc"><table class="ye-tbl"><thead><tr>' +
+      '<th>연번</th><th>수급자</th><th>현황</th><th class="r">급여 총액</th><th class="r">공단부담</th>' +
+      '<th class="r">수급자부담 총계</th><th class="r">카드</th><th class="r">현금영수증</th><th class="r">현금</th><th class="r">비급여</th><th class="r">소득공제 대상액</th><th>납부확인서</th>' +
+      '</tr></thead><tbody>';
+    list.forEach(function (r, i) {
+      h += '<tr data-key="' + esc(r.key) + '">' +
+        '<td>' + (i + 1) + '</td>' +
+        '<td><b>' + esc(r.name) + '</b>' + dupBadge(r, cnt) + '<br><small>' + subLine(r, cnt) + '</small></td>' +
+        '<td>' + statusBadge(r) + '</td>' +
+        '<td class="r">' + num(r.total) + '</td><td class="r">' + num(r.gov) + '</td>' +
+        '<td class="r"><b>' + num(r.self) + '</b></td><td class="r">' + num(r.card) + '</td><td class="r">' + num(r.cashReceipt) + '</td><td class="r">' + num(r.cash) + '</td>' +
+        '<td class="r">' + num(r.nonBenefit) + '</td><td class="r"><b>' + num(r.target) + '</b></td>' +
+        '<td><button type="button" class="ye-btn sm" data-ye-print="' + esc(r.key) + '">납부확인서</button></td></tr>';
+    });
+    if (!list.length) h += '<tr><td colspan="12" class="ye-empty">표시할 수급자가 없습니다.</td></tr>';
+    h += '</tbody><tfoot><tr><td colspan="3">합계 (' + list.length + '명)</td><td class="r">' + num(total) + '</td><td class="r">' + num(gov) + '</td><td class="r">' + num(self) + '</td><td class="r">' + num(card) + '</td><td class="r">' + num(cr) + '</td><td class="r">' + num(cash) + '</td><td class="r">' + num(non) + '</td><td class="r">' + num(target) + '</td><td></td></tr></tfoot></table></div>';
+
+    /* 모바일 카드 */
+    h += '<div class="ye-cards">';
+    list.forEach(function (r, i) {
+      h += '<div class="ye-card" data-key="' + esc(r.key) + '">' +
+        '<div class="ye-card-h"><b>' + (i + 1) + '. ' + esc(r.name) + '</b>' + dupBadge(r, cnt) + statusBadge(r) + '</div>' +
+        '<div class="ye-card-sub">' + subLine(r, cnt) + '</div>' +
+        '<div class="ye-card-amt"><div><span>소득공제 대상액</span><b>' + won(r.target) + '</b></div><div><span>급여 총액</span><em>' + won(r.total) + '</em></div></div>' +
+        '<div class="ye-card-grid">' +
+          '<div><span>공단부담</span><b>' + num(r.gov) + '</b></div><div><span>수급자부담</span><b>' + num(r.self) + '</b></div>' +
+          '<div><span>카드</span><b>' + num(r.card) + '</b></div><div><span>현금영수증</span><b>' + num(r.cashReceipt) + '</b></div>' +
+          '<div><span>현금</span><b>' + num(r.cash) + '</b></div><div><span>비급여</span><b>' + num(r.nonBenefit) + '</b></div>' +
+        '</div>' +
+        '<button type="button" class="ye-btn full" data-ye-print="' + esc(r.key) + '">납부확인서 인쇄(A4)</button>' +
+      '</div>';
+    });
+    if (!list.length) h += '<div class="ye-empty">표시할 수급자가 없습니다.</div>';
+    h += '</div>';
+
+    /* 모바일 하단 고정 요약 */
+    h += '<div class="ye-sticky"><div><span>소득공제 대상액</span><b>' + won(target) + '</b></div><div><span>현금 발급대상</span><b>' + won(cash) + '</b></div><div><span>인원</span><b>' + list.length + '명</b></div></div>';
+    return h;
+  }
+
+  /* ---------- 탭 2: 현금영수증 일괄발급 ---------- */
+  function issuedOf(r) { var s = state().issued; return s[r.key] || {}; }
+  function cashRows() {
+    var rows = allRows();
+    var cnt = nameCounts(rows);
+    var list = rows.filter(function (r) {
+      if (!includeOut && isOut(r)) return false;
+      if (excludeZero && r.cash <= 0) return false;
+      return true;
+    });
+    return { rows: list, cnt: cnt };
+  }
+  function exportRows() {
+    var rows = allRows();
+    return rows.filter(function (r) {
+      if (!includeOut && isOut(r)) return false;
+      if (excludeZero && r.cash <= 0) return false;
+      return true;
+    }).map(function (r) {
+      var iss = issuedOf(r);
+      var no = String(iss.no || '').trim();
+      var use = String(iss.use != null ? iss.use : (cfg.defaultPurpose || '0'));
+      if (use !== '0' && use !== '1') use = '0';
+      var auto = false;
+      if (!no) { no = AUTO_NO; auto = true; if (use !== '0') use = '0'; } /* 자진발급은 소득공제만(A04) */
+      return { key: r.key, name: r.name, amount: r.cash, use: use, no: no, memo: r.name, auto: auto, issued: !!(iss.done || iss.at) };
+    });
+  }
+  function cashHtml() {
+    var c = cashRows(); var list = c.rows; var cnt = c.cnt;
+    var liveRows = list.filter(function (r) { return r.cash > 0; });
+    var totalCash = sum(liveRows, 'cash');
+    var ex = exportRows();
+    var exTotal = ex.reduce(function (s, x) { return s + x.amount; }, 0);
+    var missing = list.filter(function (r) { return r.cash > 0 && !String(issuedOf(r).no || '').trim(); }).length;
+
+    var h = '<div class="ye-kpis">' +
+      '<div class="ye-kpi green"><span>현금 발급대상 합계</span><b>' + num(exTotal) + '</b><em>원 · ' + list.length + '명</em></div>' +
+      '<div class="ye-kpi blue"><span>부가가치세</span><b>0</b><em>원 (면세 · 총거래금액 = 공급가액)</em></div>' +
+      '<div class="ye-kpi ' + (missing ? 'amber' : '') + '"><span>발급수단번호 미입력</span><b>' + missing + '</b><em>명 · 빈 번호는 자진발급 ' + AUTO_NO + '</em></div>' +
+      '<div class="ye-kpi"><span>0원 행</span><b>' + allRows().filter(function (r) { return r.cash <= 0 && (includeOut || !isOut(r)); }).length + '</b><em>명 · 0원 행 제외(기본)로 C03 오류 방지</em></div>' +
+    '</div>';
+
+    h += '<div class="ye-bar ye-cashbar">' +
+      '<label class="ye-chk"><input type="checkbox" id="yeZero"' + (excludeZero ? ' checked' : '') + '><span><b>0원 행 제외</b> <em>국세청 C03 오류(공급가액 0원) 방지 — 기본 체크</em></span></label>' +
+      '<label class="ye-chk"><input type="checkbox" id="yeOut"' + (includeOut ? ' checked' : '') + '><span><b>퇴소자 포함</b> <em>연중 퇴소한 어르신도 올해 납부분 발급</em></span></label>' +
+      '<button type="button" class="ye-btn" id="yeCsv">CSV 내려받기</button>' +
+      '<button type="button" class="ye-btn pri" id="yeXls">Excel(국세청 6열) 내려받기</button>' +
+    '</div>';
+    h += '<div class="ye-note warn">⚠ <b>0원 행은 국세청 일괄업로드 [파일검증]에서 C03 오류</b>(공급가액 0원 또는 9억 초과)로 걸립니다. 기본값 "0원 행 제외" 상태로 내려받으세요. 발급수단번호를 비워 두면 자진발급번호 <b>' + AUTO_NO + '</b>(용도구분 0 소득공제)로 채워집니다.</div>';
+
+    h += '<div class="ye-table-wrap ye-pc"><table class="ye-tbl"><thead><tr>' +
+      '<th>연번</th><th>수급자</th><th>현황</th><th class="r">수급자부담 총계</th><th class="r">카드</th><th class="r">현금영수증</th><th class="r">현금 발급대상액</th><th>용도구분</th><th>발급수단번호</th><th>발급상태</th>' +
+      '</tr></thead><tbody>';
+    list.forEach(function (r, i) {
+      var iss = issuedOf(r);
+      var use = iss.use != null ? String(iss.use) : (cfg.defaultPurpose || '0');
+      var done = !!iss.done;
+      h += '<tr data-key="' + esc(r.key) + '" data-cash="' + r.cash + '">' +
+        '<td>' + (i + 1) + '</td>' +
+        '<td><b>' + esc(r.name) + '</b>' + dupBadge(r, cnt) + '<br><small>' + subLine(r, cnt) + '</small></td>' +
+        '<td>' + statusBadge(r) + '</td>' +
+        '<td class="r">' + num(r.self) + '</td><td class="r">' + num(r.card) + '</td><td class="r">' + num(r.cashReceipt) + '</td>' +
+        '<td class="r"><b>' + num(r.cash) + '</b></td>' +
+        '<td><select class="ye-in ye-sel" data-ye-use="' + esc(r.key) + '" aria-label="용도구분"><option value="0"' + (use === '0' ? ' selected' : '') + '>0 소득공제</option><option value="1"' + (use === '1' ? ' selected' : '') + '>1 지출증빙</option></select></td>' +
+        '<td><input class="ye-in" data-ye-no="' + esc(r.key) + '" value="' + esc(iss.no || '') + '" placeholder="빈 번호 → ' + AUTO_NO + '" inputmode="numeric" aria-label="발급수단번호"></td>' +
+        '<td>' + (r.cash <= 0 ? '<span class="ye-badge gray">0원</span>' : (done ? '<span class="ye-badge ok">발급</span>' : '<span class="ye-badge amber">미발급</span>')) + ' <button type="button" class="ye-btn sm" data-ye-done="' + esc(r.key) + '">' + (done ? '완료취소' : '발급완료') + '</button></td></tr>';
+    });
+    if (!list.length) h += '<tr><td colspan="10" class="ye-empty">발급 대상이 없습니다.</td></tr>';
+    h += '</tbody><tfoot><tr><td colspan="6">합계 (' + list.length + '명)</td><td class="r">' + num(totalCash) + '</td><td colspan="3"></td></tr></tfoot></table></div>';
+
+    /* 모바일 카드 */
+    h += '<div class="ye-cards">';
+    list.forEach(function (r, i) {
+      var iss = issuedOf(r);
+      var use = iss.use != null ? String(iss.use) : (cfg.defaultPurpose || '0');
+      var done = !!iss.done;
+      h += '<div class="ye-card" data-key="' + esc(r.key) + '">' +
+        '<div class="ye-card-h"><b>' + (i + 1) + '. ' + esc(r.name) + '</b>' + dupBadge(r, cnt) + (r.cash <= 0 ? '<span class="ye-badge gray">0원</span>' : (done ? '<span class="ye-badge ok">발급</span>' : '<span class="ye-badge amber">미발급</span>')) + statusBadge(r) + '</div>' +
+        '<div class="ye-card-sub">' + subLine(r, cnt) + '</div>' +
+        '<div class="ye-card-amt"><div><span>현금 발급대상액</span><b>' + won(r.cash) + '</b></div><div><span>수급자부담 총계</span><em>' + won(r.self) + '</em></div></div>' +
+        '<div class="ye-card-grid"><div><span>카드</span><b>' + num(r.card) + '</b></div><div><span>현금영수증</span><b>' + num(r.cashReceipt) + '</b></div></div>' +
+        '<label class="ye-fl">용도구분<select class="ye-in ye-sel" data-ye-use="' + esc(r.key) + '"><option value="0"' + (use === '0' ? ' selected' : '') + '>0 소득공제</option><option value="1"' + (use === '1' ? ' selected' : '') + '>1 지출증빙</option></select></label>' +
+        '<label class="ye-fl">발급수단번호<input class="ye-in" data-ye-no="' + esc(r.key) + '" value="' + esc(iss.no || '') + '" placeholder="빈 번호 → ' + AUTO_NO + '" inputmode="numeric"></label>' +
+        (r.cash > 0 ? '<button type="button" class="ye-btn full" data-ye-done="' + esc(r.key) + '">' + (done ? '발급완료 취소' : '발급완료로 표시') + '</button>' : '') +
+      '</div>';
+    });
+    if (!list.length) h += '<div class="ye-empty">발급 대상이 없습니다.</div>';
+    h += '</div>';
+    h += '<div class="ye-sticky"><div><span>발급대상 합계</span><b>' + won(exTotal) + '</b></div><div><span>부가세</span><b>0원</b></div><div><span>인원</span><b>' + list.length + '명</b></div></div>';
+    return h;
+  }
+
+  /* ---------- 탭 3: 안내·체크리스트 ---------- */
+  function guideHtml() {
+    var kind = (cfg && cfg.kind) || 'facility';
+    var recare = (kind === 'daycare' || kind === 'bath' || kind === 'visit');
+    var welfare = (kind === 'welfare');
+    var items = [
+      ['발급 기한', '현금영수증은 거래(수납)일이 속한 연도의 다음 해 <b>2월 10일</b>까지 발급해야 소득공제에 반영됩니다. 연말 이후에는 가급적 12월 안에 일괄발급을 마무리하세요.'],
+      ['소득공제 대상(비급여 제외)', '소득공제 대상은 <b>급여 > 수급자부담액(총계)</b>만입니다. <b>식사재료비·상급침실 등 비급여(④)</b>는 소득공제 대상이 아니므로 현금영수증 발급에서 제외합니다.'],
+      ['부가가치세 0원(면세)', '노인장기요양보험 급여(본인부담금)는 부가가치세 면세입니다. 국세청 양식의 <b>부가가치세 = 0</b>, <b>총거래금액 = 공급가액</b>으로 같은 금액(정수, 수식 없음)을 넣습니다.'],
+      ['0원 행 C03 오류', '공급가액이 0원이면 국세청 파일검증에서 <b>C03 오류</b>로 걸립니다. <b>0원 행 제외(기본 체크)</b>를 켜고 내려받으세요.'],
+      ['자진발급', '고객(보호자)이 발급을 요청하지 않아 발급수단번호를 모르면 <b>자진발급번호 ' + AUTO_NO + '</b>로 발급합니다. 자진발급은 <b>용도구분 0(소득공제)</b>만 가능합니다(A04).'],
+      ['용도구분', '<b>0 = 소득공제</b>(연말정산 증빙용) · <b>1 = 지출증빙</b>(사업자 지출증빙). 어르신 본인·보호자 소득공제용은 0입니다.'],
+      ['동명이인 확인', '같은 성명이 여러 명이면 생년월일·보호자·상태(입소/퇴소)로 구분해 발급수단번호가 바뀌지 않게 확인하세요. (화면에 <b>동명이인</b> 배지 표시)'],
+      ['납부확인서', '수급자별 <b>장기요양급여비 납부확인서</b>는 급여 총액·공단부담·수급자부담·비급여를 담아 A4로 인쇄합니다. 의료비 소득공제 증빙(7-2-1 의료비 납입내역)과 금액이 일치하는지 확인하세요.'],
+      ['국세청 오류코드 참고', 'A01 용도구분 미입력 · A02 용도구분 값 오류 · B01 발급수단번호 미입력 · B02 문자포함 · B03 자리수(10~19) · C01 공급가액 미입력 · C03 공급가액 0원/9억초과 · D03 부가세 = 공급가액×10% 불일치 · D04 면세사업자 부가세 입력불가 · E03 총거래금액 ≠ 공급가액+부가세']
+    ];
+    if (recare) items.push(['재가급여 특성', '재가(주야간보호·방문목욕·방문재가)는 월 한도액·이용일수 기준으로 산정된 <b>본인부담금(급여)</b>이 대상입니다. 한도 초과로 전액 본인부담 처리된 비급여 항목은 소득공제 대상에서 제외합니다.']);
+    if (welfare) items.push(['복지용구 면세·과세', '노인장기요양 <b>복지용구(보조기기) 판매대금은 부가가치세 면세</b> → 부가세 0, 총거래금액 = 공급가액. 다만 <b>과세 품목(부속품·소모품·수리비 중 과세 대상)</b>은 공급가액의 10%가 부가세이며 현금영수증에는 1(지출증빙) 또는 과세 구분을 확인해 발급합니다.']);
+    var h = '<div class="ye-guide">' +
+      '<div class="ye-note">체크리스트 — 연말정산·현금영수증 발급 전에 순서대로 확인하세요.</div>' +
+      '<div class="ye-checks">' + items.map(function (it, i) {
+        return '<label class="ye-guide-i"><input type="checkbox" data-ye-ck="' + i + '"><span><b>' + it[0] + '</b><em>' + it[1] + '</em></span></label>';
+      }).join('') + '</div>' +
+      '<div class="ye-note">※ 이 안내는 일반적인 기준이며, 최종 판단은 기관과 국세청 안내를 따릅니다.</div>' +
+    '</div>';
+    return h;
+  }
+
+  /* ---------- 렌더 ---------- */
+  function render() {
+    if (!host) return;
+    var rows = allRows(); var cnt = nameCounts(rows);
+    var body = '';
+    if (tab === 'med') body = medHtml(rows, cnt);
+    else if (tab === 'cash') body = cashHtml();
+    else body = guideHtml();
+    host.innerHTML = '<div class="ye-wrap" data-ye-app="' + esc(cfg.app || '') + '">' + headHtml() + body + '</div>';
+  }
+
+  /* ---------- 납부확인서 인쇄(A4) ---------- */
+  function paySheet(r, y) {
+    var org = (cfg && cfg.org) ? cfg.org() : '레스트리 요양원';
+    var non = r.nonBenefit, self = r.self, gov = r.gov, total = r.total;
+    return '<div class="ye-paysheet">' +
+      '<h1>장기요양급여비 납부확인서</h1>' +
+      '<table class="ye-paymeta"><tbody>' +
+        '<tr><th>기관명</th><td>' + esc(org) + '</td><th>발급일</th><td>' + today() + '</td></tr>' +
+        '<tr><th>수급자 성명</th><td><b>' + esc(r.name) + '</b></td><th>생년월일</th><td>' + esc(r.birth || '-') + '</td></tr>' +
+        '<tr><th>인정번호</th><td>' + esc(r.cert || '-') + '</td><th>보호자</th><td>' + esc(r.guardian || '-') + '</td></tr>' +
+        '<tr><th>현황</th><td>' + esc(r.status) + '</td><th>호실</th><td>' + esc(r.room || '-') + '</td></tr>' +
+        '<tr><th>납부 기간</th><td colspan="3">' + esc(y) + '.01.01 ~ ' + esc(y) + '.12.31 (수납 기준)</td></tr>' +
+      '</tbody></table>' +
+      '<table class="ye-paytbl"><thead><tr><th>구분</th><th>금액(원)</th><th>비고</th></tr></thead><tbody>' +
+        '<tr><td>① 장기요양급여 총액</td><td class="r">' + num(total) + '</td><td>공단부담 + 수급자부담</td></tr>' +
+        '<tr><td>② 공단부담액</td><td class="r">' + num(gov) + '</td><td></td></tr>' +
+        '<tr><td>③ 수급자부담액(총계)</td><td class="r"><b>' + num(self) + '</b></td><td>카드 ' + num(r.card) + ' · 현금영수증 ' + num(r.cashReceipt) + ' · 현금 ' + num(r.cash) + '</td></tr>' +
+        '<tr><td>④ 비급여(소득공제 제외)</td><td class="r">' + num(non) + '</td><td>식사재료비·상급침실 등</td></tr>' +
+        '<tr><td>⑦ 소득공제 대상액 (=③)</td><td class="r"><b>' + num(r.target) + '</b></td><td>의료비 소득공제 증빙 대상</td></tr>' +
+      '</tbody></table>' +
+      '<p class="ye-paysign">위 금액은 ' + esc(y) + '년도 장기요양급여비 수납액임을 확인합니다.</p>' +
+      '<p class="ye-paysign r">발급기관: ' + esc(org) + ' (인)</p>' +
+    '</div>';
+  }
+  function printHtml(sheets) {
+    var css = (document.getElementById('ye-style') || {}).textContent || '';
+    return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>장기요양급여비 납부확인서</title>' +
+      '<style>' + css + '\nbody{background:#fff;margin:0;padding:10mm;font-family:"Malgun Gothic","맑은 고딕",sans-serif}' +
+      '.ye-paysheet{max-width:190mm;margin:0 auto 12mm;page-break-after:always;color:#111}' +
+      '.ye-paysheet:last-child{page-break-after:auto}' +
+      '.ye-paysheet h1{font-size:20px;text-align:center;letter-spacing:4px;margin:0 0 12px}' +
+      '.ye-paymeta,.ye-paytbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px}' +
+      '.ye-paymeta th,.ye-paymeta td,.ye-paytbl th,.ye-paytbl td{border:1px solid #444;padding:6px 7px;text-align:left}' +
+      '.ye-paymeta th,.ye-paytbl th{background:#f1f3f6;width:22%}' +
+      '.ye-paytbl td.r,.ye-paytbl th.r{text-align:right;width:24%}' +
+      '.ye-paysign{font-size:12px;margin:14px 0 0;text-align:center}' +
+      '.ye-paysign.r{text-align:right;margin-top:26px}' +
+      '@page{size:A4;margin:12mm}' +
+      '@media print{body{padding:0}}' +
+      '</style></head><body>' + sheets.join('') + '</body></html>';
+  }
+  function openPrint(keys) {
+    var rows = allRows(); var y = curYear();
+    var sel = rows.filter(function (r) { return keys == null || keys.indexOf(r.key) >= 0; });
+    if (!sel.length) { toast('인쇄할 수급자가 없습니다.'); return; }
+    var sheets = sel.map(function (r) { return paySheet(r, y); });
+    var w = null;
+    try { w = window.open('', '_blank'); } catch (e) { w = null; }
+    if (!w) { toast('팝업이 차단되어 인쇄 창을 열지 못했습니다. 팝업을 허용해 주세요.'); return; }
+    w.document.open(); w.document.write(printHtml(sheets)); w.document.close();
+    try { w.focus(); } catch (e) {}
+    setTimeout(function () { try { w.print(); } catch (e) {} }, 350);
+  }
+
+  /* ---------- 내려받기 ---------- */
+  function dl(name, mime, text) {
+    try {
+      var blob = new Blob([text], { type: mime });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 400);
+      toast(name + ' 내려받기를 시작했습니다.');
+    } catch (e) { toast('내려받기에 실패했습니다.'); }
+  }
+  function csvText(ex) {
+    var lines = [['용도구분', '발급수단번호', '총거래금액(합계)', '공급가액', '부가가치세', '메모'].join(',')];
+    ex.forEach(function (x) {
+      lines.push([x.use, x.no, x.amount, x.amount, 0, '"' + String(x.memo).replace(/"/g, '""') + '"'].join(','));
+    });
+    return '\ufeff' + lines.join('\r\n');
+  }
+  function xlsText(ex, y) {
+    var rows = ex.map(function (x) {
+      return '<tr><td>' + esc(x.use) + '</td><td>' + esc(x.no) + '</td><td>' + x.amount + '</td><td>' + x.amount + '</td><td>0</td><td>' + esc(x.memo) + '</td></tr>';
+    }).join('');
+    return '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body>' +
+      '<table border="1"><thead><tr><th>용도구분</th><th>발급수단번호</th><th>총거래금액(합계)</th><th>공급가액</th><th>부가가치세</th><th>메모</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '</body></html>';
+  }
+
+  function toast(msg) { if (cfg && typeof cfg.toast === 'function') { try { cfg.toast(msg); return; } catch (e) {} } else { try { alert(msg); } catch (e) {} } }
+  function editable() { return !cfg || typeof cfg.canEdit !== 'function' ? true : !!cfg.canEdit(); }
+  function requireEdit() {
+    if (editable()) return true;
+    toast('조회 권한(1)만 있습니다 — 발급수단번호 저장·발급완료 처리는 편집 권한이 필요합니다.');
+    return false;
+  }
+
+  /* ---------- 이벤트 (위임) ---------- */
+  function onClick(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b;
+    if ((b = t.closest('[data-ye-tab]'))) { tab = b.getAttribute('data-ye-tab'); render(); return; }
+    if ((b = t.closest('[data-ye-st]'))) { st = b.getAttribute('data-ye-st'); render(); return; }
+    if ((b = t.closest('[data-ye-print]'))) {
+      var k = b.getAttribute('data-ye-print');
+      openPrint(k === '*' ? null : [k]); return;
+    }
+    if (t.id === 'yePrintAll') { openPrint(null); return; }
+    if (t.id === 'yeCsv') { var ex = exportRows(); if (!ex.length) { toast('내려받을 행이 없습니다.'); return; } dl('현금영수증_일괄발급_' + curYear() + '.csv', 'text/csv;charset=utf-8', csvText(ex)); return; }
+    if (t.id === 'yeXls') { var ex2 = exportRows(); if (!ex2.length) { toast('내려받을 행이 없습니다.'); return; } dl('현금영수증_일괄발급_' + curYear() + '.xls', 'application/vnd.ms-excel;charset=utf-8', xlsText(ex2, curYear())); return; }
+    if ((b = t.closest('[data-ye-done]'))) {
+      if (!requireEdit()) return;
+      var k2 = b.getAttribute('data-ye-done'); var s = state(); s.issued[k2] = s.issued[k2] || {};
+      s.issued[k2].done = !s.issued[k2].done; s.issued[k2].at = new Date().toISOString(); saveState(s); render(); return;
+    }
+  }
+  function onChange(e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.id === 'yeYear') { year = t.value; render(); return; }
+    if (t.id === 'yeZero') { excludeZero = !!t.checked; render(); return; }
+    if (t.id === 'yeOut') { includeOut = !!t.checked; render(); return; }
+    if (t.id === 'yeQ') { q = t.value; render(); var el = document.getElementById('yeQ'); if (el) { try { el.focus(); var v = el.value; el.value = ''; el.value = v; } catch (x) {} } return; }
+    if (t.hasAttribute && t.hasAttribute('data-ye-no')) {
+      if (!requireEdit()) { render(); return; }
+      var k = t.getAttribute('data-ye-no'); var s = state(); s.issued[k] = s.issued[k] || {};
+      s.issued[k].no = String(t.value || '').replace(/[^0-9\-]/g, '').slice(0, 19); s.issued[k].at = new Date().toISOString();
+      saveState(s); return;
+    }
+    if (t.hasAttribute && t.hasAttribute('data-ye-use')) {
+      if (!requireEdit()) { render(); return; }
+      var k3 = t.getAttribute('data-ye-use'); var s3 = state(); s3.issued[k3] = s3.issued[k3] || {};
+      s3.issued[k3].use = t.value; s3.issued[k3].at = new Date().toISOString(); saveState(s3); return;
+    }
+  }
+  function onInput(e) {
+    var t = e.target;
+    if (t && t.id === 'yeQ') { q = t.value; var pos = t.selectionStart; render(); var el = document.getElementById('yeQ'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) {} } }
+  }
+
+  var bound = false;
+  function bind() {
+    if (bound || !host) return; bound = true;
+    host.addEventListener('click', onClick);
+    host.addEventListener('change', onChange);
+    host.addEventListener('input', onInput);
+  }
+
+  var YE = {
+    /** 설정: {app, kind:'facility'|'daycare'|'bath'|'visit'|'welfare', org:()=>string, rows:(year)=>array, canEdit:()=>bool, toast:(msg)=>void, defaultPurpose:'0'} */
+    config: function (c) { cfg = c || {}; S = null; year = null; tab = 'med'; q = ''; st = 'all'; includeOut = false; excludeZero = true; return YE; },
+    mount: function (el) {
+      if (host && host !== el) { host.removeEventListener('click', onClick); host.removeEventListener('change', onChange); host.removeEventListener('input', onInput); bound = false; }
+      host = el; bind(); render(); return YE;
+    },
+    refresh: function () { render(); return YE; },
+    tab: function (t) { if (t) tab = t; return tab; },
+    /** 테스트·외부 확인용 */
+    data: {
+      rows: function () { return allRows(); },
+      filtered: function () { return filtered(allRows()); },
+      exportRows: function () { return exportRows(); },
+      state: function () { return state(); },
+      year: curYear
+    }
+  };
+  window.YE = YE;
+})();
+
+</script>
+<script>
+
+/* YE_RC — 재가(방문목욕·방문재가) 연말정산·현금영수증 어댑터 */
+window.YE_RC = (function () {
+  var APP = 'bath', KIND = 'bath';
+  function mount() {
+    var h = document.getElementById('yearendHost'); if (!h || typeof YE === 'undefined') return;
+    if (typeof AUTH !== 'undefined' && AUTH.ready && !AUTH.can('yearend')) { AUTH.showDeny(h, 'yearend'); return; }
+    YE.config({
+      app: APP, kind: KIND,
+      org: function () { try { return (window.__yeOrg && window.__yeOrg()) || '재가센터'; } catch (e) { return '재가센터'; } },
+      rows: function (y) { try { return window.__yeRows ? window.__yeRows(y) : []; } catch (e) { return []; } },
+      canEdit: function () { return (typeof AUTH === 'undefined' || !AUTH.ready) ? true : AUTH.canEdit('yearend'); },
+      toast: function (m) { try { if (typeof RS !== 'undefined' && RS.toast) RS.toast(m); else if (typeof toast === 'function') toast(m); else alert(m); } catch (e) {} },
+      hint: function () { return '재가급여는 이번 달 청구(월 한도·이용일 기준)를 <b>12개월로 환산</b>한 연간 추정액입니다. 실제 연간 납부액은 월별 청구·수납 기록으로 확인하세요.'; }
+    });
+    YE.mount(h);
+  }
+  return { mount: mount };
+})();
+
 </script>
 </body>
 </html>
