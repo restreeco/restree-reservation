@@ -16,7 +16,7 @@
 <title>방문재가 간소화 ERP v2.3 | 레스트리</title>
 <style>@charset "utf-8";
 /* ==========================================================================
-   레스트리 재가급여 시스템 v2.0 — 공통 디자인 시스템
+   레스트리 재가급여 시스템 v2.3 — 공통 디자인 시스템
    © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·유출 금지.
    글꼴: 맑은 고딕(Malgun Gothic) 1순위
    ========================================================================== */
@@ -940,7 +940,7 @@ body.auth-locked .content, body.auth-locked .app-head, body.auth-locked .topnav 
 </div></div>
 
 <script>/* ==========================================================================
-   레스트리 재가급여 v2.0 — 공통 UI 라이브러리 (RS)
+   레스트리 재가급여 v2.3 — 공통 UI 라이브러리 (RS)
    © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·유출 금지.
    ========================================================================== */
 window.RS = (function () {
@@ -1778,7 +1778,7 @@ window.RS = (function () {
 </script>
 <script>
 /* ==========================================================================
-   2026년 재가급여 수가·기준 + 데모 데이터 (레스트리 v2.0)
+   2026년 재가급여 수가·기준 + 데모 데이터 (레스트리 v2.3)
    © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·유출 금지.
    ========================================================================== */
 const FEE_2026 = {
@@ -1919,7 +1919,7 @@ function addMin(t, m) { const x = Number(t.slice(0, 2)) * 60 + Number(t.slice(3,
 
 </script>
 <script>/* ==========================================================================
-   레스트리 재가급여 서식 라이브러리 v2.0
+   레스트리 재가급여 서식 라이브러리 v2.3
    © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·유출 금지.
 
    · 법정 별지(노인장기요양보험법 시행규칙) : A4 규격 그대로 재현
@@ -2160,7 +2160,7 @@ function G(id, title, basis, kind, kv, cols, rows, sign, hint) {
       return docTop() + '<div class="doc-t" style="font-size:17px">' + esc(this.title) + '</div>' +
         '<div class="doc-law">' + esc(this.basis || '') + '</div>' +
         (pairs.length ? kvTable(pairs) : '') + body + signs(this.sign) +
-        note((this.hint ? esc(this.hint) + ' · ' : '') + '레스트리 재가급여 v2.0 · 2026년 재가급여 평가매뉴얼 대비 기록 양식');
+        note((this.hint ? esc(this.hint) + ' · ' : '') + '레스트리 재가급여 v2.3 · 2026년 재가급여 평가매뉴얼 대비 기록 양식');
     } };
 }
 
@@ -2611,7 +2611,7 @@ const EVAL_2026_CHANGE = {
 };
 </script>
 <script>/* ==========================================================================
-   레스트리 재가급여 v2.0 — 간소화 ERP 공통 화면(평가·서식·수가기준)
+   레스트리 재가급여 v2.3 — 간소화 ERP 공통 화면(평가·서식·수가기준)
    © 2026 김종문 (Restree). All rights reserved.
    방문목욕 / 방문재가 ERP가 함께 사용합니다.
    ========================================================================== */
@@ -4575,7 +4575,7 @@ function rpDocTable(cols, rows){
       return '<td' + (c.t === 'num' ? ' class="r"' : '') + '>' + rpEsc(v) + '</td>';
     }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + cols.length + '" class="c">기록 없음</td></tr>') + '</tbody></table>';
 }
-function rpDocFoot(){ return '<div class="dfoot">' + rpEsc(RP_ORG) + ' · 레스트리 ' + RP_LABEL + ' 간소화 ERP v2.0 · 참고용 자동계산 · 최종 확인은 기관</div>'; }
+function rpDocFoot(){ return '<div class="dfoot">' + rpEsc(RP_ORG) + ' · 레스트리 ' + RP_LABEL + ' 간소화 ERP v2.3 · 참고용 자동계산 · 최종 확인은 기관</div>'; }
 
 /* ============================================================
    PAY — 급여 계산·저장 API

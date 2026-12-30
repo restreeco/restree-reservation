@@ -1,5 +1,5 @@
 <!--
-  레스트리 재가급여 시스템 v2.0 — 방문재가 보호자앱
+  레스트리 재가급여 시스템 v2.3 — 방문재가 보호자앱
   © 2026 김종문 (Restree). All rights reserved.
   무단 복제·배포·유출 금지. 이 파일은 레스트리 업무용 저작물입니다.
   평가기준: 국민건강보험공단 2026년 재가급여 평가매뉴얼 · 고시 별표1 <개정 2025.12.16>
@@ -13,7 +13,7 @@
 <title>방문재가 · 보호자 | 레스트리</title>
 <style>@charset "utf-8";
 /* ==========================================================================
-   레스트리 재가급여 시스템 v2.0 — 공통 디자인 시스템
+   레스트리 재가급여 시스템 v2.3 — 공통 디자인 시스템
    © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·유출 금지.
    글꼴: 맑은 고딕(Malgun Gothic) 1순위
    ========================================================================== */
@@ -354,6 +354,240 @@ body.hastab{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
   tr{page-break-inside:avoid;page-break-after:auto}
   thead{display:table-header-group}
 }
+
+/* ============================================================
+   직원 급여 모듈 (v1.14) — 전용 스타일
+   ============================================================ */
+.pay-warn{background:#fdf1ef;border:0.8px solid #efc4bc;color:#8c2a20;border-radius:8.2px;padding:8.2px 9.9px;font-size:12.9px;line-height:1.65;margin:0 0 9.9px}
+.pay-warn b{color:#7a2018}
+.pay-warn .pw-list{margin:3.3px 0 0;padding-left:14.8px}
+.pay-warn .pw-list li{margin:0.8px 0}
+.pay-ok{background:#eef7f1;border:0.8px solid #c5e2d1;color:#175c40;border-radius:8.2px;padding:7.4px 9.9px;font-size:12.9px;line-height:1.6;margin:0 0 9.9px}
+.pay-note{background:#f7f9f6;border:0.8px solid var(--line);color:var(--muted);border-radius:8.2px;padding:6.6px 9.9px;font-size:12.3px;line-height:1.6;margin:8.2px 0 0}
+.pay-note b{color:var(--ink2)}
+.pay-mini{font-size:11.8px;color:var(--muted)}
+.pay-mismatch{color:#b26a00;font-weight:700}
+.pay-mismatch-bg{background:#fff6e6}
+.pay-zero{color:var(--muted);font-size:11.8px}
+.pay-toolbar{display:flex;gap:4.9px;flex-wrap:wrap;align-items:center;padding:9.9px 13.2px;border-bottom:0.8px solid var(--line2);background:#fcfdfc}
+.pay-toolbar .pay-sp{margin-left:auto}
+.pay-subtabs{display:flex;gap:4.9px;flex-wrap:wrap;margin:0 0 9.9px}
+.pay-subtabs .fchip{font-size:12.9px;padding:5.8px 10.7px}
+.pay-chips{display:flex;gap:4.9px;flex-wrap:wrap;align-items:center;margin-bottom:9.9px}
+.pay-card{margin-bottom:11.5px}
+.pay-card .card-h{flex-wrap:wrap}
+.pay-card .card-h .right{flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+.pay-card .card-h .right .btn{white-space:nowrap}
+.pay-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(123.6px,1fr));gap:6.6px}
+.pay-kv .it{background:#f8faf8;border:0.8px solid var(--line2);border-radius:7.4px;padding:6.6px 8.2px;min-width:0}
+.pay-kv .it .k{font-size:11.2px;color:var(--muted);font-weight:600}
+.pay-kv .it .v{font-size:14.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pay-kv .it .v small{font-size:11.2px;color:var(--muted);font-weight:600;margin-left:1.6px}
+
+/* 급여계약 모달 */
+.pay-sec{border:0.8px solid var(--line);border-radius:9.1px;padding:9.1px 9.9px;margin-bottom:8.2px;background:#fff}
+.pay-sec>.sh{display:flex;align-items:center;gap:5.8px;margin-bottom:6.6px;font-size:12.9px;font-weight:700;color:var(--olive)}
+.pay-sec>.sh .no{width:16.5px;height:16.5px;border-radius:50%;background:var(--olive-bg);color:var(--olive);display:grid;place-items:center;font-size:10.7px;font-weight:800;flex:0 0 16.5px}
+.pay-sec>.sh .pay-mini{margin-left:auto;font-weight:500}
+.pay-grid2{display:grid;grid-template-columns:1fr 1fr;gap:7.4px 9.9px}
+.pay-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7.4px 8.2px}
+.pay-grid2 .fld,.pay-grid3 .fld{min-width:0}
+.pay-chkline{display:inline-flex;align-items:center;gap:4.9px;font-size:12.9px;color:var(--ink2);margin:2.5px 8.2px 2.5px 0;white-space:normal;line-height:1.45;cursor:pointer;max-width:100%}
+.pay-chkline input{width:13.2px;height:13.2px;accent-color:var(--olive)}
+.pay-radios{display:flex;gap:6.6px;flex-wrap:wrap}
+.pay-radio{display:inline-flex;align-items:center;gap:4.9px;border:0.8px solid var(--line);border-radius:7.4px;padding:4.9px 8.2px;font-size:12.9px;cursor:pointer;background:#fff}
+.pay-radio input{accent-color:var(--olive)}
+.pay-radio.on{border-color:var(--olive);background:var(--olive-bg);color:var(--olive);font-weight:700}
+
+/* 근무형태 편집기 */
+.pay-slot-row{display:grid;grid-template-columns:51.1px 1.1fr 80.8px 80.8px 57.7px 70.9px 70.9px 1.2fr 29.7px;gap:4.9px;align-items:center;margin-bottom:4.9px}
+.pay-slot-row .fld{gap:1.6px}
+.pay-slot-row .fld label{font-size:10.1px}
+.pay-slot-row input{padding:4.1px 4.9px;font-size:12.3px}
+.pay-slot-out{font-size:11.2px;color:var(--olive);font-weight:600;white-space:nowrap;line-height:1.35}
+.pay-slot-out small{display:block;color:var(--muted);font-weight:500}
+.pay-slot-head{display:grid;grid-template-columns:51.1px 1.1fr 80.8px 80.8px 57.7px 70.9px 70.9px 1.2fr 29.7px;gap:4.9px;font-size:10.1px;color:var(--muted);font-weight:700;margin-bottom:2.5px}
+.pay-day-row{display:flex;gap:4.1px;flex-wrap:wrap}
+.pay-day{display:flex;flex-direction:column;gap:2.5px;min-width:61px;flex:1 1 61px}
+.pay-day label{font-size:10.4px;color:var(--muted);font-weight:700;text-align:center}
+.pay-day select{padding:4.1px 3.3px;font-size:11.8px;border:0.8px solid var(--line);border-radius:5.8px;background:#fff;width:100%}
+.pay-calcbox{background:#f4f8f5;border:0.8px solid #cfe0d5;border-radius:8.2px;padding:7.4px 9.1px;font-size:12.9px;line-height:1.7}
+.pay-calcbox b{font-size:13.9px}
+
+/* 시간외 달력 */
+.pay-cal-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pay-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4.1px;min-width:461.4px}
+.pay-cal .hd{font-size:10.7px;color:var(--muted);font-weight:700;text-align:center;padding:1.6px 0}
+.pay-cal .hd.sun{color:#b3473a}
+.pay-cal .d{border:0.8px solid var(--line);border-radius:7.4px;min-height:59.3px;padding:4.1px 4.9px;background:#fff;cursor:pointer;position:relative;min-width:0}
+.pay-cal .d:hover{border-color:#a8c7b7;background:#fbfdfb}
+.pay-cal .d.out{background:#f7f8f6;opacity:.45;cursor:default}
+.pay-cal .d.today{border-color:var(--olive);box-shadow:inset 0 0 0 0.8px var(--olive)}
+.pay-cal .d.has{background:#f3f9f5;border-color:#9dc5b2}
+.pay-cal .d .dn{font-size:11.8px;font-weight:700;color:var(--ink2)}
+.pay-cal .d.sun .dn{color:#b3473a}
+.pay-cal .d .ex{font-size:9.6px;line-height:1.35;color:var(--olive);margin-top:1.6px;white-space:normal;word-break:break-all}
+.pay-cal .d .amt{font-size:9.6px;color:#176b4a;font-weight:700;margin-top:1.6px}
+.pay-extra-sum{display:flex;gap:8.2px;flex-wrap:wrap;align-items:center;font-size:12.9px;margin-top:8.2px}
+.pay-extra-sum b{font-size:14.5px}
+
+/* 급여명세서 문서 */
+.doc .pay-slip{font-family:"Malgun Gothic","맑은 고딕",sans-serif;color:#111}
+.doc .pay-slip .ps-title{font-size:18pt;text-align:center;font-weight:700;letter-spacing:4.9px;margin:2mm 0 1mm}
+.doc .pay-slip .ps-sub{text-align:center;font-size:8pt;color:#444;margin-bottom:3mm}
+.doc .pay-slip table.ps-info{width:100%;table-layout:fixed;border-collapse:collapse;font-size:8.6pt;margin-bottom:2mm}
+.doc .pay-slip table.ps-info th,.doc .pay-slip table.ps-info td{border:0.8px solid #333;padding:1.8px 3.3px;text-align:left;vertical-align:middle}
+.doc .pay-slip table.ps-info th{background:#f1f3f1;font-weight:700;text-align:center;width:14%}
+.doc .pay-slip table.ps-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:8.8pt;margin-bottom:2mm}
+.doc .pay-slip table.ps-t th,.doc .pay-slip table.ps-t td{border:0.8px solid #333;padding:2px 4.1px;vertical-align:middle}
+.doc .pay-slip table.ps-t th{background:#eef1ee;font-weight:700;text-align:center}
+.doc .pay-slip table.ps-t td.r{text-align:right;font-variant-numeric:tabular-nums}
+.doc .pay-slip table.ps-t td.c{text-align:center}
+.doc .pay-slip table.ps-t tr.tot td{background:#f3f5f3;font-weight:700}
+.doc .pay-slip .ps-net{border:1.6px solid #16302a;border-radius:3.3px;padding:4.1px 6.6px;display:flex;justify-content:space-between;align-items:center;font-size:11pt;font-weight:700;margin:2mm 0}
+.doc .pay-slip .ps-net b{font-size:13pt}
+.doc .pay-slip .ps-retired{display:inline-block;border:1.2px solid #b03a3a;color:#b03a3a;border-radius:3.3px;padding:0.8px 4.9px;font-size:8.6pt;font-weight:700;margin-left:3.3px}
+.doc .pay-slip .ps-note{font-size:7.8pt;color:#333;line-height:1.55;margin-top:1.5mm}
+.doc .pay-slip .ps-sign{display:flex;gap:21.4px;justify-content:flex-end;margin-top:4mm;font-size:8.6pt}
+.doc .pay-slip .ps-sign div{text-align:center}
+.doc .pay-slip .ps-sign i{display:block;width:90.6px;height:23.1px;border-bottom:0.8px solid #555;margin-bottom:1.6px}
+.pay-pgbreak{page-break-after:always;break-after:page}
+.pay-pgbreak:last-child{page-break-after:auto;break-after:auto}
+
+@media (max-width:626.2px){
+  .pay-grid2,.pay-grid3{grid-template-columns:1fr}
+  .pay-slot-row,.pay-slot-head{grid-template-columns:42.8px 1fr 67.6px 67.6px 44.5px 57.7px 57.7px 1fr 26.4px}
+  .pay-slot-head{display:none}
+  .pay-cal{min-width:428.5px}
+  .doc .pay-slip table.ps-info th{width:20%}
+}
+@media print{
+  .doc .pay-slip table.ps-info th,.doc .pay-slip table.ps-t th{background:#f1f3f1 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ── 주야간보호 이식 추가분 ── */
+.payhead{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.payhead h1{font-size:19px;margin:0;letter-spacing:-.4px}
+.payhead .sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.payhead .act{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.payhead .act .btn.sm{padding:6px 10px;font-size:12px}
+.pay-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.pay-tabs .tab{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.pay-tabs .tab.on{background:var(--olive);border-color:var(--olive);color:#F5F3E7}
+.pay-tabs .tab .n{margin-left:5px;font-weight:800;opacity:.85;font-variant-numeric:tabular-nums}
+.pay-tabs .tab .n:empty{display:none}
+.pay-tabs .tab .n::before{content:'('}
+.pay-tabs .tab .n::after{content:')'}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 12px}
+.tab{border:1px solid transparent;border-bottom:0;background:none;border-radius:9px 9px 0 0;padding:8px 12px;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab.on{background:#fff;border-color:var(--line);color:var(--olive);margin-bottom:-1px}
+.tab .n{margin-left:4px;font-weight:800;color:var(--leaf-deep)}
+.tab .n::before{content:'('} .tab .n::after{content:')'}
+.relbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 12px;font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:11px;background:#fff;margin-bottom:12px}
+.relbar b{color:var(--ink2)}
+.pay-card .card-h .note{background:none;border:0;padding:0;margin:0}
+td.name{font-weight:700}
+.wrap{white-space:normal;word-break:keep-all;line-height:1.5}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px 12px;min-width:0}
+.kpi .lb{font-size:11px;color:var(--muted);font-weight:700}
+.kpi .vl{font-size:22px;font-weight:800;letter-spacing:-.7px;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi .vl small{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:2px}
+.kpi .dsc{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.kpi.blue .vl{color:var(--blue)} .kpi.amber .vl{color:var(--gold)} .kpi.red .vl{color:var(--red)}
+.pay-card .card-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line2)}
+.pay-card .card-h h2{font-size:14px;margin:0}
+.pay-card .card-h .note{font-size:11px;color:var(--muted);font-weight:500;margin-left:2px}
+.pay-card .card-h .right{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.pay-card .card-b{padding:12px 14px}
+.pay-card .tbl-wrap{border:0;border-radius:0}
+.pay-toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line2);background:#fcfdfc}
+.pay-toolbar .pay-sp{margin-left:auto}
+.pay-subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.pay-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pay-mini{font-size:11.5px;color:var(--muted)}
+.pay-note{background:#f7f9f6;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:8px 12px;font-size:11.8px;line-height:1.6;margin:10px 0 0}
+.pay-note b{color:var(--ink2)}
+.tbl-foot{padding:9px 14px;font-size:11.3px;color:var(--muted);border-top:1px solid var(--line2)}
+.rowact{display:flex;gap:4px;flex-wrap:wrap}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 6px;font-family:inherit;font-size:11.5px;cursor:pointer;line-height:1.2;color:var(--ink2)}
+.icon-btn:hover{background:var(--olive-bg)}
+.icon-btn[disabled]{opacity:.4;cursor:default}
+.flt{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-family:inherit;font-size:12px;background:#fff;color:var(--ink);max-width:100%}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld label{font-size:11.3px;font-weight:700;color:var(--muted)}
+.fld input,.fld select{border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-family:inherit;font-size:12.5px;background:#fff;color:var(--ink);max-width:100%;min-width:0}
+.fld.full{grid-column:1/-1}
+.fld .req{color:var(--red)}
+.btn.sm{padding:6px 10px;font-size:12px}
+.btn.pri{background:var(--olive);color:#F5F3E7;border-color:var(--olive)}
+.btn.danger{background:var(--red-bg);border-color:#E9BDB7;color:var(--red)}
+.btn[disabled]{opacity:.45;cursor:default}
+.bdg{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;background:#F1F2EC;color:#5D6757;white-space:nowrap}
+.bdg.ok{background:var(--olive-bg);color:#33511B}
+.bdg.bad{background:var(--red-bg);color:var(--red)}
+.bdg.warn,.bdg.amber{background:var(--gold-bg);color:var(--gold)}
+.bdg.blue{background:var(--blue-bg);color:var(--blue)}
+.bdg.mute{background:#F1F2EC;color:#5D6757}
+.bdg.line{background:#fff;border:1px solid var(--line);color:var(--ink2)}
+.pay-modal-overlay{position:fixed;inset:0;background:rgba(20,28,18,.5);z-index:95;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.pay-modal-box{background:#fff;border-radius:14px;width:min(880px,100%);box-shadow:0 30px 80px rgba(0,0,0,.3);overflow:hidden;margin:auto 0}
+.pay-modal-box .modal-b{padding:14px 16px;max-height:calc(100vh - 150px);overflow:auto}
+.modal-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:#FBFBF7;position:sticky;top:0;z-index:2;flex-wrap:wrap}
+.modal-h b{font-size:14px}
+.modal-h .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.modal-h .x{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;font-family:inherit;cursor:pointer;font-size:12px}
+.modal-f{display:flex;gap:6px;justify-content:flex-end;padding:11px 16px;border-top:1px solid var(--line2);background:#FBFBF7;flex-wrap:wrap}
+.modal-f .btn{padding:8px 14px;font-size:12.5px}
+.pay-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.pay-tbl td.c{text-align:center}
+.empty .em{font-size:22px;margin-bottom:4px}
+@media (max-width:760px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pay-card .card-h h2{font-size:13px}
+  .pay-slot-row,.pay-slot-head{grid-template-columns:44px 1fr 70px 70px 48px 62px 62px 1fr 30px}
+}
+
+
+/* ── 재가(방문요양·방문목욕) 호스트 보정 ── */
+.payhead .pill{font-size:.66rem;vertical-align:middle}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:#fff}
+.pay-card .tbl-wrap{border:0;border-radius:0}
+.tbl-wrap table{min-width:680px}
+.pay-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.pay-tbl th{background:#F7F8F2;border-bottom:1px solid var(--line);color:#51604F;font-weight:700;text-align:left;padding:8px 8px;font-size:11.5px;white-space:nowrap}
+.pay-tbl td{border-bottom:1px solid var(--line2);padding:8px 8px;vertical-align:middle}
+.pay-tbl td.num, .pay-tbl th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pay-tbl td.c{text-align:center}
+.pay-tbl td.name{font-weight:700}
+.pay-tbl td.wrap{white-space:normal;word-break:keep-all;line-height:1.5}
+.pay-tbl tbody tr:hover{background:#FBFCF7}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:.86rem}
+.empty .em{font-size:22px;margin-bottom:4px}
+.card.pay-card{padding:0;overflow:hidden}
+.pay-card .card-b{padding:12px 14px}
+.pay-card .tbl-foot{padding:9px 14px;font-size:11.3px;color:var(--muted);border-top:1px solid var(--line2)}
+.payhead .btn, .pay-toolbar .btn, .pay-chips .btn, .modal-f .btn, .modal-h .btn, .tbl-wrap .btn, .card-b .btn, .kpi .btn{width:auto}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld label{font-size:11.3px;font-weight:700;color:var(--muted)}
+.fld input, .fld select{border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-family:inherit;font-size:12.5px;background:#fff;color:var(--ink);max-width:100%;min-width:0}
+.fld.full{grid-column:1/-1}
+.fld .req{color:var(--red)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
+@media (max-width:760px){ .form, .pay-grid2, .pay-grid3{grid-template-columns:1fr} }
+tr.tot td{font-weight:800;background:#f3f5f3}
+
+/* ── 폼·칩 폭 보정 ── */
+.kpi .vl{white-space:nowrap}
+.tabs .tab{white-space:nowrap}
+.flt, input.flt, select.flt, input[type=month].flt, input[type=date].flt, input[type=number].flt{width:auto !important; min-width:0; max-width:100%}
+.pay-chips select.flt{width:auto !important}
+
+/* ── fchip (05m 모듈의 필터 칩) ── */
+.fchip{font-size:.78rem;padding:7px 12px;border-radius:999px;border:1.5px solid #E2DFD2;background:#fff;color:var(--ink2);cursor:pointer;font-family:inherit;font-weight:700;line-height:1.3;white-space:nowrap}
+.fchip:hover{border-color:var(--olive-line);background:var(--olive-bg)}
+.fchip.on{background:var(--olive);color:#fff;border-color:var(--olive)}
+.fchip .c{font-size:.68rem;opacity:.8;margin-left:3px}
 </style>
 </head>
 <body class="hastab">
@@ -453,7 +687,7 @@ body.hastab{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 </div></div>
 
 <script>/* ==========================================================================
-   레스트리 재가급여 v2.0 — 공통 UI 라이브러리 (RS)
+   레스트리 재가급여 v2.3 — 공통 UI 라이브러리 (RS)
    © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·유출 금지.
    ========================================================================== */
 window.RS = (function () {
@@ -1291,7 +1525,7 @@ window.RS = (function () {
 </script>
 <script>
 /* ==========================================================================
-   2026년 재가급여 수가·기준 + 데모 데이터 (레스트리 v2.0)
+   2026년 재가급여 수가·기준 + 데모 데이터 (레스트리 v2.3)
    © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·유출 금지.
    ========================================================================== */
 const FEE_2026 = {
@@ -1432,7 +1666,7 @@ function addMin(t, m) { const x = Number(t.slice(0, 2)) * 60 + Number(t.slice(3,
 
 </script>
 <script>/* ==========================================================================
-   레스트리 재가급여 서식 라이브러리 v2.0
+   레스트리 재가급여 서식 라이브러리 v2.3
    © 2026 김종문 (Restree). All rights reserved. 무단 복제·배포·유출 금지.
 
    · 법정 별지(노인장기요양보험법 시행규칙) : A4 규격 그대로 재현
@@ -1673,7 +1907,7 @@ function G(id, title, basis, kind, kv, cols, rows, sign, hint) {
       return docTop() + '<div class="doc-t" style="font-size:17px">' + esc(this.title) + '</div>' +
         '<div class="doc-law">' + esc(this.basis || '') + '</div>' +
         (pairs.length ? kvTable(pairs) : '') + body + signs(this.sign) +
-        note((this.hint ? esc(this.hint) + ' · ' : '') + '레스트리 재가급여 v2.0 · 2026년 재가급여 평가매뉴얼 대비 기록 양식');
+        note((this.hint ? esc(this.hint) + ' · ' : '') + '레스트리 재가급여 v2.3 · 2026년 재가급여 평가매뉴얼 대비 기록 양식');
     } };
 }
 
@@ -2056,7 +2290,7 @@ function formsOf(kind) {
   function renderAll() { renderWho(); renderToday(); renderHelper(); renderCost(); renderMsgPref(); }
 
   RS.bindHome(() => { show('today'); RS.toast('첫 화면입니다'); });
-  RS.legalFoot('방문재가 보호자앱 v2.0');
+  RS.legalFoot('방문재가 보호자앱 v2.3');
   RS.msg.init({ kind: 'visit', org: '레스트리 방문재가센터(비봉)', tel: CENTER_TEL });
   $('#msgSave').addEventListener('click', () => savePref());
   RS.bindSearch('qClient', v => { q = v; renderWho(); }, 'qClientClear');

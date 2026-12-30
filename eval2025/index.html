@@ -6382,8 +6382,41 @@ Object.assign(QC,{
   },
   progRerender(){
     const el=document.getElementById('qc-prog-pick');
-    if(el) el.innerHTML=this.progPickerHTML();
+    if(el){ const sn=this.pickSnap(el); el.innerHTML=this.progPickerHTML(); this.pickRestore(el,sn); }
     else if(document.getElementById('modalRoot').classList.contains('on')) this.progModal();
+  },
+  /* v1.46 포트(bibong-erp e9e5d58) — 칩을 누를 때마다 innerHTML을 갈아끼우면 스크롤이 튀고
+     참석자 검색칸·칩의 포커스와 커서가 사라진다. 교체 전후로 스크롤·포커스를 스냅샷/복원한다. */
+  pickSnap(host){
+    const all=Array.prototype.slice.call(host.querySelectorAll('*'));
+    const sc=[]; all.forEach(function(n,i){ if(n.scrollTop||n.scrollLeft) sc.push([i,n.scrollTop,n.scrollLeft]); });
+    const mb=document.querySelector('.modal-b'); const my=mb?mb.scrollTop:0;
+    const a=document.activeElement; let act=null;
+    if(a && a!==document.body && host.contains(a)){
+      act={i:all.indexOf(a), tag:a.tagName, cls:(typeof a.className==='string'?a.className:''), id:a.id||'',
+           txt:(a.tagName==='BUTTON'?a.textContent:''),
+           sel:(typeof a.selectionStart==='number')?[a.selectionStart,a.selectionEnd]:null};
+    }
+    return {y:(window.scrollY||window.pageYOffset||0), x:(window.scrollX||window.pageXOffset||0), sc:sc, my:my, act:act};
+  },
+  pickRestore(host, s){
+    if(!s) return;
+    const all=Array.prototype.slice.call(host.querySelectorAll('*'));
+    s.sc.forEach(function(t){ const n=all[t[0]]; if(n){ n.scrollTop=t[1]; n.scrollLeft=t[2]; } });
+    const mb=document.querySelector('.modal-b'); if(mb && s.my) mb.scrollTop=s.my;
+    try{ if(Math.abs((window.scrollY||0)-s.y)>1) window.scrollTo(s.x, s.y); }catch(e){}
+    if(!s.act) return;
+    let n=null;
+    if(s.act.id) n=document.getElementById(s.act.id);
+    if(n && !host.contains(n)) n=null;
+    if(!n && s.act.tag==='BUTTON'){
+      for(let i=0;i<all.length;i++){ if(all[i].tagName==='BUTTON' && all[i].textContent===s.act.txt && (typeof all[i].className==='string'?all[i].className:'')===s.act.cls){ n=all[i]; break; } }
+    }
+    if(!n && s.act.i>=0) n=all[s.act.i]||null;
+    if(n && n.focus){
+      try{ n.focus({preventScroll:true}); }catch(e){ try{ n.focus(); }catch(e2){} }
+      if(s.act.sel && typeof n.setSelectionRange==='function'){ try{ n.setSelectionRange(s.act.sel[0], s.act.sel[1]); }catch(e3){} }
+    }
   },
   progPickerHTML(){
     const s=this.pst();
@@ -6516,7 +6549,7 @@ Object.assign(QC,{
   nSet(k,v){ const s=this.nst(); s[k]=v; this.nRerender(); },
   nRerender(){
     const el=document.getElementById('qc-nurse-pick');
-    if(el) el.innerHTML=this.nPickerHTML();
+    if(el){ const sn=this.pickSnap(el); el.innerHTML=this.nPickerHTML(); this.pickRestore(el,sn); }
   },
   nPickerHTML(){
     const s=this.nst();
@@ -6742,7 +6775,7 @@ Object.assign(QC,{
   dSet(k,v){ const s=this.dst(); s[k]=v; this.dRerender(); },
   dRerender(){
     const el=document.getElementById('qc-dis-pick');
-    if(el) el.innerHTML=this.dPickerHTML();
+    if(el){ const sn=this.pickSnap(el); el.innerHTML=this.dPickerHTML(); this.pickRestore(el,sn); }
   },
   dPickerHTML(){
     const s=this.dst();
@@ -11987,18 +12020,74 @@ const PR = {
     return {join:j, abs:rs.length-j, total:rs.length};
   },
   pick(id){ UI.prRec=id; this.refresh(); },
-  refresh(){ const el=document.getElementById('prPanel'); if(el) el.outerHTML=this.panel(); },
+  /* v1.46 포트(bibong-erp e9e5d58) — 카드 전체를 outerHTML로 갈아끼우면 스크롤이 맨 위로 튀고
+     보고 있던 입력칸·체크박스의 포커스와 커서가 사라진다. 교체 전후로 스크롤·포커스를 스냅샷/복원한다. */
+  snapView(){
+    const el=document.getElementById('prPanel'); if(!el) return null;
+    const all=Array.prototype.slice.call(el.querySelectorAll('*'));
+    const sc=[]; all.forEach(function(n,i){ if(n.scrollTop||n.scrollLeft) sc.push([i,n.scrollTop,n.scrollLeft]); });
+    const a=document.activeElement; let act=null;
+    if(a && a!==document.body && el.contains(a)){
+      act={i:all.indexOf(a), tag:a.tagName, cls:(typeof a.className==='string'?a.className:''), id:a.id||'',
+           nm:a.getAttribute('data-nm'), did:a.getAttribute('data-id'),
+           sel:(typeof a.selectionStart==='number')?[a.selectionStart,a.selectionEnd]:null};
+    }
+    return {y:(window.scrollY||window.pageYOffset||0), x:(window.scrollX||window.pageXOffset||0), sc:sc, act:act};
+  },
+  restoreView(s){
+    if(!s) return;
+    const el=document.getElementById('prPanel'); if(!el) return;
+    const all=Array.prototype.slice.call(el.querySelectorAll('*'));
+    s.sc.forEach(function(t){ const n=all[t[0]]; if(n){ n.scrollTop=t[1]; n.scrollLeft=t[2]; } });
+    try{ if(Math.abs((window.scrollY||0)-s.y)>1) window.scrollTo(s.x, s.y); }catch(e){}
+    if(!s.act) return;
+    let n=null;
+    if(s.act.did!=null){ for(let i=0;i<all.length;i++){ if(all[i].tagName===s.act.tag && all[i].getAttribute('data-id')===s.act.did){ n=all[i]; break; } } }
+    else if(s.act.id){ n=document.getElementById(s.act.id); }
+    else if(s.act.nm!=null){
+      for(let i=0;i<all.length;i++){
+        const e=all[i];
+        if(e.tagName===s.act.tag && e.getAttribute('data-nm')===s.act.nm && (typeof e.className==='string'?e.className:'')===s.act.cls){ n=e; break; }
+      }
+    }
+    if(!n && s.act.i>=0) n=all[s.act.i]||null;
+    if(n && n.focus){
+      try{ n.focus({preventScroll:true}); }catch(e){ try{ n.focus(); }catch(e2){} }
+      if(s.act.sel && typeof n.setSelectionRange==='function'){ try{ n.setSelectionRange(s.act.sel[0], s.act.sel[1]); }catch(e3){} }
+    }
+  },
+  refresh(){ const el=document.getElementById('prPanel'); if(!el) return; const snap=this.snapView(); el.outerHTML=this.panel(); this.restoreView(snap); },
+  rowOf(nm){
+    const tbl=document.getElementById('prTbl'); if(!tbl) return null;
+    const trs=tbl.querySelectorAll('tbody tr[data-nm]');
+    for(let i=0;i<trs.length;i++) if(trs[i].getAttribute('data-nm')===nm) return trs[i];
+    return null;
+  },
+  /* 행 하나만 부분 DOM 갱신 — 카드 전체를 다시 그리지 않아 스크롤·포커스·커서가 유지된다 */
+  paintRow(nm){
+    const rec=this.cur(); if(!rec) return;
+    const tr=this.rowOf(nm); if(!tr) return;
+    const s=this.state(rec,nm);
+    tr.classList.toggle('pr-absent', !s.j);
+    const lab=tr.querySelector('.pr-chk'); if(lab){ lab.classList.toggle('off', !s.j); const sp=lab.querySelector('span'); if(sp) sp.textContent=s.j?'참여':'미참여'; }
+    const cb=tr.querySelector('.pr-join'); if(cb && cb.checked!==!!s.j) cb.checked=!!s.j;
+    const memo=tr.querySelector('.pr-memo'); if(memo){ memo.disabled=!s.j; memo.placeholder=s.j?'반응·특이사항 입력':'참여 체크 시 입력'; if(memo.value!==s.m) memo.value=s.m; }
+    const abs=tr.querySelector('.pr-abs'); if(abs) abs.classList.toggle('off', !!s.j);
+    const rs=tr.querySelector('.pr-reason'); if(rs){ rs.disabled=!!s.j; if(rs.value!==(s.r||'')) rs.value=s.r||''; }
+    const rt=tr.querySelector('.pr-rt'); if(rt){ rt.disabled=!!s.j; if(rt.value!==(s.rt||'')) rt.value=s.rt||''; }
+  },
   join(nm,on){
     const rec=this.cur(); if(!rec) return;
     const m=this.map(rec); const cur=this.state(rec,nm);
     m[nm]={j:on?1:0, m:cur.m, r:on?'':cur.r, rt:on?'':cur.rt};
-    this.commit(rec,m); this.refresh();
+    this.commit(rec,m); this.paintRow(nm); this.cnts(rec);
   },
   all(on){
     const rec=this.cur(); if(!rec) return;
     const m=this.map(rec);
     this.rs().forEach(r=>{ const cur=this.state(rec,r.name); m[r.name]={j:on?1:0, m:cur.m, r:on?'':cur.r, rt:on?'':cur.rt}; });
-    this.commit(rec,m); this.refresh();
+    this.commit(rec,m);
+    this.rs().forEach(r=>this.paintRow(r.name)); this.cnts(rec);
     toast(on?'전체 참여로 표시했습니다':'전체 미참여로 표시했습니다');
   },
   memo(nm,v){ const rec=this.cur(); if(!rec) return; const m=this.map(rec); const cur=this.state(rec,nm); m[nm]={j:cur.j, m:v, r:cur.r, rt:cur.rt}; this.commit(rec,m); this.cnts(rec); },
@@ -12007,9 +12096,10 @@ const PR = {
   save(toastIt){
     const rec=this.cur(); if(!rec) return;
     this.commit(rec,this.map(rec));
+    this.cnts(rec);
     if(toastIt){ const c=this.counts(rec); toast('저장 완료 — 참여 '+c.join+'명 / 미참여 '+c.abs+'명'); }
   },
-  cnts(rec){ const c=this.counts(rec); const a=document.getElementById('prJoin'), b=document.getElementById('prAbs'); if(a) a.textContent=c.join; if(b) b.textContent=c.abs; },
+  cnts(rec){ const c=this.counts(rec); const a=document.getElementById('prJoin'), b=document.getElementById('prAbs'); if(a) a.textContent=c.join; if(b) b.textContent=c.abs; const p=document.getElementById('prPart'); if(p) p.textContent=(rec&&rec.participants!=null?rec.participants:c.join); },
   panel(){
     const rec=this.cur(); if(!rec) return '';
     const list=this.recs().slice(0,10); const rs=this.rs(); const c=this.counts(rec);
@@ -12019,9 +12109,9 @@ const PR = {
       '<div class="right"><span class="pr-cnt">참여 <b id="prJoin">'+c.join+'</b>명 / 미참여 <b id="prAbs">'+c.abs+'</b>명</span></div></div>';
     h+='<div class="card-b">';
     h+='<div class="qc-lab">실시 회차 선택 (최근 10회차)</div><div class="qc-chips" id="prSessions">'+
-      list.map(p=>'<button class="qc-chip sm'+(p._id===rec._id?' on':'')+'" onclick="PR.pick(\''+esc(p._id)+'\')">'+esc(String(p.date).slice(5).replace('-','.'))+' · '+esc(p.kind||'')+' · '+esc(p.name)+'</button>').join('')+'</div>';
+      list.map(p=>'<button class="qc-chip sm'+(p._id===rec._id?' on':'')+'" data-id="'+esc(p._id)+'" onclick="PR.pick(\''+esc(p._id)+'\')">'+esc(String(p.date).slice(5).replace('-','.'))+' · '+esc(p.kind||'')+' · '+esc(p.name)+'</button>').join('')+'</div>';
     h+='<div class="pr-bar"><b>'+esc(rec.date)+' · '+esc(rec.kind||'')+' · '+esc(rec.name)+'</b>'+
-      '<span style="font-size:13.65px;color:var(--muted)">'+(rec.group?esc(rec.group)+' · ':'')+(rec.leader?esc(rec.leader)+' · ':'')+'참석 '+(rec.participants||0)+'명</span>'+
+      '<span style="font-size:13.65px;color:var(--muted)">'+(rec.group?esc(rec.group)+' · ':'')+(rec.leader?esc(rec.leader)+' · ':'')+'참석 <b id="prPart">'+(rec.participants||0)+'</b>명</span>'+
       '<div class="right"><button class="btn sm" onclick="PR.all(1)">전체 참여</button><button class="btn sm" onclick="PR.all(0)">전체 미참여</button>'+
         '<button class="btn sm pri" onclick="PR.save(true)">'+ic('ok')+'저장</button></div></div>';
     h+='<div class="tbl-wrap"><table class="tbl pr-tbl" id="prTbl"><thead><tr><th style="width:110px">수급자</th><th style="width:96px">참여 여부</th><th>수급자 반응 · 특이사항</th><th style="width:310px">미참여 사유</th></tr></thead><tbody>';

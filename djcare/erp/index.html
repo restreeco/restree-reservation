@@ -1371,7 +1371,7 @@ body.auth-locked .content, body.auth-locked .app-head, body.auth-locked .topnav 
 
 <script>
 /* =====================================================================
-   레스트리 주야간보호 – 공통 데이터 (데모) v2.0
+   레스트리 주야간보호 – 공통 데이터 (데모) v2.3
    근거 1) 평가 : 국민건강보험공단 「2026년 재가급여 평가매뉴얼(주야간보호)」
                   (2025. 12. 발간 · 154쪽) — 공단 게시 2025.12.19, 게시물 boardId=25
                   평가지표 36개 / 100점 · 4개 영역 · 지표적용기간 2024.1월~평가일(일부 지표 별도)
@@ -1740,7 +1740,7 @@ const ABSENCE_REASONS = ['병원 진료','가족 행사','몸이 불편함','보
 </script>
 <script>
 /* =====================================================================
-   카톡·문자 발송 공통 엔진 (notify.js) v2.0
+   카톡·문자 발송 공통 엔진 (notify.js) v2.3
    - 간소화 ERP · 관리자송영앱 · 보호자앱 공통 (같은 저장소 키를 공유)
    - 연동 방식: 연동 대기(단말 SMS·카톡 복사) / 알리고(Aligo) / 솔라피(Solapi) / 자체 Webhook(Apps Script·NAS)
    - 발신번호·카카오 채널 ID·API Key·Webhook URL·템플릿 매핑을 localStorage 에 저장
@@ -2697,7 +2697,7 @@ const ABSENCE_REASONS = ['병원 진료','가족 행사','몸이 불편함','보
 </script>
 <script>
 /* =====================================================================
-   주야간보호 평가·법정 서식 19종 – A4 인쇄용 HTML 생성기 v2.0
+   주야간보호 평가·법정 서식 19종 – A4 인쇄용 HTML 생성기 v2.3
    · 글꼴 1순위: Malgun Gothic(맑은 고딕)
    · A4 규격: 210mm × 297mm, @page A4 / 여백 0
    · ERP [양식 보기/인쇄] 모달과 '평가서류_양식모음'에서 공용 사용
@@ -2744,7 +2744,7 @@ function docHead(title, sub, opts) {
     <div class="sub">${esc(sub || '노인장기요양보험법 시행규칙 및 장기요양급여 제공기준 고시에 따른 서식')}</div>`;
 }
 function docFoot(extra) {
-  return `<div class="foot"><span>${esc(CENTER.name)} · ${esc(CENTER.addr)} · TEL ${esc(CENTER.tel)}</span><span>${esc(extra || '레스트리 주야간보호 간소화 ERP v2.0')}</span></div>`;
+  return `<div class="foot"><span>${esc(CENTER.name)} · ${esc(CENTER.addr)} · TEL ${esc(CENTER.tel)}</span><span>${esc(extra || '레스트리 주야간보호 간소화 ERP v2.3')}</span></div>`;
 }
 const famRow = (f) => `<tr><td class="lbl">수급자</td><td>${esc(f.name)}</td><td class="lbl">생년월일</td><td>${esc(f.birth || '')}</td><td class="lbl">등급</td><td>${esc(f.grade)}</td><td class="lbl">인정번호</td><td>${esc(f.cert || '')}</td></tr>
 <tr><td class="lbl">이용시간</td><td>${esc(f.start)}~${esc(f.end)} (${f.hours}시간)</td><td class="lbl">급여종류</td><td>주·야간보호${f.dementia ? ' (치매전담실)' : ''}</td><td class="lbl">보호자</td><td colspan="3">${esc(f.guardian)} · ${esc(f.phone)}</td></tr>`;
@@ -6959,7 +6959,7 @@ td.name{font-weight:700}
         return '<td'+(c.t==='num'?' class="r"':'')+'>'+esc(v)+'</td>';
       }).join('')+'</tr>').join(''):'<tr><td colspan="'+cols.length+'" class="c">기록 없음</td></tr>')+'</tbody></table>';
   }
-  function docFoot(){ return '<div class="dfoot">'+esc(ORG_NAME)+' · 레스트리 주야간보호 간소화 ERP v2.0 · 참고용 자동계산 · 최종 확인은 기관</div>'; }
+  function docFoot(){ return '<div class="dfoot">'+esc(ORG_NAME)+' · 레스트리 주야간보호 간소화 ERP v2.3 · 참고용 자동계산 · 최종 확인은 기관</div>'; }
   const ORG_NAME='레스트리 주야간보호센터';
   const PATH_ORG='레스트리 주야간보호센터 · 경기도 화성시 비봉면';
   return {staff, org, mods, bills, shiftRecords, openModal, closeModal, ask, render, save, go, openInd, showDoc, print, docHead, docTable, docFoot};

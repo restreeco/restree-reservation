@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   =====================================================================
-  레스트리 주야간보호 관리자·송영기사 앱 v2.0
+  레스트리 주야간보호 관리자·송영기사 앱 v2.3
   © 2026 김종문 (Restree). All rights reserved.
   본 시스템의 저작권은 제작자 김종문(Restree)에게 있으며, 허가 없는 무단 사용·복제·재배포 및
   불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.
@@ -13,7 +13,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1A351C">
-<title>레스트리 주야간보호 · 관리자·송영기사 앱 v2.0</title>
+<title>레스트리 주야간보호 · 관리자·송영기사 앱 v2.3</title>
 <style>
   :root{
     --cream:#FAF9F5; --white:#fff; --forest:#234625; --forest-deep:#1A351C; --forest-mid:#2E5A2F;
@@ -283,7 +283,7 @@
   <footer class="legal-foot" role="contentinfo">
     <b>© 2026 김종문 (Restree). All rights reserved.</b>
     <p>본 시스템의 저작권은 제작자 김종문(Restree)에게 있으며, 허가 없는 무단 사용·복제·재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.</p>
-    <span class="ver">레스트리 주야간보호 관리자·송영기사 앱 v2.0 (데모) · 적용 매뉴얼: 국민건강보험공단 2026년 재가급여 평가매뉴얼(주야간보호)</span>
+    <span class="ver">레스트리 주야간보호 관리자·송영기사 앱 v2.3 (데모) · 적용 매뉴얼: 국민건강보험공단 2026년 재가급여 평가매뉴얼(주야간보호)</span>
   </footer>
 
   <nav class="tabbar">
@@ -308,7 +308,7 @@
 
 <script>
 /* =====================================================================
-   레스트리 주야간보호 – 공통 데이터 (데모) v2.0
+   레스트리 주야간보호 – 공통 데이터 (데모) v2.3
    근거 1) 평가 : 국민건강보험공단 「2026년 재가급여 평가매뉴얼(주야간보호)」
                   (2025. 12. 발간 · 154쪽) — 공단 게시 2025.12.19, 게시물 boardId=25
                   평가지표 36개 / 100점 · 4개 영역 · 지표적용기간 2024.1월~평가일(일부 지표 별도)
@@ -450,7 +450,7 @@ const FAMILIES = NAMES.map((name, i) => {
 
 /* 월 한도액을 넘지 않도록 가구별 실제 이용일(평일 기준)을 산정 */
 FAMILIES.forEach(f=>{
-  const b = f.hours >= 13 ? '라-5' : f.hours >= 10 ? '라-4' : f.hours >= 8 ? '라-3' : f.hours >= 6 ? '라-2' : '라-1';
+  const b = f.hours > 13 ? '라-5' : f.hours >= 10 ? '라-4' : f.hours >= 8 ? '라-3' : f.hours >= 6 ? '라-2' : '라-1';
   const t = f.dementia ? SUGA_DEM[b.replace('라','사')] : SUGA[b];
   const fee = t[f.gradeKey] || 1;
   f.band = b;
@@ -677,7 +677,7 @@ const ABSENCE_REASONS = ['병원 진료','가족 행사','몸이 불편함','보
 </script>
 <script>
 /* =====================================================================
-   카톡·문자 발송 공통 엔진 (notify.js) v2.0
+   카톡·문자 발송 공통 엔진 (notify.js) v2.3
    - 간소화 ERP · 관리자송영앱 · 보호자앱 공통 (같은 저장소 키를 공유)
    - 연동 방식: 연동 대기(단말 SMS·카톡 복사) / 알리고(Aligo) / 솔라피(Solapi) / 자체 Webhook(Apps Script·NAS)
    - 발신번호·카카오 채널 ID·API Key·Webhook URL·템플릿 매핑을 localStorage 에 저장

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   =====================================================================
-  레스트리 주야간보호 평가·법정 서식모음 v2.0
+  레스트리 주야간보호 평가·법정 서식모음 v2.3
   © 2026 김종문 (Restree). All rights reserved.
   본 시스템의 저작권은 제작자 김종문(Restree)에게 있으며, 허가 없는 무단 사용·복제·재배포 및
   불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.
@@ -11,7 +11,7 @@
 -->
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>주야간보호 평가·법정 서식모음 v2.0</title>
+<title>주야간보호 평가·법정 서식모음 v2.3</title>
 <style>
 html,body{margin:0;background:#E8EAE3;font-family:"Malgun Gothic","맑은 고딕",sans-serif;font-size:15px}
 body *{font-family:"Malgun Gothic","맑은 고딕",sans-serif}
@@ -57,7 +57,7 @@ body *{font-family:"Malgun Gothic","맑은 고딕",sans-serif}
 @media print{ .bar,.toc,.legal-foot{display:none !important} html,body{background:#fff} .wrap{padding:0;overflow:visible} .sheet{overflow:visible} .doc{margin:0;box-shadow:none} }
 </style></head>
 <body>
-<div class="bar"><b>📁 주야간보호 평가·법정 서식모음 v2.0</b><span>19종 + 기록지 뒤쪽 · A4 인쇄/PDF</span><button onclick="window.print()">전체 인쇄</button></div>
+<div class="bar"><b>📁 주야간보호 평가·법정 서식모음 v2.3</b><span>19종 + 기록지 뒤쪽 · A4 인쇄/PDF</span><button onclick="window.print()">전체 인쇄</button></div>
 <div class="wrap">
   <div class="toc"><h1>평가·법정 서식 19종</h1>
   <p>근거: 국민건강보험공단 「2026년 재가급여 평가매뉴얼(주야간보호)」(2025. 12.) · 노인장기요양보험법 시행규칙 별지 서식 · 보건복지부고시 제2026-189호<br>
@@ -69,7 +69,7 @@ body *{font-family:"Malgun Gothic","맑은 고딕",sans-serif}
 <p>본 시스템의 저작권은 제작자 김종문(Restree)에게 있으며, 허가 없는 무단 사용·복제·재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.</p></footer>
 <script>
 /* =====================================================================
-   레스트리 주야간보호 – 공통 데이터 (데모) v2.0
+   레스트리 주야간보호 – 공통 데이터 (데모) v2.3
    근거 1) 평가 : 국민건강보험공단 「2026년 재가급여 평가매뉴얼(주야간보호)」
                   (2025. 12. 발간 · 154쪽) — 공단 게시 2025.12.19, 게시물 boardId=25
                   평가지표 36개 / 100점 · 4개 영역 · 지표적용기간 2024.1월~평가일(일부 지표 별도)
@@ -211,7 +211,7 @@ const FAMILIES = NAMES.map((name, i) => {
 
 /* 월 한도액을 넘지 않도록 가구별 실제 이용일(평일 기준)을 산정 */
 FAMILIES.forEach(f=>{
-  const b = f.hours >= 13 ? '라-5' : f.hours >= 10 ? '라-4' : f.hours >= 8 ? '라-3' : f.hours >= 6 ? '라-2' : '라-1';
+  const b = f.hours > 13 ? '라-5' : f.hours >= 10 ? '라-4' : f.hours >= 8 ? '라-3' : f.hours >= 6 ? '라-2' : '라-1';
   const t = f.dementia ? SUGA_DEM[b.replace('라','사')] : SUGA[b];
   const fee = t[f.gradeKey] || 1;
   f.band = b;
@@ -438,7 +438,7 @@ const ABSENCE_REASONS = ['병원 진료','가족 행사','몸이 불편함','보
 </script>
 <script>
 /* =====================================================================
-   주야간보호 평가·법정 서식 19종 – A4 인쇄용 HTML 생성기 v2.0
+   주야간보호 평가·법정 서식 19종 – A4 인쇄용 HTML 생성기 v2.3
    · 글꼴 1순위: Malgun Gothic(맑은 고딕)
    · A4 규격: 210mm × 297mm, @page A4 / 여백 0
    · ERP [양식 보기/인쇄] 모달과 '평가서류_양식모음'에서 공용 사용
@@ -485,7 +485,7 @@ function docHead(title, sub, opts) {
     <div class="sub">${esc(sub || '노인장기요양보험법 시행규칙 및 장기요양급여 제공기준 고시에 따른 서식')}</div>`;
 }
 function docFoot(extra) {
-  return `<div class="foot"><span>${esc(CENTER.name)} · ${esc(CENTER.addr)} · TEL ${esc(CENTER.tel)}</span><span>${esc(extra || '레스트리 주야간보호 간소화 ERP v2.0')}</span></div>`;
+  return `<div class="foot"><span>${esc(CENTER.name)} · ${esc(CENTER.addr)} · TEL ${esc(CENTER.tel)}</span><span>${esc(extra || '레스트리 주야간보호 간소화 ERP v2.3')}</span></div>`;
 }
 const famRow = (f) => `<tr><td class="lbl">수급자</td><td>${esc(f.name)}</td><td class="lbl">생년월일</td><td>${esc(f.birth || '')}</td><td class="lbl">등급</td><td>${esc(f.grade)}</td><td class="lbl">인정번호</td><td>${esc(f.cert || '')}</td></tr>
 <tr><td class="lbl">이용시간</td><td>${esc(f.start)}~${esc(f.end)} (${f.hours}시간)</td><td class="lbl">급여종류</td><td>주·야간보호${f.dementia ? ' (치매전담실)' : ''}</td><td class="lbl">보호자</td><td colspan="3">${esc(f.guardian)} · ${esc(f.phone)}</td></tr>`;
