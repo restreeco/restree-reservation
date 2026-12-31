@@ -1722,7 +1722,7 @@ function recLeaveNoteHours(r){
   return (r&&r.leave&&r.leave!=='휴무')?leaveNoteHours(r.note):0;
 }
 /* 근무 기록 시간 합계 — 근무는 시업·종업, 휴가는 비고에 적힌 시간(대체 8시간 등)을 더한다 */
-function recTotalHours(r){ return recHours(r)+recLeaveNoteHours(r); }
+function recTotalHours(r){ return recHours(r)+recLeaveNoteHours(r)+(typeof hrmDetailHours==='function'?hrmDetailHours(r):0); }
 /* 휴가 기본 시간 — 비고에 시간이 없을 때 달력 카드에 보여 줄 값 */
 function leaveDefaultHours(v){
   if(v==='반차') return 4;
@@ -2671,12 +2671,14 @@ load(){
   }
   /* v1.14 직원 급여 모듈 — 설정·근무형태·계약·명세서·퇴직적립금 시드/마이그레이션 (05m-payroll) */
   if(typeof PAY!=='undefined' && PAY.migrate) PAY.migrate();
+  /* 2027-01-01 — HRM: 최초 입사일(hireDate)·담당직종 이력·퇴사일·승계 차감 필드 마이그레이션 (05t-hrm-annual) */
+  if(typeof HRM!=='undefined' && HRM.migrate) HRM.migrate();
 },
 save(){ db.meta.updated=new Date().toISOString(); try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast('저장 공간이 부족합니다'); } },
 reset(){
   this.ask('샘플 데이터로 초기화','이 브라우저에 저장된 모든 입력 내용이 지워지고 처음 샘플로 돌아갑니다.','초기화',()=>{
     try{ localStorage.removeItem(KEY); }catch(e){}
-    db=buildSeed(); if(typeof PAY!=='undefined'&&PAY.migrate) PAY.migrate(); this.save(); this.route(); toast('샘플 데이터로 초기화했습니다');
+    db=buildSeed(); if(typeof PAY!=='undefined'&&PAY.migrate) PAY.migrate(); if(typeof HRM!=='undefined'&&HRM.migrate) HRM.migrate(); this.save(); this.route(); toast('샘플 데이터로 초기화했습니다');
   });
 },
 backup(){
@@ -2690,7 +2692,7 @@ restore(){
     try{
       const d=JSON.parse(await f.text());
       if(!d||!d.v||!d.mods) throw new Error('bad');
-      db=d; if(!db.ind) db.ind={}; if(typeof PAY!=='undefined'&&PAY.migrate) PAY.migrate(); ERP.save(); ERP.buildNav(); ERP.route(); toast('백업에서 복원했습니다');
+      db=d; if(!db.ind) db.ind={}; if(typeof PAY!=='undefined'&&PAY.migrate) PAY.migrate(); if(typeof HRM!=='undefined'&&HRM.migrate) HRM.migrate(); ERP.save(); ERP.buildNav(); ERP.route(); toast('백업에서 복원했습니다');
     }catch(err){ toast('백업 파일을 읽을 수 없습니다'); }
   };
   inp.click();
@@ -2948,6 +2950,11 @@ saveForm(modId,id){
   }
   const arr=this.rows(modId);
   if(modId==='shift') normalizeShiftRec(rec);
+  /* 선연차 차단 — 휴가 저장 직전 잔여 연차를 넘으면 저장을 거부한다(수정 중인 기록은 제외) */
+  if(modId==='shift' && rec.leave && typeof hrmCheckLeave==='function'){
+    const chk=hrmCheckLeave(rec.staff, rec.date, rec, id);
+    if(!chk.ok){ toast(chk.msg); return; }
+  }
   if(id){ const r=arr.find(x=>x._id===id); Object.assign(r,rec); }
   else { rec._id='r'+Date.now()+Math.random().toString(36).slice(2,6); arr.unshift(rec); }
   this.setRows(modId,arr); this.save(); this.closeModal(); this.route(); this.buildNav();
@@ -6880,6 +6887,9 @@ Object.assign(QC,{
     if(s.preset==='A'||s.preset==='E'||s.preset==='S') s.preset='C';   /* 예전 프리셋 코드 정리 */
     if(!this.presetOf(s.preset)) s.preset='D';
     if(s.detail===undefined) s.detail='';
+    if(s.detailType===undefined) s.detailType='';
+    if(s.detailHours===undefined) s.detailHours='';
+    if(s.timeHours===undefined) s.timeHours=4;
     if(!s.month) s.month=thisMonth();
     if(s.leave===undefined) s.leave='';
     if(!s.erase) s.erase=false;
@@ -6961,11 +6971,40 @@ Object.assign(QC,{
     this.refresh('shift');
   },
   shiftNext(v){ this.shiftRange('next',v); },
-  shiftLeave(v){ const s=this.sst(); s.leave=(s.leave===v?'':v); if(s.leave){ s.erase=false; s.detail=''; } this.refresh('shift'); },
-  shiftDetail(v){ const s=this.sst(); s.detail=(s.detail===v?'':v); if(s.detail){ s.erase=false; s.leave=''; } this.refresh('shift'); },
-  shiftState(v){ const s=this.sst(); s.leave=(s.leave===v?'':v); if(s.leave){ s.erase=false; s.detail=''; } this.refresh('shift'); },
-  shiftLvSel(v){ const s=this.sst(); s.lvSel=v; this.refresh('shift'); },
-  shiftLvClick(){ const s=this.sst(); s.leave=s.lvSel||'연차'; s.detail=''; s.erase=false; this.refresh('shift'); },
+  /* 선연차 차단 — 잔여 연차보다 많이 쓰는 휴가(연차·반차·시간연차)는 선택 자체를 막는다(사용자 직접 지시) */
+  leaveBlock(leave){
+    const s=this.sst(), st=(db.staff||[]).find(x=>x.name===s.staff)||{};
+    if(!leave||leave==='휴무') return {ok:true, need:0, bal:null};
+    let need=0;
+    if(leave==='시간연차') need=hrmRound2((Number(s.timeHours)||4)/8);
+    else need=hrmLeaveNeed({leave:leave});
+    if(need<=0) return {ok:true, need:0, bal:null};
+    const bal=hrmBalance(st, s.month);
+    return {ok:(bal.remain+1e-9>=need && bal.remain>1e-9), need:need, bal:bal};
+  },
+  shiftLeave(v){
+    const s=this.sst();
+    if(s.leave===v){ s.leave=''; this.refresh('shift'); return; }
+    const chk=this.leaveBlock(v);
+    if(!chk.ok){ toast(hrmBlockMsg(chk.bal)+' — '+v+' 선택 불가'); return; }
+    s.leave=v; s.erase=false; s.detail=''; s.detailType=''; this.refresh('shift');
+  },
+  shiftDetail(v){ const s=this.sst(); s.detail=(s.detail===v?'':v); if(s.detail){ s.erase=false; s.leave=''; s.detailType=''; s.detailHours=''; } this.refresh('shift'); },
+  shiftDetailType(v){ const s=this.sst(); s.detailType=v||''; const e=hrmGonggaType(s.detailType); if(e&&e.hoursDefault){ s.detailHours=String(e.hoursDefault); } this.refresh('shift'); },
+  shiftDetailHours(v){ const s=this.sst(); s.detailHours=v; },
+  shiftTimeHours(v){ const s=this.sst(); s.timeHours=Number(v)||4; this.refresh('shift'); },
+  shiftState(v){ const s=this.sst(); s.leave=(s.leave===v?'':v); if(s.leave){ s.erase=false; s.detail=''; s.detailType=''; } this.refresh('shift'); },
+  shiftLvSel(v){
+    const s=this.sst();
+    if(v){ const chk=this.leaveBlock(v); if(!chk.ok){ toast(hrmBlockMsg(chk.bal)+' — '+v+' 선택 불가'); v=''; } }
+    s.lvSel=v; this.refresh('shift');
+  },
+  shiftLvClick(){
+    const s=this.sst(), v=s.lvSel||'연차';
+    const chk=this.leaveBlock(v);
+    if(!chk.ok){ toast(hrmBlockMsg(chk.bal)+' — '+v+' 선택 불가'); return; }
+    s.leave=v; s.detail=''; s.detailType=''; s.erase=false; this.refresh('shift');
+  },
   shiftNeed(){ const s=this.sst(); s.need=!s.need; this.refresh('shift'); },
   shiftErase(){ const s=this.sst(); s.erase=!s.erase; if(s.erase){ s.leave=''; s.detail=''; } this.refresh('shift'); },
   shiftRange(k,v){
@@ -7096,16 +7135,30 @@ Object.assign(QC,{
     const area=this.shiftArea();
     const nid=()=>'q'+Date.now()+Math.random().toString(36).slice(2,7);
     if(s.leave){
-      if(arr.some(x=>x.staff===s.staff&&x.date===dateStr&&x.leave===s.leave)){ if(!silent) toast('이미 '+s.leave+josa(s.leave,'이','가')+' 등록되어 있습니다'); return false; }
-      arr.unshift({_id:nid(),date:dateStr,staff:s.staff,shift:'휴',leave:s.leave,detail:'',
-        start:'',end:'',brk:0,brk2:0,next:0,area:area,note:''});
+      /* 시간연차 — 연차 01코드 + 비고 'N시간'(시간/8일 차감)으로 저장한다 */
+      let leave=s.leave, note='';
+      if(leave==='시간연차'){ const hh=Number(s.timeHours)||4; leave='연차'; note=hh+'시간'; }
+      if(arr.some(x=>x.staff===s.staff&&x.date===dateStr&&x.leave===leave)){ if(!silent) toast('이미 '+leave+josa(leave,'이','가')+' 등록되어 있습니다'); return false; }
+      /* 저장 직전 선연차 검증 — 잔여 초과면 저장 자체를 거부한다(우회 불가) */
+      const chk=hrmCheckLeave(s.staff, dateStr, {leave:leave, note:note});
+      if(!chk.ok){ if(!silent) toast(chk.msg); return false; }
+      arr.unshift({_id:nid(),date:dateStr,staff:s.staff,shift:'휴',leave:leave,detail:'',detailType:'',detailHours:'',
+        start:'',end:'',brk:0,brk2:0,next:0,area:area,note:note});
     } else if(s.detail){
       if(arr.some(x=>x.staff===s.staff&&x.date===dateStr&&x.detail===s.detail)){ if(!silent) toast('이미 '+s.detail+josa(s.detail,'이','가')+' 등록되어 있습니다'); return false; }
-      arr.unshift({_id:nid(),date:dateStr,staff:s.staff,shift:'상세',leave:'',detail:s.detail,
+      let dh='';
+      const e=hrmGonggaType(s.detailType);
+      if(e){
+        const hours=(s.detailHours!==''&&s.detailHours!==undefined&&s.detailHours!==null)?Number(s.detailHours):(Number(e.hoursDefault)||8);
+        const gc=hrmGonggaCheck(s.staff, s.detail, s.detailType, dateStr, hours, null);
+        if(!gc.ok){ if(!silent) toast(gc.msg); return false; }
+        dh=hours;
+      }
+      arr.unshift({_id:nid(),date:dateStr,staff:s.staff,shift:'상세',leave:'',detail:s.detail,detailType:s.detailType||'',detailHours:dh,
         start:'',end:'',brk:0,brk2:0,next:0,area:area,note:''});
     } else {
       if(arr.some(x=>x.staff===s.staff&&x.date===dateStr&&x.start===p.s&&x.end===p.e&&(!!Number(x.next)===!!p.next))){ if(!silent) toast('같은 근무가 이미 있습니다'); return false; }
-      arr.unshift({_id:nid(),date:dateStr,staff:s.staff,shift:p.tag,leave:'',detail:'',
+      arr.unshift({_id:nid(),date:dateStr,staff:s.staff,shift:p.tag,leave:'',detail:'',detailType:'',detailHours:'',
         start:p.s,end:p.e,brk:p.b,brk2:p.b2,next:(p.next?1:0),area:area,note:''});
     }
     ERP.setRows('shift',arr); ERP.save();
@@ -7134,6 +7187,21 @@ Object.assign(QC,{
       });
       toast(dates.length+'일 근무 '+n+'건 삭제'); this.refresh('shift'); return;
     }
+    /* 일괄 입력 선연차 검증 — 필요한 일수가 잔여 연차를 넘으면 통째로 거부 */
+    if(s.leave){
+      const lv=(s.leave==='시간연차')?'연차':s.leave;
+      const needPer=hrmLeaveNeed({leave:lv, note:(s.leave==='시간연차')?((Number(s.timeHours)||4)+'시간'):''});
+      if(needPer>0){
+        const st=(db.staff||[]).find(x=>x.name===s.staff)||{};
+        const todo=dates.filter(ds=>!((db.mods.shift||[]).some(x=>x.staff===s.staff&&x.date===ds&&x.leave===lv)));
+        const bal=hrmBalance(st, ym);
+        const needTotal=hrmRound2(needPer*todo.length);
+        if(needTotal>bal.remain+1e-9){
+          toast(hrmBlockMsg(bal)+' — 일괄 입력 '+todo.length+'일('+hrmFmt(needTotal)+'일 필요) 거부', true);
+          return;
+        }
+      }
+    }
     let n=0;
     dates.forEach(ds=>{ if(this.shiftApply(ds,true)) n++; });
     toast((scope==='wd'?'해당 요일 ':'해당 주 ')+n+'일 일괄 입력'+(s.leave?' ('+leaveShort(s.leave)+')':(s.detail?' ('+s.detail+')':'')));
@@ -7156,7 +7224,7 @@ Object.assign(QC,{
     const sub=isLeave?(r.leave==='휴무'?'휴무 처리'
         :(lh?leaveShort(r.leave)+' · '+noteHoursText(lh)
           :(String(r.leave).indexOf('병가')===0?'병가 · 연 30일':(ldays?ldays+'일 인정':'1일 인정'))))
-      :(isDetail?'근무 상세신고':(off?'근무 미정':qcHM(hr)+' ('+(Number(r.brk)||0)+','+(Number(r.brk2)||0)+')'));
+      :(isDetail?('근무 상세신고'+(()=>{ const e=hrmGonggaType(r.detailType); return e?(' · '+e.nm+(Number(r.detailHours)>0?(' '+hrmFmt(Number(r.detailHours))+'시간'):'')):''; })()):(off?'근무 미정':qcHM(hr)+' ('+(Number(r.brk)||0)+','+(Number(r.brk2)||0)+')'));
     return '<div class="blk '+code+(nextFlag?' ovr':'')+'" data-id="'+r._id+'" title="'+esc(r.staff+' · '+koDate(r.date)+' · '+t+' · '+sub+(nextFlag?' (익일근무)':'')+(r.note?' · 비고: '+r.note:''))+'">'+
       '<button class="x" title="삭제" onclick="event.stopPropagation();QC.shiftDel(\''+r._id+'\')">✕</button>'+
       '<b>'+esc(t)+'</b><span>'+esc(sub)+'</span>'+
@@ -7219,14 +7287,15 @@ Object.assign(QC,{
     const rows=(db.mods.shift||[]).filter(r=>r.staff===s.staff&&r.leave&&String(r.date).slice(0,4)===yr)
       .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
     const cnt={}; rows.forEach(r=>{cnt[r.leave]=(cnt[r.leave]||0)+1;});
-    const used=rows.reduce((a,r)=>a+leaveUnit(r.leave),0);
+    const bal=hrmBalance((db.staff||[]).find(x=>x.name===s.staff)||{}, s.month);
+    const used=hrmRound2(bal.used);
     /* 이번 달 공단 기준근무시간 vs 작성된 근무시간 (직원별 일정 모달에서 바로 비교) */
     const mrecs=(db.mods.shift||[]).filter(r=>r.staff===s.staff&&monthKey(r.date)===s.month);
     const made=mrecs.reduce((a,r)=>a+recTotalHours(r),0), base=this.baseHours(s.month);
     const noteH=mrecs.reduce((a,r)=>a+recLeaveNoteHours(r),0);
     const pctH=base?Math.round(made/base*100):0;
-    let h='<div class="modal-h"><div><b>휴가 이력 · '+esc(s.staff)+'</b><div class="sub">'+yr+'년 · 사용 '+used+'일 / 지급 '+
-      leaveGrant(((db.staff||[]).find(x=>x.name===s.staff)||{}).leaveDays)+'일</div>'+
+    let h='<div class="modal-h"><div><b>휴가 이력 · '+esc(s.staff)+'</b><div class="sub">'+yr+'년 · 사용 '+hrmFmt(used)+'일 / 지급 '+hrmFmt(bal.base)+'일'+
+      (bal.adjust?(' · 이월·조정 '+(bal.adjust>0?'+':'')+hrmFmt(bal.adjust)+'일'):'')+(bal.carry?(' · 승계 차감 −'+hrmFmt(bal.carry)+'일'):'')+' · 잔여 <b>'+hrmFmt(bal.remain)+'일</b></div>'+
       '<div class="sub">'+s.month+' 공단 기준 <b>'+base+'시간</b> / 작성 <b>'+qcHM(made)+'</b> ('+pctH+'%)'+
         (noteH?' <i>· 비고 휴가시간 +'+noteHoursText(noteH)+' 포함</i>':'')+'</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>';
     h+='<div class="modal-b">';
@@ -7251,8 +7320,13 @@ Object.assign(QC,{
     let h='<div class="modal-h"><div><b>휴가 신규등록</b><div class="sub">'+esc(s.staff)+' · 기간으로 한 번에 등록합니다</div></div>'+
       '<button class="x" onclick="ERP.closeModal()">✕</button></div>';
     h+='<div class="modal-b">';
+    const slvRem=hrmBalance((db.staff||[]).find(x=>x.name===s.staff)||{}, s.month).remain;
     h+='<div class="qc-lab">휴가종류</div><div class="qc-chips">'+
-      LEAVE_TYPES.map(t=>'<button class="qc-chip sm '+(v.type===t?'on amber':'')+'" onclick="QC.slvPick(\'type\',\''+t+'\')">'+t+'</button>').join('')+'</div>';
+      LEAVE_TYPES.map(t=>{ const dis=(t==='연차'&&slvRem<1-1e-9)||(t==='반차'&&slvRem<0.5-1e-9);
+        return '<button class="qc-chip sm '+(v.type===t?'on amber':'')+'"'+(dis?' disabled title="잔여 부족 · 선연차 불가"':'')+' onclick="QC.slvPick(\'type\',\''+t+'\')">'+t+'</button>'; }).join('')+
+      '<button class="qc-chip sm '+(v.type==='시간연차'?'on amber':'')+'"'+(slvRem<=1e-9?' disabled title="잔여 부족 · 선연차 불가"':'')+' onclick="QC.slvPick(\'type\',\'시간연차\')">시간연차</button>'+
+      '</div>';
+    h+='<div class="qc-note" style="margin-top:6px">잔여 연차 <b>'+hrmFmt(Math.max(0,slvRem))+'일</b> — 잔여보다 많이 쓰는 선연차는 선택할 수 없습니다.'+(slvRem<1?' · '+esc(hrmBlockMsg(slvRem)):'')+'</div>';
     h+='<div class="qc-lab" style="margin-top:10px">기간</div><div class="sh-row2">'+
       '<input type="date" class="flt" value="'+v.from+'" onchange="QC.slvPick(\'from\',this.value)">'+
       '<span>~</span><input type="date" class="flt" value="'+v.to+'" onchange="QC.slvPick(\'to\',this.value)">'+
@@ -7283,13 +7357,35 @@ Object.assign(QC,{
     const v=this.slv, s=this.sst();
     const n=this.slvDays();
     if(!n){ toast('기간을 확인하세요'); return; }
-    const arr=db.mods.shift||[]; let added=0;
-    for(let i=0;i<n;i++){
-      const d=new Date(v.from+'T00:00:00'); d.setDate(d.getDate()+i);
-      const ds=ymd(d);
-      if(arr.some(x=>x.staff===s.staff&&x.date===ds&&x.leave===v.type)) continue;
-      arr.unshift({_id:'q'+Date.now()+Math.random().toString(36).slice(2,7),date:ds,staff:s.staff,shift:'휴',leave:v.type,
-        start:'',end:'',brk:0,brk2:0,next:0,area:this.shiftArea(),note:v.note||''});
+    const arr=db.mods.shift||[];
+    const isTime=(v.type==='시간연차');
+    const leave=isTime?'연차':v.type;
+    const note=(isTime?((Number(v.how)||4)+'시간'):(v.note||''));
+    const dates=[];
+    for(let i=0;i<n;i++){ const d=new Date(v.from+'T00:00:00'); d.setDate(d.getDate()+i); dates.push(ymd(d)); }
+    /* 선연차 차단 — 기간에 새로 등록될 일수의 합이 잔여 연차를 넘으면 통째로 거부한다 */
+    const needPer=hrmLeaveNeed({leave:leave, note:note});
+    if(needPer>0){
+      const st=(db.staff||[]).find(x=>x.name===s.staff)||{};
+      const byYear={};
+      dates.forEach(ds=>{ if(arr.some(x=>x.staff===s.staff&&x.date===ds&&x.leave===leave)) return;
+        (byYear[ds.slice(0,4)]=byYear[ds.slice(0,4)]||[]).push(ds); });
+      for(const y of Object.keys(byYear)){
+        const last=byYear[y][byYear[y].length-1];
+        const bal=hrmBalance(st, last.slice(0,7));
+        const need=hrmRound2(needPer*byYear[y].length);
+        if(need>bal.remain+1e-9){
+          toast(hrmBlockMsg(bal)+' — 기간 등록 '+byYear[y].length+'일('+hrmFmt(need)+'일 필요) 거부', true);
+          return;
+        }
+      }
+    }
+    let added=0;
+    for(let i=0;i<dates.length;i++){
+      const ds=dates[i];
+      if(arr.some(x=>x.staff===s.staff&&x.date===ds&&x.leave===leave)) continue;
+      arr.unshift({_id:'q'+Date.now()+Math.random().toString(36).slice(2,7),date:ds,staff:s.staff,shift:'휴',leave:leave,detail:'',detailType:'',detailHours:'',
+        start:'',end:'',brk:0,brk2:0,next:0,area:this.shiftArea(),note:note});
       added++;
     }
     ERP.setRows('shift',arr); ERP.save(); ERP.closeModal();
@@ -7301,20 +7397,26 @@ Object.assign(QC,{
   /* ---------- 좌측 패널 ---------- */
   shiftSide(s,recs){
     const stf=(db.staff||[]).find(x=>x.name===s.staff)||{};
-    const yr=s.month.slice(0,4);
-    const usedLeave=(db.mods.shift||[]).filter(r=>r.staff===s.staff&&r.leave&&String(r.date).slice(0,4)===yr).reduce((a,r)=>a+leaveUnit(r.leave),0);
-    const grant=leaveGrant(stf.leaveDays), remain=Math.max(0,grant-usedLeave);
+    const bal=hrmBalance(stf, s.month);
+    const remain=hrmRound2(bal.remain);
+    const can1=remain>=1-1e-9, canHalf=remain>=0.5-1e-9, canHour=remain>1e-9;
+    const proxy=/시설장|관리책임자/.test(String(stf.role||''));
     const p=this.shiftPreset();
     const floors=['전체','1층','2층','3층','기타'];
     let h='<div class="shift-side">';
     /* 직원 정보 */
     h+='<div class="box"><h5>직원 정보<span>'+esc(stf.workType||'정규직')+'</span></h5><div class="bd">'+
       '<div class="sh-info">'+
-      '<div class="r"><span>직원명</span><b>'+esc(s.staff)+'</b></div>'+
-      '<div class="r"><span>입사일</span><b>'+esc(stf.empDate||'-')+'</b></div>'+
+      '<div class="r"><span>직원명</span><b>'+esc(s.staff)+'</b>'+(stf.isSuccession?' <span class="qc-chip sm sh-succ">고용승계</span>':'')+'</div>'+
+      '<div class="r"><span>최초 입사일</span><b>'+esc(hrmHireDate(stf)||'-')+'</b></div>'+
+      '<div class="r"><span>공단 근무기간</span><b>'+esc(hrmStartDate(stf, bal.asOf)||'-')+' ~ '+esc(hrmEndDate(stf))+'</b></div>'+
       '<div class="r"><span>담당직종</span><b>'+esc(stf.role||'-')+'</b></div>'+
-      '<div class="r"><span>잔여연차</span><b>'+remain+'일 <i>('+(remain*8)+'시간)</i></b>'+
+      '<div class="r"><span>잔여연차</span><b>'+hrmFmt(Math.max(0,remain))+'일 <i>('+hrmFmt(Math.max(0,remain)*8)+'시간)</i></b>'+
+        '<button class="btn sm sh-hist" onclick="HRM.annualModal(\''+esc(s.staff)+'\',\''+s.month+'\')">상세</button>'+
         '<button class="btn sm sh-hist" onclick="QC.shiftLeaveHist()">이력</button></div>'+
+      '<div class="r"><span>연차 산정</span><b>발생 '+hrmFmt(bal.base)+'일'+(bal.adjust?(' '+(bal.adjust>0?'+':'')+hrmFmt(bal.adjust)+'일'):'')+(bal.carry?(' −'+hrmFmt(bal.carry)+'일'):'')+' · 사용 '+hrmFmt(bal.used)+'일</b></div>'+
+      (proxy?'<div class="r"><span>준용</span><b style="font-size:12.5px">'+esc(HRM_LAW.detailProxy)+'</b></div>':'')+
+      (remain<1?'<div class="r sh-adv"><span>선연차</span><b>'+esc(hrmBlockMsg(bal))+'</b></div>':'')+
       '</div></div></div>';
     /* 근무시간 */
     h+='<div class="box"><h5>근무시간<span>선택 후 날짜 클릭</span></h5><div class="bd">';
@@ -7345,22 +7447,50 @@ Object.assign(QC,{
       (s.leave?'휴가 등록':(s.detail?'근무 상세신고':esc(p.s+'~'+(p.next?'익일 ':'')+p.e+' · '+qcHM(qcHours(p.s,p.e,p.b+p.b2,p.next))+' · 휴게 '+(p.b+p.b2)+'분')))+
       '</div>';
     h+='</div></div>';
+    /* 공가·교육 사유 선택(세부사항 제12조) — 한도·증빙·인정시간 */
+    let ggHtml='';
+    if(s.detail==='공가'||s.detail==='교육'){
+      const types=hrmGonggaTypes(s.detail), cur=hrmGonggaType(s.detailType);
+      ggHtml+='<div class="sh-gg" style="margin-top:8px">'+
+        '<div class="qc-lab">'+(s.detail==='공가'?'공가 사유 — 세부사항 제12조':'교육·출장 구분 — 세부사항 제12조')+'</div>'+
+        '<select class="flt" id="shGgType" onchange="QC.shiftDetailType(this.value)">'+
+        '<option value="">--- 사유 선택 ---</option>'+
+        types.map(t=>'<option value="'+t.id+'" '+(s.detailType===t.id?'selected':'')+'>'+esc(t.nm)+' · '+esc(t.limit)+'</option>').join('')+
+        '</select>';
+      if(cur){
+        const usedY=hrmGonggaUsed(s.staff, cur, (s.month||'').slice(0,4));
+        ggHtml+='<div class="qc-note">한도: '+esc(cur.limit)+
+          (cur.max?' · 올해 사용 '+hrmFmt(usedY)+(cur.capUnit==='시간'?'시간':'일')+'/'+hrmFmt(cur.max)+(cur.capUnit==='시간'?'시간':'일'):'')+
+          '<br>증빙: '+esc(cur.ev)+'<br>근거: '+esc(cur.law)+'</div>'+
+          '<div class="sh-gg-h" style="margin-top:4px"><label>인정시간 <input type="number" min="0.5" max="'+(Number(cur.dailyMax)||8)+'" step="0.5" value="'+(s.detailHours!==''&&s.detailHours!==undefined?esc(s.detailHours):(Number(cur.hoursDefault)||8))+'">시간 / 1일 최대 '+(Number(cur.dailyMax)||8)+'시간</label></div>';
+      } else {
+        ggHtml+='<div class="qc-note">사유를 고르면 한도·증빙·인정시간 안내가 표시됩니다.<br>'+esc(HRM_LAW.gosi)+'<br>'+esc(HRM_LAW.detail)+'</div>';
+      }
+      ggHtml+='</div>';
+    }
     /* 휴가·상세신고 */
     h+='<div class="box"><h5>휴가, 근무 상세신고 등록</h5><div class="bd">'+
       '<div class="sh-lv">'+
-      '<select class="flt" onchange="QC.shiftLvSel(this.value)">'+
+      '<select class="flt" id="shLvSel" onchange="QC.shiftLvSel(this.value)">'+
       '<option value="" '+(s.lvSel?'':'selected')+'>--- 휴가종류 선택 ---</option>'+
-      LEAVE_TYPES.map(t=>'<option value="'+t+'" '+(s.lvSel===t?'selected':'')+'>'+t+'</option>').join('')+
+      LEAVE_TYPES.map(t=>{ const dis=(t==='연차'&&!can1)||(t==='반차'&&!canHalf);
+        return '<option value="'+t+'" '+(s.lvSel===t?'selected':'')+(dis?' disabled':'')+'>'+t+(dis?' (잔여 부족 · 선연차 불가)':'')+'</option>'; }).join('')+
+      '<option value="시간연차" '+(s.lvSel==='시간연차'?'selected':'')+(canHour?'':' disabled')+'>시간연차 (시간 입력)'+(canHour?'':' (잔여 부족 · 선연차 불가)')+'</option>'+
       '</select>'+
       '<div class="sh-lv-btn"><button class="btn sm" onclick="QC.shiftLeaveNew()">신규등록</button>'+
       '<button class="btn sm '+(s.leave?'amber':'pri')+'" onclick="QC.shiftLvClick()">클릭 등록</button></div>'+
       '</div>'+
+      (s.lvSel==='시간연차'||s.leave==='시간연차'?
+        '<div class="qc-note" style="margin-top:6px">시간연차 시간 <input type="number" min="1" max="8" step="0.5" value="'+(Number(s.timeHours)||4)+'" onchange="QC.shiftTimeHours(this.value)">시간 → '+hrmFmt((Number(s.timeHours)||4)/8)+'일 차감'+(canHour?'':' <b style="color:#b3473a">잔여 부족 · 선연차 불가</b>')+'</div>':'')+
+      (!can1||!canHalf? '<div class="qc-note on sh-advnote" style="color:#b3473a;font-weight:700">'+esc(hrmBlockMsg(bal))+'</div>':'')+
       '<div class="qc-lab" style="margin-top:9px">근무 상세신고 · 상태</div>'+
       '<div class="qc-chips">'+
         DETAIL_TYPES.map(t=>'<button class="qc-chip sm '+(s.detail===t?'on':'')+'" onclick="QC.shiftDetail(\''+t+'\')">'+t+'</button>').join('')+
         '<button class="qc-chip sm '+(s.leave==='휴무'?'on amber':'')+'" onclick="QC.shiftState(\'휴무\')">휴무</button>'+
+        '<button class="qc-chip sm" onclick="HRM.gonggaGuide()">공가 인정기준</button>'+
       '</div>'+
-      (s.leave?'<div class="qc-note on">휴가 모드: 날짜를 누르면 <b>'+esc(s.leave)+'</b>'+josa(s.leave,'이','가')+' 등록됩니다.</div>'
+      ggHtml+
+      (s.leave?'<div class="qc-note on">휴가 모드: 날짜를 누르면 <b>'+esc(s.leave)+(s.leave==='시간연차'?'('+hrmFmt((Number(s.timeHours)||4)/8)+'일)':'')+'</b>'+josa(s.leave,'이','가')+' 등록됩니다.</div>'
              :(s.detail?'<div class="qc-note on">상세신고 모드: 날짜를 누르면 <b>'+esc(s.detail)+'</b>'+josa(s.detail,'이','가')+' 등록됩니다.</div>'
              :'<div class="qc-note" style="margin-top:6px">종류를 고르고 <b>클릭 등록</b> 후 달력 날짜를 누르면 휴가가 등록됩니다.</div>'))+
       '</div></div>';
@@ -7398,10 +7528,13 @@ Object.assign(QC,{
     }
     const needN=Object.keys(needCells).length;
     const p=this.shiftPreset();
+    const sbal=hrmBalance((db.staff||[]).find(x=>x.name===s.staff)||{}, ym);
+    const scan1=sbal.remain>=1-1e-9, scanHalf=sbal.remain>=0.5-1e-9, scanHour=sbal.remain>1e-9;
     let h='<div class="qc card sh-card" id="qcg-shift">';
     h+=this.head('근무일정 등록 ('+Y+'년 '+M+'월)',
       '왼쪽에서 근무시간(또는 휴가)을 고른 뒤 오른쪽 달력의 일자를 클릭하면 그 자리에 근무가 등록됩니다.',
       '<button class="btn sm gd24-btn" onclick="GD24.download()" title="건강보험공단 제출용 24열 직원근무일정 .xlsx">'+ic('down')+'공단 근무표 엑셀(.xlsx)</button>'+
+      '<button class="btn sm gd24-alt" onclick="GD24.toggleAlt()" title="대체휴일 공단연동 출력 방식 — 52 코드 행 ↔ 빈 근무행">대체휴일 '+(db.meta.gd24AltHoliday==='blank'?'빈 행':'52')+'</button>'+ 
       '<div class="qc-date"><button class="btn sm" onclick="QC.shiftMonth(-1)">◀</button>'+
       '<b style="font-size:16.9px;padding:0 4px">'+Y+'년 '+M+'월</b>'+
       '<button class="btn sm" onclick="QC.shiftMonth(1)">▶</button>'+
@@ -7451,7 +7584,8 @@ Object.assign(QC,{
       SHIFT_PRESETS.concat(cusPal).map(pp=>'<button class="qc-chip sm '+((s.preset===pp.c&&!s.leave&&!s.detail)?'on':'')+'" onclick="QC.shiftSel(\''+pp.c+'\')">'+
         esc(shortOf(pp.c)||pp.nm)+'</button>').join('')+
       '<span class="dvd"></span>'+
-      ['연차','반차','휴무'].map(v=>'<button class="qc-chip sm '+((s.leave===v)?'on amber':'')+'" onclick="QC.shiftLeave(\''+v+'\')">'+v+'</button>').join('')+
+      ['연차','반차','시간연차','휴무'].map(v=>{ const dis=(v==='연차'&&!scan1)||(v==='반차'&&!scanHalf)||(v==='시간연차'&&!scanHour);
+        return '<button class="qc-chip sm '+((s.leave===v)?'on amber':'')+'"'+(dis?' disabled title="잔여 부족 · 선연차 불가 — '+esc(hrmBlockMsg(sbal))+'"':'')+' onclick="QC.shiftLeave(\''+v+'\')">'+v+(dis?' ✕':'')+'</button>'; }).join('')+
       DETAIL_TYPES.map(v=>'<button class="qc-chip sm '+((s.detail===v)?'on':'')+'" onclick="QC.shiftDetail(\''+v+'\')">'+v+'</button>').join('')+
       '<button class="qc-chip sm '+((s.erase)?'on red':'')+'" onclick="QC.shiftErase()">지우개</button>'+
       '</div></div>';
@@ -7498,9 +7632,8 @@ Object.assign(QC,{
       const dt=list.filter(r=>r.detail).length;
       const empty=list.filter(r=>!r.leave&&!r.detail&&(!r.start||!r.end)).length;
       const yr=ym.slice(0,4);
-      const used=(db.mods.shift||[]).filter(r=>r.staff===st.name&&r.leave&&String(r.date).slice(0,4)===yr).reduce((a,r)=>a+leaveUnit(r.leave),0);
-      const grant=leaveGrant(st.leaveDays);
-      return {st:st,hr:hr,days:days,lv:lv,off:off,dt:dt,empty:empty,remain:Math.max(0,grant-used)};
+      const bal=hrmBalance(st, ym);
+      return {st:st,hr:hr,days:days,lv:lv,off:off,dt:dt,empty:empty,remain:hrmRound2(bal.remain)};
     });
     /* 직종별로 묶여 보이도록 표준 직종 순 정렬 */
     rows.sort((a,b)=>roleRank(roleOf(a.st))-roleRank(roleOf(b.st))||String(a.st.name).localeCompare(String(b.st.name),'ko'));
@@ -7517,7 +7650,7 @@ Object.assign(QC,{
         '<td class="nm"><button class="qc-name" onclick="QC.shiftStaff(\''+esc(r.st.name)+'\');QC.setMode(\'shift\',\'grid\')">'+esc(r.st.name)+'</button>'+
         '<i class="sh-nm-role">'+esc(roleOf(r.st))+'</i></td>'+
         '<td class="rm"><span class="sh-rb '+roleCls(roleOf(r.st))+'" data-role="'+esc(roleOf(r.st))+'" data-count="'+rows.filter(x=>roleOf(x.st)===roleOf(r.st)).length+'">'+esc(roleOf(r.st))+'</span></td><td class="rm">'+esc(r.st.zone||'')+'</td>'+
-        '<td>'+r.days+'</td><td>'+qcHM(r.hr)+'</td><td>'+r.lv+'</td><td>'+r.off+'</td><td>'+r.remain+'일</td>'+
+        '<td>'+r.days+'</td><td>'+qcHM(r.hr)+'</td><td>'+r.lv+'</td><td>'+r.off+'</td><td>'+hrmFmt(r.remain)+'일</td>'+ 
         '<td><div class="sh-pb"><i style="width:'+Math.min(100,pc)+'%"></i></div><span>'+pc+'%</span></td></tr>';
     });
     h+='</tbody></table></div></div>';
@@ -8089,14 +8222,21 @@ Object.assign(QC,{
   },
   staffEdit(id){
     const rec=id? (db.staff||[]).find(x=>x._id===id) : null;
+    const autoLD=rec?hrmEntitlement(hrmHireDate(rec), ymd(TODAY)).total:15;
+    const hasManual=!!(rec && rec.leaveDays!==undefined && rec.leaveDays!==null && rec.leaveDays!=='');
     this.sed=Object.assign({
       no:rec?rec.no:'S-'+String((db.staff||[]).length+1).padStart(2,'0'),
-      name:rec?rec.name:'', role:rec?rec.role:'요양보호사', employ:rec?rec.employ:'재직',
+      name:rec?rec.name:'', birth:rec?(rec.birth||''):'', role:rec?rec.role:'요양보호사', employ:rec?rec.employ:'재직',
       workType:rec?rec.workType:'정규직', licenses:rec?(rec.licenses||''):'요양보호사',
       zone:rec?(rec.zone||''):'1층 생활실', empDate:rec?(rec.empDate||''):'',
+      hireDate:rec?hrmHireDate(rec):'', retireDate:rec?(rec.retireDate||''):'',
+      transferDate:rec?(rec.transferDate||''):'', isSuccession:rec?!!rec.isSuccession:0,
+      jobHistory:rec&&Array.isArray(rec.jobHistory)?JSON.parse(JSON.stringify(rec.jobHistory)):[],
+      usedLeaveCarryover:rec?(Number(rec.usedLeaveCarryover)||0):0, annualAdjust:rec?(Number(rec.annualAdjust)||0):0,
+      leaveDays:hasManual?Number(rec.leaveDays):null, autoLeave:autoLD,
       phone:rec?(rec.phone||''):'', health:rec?(rec.health||''):'',
       msk:rec?(rec.msk||''):'', insurance:rec?!!rec.insurance:1,
-      leaveDays:rec?leaveGrant(rec.leaveDays):15, note:rec?(rec.note||''):''
+      note:rec?(rec.note||''):''
     }, {_id:id||null});
     this.staffModal();
   },
@@ -8104,30 +8244,67 @@ Object.assign(QC,{
     const s=this.sed;
     const lic=String(s.licenses||'').split(',').map(x=>x.trim()).filter(Boolean);
     const has=v=>lic.indexOf(v)>=0;
+    const ldAuto=(s.leaveDays===null||s.leaveDays===undefined||s.leaveDays==='');
+    const ldView=ldAuto? hrmNum(s.autoLeave) : Number(s.leaveDays);
+    const preview={name:s.name||'(새 직원)', hireDate:s.hireDate||'', empDate:s.hireDate||'', leaveDays:s.leaveDays, annualAdjust:s.annualAdjust, usedLeaveCarryover:s.usedLeaveCarryover};
+    const bal=hrmBalance(preview, thisMonth());
+    const startView=hrmStartDate({hireDate:s.hireDate,empDate:s.hireDate,transferDate:s.transferDate,isSuccession:s.isSuccession,jobHistory:s.jobHistory}, hrmLastDay(thisMonth()));
     let h='<div class="modal-h"><div><b>'+(s._id?'직원 정보 수정':'새 직원 등록')+' — 마우스 클릭 입력</b>'+
-      '<div class="sub">직종·근무형태·자격증·층·담당구역은 버튼을 눌러 고릅니다.</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>';
+      '<div class="sub">최초 입사일(근속 기산)과 공단 근무기간 시작일(양수양도·직종변경)은 따로 관리합니다.</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>';
     h+='<div class="modal-b">';
     h+='<div class="form" style="margin-bottom:10px">'+
       '<div class="fld"><label>성명<span class="req">*</span></label><input type="text" id="st-name" value="'+esc(s.name)+'" oninput="QC.sed.name=this.value" placeholder="성명"></div>'+
       '<div class="fld"><label>사번</label><input type="text" id="st-no" value="'+esc(s.no)+'" oninput="QC.sed.no=this.value"></div>'+
       '<div class="fld"><label>연락처</label><input type="text" id="st-phone" value="'+esc(s.phone)+'" oninput="QC.sed.phone=this.value" placeholder="010-0000-0000"></div>'+
-      '<div class="fld"><label>입사일</label><div style="display:flex;gap:5px"><input type="date" id="st-emp" value="'+esc(s.empDate)+'" onchange="QC.sed.empDate=this.value">'+
-        '<button class="btn sm" onclick="QC.sed.empDate=QC.today();QC.staffModal()">오늘</button></div></div>'+
+      '<div class="fld"><label>생년월일 (공단 엑셀 YYMMDD)</label><input type="date" value="'+esc(s.birth||'')+'" onchange="QC.sed.birth=this.value"></div>'+
+      '<div class="fld"><label>최초 입사일 (근속·연차 기산 — 양수양도로 덮지 않음)</label><div style="display:flex;gap:5px"><input type="date" id="st-emp" value="'+esc(s.hireDate||'')+'" onchange="QC.sed.hireDate=this.value;QC.staffModal()">'+
+        '<button class="btn sm" onclick="QC.sed.hireDate=QC.today();QC.staffModal()">오늘</button></div></div>'+
+      '<div class="fld"><label>공단 근무기간 시작일 (자동 산정)</label><input type="text" value="'+esc(startView||'-')+'" readonly></div>'+
       '</div>';
     h+='<div class="qc-lab">직종</div>'+this.chipRow(STAFF_ROLES,s.role,v=>'QC.sPick(\'role\',\''+v+'\')');
+    h+='<div class="qc-lab" style="margin-top:9px">재직 상태</div>'+this.chipRow(STAFF_EMP,s.employ,v=>'QC.sPick(\'employ\',\''+v+'\')');
+    if(s.employ==='퇴사'){
+      h+='<div class="qc-lab" style="margin-top:9px">퇴사일 (공단 근무기간 종료일 = 퇴사일−1)</div>'+
+        '<div class="form"><div class="fld"><input type="date" value="'+esc(s.retireDate||'')+'" onchange="QC.sed.retireDate=this.value;QC.staffModal()"></div>'+
+        '<div class="fld"><label>적용 종료일</label><input type="text" value="'+esc(hrmEndDate({retireDate:s.retireDate}))+'" readonly></div></div>';
+    }
+    h+='<div class="qc-lab" style="margin-top:9px">중도인수·고용승계</div>'+
+      '<div class="qc-chips"><button class="qc-chip sm '+(s.isSuccession?'on':'')+'" onclick="QC.sPick(\'isSuccession\','+(s.isSuccession?0:1)+')">고용승계'+(s.isSuccession?' ✓':'')+'</button></div>'+
+      '<div class="form" style="margin-top:6px"><div class="fld"><label>개별 양수양도일 (비우면 기관 공통일 '+esc((db.org||{}).ownerChangeDate||'미설정')+')</label><input type="date" value="'+esc(s.transferDate||'')+'" onchange="QC.sed.transferDate=this.value;QC.staffModal()"></div></div>';
+    h+='<div class="qc-lab" style="margin-top:9px">담당직종 변경 이력 <span class="rm">공단 근무기간 시작일 = 마지막 변경일 (양수양도는 같은 직종 + 양수양도일 1건)</span></div>';
+    h+='<table class="qcgrid" style="min-width:0"><thead><tr><th>변경일</th><th>직종</th><th class="l">사유</th><th style="width:44px"></th></tr></thead><tbody>';
+    const jhList=(s.jobHistory||[]);
+    if(jhList.length){
+      jhList.forEach((jh,idx)=>{
+        h+='<tr><td>'+esc(jh.date||'')+'</td><td>'+esc(jh.job||'')+'</td><td class="l">'+esc(jh.reason||'')+'</td>'+
+          '<td><button class="btn sm" onclick="QC.jhDel('+idx+')">삭제</button></td></tr>';
+      });
+    } else h+='<tr><td colspan="4" class="rm">이력 없음 — 공단 근무기간 시작일 = 최초 입사일</td></tr>';
+    h+='</tbody></table>';
+    h+='<div class="sh-row2" style="margin-top:6px"><input type="date" id="jhDate" value="'+esc(hrmLastDay(thisMonth()))+'">'+
+      '<select class="flt" id="jhJob">'+STAFF_ROLES.map(r=>'<option'+(r===(s.role||'')?' selected':'')+'>'+esc(r)+'</option>').join('')+'</select>'+
+      '<input type="text" class="flt" id="jhReason" placeholder="사유 예: 양수양도(고용승계)" style="flex:1;min-width:120px">'+
+      '<button class="btn sm" onclick="QC.jhAdd()">+ 이력 추가</button></div>';
     h+='<div class="qc-lab" style="margin-top:9px">근무형태</div>'+this.chipRow(STAFF_WORK,s.workType,v=>'QC.sPick(\'workType\',\''+v+'\')');
     h+='<div class="qc-lab" style="margin-top:9px">자격증 (다중 선택)</div><div class="qc-chips">'+
       STAFF_LIC.map(v=>'<button class="qc-chip sm '+(has(v)?'on':'')+'" onclick="QC.sLic(\''+v+'\')">'+esc(v)+'</button>').join('')+'</div>';
     h+='<div class="qc-lab" style="margin-top:9px">층 · 담당구역</div>'+this.chipRow(STAFF_ZONE,s.zone,v=>'QC.sPick(\'zone\',\''+v+'\')');
-    h+='<div class="qc-lab" style="margin-top:9px">재직 상태</div>'+this.chipRow(STAFF_EMP,s.employ,v=>'QC.sPick(\'employ\',\''+v+'\')');
-    h+='<div class="qc-lab" style="margin-top:9px">연차 일수 · 건강검진 · 근골격계 · 4대보험</div>';
+    h+='<div class="qc-lab" style="margin-top:9px">연차 — 근로기준법 제60조 자동 산정 · 건강검진 · 근골격계 · 4대보험</div>';
     h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
-      '<div class="qc-step"><button onclick="QC.sPick(\'leaveDays\','+Math.max(0,(Number(s.leaveDays)||0)-1)+')">−</button><span class="v">'+leaveGrant(s.leaveDays)+'일</span>'+
-      '<button onclick="QC.sPick(\'leaveDays\','+((leaveGrant(s.leaveDays))+1)+')">＋</button></div>'+
+      '<div class="qc-step"><button onclick="QC.sPick(\'leaveDays\','+Math.max(0,ldView-1)+')">−</button><span class="v">'+hrmFmt(ldView)+'일</span>'+
+      '<button onclick="QC.sPick(\'leaveDays\','+(ldView+1)+')">＋</button></div>'+
+      '<button class="btn sm" onclick="QC.sPick(\'leaveDays\',null)"'+(ldAuto?' disabled':'')+'>법정 자동으로</button>'+
+      '<span class="rm" style="font-size:13.5px;color:var(--muted)">'+(ldAuto?'자동(법정 '+hrmFmt(bal.calc.total)+'일)':'수동 지정 — 법정 자동 = '+hrmFmt(bal.calc.total)+'일')+'</span>'+
       '<button class="btn sm" onclick="QC.sPick(\'health\',QC.today())">건강검진 오늘</button><span class="rm" style="font-size:14.3px;color:var(--muted)">'+esc(s.health||'-')+'</span>'+
       '<button class="btn sm" onclick="QC.sPick(\'msk\',QC.today())">근골격계 오늘</button><span class="rm" style="font-size:14.3px;color:var(--muted)">'+esc(s.msk||'-')+'</span>'+
       '<button class="qc-chip sm '+(s.insurance?'on':'')+'" onclick="QC.sPick(\'insurance\','+(s.insurance?0:1)+')">4대보험 가입</button>'+
       '</div>';
+    h+='<div class="form" style="margin-top:6px">'+
+      '<div class="fld"><label>이월·조정 (+/− 일)</label><input type="number" step="0.5" value="'+(Number(s.annualAdjust)||0)+'" oninput="QC.sed.annualAdjust=Number(this.value)||0"></div>'+
+      '<div class="fld"><label>고용승계 전 사용 차감 (일)</label><input type="number" step="0.5" min="0" value="'+(Number(s.usedLeaveCarryover)||0)+'" oninput="QC.sed.usedLeaveCarryover=Number(this.value)||0"></div>'+
+      '</div>';
+    h+='<div class="qc-note" style="margin-top:6px">발생 <b>'+hrmFmt(bal.base)+'일</b>'+(bal.adjust?(' · 이월·조정 '+(bal.adjust>0?'+':'')+hrmFmt(bal.adjust)+'일'):'')+(bal.carry?(' · 승계 차감 −'+hrmFmt(bal.carry)+'일'):'')+' · 사용 <b>'+hrmFmt(bal.used)+'일</b> · 잔여 <b>'+hrmFmt(bal.remain)+'일</b> — '+esc(bal.calc.label)+
+      (/시설장|관리책임자/.test(String(s.role||''))?(' · '+esc(HRM_LAW.detailProxy)):'')+'</div>';
     h+='<div class="qc-lab" style="margin-top:9px">비고</div><input type="text" value="'+esc(s.note)+'" oninput="QC.sed.note=this.value" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:15.6px">';
     h+='</div>';
     h+='<div class="modal-f">'+(s._id?'<button class="btn danger" onclick="QC.staffDel()">삭제</button>':'')+
@@ -8137,9 +8314,22 @@ Object.assign(QC,{
   },
   sPick(k,v){
     const s=this.sed;
-    if(k==='leaveDays') v=Number(v)||0;
-    s[k]=v; this.staffModal();
+    if(k==='leaveDays'){ s.leaveDays=(v===null||v===''||v==='auto')? null : (Number(v)||0); }
+    else if(k==='isSuccession') s.isSuccession=v?1:0;
+    else s[k]=v;
+    this.staffModal();
   },
+  jhAdd(){
+    const s=this.sed;
+    const d=(document.getElementById('jhDate')||{}).value||'';
+    const j=(document.getElementById('jhJob')||{}).value||'';
+    const r=((document.getElementById('jhReason')||{}).value||'').trim()||'직종 변경';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ toast('변경일을 입력하세요'); return; }
+    s.jobHistory=s.jobHistory||[];
+    if(!s.jobHistory.some(x=>x&&x.date===d&&x.job===j)) s.jobHistory.push({date:d, job:j, reason:r});
+    this.staffModal();
+  },
+  jhDel(i){ const s=this.sed; if(Array.isArray(s.jobHistory)) s.jobHistory.splice(i,1); this.staffModal(); },
   sLic(v){
     const s=this.sed;
     const lic=String(s.licenses||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -8153,15 +8343,18 @@ Object.assign(QC,{
     const nm=document.getElementById('st-name');
     if(nm) s.name=nm.value.trim();
     if(!s.name){ toast('성명을 입력하세요'); return; }
+    const ld=(s.leaveDays===null||s.leaveDays===undefined||s.leaveDays==='')?'':Number(s.leaveDays);
+    const body={no:s.no,name:s.name,birth:s.birth||'',role:s.role,employ:s.employ,workType:s.workType,
+      licenses:s.licenses,zone:s.zone,empDate:s.hireDate||'',hireDate:s.hireDate||'',retireDate:s.retireDate||'',
+      transferDate:s.transferDate||'',isSuccession:s.isSuccession?1:0,jobHistory:(s.jobHistory||[]).slice(),
+      usedLeaveCarryover:Number(s.usedLeaveCarryover)||0,annualAdjust:Number(s.annualAdjust)||0,
+      phone:s.phone,health:s.health,msk:s.msk,insurance:s.insurance,leaveDays:ld,note:s.note,
+      leaveOfAbsence:(s.employ==='휴직')?1:0};
     if(s._id){
       const r=(db.staff||[]).find(x=>x._id===s._id);
-      if(r) Object.assign(r,{no:s.no,name:s.name,role:s.role,employ:s.employ,workType:s.workType,
-        licenses:s.licenses,zone:s.zone,empDate:s.empDate,phone:s.phone,health:s.health,msk:s.msk,
-        insurance:s.insurance,leaveDays:s.leaveDays,note:s.note});
+      if(r) Object.assign(r,body);
     } else {
-      (db.staff||[]).push({_id:'q'+Date.now()+Math.random().toString(36).slice(2,6),no:s.no,name:s.name,role:s.role,
-        employ:s.employ,workType:s.workType,licenses:s.licenses,zone:s.zone,empDate:s.empDate,phone:s.phone,
-        health:s.health,msk:s.msk,insurance:s.insurance,leaveDays:s.leaveDays,note:s.note});
+      (db.staff||[]).push(Object.assign({_id:'q'+Date.now()+Math.random().toString(36).slice(2,6)},body));
     }
     ERP.save(); ERP.closeModal();
     if(location.hash.indexOf('staff')<0) location.hash='#/staff';
@@ -8174,6 +8367,16 @@ Object.assign(QC,{
       ERP.save(); ERP.closeModal(); ERP.route(); toast('삭제했습니다');
     },true);
   },
+  orgTransferSet(v){ if(!db.org) db.org={}; db.org.ownerChangeDate=v||''; ERP.save(); },
+  orgSuccessionApply(){
+    const d=String(((db.org||{}).ownerChangeDate)||'');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ toast('기관 양수양도일을 먼저 입력하세요'); return; }
+    ERP.ask('중도인수 일괄 고용승계', d+' 양수양도일로 재직·휴직 직원의 담당직종 이력에 "같은 직종 + 양수양도일" 1건을 일괄 추가합니다. 최초 입사일(근속·연차 기산일)은 그대로 유지합니다.', '일괄 적용', ()=>{
+      const r=hrmApplySuccession(d);
+      ERP.route();
+      toast('고용승계 일괄 적용 — '+r.n+'명 담당직종 이력 추가 · 최초 입사일·근속 유지');
+    });
+  },
   card_staff:function(){
     const arr=this.staffList2();
     const cnt=k=>arr.filter(s=>(s.employ||'재직')===k).length;
@@ -8181,19 +8384,25 @@ Object.assign(QC,{
     h+=this.head('직원 대장 — 마우스 클릭 입력','직종·근무형태·자격증·층·담당구역은 클릭으로 고르고, 명단에서 상태·근무형태를 바로 바꿀 수 있습니다.',
       '<button class="btn sm pri" onclick="QC.staffEdit()">'+ic('plus')+'새 직원 등록</button>',
       '재직 <b>'+cnt('재직')+'</b> · 휴직 <b>'+cnt('휴직')+'</b> · 퇴사 <b>'+cnt('퇴사')+'</b> / 전체 '+arr.length+'명');
+    h+='<div class="qc-note sh-orgbar" style="margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
+      '<b>중도인수(양수양도) 일괄 고용승계</b> <span class="rm">기관 양수양도일</span>'+
+      '<input type="date" id="orgOwnerChange" class="flt" value="'+esc((db.org||{}).ownerChangeDate||'')+'" onchange="QC.orgTransferSet(this.value)">'+
+      '<button class="btn sm pri" onclick="QC.orgSuccessionApply()">중도인수 일괄 고용승계 적용</button>'+
+      '<span class="rm">최초 입사일·근속·연차는 그대로 두고, 담당직종 이력에 같은 직종·양수양도일 1건만 일괄 추가합니다.</span></div>';
     h+='<div class="qc-body qc-scroll"><table class="qcgrid"><thead><tr>'+
       '<th class="l" style="width:150px">성명 · 사번</th><th style="width:110px">직종</th><th style="width:180px">근무형태</th>'+
-      '<th style="width:170px">재직 상태</th><th style="width:150px">자격증</th><th style="width:120px">층·담당구역</th>'+
-      '<th style="width:96px">입사일</th><th style="width:60px">연차</th><th style="width:46px"></th></tr></thead><tbody>';
+      '<th style="width:170px">재직 상태</th><th style="width:130px">자격증</th><th style="width:110px">층·담당구역</th>'+
+      '<th style="width:150px">최초 입사일 · 공단 근무기간</th><th style="width:70px">잔여연차</th><th style="width:46px"></th></tr></thead><tbody>';
     arr.forEach(s=>{
-      h+='<tr><td class="nm" style="text-align:left">'+esc(s.name)+'<span class="rm"> '+esc(s.no||'')+'</span></td>';
+      const bal=hrmBalance(s, thisMonth());
+      h+='<tr><td class="nm" style="text-align:left">'+esc(s.name)+'<span class="rm"> '+esc(s.no||'')+'</span>'+(s.isSuccession?' <span class="qc-chip sm">승계</span>':'')+'</td>';
       h+='<td><button class="qc-chip sm" onclick="QC.staffEdit(\''+s._id+'\')" title="직종 변경">'+esc(s.role||'-')+' ▾</button></td>';
       h+='<td>'+this.chipRow(STAFF_WORK,s.workType||'정규직',v=>'QC.staffSet(\''+s._id+'\',\'workType\',\''+v+'\')','sm')+'</td>';
       h+='<td>'+this.chipRow(STAFF_EMP,s.employ||'재직',v=>'QC.staffSet(\''+s._id+'\',\'employ\',\''+v+'\')','sm')+'</td>';
       h+='<td class="rm" style="white-space:normal">'+esc(s.licenses||'-')+'</td>';
       h+='<td class="rm" style="white-space:normal">'+esc(s.zone||'-')+'</td>';
-      h+='<td class="rm">'+esc(s.empDate||'-')+'</td>';
-      h+='<td class="rm">'+leaveGrant(s.leaveDays)+'</td>';
+      h+='<td class="rm">'+esc(hrmHireDate(s)||'-')+'<br><span class="rm" style="font-size:12px">공단 '+esc(hrmStartDate(s)||'-')+' ~ '+esc(hrmEndDate(s))+'</span></td>';
+      h+='<td class="rm"><button class="lnk" title="연차 상세 (발생·이월/차감·사용·잔여)" onclick="HRM.annualModal(\''+esc(s.name)+'\',\''+thisMonth()+'\')">'+hrmFmt(bal.remain)+'</button></td>';
       h+='<td><button class="icon-btn" onclick="QC.staffEdit(\''+s._id+'\')" title="수정">'+ic('edit')+'</button></td></tr>';
     });
     h+='</tbody></table></div>'+this.foot('staff')+'</div>';
@@ -8214,13 +8423,21 @@ Object.assign(QC,{
 <script>
 /* ============================================================
    공단(국민건강보험공단) 업로드용 직원근무일정 .xlsx 출력
-   ─ 실제 공단 양식(2026년 10월_직원근무일정.xlsx)과 같은 구조
+   ─ 실제 공단 양식(케어포 「근무내용 공단연동」 2026년 10·12월 파일)과 같은 구조
        · 시트명 Sheet1 · 1행 머리글 24열 · 2행 빈 행 · 3행부터 직원 × 01~말일
-       · 생년월일 YYMMDD · 근무기간 입사일~9999-12-31 · 직종 공단 코드
+       · 생년월일 YYMMDD · 직종 공단 코드 · 값 전부 텍스트(@)
        · 익일근무(야간·퐁)는 24시에서 끊어 근무시작~2400 + 근무시작2 0000~근무종료2
-       · 휴게는 주간/야간 × 시/분 칸으로 분리 (180분 → 시 3, 240분 → 시 4)
+       · 같은 날 근무 2구간은 한 행의 근무시작2/종료2 + 2구간 휴식(주간휴식시2·분2, 야간휴식시2·분2)으로 병합
+   ─ 근무기간 (2027-01-01 개정)
+       · 시작 = 최초 입사일 / 양수양도일 / 담당직종 변경일(이력 마지막) 중 가장 늦은 날
+         — 중도인수·대표자 변경·고용승계 때 최초 입사일(hireDate)을 덮지 않고
+           자동으로 양수양도일(또는 직종 이력 마지막 변경일)을 시작일로 산정한다(오류로 막지 않음).
+       · 끝 = 재직·휴직 9999-12-31 / 퇴사 retireDate − 1일 (월중 퇴사자도 전 행 동일하게 처리)
+   ─ 대상 인원 = 그 달에 근무·휴가·상세 기록이 1건이라도 있는 직원(재직·휴직·퇴사 포함, 기록 없는 직원 제외)
+   ─ 휴가코드(실양식 확인분) 01 연차(시간단위 포함) · 02 반차(4h) · 52 대체휴일(토글) ·
+     56 [본인]외조모사망 · 61 [배우자]부사망 · 상세신고 01/01 공가 · 01/06 교육
    ─ 외부 라이브러리(CDN) 없이 순수 JS OOXML + ZIP(무압축)으로 실제 .xlsx를 만든다.
-   ─ 공단 서버로 보내지 않는다. 이 브라우저의 근무일정 데이터만 쓴다.
+   ─ 선연차(잔여 연차 초과 사용)가 있으면 내보내기를 거부한다(서울행법 2019구합76290 환수 위험).
    ============================================================ */
 'use strict';
 
@@ -8242,15 +8459,20 @@ const GD24_JOB={
 };
 function gd24Job(role){ const r=String(role||'').trim(); return GD24_JOB[r]||'20.기타'; }
 
-/* 휴가 코드 — 공단 양식 기준. 하루 한 행이므로 휴가시간은 그날 인정 시간(반차 4·기본 8)
-   비고에 시간이 적혀 있으면('대체 4시간' 등) 그 시간을 우선한다(gd24LeaveRow). */
+/* 휴가 코드 — 공단 양식에서 실제 확인된 코드만 정확히 매핑한다.
+   01 연차(비고에 '6시간'처럼 시간이 적혀 있으면 그 시간) · 02 반차(4h) · 52 대체휴일(8h)
+   56 [본인]외조모사망 · 61 [배우자]부사망
+   병가(03)·그 밖의 경조사(04)는 공단 코드가 아직 확인되지 않아 기존 기본값을 유지한다(제출 전 확인). */
 function gd24Leave(v){
   const t=String(v||'');
   if(t==='반차') return {code:'02',h:'4'};
-  if(/대체휴일/.test(t)) return {code:'52',h:'8'};   /* 유급휴일 대체 */
-  if(/병가/.test(t)) return {code:'03',h:'8'};
-  if(/^\[/.test(t)) return {code:'04',h:'8'};        /* 경조사 */
-  return {code:'01',h:'8'};                          /* 연차 및 그 밖의 휴가 */
+  if(/대체휴일/.test(t)) return {code:'52',h:'8'};
+  if(t==='연차') return {code:'01',h:'8'};
+  if(/^\[본인\]외조모사망/.test(t)) return {code:'56',h:'8'};
+  if(/^\[배우자\]부사망/.test(t)) return {code:'61',h:'8'};
+  if(/병가/.test(t)) return {code:'03',h:'8',unconfirmed:true};   /* 공단 코드 미확인 — 기존값 유지 */
+  if(/^\[/.test(t)) return {code:'04',h:'8',unconfirmed:true};    /* 공단 코드 미확인 — 기존값 유지 */
+  return {code:'01',h:'8'};                                       /* 연차·시간연차 및 그 밖의 휴가 */
 }
 
 /* 근무 상세신고 — 근무상세구분 01 고정, 내용 코드는 실제 양식에 찍힌 값(공가 01·교육 06)만 넣는다.
@@ -8281,9 +8503,10 @@ function gd24Birth(v){
   if(d.length===6) return d;
   return '';
 }
-/* 근무기간 — 입사일~9999-12-31 (퇴사일을 넣지 않은 기록은 재직으로 본다) */
-function gd24Period(st){
-  const e=String((st&&st.empDate)||'').slice(0,10);
+/* 근무기간 — 시작: 최초 입사일·양수양도일·담당직종 변경일 중 가장 늦은 날 / 끝: 퇴사일−1 또는 9999-12-31 */
+function gd24Period(st, upTo){
+  if(typeof hrmPeriod==='function') return hrmPeriod(st, upTo);
+  const e=String((st&&(st.hireDate||st.empDate))||'').slice(0,10);
   return (e||'2020-01-01')+'~9999-12-31';
 }
 
@@ -8293,12 +8516,12 @@ function gd24Row(meta,day,wd,o){
   return [
     meta.name, meta.birth, meta.period, meta.job, gd24P2(day), wd,
     o.s||'', o.e||'', o.dh||'', o.dm||'', o.nh||'', o.nm||'',
-    o.s2||'', o.e2||'', '', '', '', '',
+    o.s2||'', o.e2||'', o.dh2||'', o.dm2||'', o.nh2||'', o.nm2||'',
     o.lv||'', o.lvh||'', '',
     o.dg||'', o.dc||'', o.flag||'근무'
   ];
 }
-function gd24WorkRow(meta,day,wd,r){
+function gd24WorkRow(meta,day,wd,r,no){
   const s=gd24HM(r.start), e=gd24HM(r.end);
   const nx=!!(Number(r.next)||0)||(!!s&&!!e&&e<=s);
   const a=gd24Rest(r.brk), b=gd24Rest(r.brk2);
@@ -8307,9 +8530,31 @@ function gd24WorkRow(meta,day,wd,r){
   if(s&&e&&nx&&e!=='2400'){ o.e='2400'; o.s2='0000'; o.e2=e; }
   return gd24Row(meta,day,wd,o);
 }
+/* 같은 날 근무 2건 → 한 행의 근무시작2/종료2 + 2구간 휴식(주간휴식시2·분2 / 야간휴식시2·분2)으로 병합 */
+function gd24WorkRows(meta,day,wd,works){
+  if(!works.length) return [];
+  if(works.length===1) return [gd24WorkRow(meta,day,wd,works[0])];
+  const a=works[0];
+  const sa=gd24HM(a.start), ea=gd24HM(a.end);
+  const nxA=!!(Number(a.next)||0)||(!!sa&&!!ea&&ea<=sa);
+  const rows=[];
+  if(works.length>=2 && !(sa&&ea&&nxA&&ea!=='2400')){
+    const b=works[1];
+    const sb=gd24HM(b.start), eb=gd24HM(b.end);
+    const nxB=!!(Number(b.next)||0)||(!!sb&&!!eb&&eb<=sb);
+    const A=gd24Rest(a.brk), B=gd24Rest(a.brk2), C=gd24Rest(b.brk), D=gd24Rest(b.brk2);
+    rows.push(gd24Row(meta,day,wd,{s:sa,e:ea,dh:A[0],dm:A[1],nh:B[0],nm:B[1],
+      s2:sb,e2:(sb&&eb&&nxB&&eb!=='2400')?'2400':eb,dh2:C[0],dm2:C[1],nh2:D[0],nm2:D[1],flag:'근무'}));
+    for(let i=2;i<works.length;i++) rows.push(gd24WorkRow(meta,day,wd,works[i]));
+    return rows;
+  }
+  rows.push(gd24WorkRow(meta,day,wd,a));
+  for(let i=1;i<works.length;i++) rows.push(gd24WorkRow(meta,day,wd,works[i]));
+  return rows;
+}
 function gd24LeaveRow(meta,day,wd,r){
   const L=gd24Leave(r.leave);
-  /* 비고에 적힌 시간(대체 4시간 · 8시간 등)이 있으면 그 시간을 휴가시간에 그대로 쓴다 */
+  /* 비고에 적힌 시간(대체 4시간 · 6시간 등)이 있으면 그 시간을 휴가시간에 그대로 쓴다 */
   const nh=recLeaveNoteHours(r);
   const lvh=nh>0?String(Math.round(nh*100)/100):L.h;
   return gd24Row(meta,day,wd,{lv:L.code,lvh:lvh,flag:'휴가'});
@@ -8317,31 +8562,69 @@ function gd24LeaveRow(meta,day,wd,r){
 function gd24DetailRow(meta,day,wd,r){
   return gd24Row(meta,day,wd,{dg:'01',dc:GD24_DETAIL[r.detail]||'',flag:'상세'});
 }
+function gd24AltMode(){ return (db&&db.meta&&db.meta.gd24AltHoliday==='blank')?'blank':'52'; }
+
+/* 그 달에 기록이 1건이라도 있는 직원 (재직·휴직·월중 퇴사 포함 · 기록 없는 직원은 제외) */
+function gd24Targets(ym){
+  const sh=(db.mods&&db.mods.shift)||[];
+  return (db.staff||[]).filter(st=>{
+    const recs=sh.filter(r=>r.staff===st.name && String(r.date||'').slice(0,7)===ym &&
+      ((r.leave&&r.leave!=='휴무')||r.detail||(r.start&&r.end)));
+    if(recs.length) return true;
+    const ret=String(st.retireDate||'').slice(0,7);
+    return ret===ym;
+  }).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
+}
 
 /* ---------- 조회 월 → 24열 행 전체 ---------- */
 function gd24Data(ym){
   const [Y,M]=String(ym).split('-').map(Number);
   const dim=new Date(Y,M,0).getDate();
-  const list=(db.staff||[]).filter(s=>(s.employ||'재직')!=='퇴사')
-    .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
+  const upTo=ym+'-'+gd24P2(dim);
+  const altBlank=(gd24AltMode()==='blank');
+  const list=gd24Targets(ym);
+  const sh=(db.mods&&db.mods.shift)||[];
   const rows=[];
   list.forEach(st=>{
-    const meta={name:String(st.name||''),birth:gd24Birth(st.birth),period:gd24Period(st),job:gd24Job(st.role)};
+    const meta={name:String(st.name||''),birth:gd24Birth(st.birth),period:gd24Period(st, upTo),job:gd24Job(st.role)};
     for(let d=1; d<=dim; d++){
       const ds=ym+'-'+gd24P2(d), wd=GD24_WK[new Date(Y,M-1,d).getDay()];
-      const recs=(db.mods.shift||[]).filter(r=>r.staff===st.name&&r.date===ds);
-      const work=recs.filter(r=>!r.leave&&!r.detail)
+      const recs=sh.filter(r=>r.staff===st.name&&r.date===ds);
+      const work=recs.filter(r=>!r.leave&&!r.detail&&r.start&&r.end)
         .sort((a,b)=>String(a.start||'zz').localeCompare(String(b.start||'zz')));
       const det=recs.filter(r=>r.detail);
-      const lv=recs.filter(r=>r.leave&&r.leave!=='휴무');
+      let lv=recs.filter(r=>r.leave&&r.leave!=='휴무');
+      /* 대체휴일 출력 토글 — 'blank'면 12월 케어포처럼 행을 내보내지 않는다(빈 근무행) */
+      if(altBlank) lv=lv.filter(r=>!/대체휴일/.test(String(r.leave||'')));
       /* 실제 양식 순서와 같게 근무 → 상세신고 → 휴가 (같은 날 반차+근무는 두 행) */
-      work.forEach(r=>rows.push(gd24WorkRow(meta,d,wd,r)));
+      gd24WorkRows(meta,d,wd,work).forEach(r=>rows.push(r));
       det.forEach(r=>rows.push(gd24DetailRow(meta,d,wd,r)));
       lv.forEach(r=>rows.push(gd24LeaveRow(meta,d,wd,r)));
       if(!work.length&&!det.length&&!lv.length) rows.push(gd24Row(meta,d,wd,{flag:'근무'}));
     }
   });
   return rows;
+}
+
+/* ---------- 내보내기 검증 ----------
+   · 최초 입사일 < 양수양도일 이어도 막지 않는다 — 근무기간 시작일을 자동 산정한다.
+   · 선연차(잔여 연차 초과 사용)는 내보내기를 거부한다(우회 불가). */
+function gd24Validate(ym){
+  const m=String(ym);
+  const y=m.slice(0,4);
+  const errors=[], warns=[];
+  const list=gd24Targets(m);
+  list.forEach(st=>{
+    if(typeof hrmBalance!=='function') return;
+    const bal=hrmBalance(st, m);
+    const over=hrmRound2(bal.used-(bal.base+bal.adjust-bal.carry));
+    if(over>1e-9){
+      errors.push(st.name+' — 잔여 '+hrmFmt(Math.min(0,bal.remain))+'일 (발생 '+hrmFmt(bal.base)+
+        (bal.adjust?((bal.adjust>0?' +':' ')+hrmFmt(bal.adjust)):'')+(bal.carry?(' −'+hrmFmt(bal.carry)):'')+
+        ' · '+y+'년 사용 '+hrmFmt(bal.used)+'일, '+hrmFmt(over)+'일 초과) · 선연차 불가 — 서울행법 2019구합76290 환수 위험');
+    }
+  });
+  return {ok:!errors.length, errors:errors, warns:warns, year:y};
 }
 
 /* ============================================================
@@ -8425,7 +8708,7 @@ function gd24Files(rows){
     '<bookViews><workbookView xWindow="0" yWindow="0" windowWidth="24000" windowHeight="14000"/></bookViews>'+
     '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>';
   const WBR='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
-    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
     '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'+
     '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+
     '</Relationships>';
@@ -8491,14 +8774,34 @@ const GD24={
     return s||thisMonth();
   },
   data(ym){ return gd24Data(this.month(ym)); },
+  targets(ym){ return gd24Targets(this.month(ym)); },
+  period(st, upTo){ return gd24Period(st, upTo); },
+  startDate(st, upTo){ return (typeof hrmStartDate==='function')?hrmStartDate(st, upTo):''; },
+  endDate(st){ return (typeof hrmEndDate==='function')?hrmEndDate(st):'9999-12-31'; },
+  validate(ym){ return gd24Validate(this.month(ym)); },
+  altMode(){ return gd24AltMode(); },
+  toggleAlt(){
+    if(!db.meta) db.meta={};
+    db.meta.gd24AltHoliday=(gd24AltMode()==='blank')?'52':'blank';
+    try{ ERP.save(); }catch(e){}
+    toast('대체휴일 공단연동 출력: '+(db.meta.gd24AltHoliday==='blank'?'빈 근무행(미출력 · 케어포 12월 방식)':'52 코드 행 출력(10월 실양식 방식)'));
+    if(typeof QC!=='undefined'&&QC.refresh) QC.refresh('shift');
+  },
   filename(ym){
     const m=this.month(ym), [Y,Mo]=m.split('-');
     return Y+'년 '+Number(Mo)+'월_직원근무일정.xlsx';
   },
   xlsx(ym){ return gd24Zip(gd24Files(this.data(ym))); },
-  count(){ return (db.staff||[]).filter(s=>(s.employ||'재직')!=='퇴사').length; },
+  count(ym){ return gd24Targets(this.month(ym)).length; },
   download(){
-    const ym=this.month(), name=this.filename(ym), rows=this.data(ym);
+    const ym=this.month();
+    /* 선연차(잔여 연차 초과 사용) 검증 — 감지되면 내보내기 자체를 거부한다(우회 불가) */
+    const v=this.validate(ym);
+    if(!v.ok){
+      toast('선연차 초과 사용 — 공단 근무표 내보내기 거부: '+v.errors[0], true);
+      return null;
+    }
+    const name=this.filename(ym), rows=this.data(ym);
     const bytes=gd24Zip(gd24Files(rows));
     const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     const a=document.createElement('a');
@@ -8506,7 +8809,7 @@ const GD24={
     document.body.appendChild(a); a.click();
     setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
     const [Y,M]=ym.split('-');
-    toast(name+' 내려받음 · '+Y+'년 '+Number(M)+'월 '+this.count()+'명 '+rows.length+'행 · 공단 업로드용 24열');
+    toast(name+' 내려받음 · '+Y+'년 '+Number(M)+'월 '+this.count(ym)+'명 '+rows.length+'행 · 공단 업로드용 24열');
     return name;
   }
 };
@@ -8765,17 +9068,13 @@ const AUDIT = {
         desc:'정원 '+cap+'명 — 의무 대상 아님 · 영양사 '+this.roleCnt(['영양사'])+'명', basis:'고시 제48조', go:['staff','staff']});
     }
 
-    /* 9) 가불연차 (2019구합76290 · 2023누12381) */
+    /* 9) 가불연차 (2019구합76290 · 2023누12381) — HRM 연차 잔여(근로기준법 제60조 · 최초 입사일 기준)로 점검 */
     let advCnt=0, advNames=[];
     (db.staff||[]).filter(s=>s.employ!=='퇴사').forEach(s=>{
-      const hire=new Date((s.empDate||'')+'T00:00:00'); if(isNaN(hire)) return;
-      const fullMonths=Math.max(0,(TODAY.getFullYear()-hire.getFullYear())*12+(TODAY.getMonth()-hire.getMonth())-(TODAY.getDate()<hire.getDate()?1:0));
-      if(fullMonths>=12) return;
-      const accrued=Math.min(11,fullMonths);
-      const yr=String(TODAY.getFullYear());
-      const used=(db.mods.shift||[]).filter(r=>r.staff===s.name&&r.leave&&String(r.date).slice(0,4)===yr).reduce((a,r)=>a+(typeof leaveUnit==='function'?leaveUnit(r.leave):(r.leave==='연차'?1:r.leave==='반차'?0.5:0)),0);
-      const overLv=used-accrued;
-      if(overLv>0){ advCnt++; advNames.push(s.name+' ('+overLv+'일 초과)'); }
+      if(typeof hrmBalance!=='function') return;
+      const bal=hrmBalance(s, thisMonth());
+      const overLv=hrmRound2(bal.used-(bal.base+bal.adjust-bal.carry));
+      if(overLv>1e-9){ advCnt++; advNames.push(s.name+' ('+hrmFmt(overLv)+'일 초과)'); }
     });
     push({id:'leave', cat:'근무', title:'가불연차·미발생 연차 초과 사용', level:advCnt>0?'risk':'ok', count:advCnt,
       desc:advCnt>0?(advNames.join(', ')+' — 미발생 연차는 월 근무시간 불인정. 1년 미만 종사자 가불연차는 3일 이내·사전합의·종사자 요청·돌봄 공백 없음일 때만 인정(세부사항 제12조①1호사목)'):'1년 미만 재직자의 연차 초과 사용 없음 (전 직원 1년 이상 근속)',
@@ -9107,6 +9406,377 @@ function guiScroll(el){ try{ if(el){ el.scrollIntoView({block:'center',behavior:
 
 /* 첫 계산기 결과 채우기 — route 후 */
 window.addEventListener('hashchange',()=>{ if(location.hash.indexOf('compliance')>=0){ setTimeout(()=>{ try{ AUDIT.calc(); }catch(e){} },50); } });
+</script>
+<script>
+/* ============================================================
+   HRM — 근속·연차·공가·공단 근무기간 (2027-01-01 신설)
+
+   근거(공식 출처만 사용)
+     · 근로기준법 제60조(연차 유급휴가)·제10조·제74조·제75조
+     · 장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시 제51조제4항
+     · 장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 세부사항 제12조
+       (2026.1.1. 시행, 국민건강보험공단 공고 요양기획실 제2025-33호)
+
+   원칙
+     · hireDate(최초 입사일) = 근속·연차·장기근속·퇴직금 기산일.
+       중도인수·대표자 변경·고용승계(양수양도)가 있어도 절대 덮어쓰지 않는다.
+     · 공단 근무기간 시작일 = 최초 입사일 / 양수양도일 / 담당직종 변경일 중 가장 늦은 날.
+       (양수양도는 "동일 직종 + 양수양도일" 담당직종 이력 1건으로 표현)
+     · 공단 근무기간 종료일 = retireDate - 1일 (퇴사일). 재직·휴직은 9999-12-31.
+     · 선연차(가불·마이너스 연차)는 UI 선택 자체를 막고 저장·엑셀 반영도 거부한다.
+   ============================================================ */
+'use strict';
+
+const HRM_LAW={
+  gosi:'장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 고시 제51조제4항',
+  detail:'장기요양급여 제공기준 및 급여비용 산정방법 등에 관한 세부사항 제12조(2026.1.1. 시행, 국민건강보험공단 공고 요양기획실 제2025-33호)',
+  proxy:'세부사항 제12조제1항제1호 바목 — 시설장 등 근로기준법 비적용 종사자도 동일 기준 준용',
+  annual:'근로기준법 제60조(연차 유급휴가)',
+  advance:'서울행정법원 2019구합76290 — 미발생 연차(선연차) 사용은 공단 근무시간 불인정·환수 위험'
+};
+
+/* 공가·인정 유급휴가·교육·출장 유형 (세부사항 제12조)
+   detail='공가' → 공단연동 상세신고 01/01 · detail='교육' → 01/06 */
+const HRM_GONGGA=[
+  /* ── 유급 — 1일 최대 8시간 인정 */
+  {id:'birth', detail:'공가', grp:'유급', nm:'출산전후휴가', limit:'60일(다태아 75일)', max:75, capUnit:'일', dailyMax:8, hoursDefault:8,
+   law:'근로기준법 제74조', ev:'출산 사실을 확인하는 의사·조산사의 진단서 또는 출생증명서'},
+  {id:'miscarriage', detail:'공가', grp:'유급', nm:'유산·사산휴가', limit:'임신 주수별 5~90일', dailyMax:8, hoursDefault:8,
+   law:'근로기준법 제74조의2', ev:'유산·사산 확인 진단서'},
+  {id:'marriage_self', detail:'공가', grp:'유급', nm:'경조사 — 본인 결혼', limit:'5일', max:5, capUnit:'일', dailyMax:8, hoursDefault:8,
+   law:'세부사항 제12조', ev:'청첩장·혼인신고서·가족관계증명서'},
+  {id:'marriage_child', detail:'공가', grp:'유급', nm:'경조사 — 자녀 결혼', limit:'1일', max:1, capUnit:'일', dailyMax:8, hoursDefault:8,
+   law:'세부사항 제12조', ev:'청첩장·가족관계증명서'},
+  {id:'death_parents', detail:'공가', grp:'유급', nm:'경조사 — 부모·배우자 사망', limit:'5일', max:5, capUnit:'일', dailyMax:8, hoursDefault:8,
+   law:'세부사항 제12조', ev:'사망진단서·가족관계증명서(제적등본)'},
+  {id:'death_grand', detail:'공가', grp:'유급', nm:'경조사 — 조부모·외조부모 사망', limit:'2일', max:2, capUnit:'일', dailyMax:8, hoursDefault:8,
+   law:'세부사항 제12조', ev:'사망진단서·가족관계증명서'},
+  {id:'death_child', detail:'공가', grp:'유급', nm:'경조사 — 자녀·며느리·사위 사망', limit:'3일', max:3, capUnit:'일', dailyMax:8, hoursDefault:8,
+   law:'세부사항 제12조', ev:'사망진단서·가족관계증명서'},
+  {id:'death_sibling', detail:'공가', grp:'유급', nm:'경조사 — 형제자매 사망', limit:'1일', max:1, capUnit:'일', dailyMax:8, hoursDefault:8,
+   law:'세부사항 제12조', ev:'사망진단서·가족관계증명서'},
+  {id:'sick', detail:'공가', grp:'유급', nm:'병가', limit:'연 30일(7일 이상 진단서)', max:30, capUnit:'일', dailyMax:8, hoursDefault:8,
+   law:'세부사항 제12조', ev:'의사 진단서(7일 이상 병가는 진단서 필수)'},
+  {id:'spouse_birth', detail:'공가', grp:'유급', nm:'배우자 출산휴가', limit:'20일(출산일부터 120일 내 3회 분할)', max:20, capUnit:'일', dailyMax:8, hoursDefault:8,
+   law:'근로기준법 제74조의3', ev:'출생증명서·배우자 관계 확인서류'},
+  {id:'infertility', detail:'공가', grp:'유급', nm:'난임치료휴가', limit:'유급 최초 2일', max:2, capUnit:'일', dailyMax:8, hoursDefault:8,
+   law:'남녀고용평등법 제18조의2', ev:'난임치료 시술 사실 확인서(의료기관)'},
+  /* ── 실제 소요시간 — 1일 8시간 내(수유·임산부단축·육아기단축은 1일 최대 2시간) */
+  {id:'breastfeed', detail:'공가', grp:'소요시간', nm:'수유시간', limit:'1일 최대 2시간', dailyMax:2, hoursDefault:2,
+   law:'근로기준법 제75조', ev:'영유아 생년월일 확인(가족관계기록)·수유시간 운영 규정'},
+  {id:'preg_short', detail:'공가', grp:'소요시간', nm:'임산부 단축', limit:'1일 최대 2시간', dailyMax:2, hoursDefault:2,
+   law:'근로기준법 제74조제7항', ev:'임신 확인서·진단서'},
+  {id:'civil', detail:'공가', grp:'소요시간', nm:'공민권 행사 (예비군·민방위·투표)', limit:'실제 소요시간(1일 8시간 내)', dailyMax:8, hoursDefault:8,
+   law:'근로기준법 제10조', ev:'예비군·민방위 훈련 통지서, 투표·선거사무 참여 확인서'},
+  {id:'preg_check', detail:'공가', grp:'소요시간', nm:'임산부 건강진단', limit:'실제 소요시간(1일 8시간 내)', dailyMax:8, hoursDefault:8,
+   law:'모자보건법 제10조', ev:'모자보건수첩·진단서'},
+  {id:'health_check', detail:'공가', grp:'소요시간', nm:'국가건강검진·특수건강진단', limit:'실제 소요시간(1일 8시간 내)', dailyMax:8, hoursDefault:8,
+   law:'국민건강보험법·산업안전보건법', ev:'건강검진 결과통보서·특수건강진단서'},
+  {id:'childcare_short', detail:'공가', grp:'소요시간', nm:'육아기 근로단축', limit:'1일 최대 2시간', dailyMax:2, hoursDefault:2,
+   law:'남녀고용평등법 제19조의2', ev:'자녀 생년월일 확인·육아기 단축 사용 신청서'},
+  {id:'director_civil', detail:'공가', grp:'소요시간', nm:'시설장 등 예비군·민방위·투표 참가', limit:'실제 소요시간(1일 8시간 내)', dailyMax:8, hoursDefault:8,
+   law:'세부사항 제12조제1항제1호 바목', ev:'훈련 통지서·투표 확인서'},
+  /* ── 교육·출장 — 1일 8시간 내 실제 소요시간 */
+  {id:'edu_law', detail:'교육', grp:'교육', nm:'법정 보수교육', limit:'실제 소요시간(1일 8시간 내)', dailyMax:8, hoursDefault:8,
+   law:'사회복지사업법·의료법·영양사법·요양보호사법 등 법정 보수교육', ev:'교육 수료증·참석 확인서·교육 일정표'},
+  {id:'edu_safety', detail:'교육', grp:'교육', nm:'산안법·소방·전기·석면·승강기·실내공기질·자원봉사 인증관리요원 교육', limit:'실제 소요시간(1일 8시간 내)', dailyMax:8, hoursDefault:8,
+   law:'산업안전보건법·화재예방법 등 법정 교육', ev:'교육 수료증·참석 확인서'},
+  {id:'edu_public', detail:'교육', grp:'교육', nm:'공단·중앙행정기관·지자체 주관 교육', limit:'실제 소요시간(1일 8시간 내)', dailyMax:8, hoursDefault:8,
+   law:'세부사항 제12조', ev:'공문·교육 안내문·참석 확인서'},
+  {id:'edu_eval', detail:'교육', grp:'교육', nm:'평가지표 교육', limit:'실제 소요시간(1일 8시간 내)', dailyMax:8, hoursDefault:8,
+   law:'세부사항 제12조', ev:'교육 안내문·참석 확인서'},
+  {id:'edu_ext', detail:'교육', grp:'교육', nm:'외부 직무교육', limit:'연 16시간 한도', max:16, capUnit:'시간', dailyMax:8, hoursDefault:8,
+   law:'세부사항 제12조', ev:'교육 수료증·참석 확인서'},
+  {id:'edu_abroad', detail:'교육', grp:'교육', nm:'해외연수', limit:'연 7일 한도', max:7, capUnit:'일', dailyMax:8, hoursDefault:8,
+   law:'세부사항 제12조', ev:'연수 계획(공문)·출입국 사실증명·연수 결과보고서'}
+];
+
+/* ---------------- 숫자·날짜 유틸 ---------------- */
+function hrmNum(v){ const n=Number(v); return Number.isFinite(n)?n:0; }
+function hrmRound2(n){ return Math.round((Number(n)||0)*100)/100; }
+function hrmFmt(n){
+  const v=hrmRound2(n);
+  return (Math.abs(v-Math.round(v))<1e-9)? String(Math.round(v)) : String(v);
+}
+function hrmHireDate(st){ return String((st&&(st.hireDate||st.empDate))||'').slice(0,10); }
+function hrmLastDay(ym){
+  const [Y,M]=String(ym).split('-').map(Number);
+  return ymd(new Date(Y,M,0));
+}
+function hrmGonggaTypes(detail){ return HRM_GONGGA.filter(x=>x.detail===detail); }
+function hrmGonggaType(id){ return HRM_GONGGA.find(x=>x.id===id)||null; }
+
+/* ---------------- 근로기준법 제60조 연차 발생 ---------------- */
+function hrmEntitlement(hireDate, asOf){
+  const hire=String(hireDate||'').slice(0,10);
+  const ref=String(asOf||ymd(TODAY)).slice(0,10);
+  const hd=new Date(hire+'T00:00:00');
+  const ad=new Date(ref+'T00:00:00');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(hire) || isNaN(hd))
+    return {ok:false, hire:'', asOf:ref, months:0, years:0, stage:'none', base:0, add:0, total:15,
+      label:'입사일 미입력 — 연차 일수 입력값/기본 15일 기준'};
+  if(isNaN(ad) || ad<hd)
+    return {ok:true, hire:hire, asOf:ref, months:0, years:0, stage:'under1', base:0, add:0, total:0,
+      label:'입사 전 — 발생 0일'};
+  let months=(ad.getFullYear()-hd.getFullYear())*12+(ad.getMonth()-hd.getMonth())-(ad.getDate()<hd.getDate()?1:0);
+  if(months<0) months=0;
+  if(months<12){
+    const d=Math.min(11, months);   /* 제60조제2항 — 매 1개월 개근 시 1일, 최대 11일 */
+    return {ok:true, hire:hire, asOf:ref, months:months, years:0, stage:'under1', base:d, add:0, total:d,
+      label:'1년 미만 — 매 1개월 개근 시 1일(최대 11일) · '+months+'개월 경과 → '+d+'일'};
+  }
+  const years=Math.floor(months/12);
+  const add=Math.min(10, Math.floor((years-1)/2));   /* 제60조제4항 — 최초 1년 초과 매 2년 1일 가산(최대 25일) */
+  const total=Math.min(25, 15+add);
+  return {ok:true, hire:hire, asOf:ref, months:months, years:years, stage:(years>=3?'year3+':'year1+'), base:15, add:add, total:total,
+    label:(years>=3? (years+'년차 — 15일 + 최초 1년 초과 매 2년 1일 가산 '+add+'일 = '+total+'일(한도 25일)')
+                   : (years+'년차 — 15일'))};
+}
+
+/* ---------------- 연차 사용일 환산 ----------------
+   연차 = 1일(비고에 '6시간'처럼 시간이 적혀 있으면 시간/8일) · 반차 = 0.5일 · 시간연차 = 시간/8일 */
+function hrmLeaveNeed(r){
+  if(!r||!r.leave) return 0;
+  const t=String(r.leave);
+  if(t==='연차'){ const h=(typeof leaveNoteHours==='function')?leaveNoteHours(r.note):0; return h>0? hrmRound2(h/8) : 1; }
+  if(t==='반차') return 0.5;
+  if(t==='시간연차'){ const h=(typeof leaveNoteHours==='function')?leaveNoteHours(r.note):0; return h>0? hrmRound2(h/8) : 0.5; }
+  return 0;
+}
+function hrmUsedDays(staffName, year, excludeId){
+  let used=0;
+  (db.mods&&db.mods.shift||[]).forEach(r=>{
+    if(r.staff!==staffName || r._id===excludeId) return;
+    if(!r.leave) return;
+    if(String(r.date).slice(0,4)!==String(year)) return;
+    used+=hrmLeaveNeed(r);
+  });
+  return hrmRound2(used);
+}
+
+/* ---------------- 연차 잔여 (발생 · 이월/조정 · 승계 차감 · 사용) ---------------- */
+function hrmBalance(st, ym, excludeId){
+  st=st||{};
+  let asOf, year;
+  const t=String(ym||'').trim();
+  if(/^\d{4}-\d{2}$/.test(t)){ asOf=hrmLastDay(t); year=t.slice(0,4); }
+  else if(/^\d{4}-\d{2}-\d{2}$/.test(t)){ asOf=t; year=t.slice(0,4); }
+  else if(/^\d{4}$/.test(t)){ asOf=t+'-12-31'; year=t; }
+  else { asOf=ymd(TODAY); year=String(TODAY.getFullYear()); }
+  const hire=hrmHireDate(st);
+  const calc=hrmEntitlement(hire, asOf);
+  const manual=(st.leaveDays!==undefined && st.leaveDays!==null && st.leaveDays!=='');
+  const base=manual? hrmNum(st.leaveDays) : calc.total;
+  const adjust=hrmNum(st.annualAdjust);
+  const carry=hrmNum(st.usedLeaveCarryover);
+  const used=hrmUsedDays(st.name, year, excludeId);
+  const remain=hrmRound2(base+adjust-carry-used);
+  return {asOf:asOf, year:year, hire:hire, calc:calc, manual:manual, base:base, adjust:adjust, carry:carry,
+    used:used, remain:remain, remainHours:hrmRound2(remain*8)};
+}
+
+/* ---------------- 공단 근무기간 (양수양도·직종변경·퇴사일) ---------------- */
+function hrmStartDate(st, upTo){
+  st=st||{};
+  let s=hrmHireDate(st);
+  const tr=String(st.transferDate||'').slice(0,10) ||
+    (st.isSuccession ? String(((db&&db.org&&db.org.ownerChangeDate)||'')).slice(0,10) : '');
+  if(tr && (!s || tr>s)) s=tr;
+  (Array.isArray(st.jobHistory)?st.jobHistory:[]).forEach(hj=>{
+    const d=String((hj&&hj.date)||'').slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    if(upTo && d>upTo) return;   /* 조회 시점 이후의 변경 예정일은 반영하지 않는다 */
+    if(!s || d>s) s=d;
+  });
+  return s;
+}
+function hrmEndDate(st){
+  const r=String((st&&st.retireDate)||'').slice(0,10);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(r)){
+    const d=new Date(r+'T00:00:00');
+    if(!isNaN(d)){ d.setDate(d.getDate()-1); return ymd(d); }
+  }
+  return '9999-12-31';
+}
+function hrmPeriod(st, upTo){ return (hrmStartDate(st, upTo)||'2020-01-01')+'~'+hrmEndDate(st); }
+
+/* 선연차 차단 문구 */
+function hrmBlockMsg(bal){
+  const r=(bal&&typeof bal==='object')? bal.remain : hrmNum(bal);
+  return '잔여 '+hrmFmt(Math.max(0,r))+'일 · 선연차 불가 — 서울행법 2019구합76290 환수 위험';
+}
+
+/* 저장 직전 검증 — 선연차(잔여 초과) 사용이면 저장 거부 */
+function hrmCheckLeave(staffName, dateStr, rec, excludeId){
+  const need=hrmLeaveNeed(rec);
+  if(need<=0) return {ok:true, need:0, remain:null};
+  const st=(db.staff||[]).find(x=>x.name===staffName);
+  if(!st) return {ok:true, need:need, remain:null};
+  const ds=String(dateStr||'');
+  const ym=/^\d{4}-\d{2}/.test(ds)? ds.slice(0,7) : thisMonth();
+  const bal=hrmBalance(st, ym, excludeId || (rec&&rec._id));
+  const remain=hrmRound2(bal.base+bal.adjust-bal.carry-bal.used);
+  if(need>remain+1e-9){
+    return {ok:false, need:need, remain:remain,
+      msg:'선연차 불가 — '+staffName+' 잔여 '+hrmFmt(Math.max(0,remain))+'일 · 필요 '+hrmFmt(need)+'일 (서울행법 2019구합76290 환수 위험)'};
+  }
+  return {ok:true, need:need, remain:hrmRound2(remain-need)};
+}
+
+/* ---------------- 공가·교육 한도/증빙 체크 ---------------- */
+function hrmDetailHours(r){
+  if(!r||!r.detail) return 0;
+  const e=hrmGonggaType(r.detailType);
+  const cap=e? (Number(e.dailyMax)||8):8;
+  const h=Number(r.detailHours);
+  if(h>0) return Math.min(cap, h);
+  return 0;
+}
+function hrmGonggaUsed(staffName, entry, year, excludeId){
+  if(!entry || !entry.max) return 0;
+  const unit=entry.capUnit||'일';
+  let used=0;
+  (db.mods&&db.mods.shift||[]).forEach(r=>{
+    if(r.staff!==staffName || r._id===excludeId) return;
+    if(String(r.date).slice(0,4)!==String(year)) return;
+    if(r.detail && r.detailType===entry.id){
+      used += unit==='시간' ? (Number(r.detailHours)||entry.hoursDefault||8) : 1;
+      return;
+    }
+    if(entry.id==='sick' && r.leave && /^병가/.test(String(r.leave))) { used+=1; return; }
+    if(entry.id==='spouse_birth' && r.leave && /^\[배우자\]출산/.test(String(r.leave))) { used+=1; return; }
+  });
+  return hrmRound2(used);
+}
+function hrmGonggaCheck(staffName, detail, typeId, date, hours, excludeId){
+  const e=hrmGonggaType(typeId);
+  if(!e) return {ok:true};
+  const cap=Number(e.dailyMax)||8;
+  const h=Number(hours);
+  if(!(h>0)) return {ok:false, msg:e.nm+' — 인정시간을 입력하세요 (1일 최대 '+cap+'시간)'};
+  if(h>cap+1e-9) return {ok:false, msg:e.nm+' — 1일 최대 '+cap+'시간까지만 인정됩니다 ('+HRM_LAW.gosi+' · '+HRM_LAW.detail+')'};
+  if(e.max){
+    const year=String(date).slice(0,4);
+    const used=hrmGonggaUsed(staffName, e, year, excludeId);
+    const add=(e.capUnit==='시간')? h : 1;
+    if(used+add>e.max+1e-9){
+      const u=(e.capUnit==='시간')?'시간':'일';
+      return {ok:false, msg:e.nm+' — 연간 한도 '+e.limit+' 초과 (올해 사용 '+hrmFmt(used)+u+' · 이번 '+hrmFmt(add)+u+')'};
+    }
+  }
+  return {ok:true, entry:e};
+}
+
+/* ---------------- 중도인수(양수양도) 일괄 고용승계 ----------------
+   최초 입사일(hireDate)은 그대로 두고, 재직·휴직 직원의 담당직종 이력에
+   "동일 직종 + 양수양도일" 1건을 일괄 추가한다. */
+function hrmApplySuccession(dateStr){
+  const d=String(dateStr||'').slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return {ok:false, n:0, msg:'양수양도일을 YYYY-MM-DD 형식으로 입력하세요'};
+  if(!db.org) db.org={};
+  db.org.ownerChangeDate=d;
+  let n=0, skipped=0;
+  (db.staff||[]).forEach(st=>{
+    if((st.employ||'재직')==='퇴사'){ skipped++; return; }
+    const hire=hrmHireDate(st);
+    if(hire && hire>d){ skipped++; return; }      /* 양수양도 이후 입사자는 고용승계 대상 아님 */
+    if(!Array.isArray(st.jobHistory)) st.jobHistory=[];
+    st.isSuccession=1;
+    if(!st.jobHistory.some(x=>x&&String(x.date).slice(0,10)===d)){
+      st.jobHistory.push({date:d, job:String(st.role||''), reason:'양수양도(고용승계)'});
+      n++;
+    }
+  });
+  if(typeof ERP!=='undefined'&&ERP.save) ERP.save();
+  return {ok:true, n:n, skipped:skipped, date:d};
+}
+
+const HRM={
+  law:HRM_LAW, catalog:HRM_GONGGA,
+  hireDate:hrmHireDate, entitlement:hrmEntitlement, balance:hrmBalance, usedDays:hrmUsedDays,
+  leaveNeed:hrmLeaveNeed, checkLeave:hrmCheckLeave, blockMsg:hrmBlockMsg,
+  startDate:hrmStartDate, endDate:hrmEndDate, period:hrmPeriod,
+  types:hrmGonggaTypes, type:hrmGonggaType, gonggaUsed:hrmGonggaUsed, gonggaCheck:hrmGonggaCheck,
+  applySuccession:hrmApplySuccession,
+  /* 마이그레이션 — 최초 입사일(hireDate) 분리·이력 배열·퇴사일·승계 차감 필드 */
+  migrate(){
+    if(typeof db==='undefined' || !db) return;
+    if(!db.org) db.org={};
+    if(db.org.ownerChangeDate===undefined) db.org.ownerChangeDate='';
+    (db.staff||[]).forEach(s=>{
+      if(!s) return;
+      if((s.hireDate===undefined||s.hireDate==='') && s.empDate) s.hireDate=s.empDate;
+      if((s.empDate===undefined||s.empDate==='') && s.hireDate) s.empDate=s.hireDate;
+      if(s.hireDate===undefined) s.hireDate='';
+      if(!Array.isArray(s.jobHistory)) s.jobHistory=[];
+      if(s.transferDate===undefined) s.transferDate='';
+      if(s.retireDate===undefined) s.retireDate='';
+      if(s.isSuccession===undefined) s.isSuccession=0;
+      if(s.usedLeaveCarryover===undefined) s.usedLeaveCarryover=0;
+      if(s.annualAdjust===undefined) s.annualAdjust=0;
+      if(s.leaveOfAbsence===undefined) s.leaveOfAbsence=(s.employ==='휴직')?1:0;
+    });
+    if(!db.meta) db.meta={};
+    if(db.meta.gd24AltHoliday===undefined) db.meta.gd24AltHoliday='52';
+    if(db.meta.hrmV!=='2027-01-01'){
+      db.meta.hrmV='2027-01-01';
+      try{ if(typeof ERP!=='undefined' && ERP.save) ERP.save(); }catch(e){}
+    }
+  }
+};
+
+/* ---------------- 연차 상세 모달 ---------------- */
+HRM.annualModal=function(name, ym){
+  const st=(db.staff||[]).find(x=>x.name===name);
+  if(!st){ toast('직원을 찾을 수 없습니다'); return; }
+  const bal=hrmBalance(st, ym||thisMonth());
+  const c=bal.calc;
+  const usedRows=(db.mods&&db.mods.shift||[]).filter(r=>r.staff===name&&r.leave&&String(r.date).slice(0,4)===bal.year&&hrmLeaveNeed(r)>0)
+    .sort((a,b2)=>String(a.date).localeCompare(String(b2.date)));
+  const proxy=/시설장|관리책임자/.test(String(st.role||''));
+  let h='<div class="modal-h"><div><b>연차 상세 · '+esc(name)+'</b><div class="sub">'+esc(c.label)+'</div></div>'+
+    '<button class="x" onclick="ERP.closeModal()">✕</button></div>';
+  h+='<div class="modal-b">';
+  h+='<table class="qcgrid" style="min-width:0"><tbody>';
+  h+='<tr><th class="l" style="width:170px">최초 입사일 (근속 기산)</th><td class="nm">'+(esc(hrmHireDate(st))||'-')+
+    (st.isSuccession?' <span class="qc-chip sm">고용승계</span>':'')+'</td></tr>';
+  h+='<tr><th class="l">공단 근무기간</th><td>'+esc(hrmStartDate(st, bal.asOf)||'-')+' ~ '+esc(hrmEndDate(st))+
+    ' <span class="rm">양수양도일·담당직종 변경일 반영 · 근속은 최초 입사일 기준</span></td></tr>';
+  h+='<tr><th class="l">근속</th><td>'+c.years+'년 '+(c.months%12)+'개월 <span class="rm">기준일 '+esc(bal.asOf)+'</span></td></tr>';
+  h+='<tr><th class="l">발생 연차</th><td><b>'+hrmFmt(bal.base)+'일</b> '+
+    (bal.manual?'<span class="rm">수동 지급일수(연차 일수 입력값)</span>':'<span class="rm">'+esc(c.label)+'</span>')+'</td></tr>';
+  h+='<tr><th class="l">이월·조정</th><td>'+(bal.adjust?((bal.adjust>0?'+':'')+hrmFmt(bal.adjust)+'일'):'0일')+'</td></tr>';
+  h+='<tr><th class="l">고용승계 전 사용 차감</th><td>'+(bal.carry?('−'+hrmFmt(bal.carry)+'일'):'0일')+'</td></tr>';
+  h+='<tr><th class="l">'+esc(bal.year)+'년 사용</th><td>'+hrmFmt(bal.used)+'일'+
+    (usedRows.length?' <span class="rm">'+usedRows.map(r=>esc(String(r.date).slice(5))+' '+esc(leaveShort(r.leave))+' '+hrmFmt(hrmLeaveNeed(r))+'일').join(', ')+'</span>':'')+'</td></tr>';
+  h+='<tr><th class="l">잔여 연차</th><td><b>'+hrmFmt(bal.remain)+'일 ('+hrmFmt(bal.remain*8)+'시간)</b></td></tr>';
+  h+='</tbody></table>';
+  h+='<div class="qc-note" style="margin-top:8px">근거: '+esc(HRM_LAW.annual)+' — 1년 미만은 매 1개월 개근 시 1일(최대 11일), 1년 이상은 15일, 3년 이상은 최초 1년 초과 계속근로연수 매 2년마다 1일 가산(최대 25일).</div>';
+  if(proxy) h+='<div class="qc-note">'+esc(HRM_LAW.proxy)+'</div>';
+  if(bal.remain<1) h+='<div class="qc-note on" style="color:#b3473a;font-weight:700">'+esc(hrmBlockMsg(bal))+'</div>';
+  h+='</div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">닫기</button></div>';
+  ERP.openModal(h);
+};
+
+/* ---------------- 공가·교육 인정기준 안내 모달 ---------------- */
+HRM.gonggaGuide=function(){
+  let h='<div class="modal-h"><div><b>공가·교육 인정기준</b>'+
+    '<div class="sub">'+esc(HRM_LAW.gosi)+' · '+esc(HRM_LAW.detail)+'</div></div>'+
+    '<button class="x" onclick="ERP.closeModal()">✕</button></div>';
+  h+='<div class="modal-b">';
+  const grps=['유급','소요시간','교육'];
+  grps.forEach(g=>{
+    h+='<div class="qc-lab" style="margin-top:6px">'+(g==='유급'?'유급 — 1일 최대 8시간 인정':(g==='소요시간'?'실제 소요시간 — 1일 8시간 내(수유·임산부단축·육아기단축은 1일 최대 2시간)':'교육·출장 — 1일 8시간 내 실제 소요시간'))+'</div>';
+    h+='<table class="qcgrid" style="min-width:0"><thead><tr><th class="l">구분</th><th>한도</th><th class="l">증빙자료</th></tr></thead><tbody>';
+    HRM_GONGGA.filter(x=>x.grp===g).forEach(e=>{
+      h+='<tr><td class="nm">'+esc(e.nm)+'</td><td class="rm">'+esc(e.limit)+'</td><td class="rm" style="text-align:left">'+esc(e.ev)+'</td></tr>';
+    });
+    h+='</tbody></table>';
+  });
+  h+='<div class="qc-note" style="margin-top:8px">근무표에서 <b>공가</b>를 고르면 공단연동 상세신고 <b>01/01</b>, <b>교육</b>은 <b>01/06</b>으로 나갑니다. '+esc(HRM_LAW.proxy)+'</div>';
+  h+='</div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">닫기</button></div>';
+  ERP.openModal(h);
+};
 </script>
 <style>
 /* ============================================================
@@ -9554,7 +10224,8 @@ shiftWork(ym, staff){
   let work=0, annualDays=0, holidayWork=0, nightWork=0;
   recs.forEach(r=>{
     if(r.leave){
-      if(r.leave==='연차') annualDays+=1;
+      if(typeof hrmLeaveNeed==='function' && /^(연차|반차|시간연차)$/.test(String(r.leave))) annualDays+=hrmLeaveNeed(r);
+      else if(r.leave==='연차') annualDays+=1;
       else if(r.leave==='반차') annualDays+=0.5;
       return;
     }
@@ -10012,7 +10683,7 @@ payslipDoc(rec){
   let h='<div class="pay-slip">';
   h+='<div class="ps-title">임금 명세서</div>';
   h+='<div class="ps-sub">근로기준법 시행령 [별지 제17호의2서식] 참고 · '+esc(payMonthLbl(ym))+'분'+(rec.retired?'<span class="ps-retired">퇴직 후 지급'+(rec.note?' · '+esc(rec.note):'')+'</span>':'')+'</div>';
-  h+='<table class="ps-info"><tr><th>사업장</th><td colspan="3">'+esc(db.org.name)+'</td><th>지급일</th><td>'+esc(payDate)+'</td></tr>'+'<tr><th>성명</th><td>'+esc(rec.staff)+'</td><th>생년월일</th><td>'+esc((st.printBirth!==false && s.birth)?s.birth:'')+'</td><th>직종</th><td>'+esc(s.role||'')+'</td></tr>'+'<tr><th>입사일</th><td>'+esc(s.empDate||'')+'</td><th>근로계약기간</th><td colspan="3">'+esc(period)+'</td></tr>'+'<tr><th>통상시급</th><td>'+(L.manual?'-':money(nil(L.rate))+'원')+'</td><th>근로일수</th><td>'+(L.manual?'-':esc(String(nil(L.workDays)))+'일')+'</td><th>급여구분</th><td>'+esc(L.kind||(c.kind||''))+'</td></tr></table>';
+  h+='<table class="ps-info"><tr><th>사업장</th><td colspan="3">'+esc(db.org.name)+'</td><th>지급일</th><td>'+esc(payDate)+'</td></tr>'+'<tr><th>성명</th><td>'+esc(rec.staff)+'</td><th>생년월일</th><td>'+esc((st.printBirth!==false && s.birth)?s.birth:'')+'</td><th>직종</th><td>'+esc(s.role||'')+'</td></tr>'+'<tr><th>입사일</th><td>'+esc((typeof hrmHireDate==='function'?hrmHireDate(s):s.empDate)||'')+'</td><th>근로계약기간</th><td colspan="3">'+esc(period)+'</td></tr>'+'<tr><th>통상시급</th><td>'+(L.manual?'-':money(nil(L.rate))+'원')+'</td><th>근로일수</th><td>'+(L.manual?'-':esc(String(nil(L.workDays)))+'일')+'</td><th>급여구분</th><td>'+esc(L.kind||(c.kind||''))+'</td></tr></table>';
   h+='<table class="ps-t"><thead><tr><th colspan="2">지급 항목</th><th colspan="2">공제 항목</th></tr></thead><tbody>'+rows+'</tbody></table>';
   h+='<div class="ps-net"><span>차인지급액</span><b>'+money(nil(L.net))+'원</b></div>';
   h+='<div class="ps-note">';
@@ -10264,7 +10935,7 @@ subsidyCalc(staff, ym){
   ym=ym||thisMonth();
   const s=this.staff(staff)||{};
   const sub=this.subOf(staff);
-  const autoM=this.tenureMonths(s.empDate, ym);
+  const autoM=this.tenureMonths((typeof hrmHireDate==='function'?hrmHireDate(s):s.empDate), ym);
   const months=(sub.monthsOverride!=='' && sub.monthsOverride!=null && isFinite(Number(sub.monthsOverride)))?Number(sub.monthsOverride):autoM;
   const roleOk=PAY_TENURE_ROLES.indexOf(String(s.role||''))>=0;
   const band=roleOk?this.tenureBand(months):null;
@@ -10285,7 +10956,7 @@ subsidyCalc(staff, ym){
       else if(seniorAmt!==150000) seniorWarn.push('기준 금액 150,000원과 다름');
     }
   }
-  return {staff, role:s.role||'', empDate:s.empDate||'', months, autoMonths:autoM, override:(months!==autoM), band, tenureAmt, farmAmt, isCare, seniorOk, seniorClaim, seniorEligible:se.eligible, seniorLimit:se.limit, seniorResidents:se.residents, seniorMonths:se.months, seniorHours:se.hours, seniorReasons, seniorWarn, seniorAmt, total:tenureAmt+farmAmt+seniorAmt};
+  return {staff, role:s.role||'', empDate:(typeof hrmHireDate==='function'?hrmHireDate(s):(s.empDate||'')), months, autoMonths:autoM, override:(months!==autoM), band, tenureAmt, farmAmt, isCare, seniorOk, seniorClaim, seniorEligible:se.eligible, seniorLimit:se.limit, seniorResidents:se.residents, seniorMonths:se.months, seniorHours:se.hours, seniorReasons, seniorWarn, seniorAmt, total:tenureAmt+farmAmt+seniorAmt};
 },
 /* 선임요양보호사 수당 요건 검증 (고시 제11조의6·제11조의7)
    입소자 25명 이상(25명마다 1명) · 시설급여기관 요양보호사 60개월(월 120시간) 이상 · 승급교육·지정
@@ -10296,7 +10967,7 @@ seniorEval(staff, ym){
   const sub=this.subOf(staff);
   const n=((db.residents||[]).filter(r=>r.status!=='퇴소')).length;
   const limit=n>=25?Math.floor(n/25):0;
-  const months=this.tenureMonths(s.empDate, ym);
+  const months=this.tenureMonths((typeof hrmHireDate==='function'?hrmHireDate(s):s.empDate), ym);
   let hours=0;
   try{ const sw=this.shiftWork(ym, staff); hours=Math.round((Number(sw&&sw.work)||0)*10)/10; }catch(e){}
   const reasons=[], warn=[];
@@ -10438,12 +11109,14 @@ function payMonthlyView(){
   if(!rows.length){
     h+='<div class="empty"><div class="em">'+ic('wallet')+'</div>'+esc(payMonthLbl(ym))+'에는 생성된 급여명세서가 없습니다.<br><span style="font-size:14.95px">[급여명세서 일괄생성]을 누르면 재직 직원 명세서가 생성됩니다.</span></div>';
   } else {
-    h+='<div class="tbl-wrap"><table class="tbl" id="payLedgerTable"><thead><tr><th>성명</th><th>직종</th><th>급여구분</th><th>근무형태</th><th>근로일수</th><th style="text-align:right">지급합계</th><th style="text-align:right">공제합계</th><th style="text-align:right">차인지급액</th><th>상태</th><th style="text-align:right;width:150px">관리</th></tr></thead><tbody>';
+    h+='<div class="tbl-wrap"><table class="tbl" id="payLedgerTable"><thead><tr><th>성명</th><th>직종</th><th>급여구분</th><th>근무형태</th><th>근로일수</th><th title="근로기준법 제60조 발생 연차 기준 — 이월·조정·승계 차감·사용 반영 잔여">잔여연차</th><th style="text-align:right">지급합계</th><th style="text-align:right">공제합계</th><th style="text-align:right">차인지급액</th><th>상태</th><th style="text-align:right;width:150px">관리</th></tr></thead><tbody>';
     rows.forEach(r=>{
       const L=r.lines||{}; const c=PAY.contractOf(r.staff, ym)||{};
       const pat=c.usePattern==='사용' && c.patternId?(PAY.pat(c.patternId)||{}).name||'':(c.usePattern==='미사용'?'미사용':'');
+      const lstf=(db.staff||[]).find(x=>x.name===r.staff)||{};
+      const lb=(typeof hrmBalance==='function')?hrmBalance(lstf, ym):null;
       h+='<tr data-staff="'+esc(r.staff)+'"><td class="name">'+esc(r.staff)+(r.retired?' <span class="bdg bad">퇴직 후 지급</span>':'')+'</td><td>'+esc(PAY.roleOf(r.staff)||'-')+'</td><td>'+esc(L.kind||c.kind||'-')+'</td><td>'+esc(pat||'-')+'</td>'+
-        '<td class="num">'+(Number(L.workDays)||0)+'일</td><td class="num">'+money(L.gross)+'</td><td class="num">'+money(L.deduct)+'</td><td class="num"><b>'+money(L.net)+'</b></td>'+
+        '<td class="num">'+(Number(L.workDays)||0)+'일</td><td class="num">'+(lb?('<button class="lnk" title="연차 상세" onclick="HRM.annualModal(\''+esc(r.staff)+'\',\''+ym+'\')">'+hrmFmt(lb.remain)+'일</button>'):'-')+'</td><td class="num">'+money(L.gross)+'</td><td class="num">'+money(L.deduct)+'</td><td class="num"><b>'+money(L.net)+'</b></td>'+
         '<td>'+(closed?'<span class="bdg amber">마감</span>':'<span class="bdg ok">작성</span>')+'</td>'+
         '<td><div class="rowact">'+
           '<button class="btn sm" onclick="PAY.printPayslip(\''+ym+'\',\''+esc(r.staff)+'\')">명세서</button>'+
@@ -11089,7 +11762,7 @@ function paySubsidyCard(ym){
         (cal.seniorOk?('<input type="number" class="flt ps_samt" data-st="'+esc(s.name)+'" value="'+(Number(sub.seniorAmt)||0)+'" style="width:90px">원<label class="pay-chkline"><input type="checkbox" class="ps_log" data-st="'+esc(s.name)+'"'+(sub.seniorLog?' checked':'')+'>업무일지</label>'+
           (cal.seniorClaim&&!cal.seniorEligible?'<div class="pay-mini" id="seniorBad-'+esc(s.name)+'" style="color:#b3473a;font-weight:700">선임기준 미충족 — '+esc(cal.seniorReasons.join(', '))+'</div>':'')+
           ((cal.seniorWarn&&cal.seniorWarn.length)?'<div class="pay-mini" style="color:#b26a00">'+esc(cal.seniorWarn.join(' · '))+'</div>':'')):'<span class="bdg mute">선임자격없음</span>')):'<span class="pay-mini">-</span>';
-      return '<tr data-st="'+esc(s.name)+'"><td class="name">'+esc(s.name)+'</td><td>'+esc(s.role||'')+'</td><td>'+esc(s.empDate||'')+'</td><td>'+monCell+'</td><td>'+band+'</td>'+
+      return '<tr data-st="'+esc(s.name)+'"><td class="name">'+esc(s.name)+'</td><td>'+esc(s.role||'')+'</td><td>'+esc((typeof hrmHireDate==='function'?hrmHireDate(s):s.empDate)||'')+'</td><td>'+monCell+'</td><td>'+band+'</td>'+
         '<td><label class="pay-chkline"><input type="checkbox" class="ps_farm" data-st="'+esc(s.name)+'"'+(sub.farm?' checked':'')+'>대상</label></td>'+
         '<td>'+senior+'</td><td class="num" data-caltot="'+esc(s.name)+'"><b>'+money(cal.total)+'</b>원</td></tr>';
     }).join('')+'</tbody></table></div>';
@@ -14408,7 +15081,8 @@ if(typeof RS!=='undefined') RS.hook.week=function(){ const el=document.getElemen
 
 /* ---------------- 장기근속 현황 ---------------- */
 function tenureOf(s){
-  const d=new Date((s.empDate||'2020-01-01')+'T00:00:00');
+  const hd=(typeof hrmHireDate==='function'?hrmHireDate(s):'')||s.empDate||'2020-01-01';
+  const d=new Date(hd+'T00:00:00');
   const m=(TODAY.getFullYear()-d.getFullYear())*12+(TODAY.getMonth()-d.getMonth());
   return m;
 }
@@ -14424,7 +15098,7 @@ function vTenure(){
   html+='<div class="card"><div class="card-h"><h2>장기근속 현황 (지표 43)</h2><span class="note">입사일 기준 자동 계산</span><div class="right"><button class="btn sm" onclick="ERP.printTenure()">'+ic('print')+'인쇄</button><button class="btn sm" onclick="ERP.csvTenure()">'+ic('down')+'CSV</button></div></div>'+
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>성명</th><th>직종</th><th>입사일</th><th>근속</th><th>장기근속</th><th>건강검진</th><th>근골격계</th></tr></thead><tbody>'+
     arr.map(s=>{ const m=tenureOf(s);
-      return '<tr><td class="name">'+esc(s.name)+'</td><td>'+esc(s.role)+'</td><td>'+esc(s.empDate)+'</td>'+
+      return '<tr><td class="name">'+esc(s.name)+'</td><td>'+esc(s.role)+'</td><td>'+esc((typeof hrmHireDate==='function'?hrmHireDate(s):s.empDate))+'</td>'+ 
         '<td class="num">'+Math.floor(m/12)+'년 '+(m%12)+'개월</td>'+
         '<td>'+(m>=12?'<span class="bdg ok">대상</span>':'<span class="bdg mute">-</span>')+'</td>'+
         '<td>'+esc(s.health||'-')+'</td><td>'+esc(s.msk||'-')+'</td></tr>'; }).join('')+
