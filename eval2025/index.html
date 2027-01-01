@@ -17291,6 +17291,100 @@ CFP.billTab = function(id){
 </script>
 <script>
 /* ============================================================
+   CFP ⑦ 기능회복·프로그램 — 5-4 프로그램 정보관리(유형·진행과정 마스터) ·
+                              5-6 프로그램 연간계획(목표·주 횟수·그룹) + A4
+   ============================================================ */
+'use strict';
+
+const CFP_PRG_KINDS=['신체기능','인지기능','여가활동','지역사회','기타'];
+const CFP_PRG_STD={'신체기능':2,'인지기능':3,'여가활동':2};   /* 평가 31~33: 계획에 따라 주 2/3/2회 이상 실시 */
+
+CFP.reg('progtype', {menu:'prog', nm:'프로그램 정보관리', desc:'케어포 5-4 프로그램 정보관리 — 프로그램 유형·진행과정 마스터(진행자·시간·장소·진행과정·사용여부)', sign:true,
+  f:[{k:'kind',l:'유형',t:'select',o:['신체기능','인지기능','여가활동','지역사회','기타'],w:75,req:1},
+     {k:'name',l:'프로그램명',t:'text',w:140,req:1},{k:'leader',l:'진행자',t:'staff',w:75},
+     {k:'minutes',l:'시간(분)',t:'num',w:70,min:0,max:240},{k:'place',l:'장소',t:'text',w:90},
+     {k:'progress',l:'진행과정',t:'area',w:260},{k:'use',l:'사용',t:'select',o:['사용','중지'],w:55},{k:'note',l:'비고',t:'text',w:100}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    const P=typeof CFP.sdStaff==='function'?CFP.sdStaff:null;
+    return [
+      ['신체기능','관절운동 체조','','20','프로그램실','준비운동(5분) → 관절 가동범위 운동(10분) → 정리운동(5분) · 휠체어·의자 앉아 진행','사용',''],
+      ['신체기능','기능회복 체조','','20','프로그램실','도입(스트레칭) → 전개(보행·균형 훈련) → 마무리(호흡 운동) · 개별 보조','사용',''],
+      ['인지기능','회상 프로그램','','30','프로그램실','도입(인사·날짜 확인) → 전개(옛 사진·노래로 회상) → 마무리(소감 나누기)','사용',''],
+      ['인지기능','두뇌 체조(인지자극)','','30','프로그램실','도입(집중력 게임) → 전개(퍼즐·분류·계산 활동) → 마무리(칭찬·정리)','사용',''],
+      ['여가활동','음악 활동','','30','식당·프로그램실','도입(좋아하는 노래 신청) → 전개(합창·악기 연주) → 마무리(박수·소감)','사용',''],
+      ['여가활동','미술 활동','','30','프로그램실','도입(작품 소개) → 전개(색칠·그리기·만들기) → 마무리(작품 전시)','사용','']
+    ].map(r=>{ if(P){ r[2]=P(6); } return r; }); }});
+
+CFP.reg('progyear', {menu:'prog', cf:true, nm:'프로그램 연간계획', desc:'케어포 5-6 프로그램 계획 — 연도별 프로그램 계획(유형·목표·대상 그룹·주 횟수·회기 시간)과 A4 출력·평가 31~33번 주 횟수 점검', sign:true,
+  f:[{k:'year',l:'연도',t:'text',w:60,req:1,pat:'^\\d{4}$',patMsg:'연도는 4자리 숫자로 입력하세요(예 2027)'},
+     {k:'kind',l:'유형',t:'select',o:['신체기능','인지기능','여가활동','지역사회','기타'],w:75,req:1},
+     {k:'name',l:'프로그램명',t:'text',w:130,req:1},{k:'goal',l:'목표',t:'text',w:170,req:1},
+     {k:'group',l:'대상 그룹',t:'select',o:['전체','A그룹','B그룹','C그룹','개별'],w:65},
+     {k:'perWeek',l:'주 횟수',t:'num',w:65,req:1,min:0,max:7},{k:'minutes',l:'회기(분)',t:'num',w:65,min:0,max:240},
+     {k:'content',l:'세부 내용',t:'area',w:220},{k:'writer',l:'작성자',t:'staff',w:75},{k:'date',l:'작성일',t:'date',w:100}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    const y=String(TODAY.getFullYear());
+    return [
+      [y,'신체기능','관절운동 체조','관절 구축 예방과 잔존 근력 유지','A그룹',2,20,'관절 가동범위 운동 주 2회, 그룹별 실시','',dAgo(20)],
+      [y,'신체기능','기능회복 체조','보행·균형 능력 유지','B그룹',2,20,'보행기·평행봉 훈련 주 2회','',dAgo(20)],
+      [y,'인지기능','회상 프로그램','기억력 유지와 정서 안정','전체',3,30,'옛 사진·노래를 활용한 회상 활동 주 3회','',dAgo(20)],
+      [y,'인지기능','두뇌 체조(인지자극)','주의집중·지남력 유지','C그룹',3,30,'퍼즐·분류·계산 등 인지자극 활동 주 3회','',dAgo(20)],
+      [y,'여가활동','음악 활동','정서 표현과 사회적 교류','전체',2,30,'합창·악기 연주 등 여가활동 주 2회','',dAgo(20)]
+    ].map(r=>{ r[8]=(typeof CFP.sdStaff==='function'?CFP.sdStaff(6):''); return r; }); }});
+
+CFP.pp = function(){ const s=CFP.st.progplan||(CFP.st.progplan={year:String(TODAY.getFullYear())}); return s; };
+CFP.ppYear = function(d){ const s=CFP.pp(); s.year=String(Number(s.year)+d); CFP.rr(); };
+CFP.ppRows = function(){ const y=CFP.pp().year; return CFP.rows('progyear').filter(r=>String(r.year)===String(y)).slice().sort((a,b)=>CFP_PRG_KINDS.indexOf(a.kind)-CFP_PRG_KINDS.indexOf(b.kind)); };
+CFP.ppByKind = function(){
+  const rows=CFP.ppRows(); const out={};
+  CFP_PRG_KINDS.forEach(k=>{ const list=rows.filter(r=>r.kind===k); out[k]={n:list.length, maxWeek:list.reduce((m,r)=>Math.max(m, Number(r.perWeek)||0),0), std:CFP_PRG_STD[k]||0}; });
+  return out;
+};
+CFP.ppKpi = function(){
+  const rows=CFP.ppRows(); const bk=CFP.ppByKind(); const y=CFP.pp().year;
+  const miss=Object.keys(bk).filter(k=>bk[k].std && bk[k].maxWeek<bk[k].std);
+  return ERP.kpiHTML([
+    {l:y+'년 프로그램 계획', v:rows.length, s:'개', cls:rows.length?'':'red', d: rows.length?'유형별 주 횟수 점검':'연간계획 미수립'},
+    {l:'신체기능 주 목표(기준 2회)', v:bk['신체기능'].maxWeek, s:'회', cls:bk['신체기능'].maxWeek>=2?'':'amber'},
+    {l:'인지기능 주 목표(기준 3회)', v:bk['인지기능'].maxWeek, s:'회', cls:bk['인지기능'].maxWeek>=3?'':'amber'},
+    {l:'여가활동 주 목표(기준 2회)', v:bk['여가활동'].maxWeek, s:'회', cls:bk['여가활동'].maxWeek>=2?'':'amber'}
+  ]);
+};
+CFP.ppTable = function(){
+  const rows=CFP.ppRows();
+  if(!rows.length) return '<div class="empty"><div class="em">'+ic('doc')+'</div>'+esc(CFP.pp().year)+'년 프로그램 연간계획이 없습니다 — 아래 [새 기록]으로 수립하세요.</div>';
+  return '<div class="cfp-scroll"><table class="cfp-grid" style="min-width:960px"><thead><tr><th>유형</th><th>프로그램명</th><th>목표</th><th>대상 그룹</th><th>주 횟수</th><th>회기(분)</th><th>세부 내용</th><th>작성자</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td>'+esc(r.kind||'')+'</td><td style="font-weight:700">'+esc(r.name||'')+'</td><td style="text-align:left">'+esc(r.goal||'')+'</td><td>'+esc(r.group||'')+'</td><td style="font-weight:800">'+(Number(r.perWeek)||0)+'</td><td>'+esc(r.minutes||'')+'</td><td style="text-align:left">'+esc(r.content||'')+'</td><td>'+esc(r.writer||'')+'</td></tr>').join('')+
+    '</tbody></table></div>';
+};
+CFP.ppPrint = function(){
+  const y=CFP.pp().year; const rows=CFP.ppRows();
+  const h='<div class="sum"><div>연도 <b>'+esc(y)+'년</b></div><div>프로그램 <b>'+rows.length+'개</b></div>'+CFP_PRG_KINDS.filter(k=>CFP_PRG_STD[k]).map(k=>{ const l=rows.filter(r=>r.kind===k), mx=l.reduce((m,r)=>Math.max(m,Number(r.perWeek)||0),0); return '<div>'+k+' 주 목표 <b>'+mx+'회</b> (기준 '+CFP_PRG_STD[k]+'회)</div>'; }).join('')+'</div>'+
+    '<table><thead><tr><th style="width:46px">유형</th><th style="width:86px">프로그램명</th><th>목표</th><th style="width:40px">그룹</th><th style="width:34px">주</th><th style="width:32px">분</th><th>세부 내용</th><th style="width:42px">작성자</th></tr></thead><tbody>'+
+    (rows.length?rows.map(r=>'<tr><td class="c">'+esc(r.kind||'')+'</td><td>'+esc(r.name||'')+'</td><td>'+esc(r.goal||'')+'</td><td class="c">'+esc(r.group||'')+'</td><td class="c">'+(Number(r.perWeek)||0)+'</td><td class="c">'+esc(r.minutes||'')+'</td><td>'+esc(r.content||'')+'</td><td class="c">'+esc(r.writer||'')+'</td></tr>').join(''):'<tr><td colspan="8" class="c">계획 없음</td></tr>')+
+    '</tbody></table><div class="note">※ 연 1회 이상 수립(프로그램명·목표·대상자·내용·횟수·작성일자, 그룹 분류) — 평가 31(신체기능 주 2회)·32(인지기능 주 3회)·33(여가활동 주 2회) 기준으로 유형별 주 횟수를 점검합니다. 계획에 따라 실시한 기록은 [기능회복·프로그램]의 주간 편성표·프로그램 제공기록에 남깁니다.</div>';
+  CFP.printDoc('프로그램 연간계획('+y+'년)', y+'년 · 프로그램 '+rows.length+'개 · 목표·주 횟수·그룹', h, 'dense');
+};
+CFP.ppCsv = function(){
+  const y=CFP.pp().year; const lines=[['연도','유형','프로그램명','목표','대상 그룹','주 횟수','회기(분)','세부 내용','작성자','작성일'].map(CFP.csvCell).join(',')];
+  CFP.ppRows().forEach(r=>lines.push([r.year,r.kind,r.name,r.goal,r.group,r.perWeek,r.minutes,r.content,r.writer,r.date].map(CFP.csvCell).join(',')));
+  CFP.csv('프로그램_연간계획_'+y, lines);
+};
+CFP.VIEWS.progyear = function(){
+  const s=CFP.pp();
+  let h='<div id="cfp-pp-kpi">'+CFP.ppKpi()+'</div>';
+  h+='<div class="cfp-bar"><button class="btn sm" onclick="CFP.ppYear(-1)">◀ '+(Number(s.year)-1)+'년</button><b style="font-size:17px">'+esc(s.year)+'년</b><button class="btn sm" onclick="CFP.ppYear(1)">'+(Number(s.year)+1)+'년 ▶</button>'+
+    '<span class="sp"></span><button class="btn sm" onclick="CFP.ppPrint()">'+ic('print')+'연간계획 A4 인쇄</button><button class="btn sm" onclick="CFP.ppCsv()">'+ic('down')+'CSV</button></div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>'+esc(s.year)+'년 프로그램 연간계획</h2><span class="note">유형별 주 횟수 목표 · 대상 그룹 · 목표</span></div><div class="card-b">'+CFP.ppTable()+'</div></div>';
+  h+='<div class="sec-h">연간계획 목록<span>수립·수정·삭제 · 연 1회 이상</span></div>';
+  h+=CFP.mod('progyear');
+  h+='<div class="sec-h" style="margin-top:16px">프로그램 유형·진행과정 마스터(5-4)</div>';
+  h+=CFP.mod('progtype');
+  return h;
+};
+</script>
+<script>
+/* ============================================================
    시드 · 화면(대시보드·지표·메뉴·면회·수납·보고서) · 시작
    ============================================================ */
 /* ============================================================
