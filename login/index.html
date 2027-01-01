@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+   © 2026 김종문 (Restree). All rights reserved.
+
+   레스트리 노인장기요양 통합 ERP — 통합 접속 창 (/login/)
+   - 기관기호(숫자) 또는 요양원 이름으로 각 기관의 ERP 로그인 화면을 찾아 이동합니다.
+   - 보안 원칙: 이 창은 비밀번호를 입력받지 않으며 저장·전송하지 않습니다.
+     비밀번호는 이동한 기관의 암호화 로그인 화면(PBKDF2 + AES-256-GCM)에서만
+     직접 입력합니다. URL 쿼리에도 어떤 계정 정보도 싣지 않습니다.
+   - 등록 기관은 공개된 기관명·기관기호·공개 URL 뿐이며, 개인정보·DEK·salt·
+     어르신/직원 명단은 0건입니다.
+   - 외부 CDN·폰트 의존 없는 단일 파일(오프라인 동작). 글꼴: 맑은 고딕.
+  ============================================================================
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>레스트리 노인장기요양 통합 ERP · 통합 접속</title>
+<meta name="description" content="레스트리 노인장기요양 통합 ERP — 기관기호 또는 요양원 이름으로 각 기관의 ERP에 바로 접속하는 통합 접속 창">
+<meta name="theme-color" content="#0A6A9C">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230B63A1'/%3E%3Cstop offset='1' stop-color='%2314B8B0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-family='Malgun Gothic,Arial,sans-serif' font-size='38' font-weight='800' fill='%23fff'%3ER%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#0F2333; --ink2:#365269; --muted:#5F7689;
+    --line:#D3E1EB; --line2:#E8F0F6;
+    --teal:#0E9AA7; --blue:#0B63A1;
+    --ok:#0A6E52; --ok-bg:#E2F6EE; --ok-line:#B4E4D2;
+    --warn:#875800; --warn-bg:#FFF3D9; --warn-line:#EFD898;
+    --err:#AE2F1C; --err-bg:#FDECE7;
+    --brand-grad:linear-gradient(152deg,#073E72 0%,#0A6A9C 46%,#0DA4A6 100%);
+    --btn-grad:linear-gradient(135deg,#14B8B0 0%,#0C8EAA 52%,#0B63A1 100%);
+    --shadow:0 34px 70px -34px rgba(6,48,90,.45), 0 2px 6px rgba(6,48,90,.06);
+    --font:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    min-height:100vh;
+    font-family:var(--font);
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 560px at 8% -12%, #D9F1F2 0%, rgba(217,241,242,0) 62%),
+      radial-gradient(900px 520px at 104% 112%, #D9E9FA 0%, rgba(217,233,250,0) 62%),
+      linear-gradient(160deg,#F5FBFC 0%,#EAF4F9 100%);
+    background-attachment:fixed;
+    line-height:1.5;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer}
+  input{font-family:inherit}
+  .page{
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;
+    padding:22px 20px 12px;
+  }
+
+  /* ================= 2단 셸 ================= */
+  .shell{
+    width:min(1040px,100%);
+    display:grid;
+    grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);
+    background:#fff;
+    border-radius:26px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    border:1px solid rgba(11,99,161,.10);
+  }
+  .shell > *{min-width:0}
+
+  /* ================= 좌측 브랜드 패널 ================= */
+  .brand{
+    position:relative;
+    overflow:hidden;
+    padding:28px 34px 24px;
+    color:#fff;
+    background:var(--brand-grad);
+    display:flex;flex-direction:column;
+  }
+  .brand::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(420px 300px at 108% -8%, rgba(140,244,236,.34) 0%, rgba(140,244,236,0) 70%),
+      radial-gradient(360px 300px at -12% 112%, rgba(7,34,84,.45) 0%, rgba(7,34,84,0) 70%);
+  }
+  .brand::after{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+    background-image:linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px);
+    background-size:44px 44px;
+    -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 62%);
+    mask-image:linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 62%);
+  }
+  .brand > *{position:relative;z-index:1}
+  .brand-top{display:flex;align-items:center;gap:12px}
+  .brand-emblem{display:inline-flex;flex:none;filter:drop-shadow(0 8px 14px rgba(2,28,60,.35))}
+  .brand-word{display:flex;flex-direction:column;line-height:1.15}
+  .brand-word b{font-size:17px;letter-spacing:.14em;font-weight:800}
+  .brand-word span{font-size:12px;letter-spacing:.32em;opacity:.82;font-weight:700}
+  .brand-title{
+    margin:20px 0 0;
+    font-size:31px;line-height:1.24;font-weight:800;letter-spacing:-.03em;
+    text-shadow:0 2px 12px rgba(2,32,64,.22);
+  }
+  .brand-title em{
+    font-style:normal;
+    background:linear-gradient(90deg,#C9FFF8 0%,#8FE9FF 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand-sub{
+    margin:12px 0 0;font-size:14px;line-height:1.62;color:#D7EEFB;font-weight:500;
+  }
+  .features{
+    list-style:none;margin:6px auto 0;padding:0;
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+    max-width:356px;
+  }
+  .features li{
+    --dm:116px;
+    flex:0 0 auto;
+    width:var(--dm);height:var(--dm);
+    margin:20px 30px;
+    transform:rotate(45deg);
+    border-radius:24px;
+    background:linear-gradient(145deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.08) 100%);
+    border:1px solid rgba(255,255,255,.40);
+    box-shadow:0 18px 30px -18px rgba(2,26,56,.65), inset 0 1px 0 rgba(255,255,255,.38);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .features li:first-child{
+    margin-left:calc(50% - 58px);
+    margin-right:calc(50% - 58px);
+  }
+  .fm{
+    width:78px;
+    transform:rotate(-45deg);
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    text-align:center;
+    font-size:11px;font-weight:700;line-height:1.34;letter-spacing:-.03em;
+    color:#fff;text-shadow:0 1px 3px rgba(2,30,64,.35);
+  }
+  .fm svg{width:22px;height:22px;flex:none}
+  .brand-note{
+    margin-top:auto;
+    display:flex;gap:11px;align-items:flex-start;
+    padding:13px 14px;border-radius:14px;
+    background:rgba(3,30,62,.30);
+    border:1px solid rgba(255,255,255,.20);
+    backdrop-filter:blur(4px);
+  }
+  .brand-note svg{width:20px;height:20px;flex:none;margin-top:1px}
+  .brand-note b{display:block;font-size:12.5px;letter-spacing:.01em}
+  .brand-note span{display:block;font-size:11.5px;line-height:1.5;color:#CDE9F8;margin-top:2px}
+
+  /* ================= 우측 접속 카드 ================= */
+  .card{
+    padding:24px 34px 18px;
+    display:flex;flex-direction:column;justify-content:center;
+    background:
+      radial-gradient(520px 240px at 100% 0%, #EEF9FB 0%, rgba(238,249,251,0) 70%),
+      #fff;
+  }
+  .card-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+  .card-head-ico{
+    flex:none;width:42px;height:42px;border-radius:13px;
+    display:inline-flex;align-items:center;justify-content:center;
+    color:#0B7FA0;
+    background:linear-gradient(145deg,#E3F6F5 0%,#DDEEFB 100%);
+    border:1px solid #C5E4EE;
+  }
+  .card-head-ico svg{width:22px;height:22px}
+  .card-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+  .card-head p{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+
+  .fld{margin-bottom:11px;position:relative}
+  .fld > label{
+    display:flex;align-items:baseline;gap:8px;
+    font-size:12.5px;font-weight:700;color:var(--ink2);
+    margin-bottom:6px;
+  }
+  .opt{font-size:11px;font-weight:600;color:var(--muted)}
+  .opt.lock-opt{color:#0A7A8F;font-weight:700}
+  .in-wrap{position:relative;display:flex;align-items:center}
+  .in-ico{
+    position:absolute;left:13px;top:50%;transform:translateY(-50%);
+    width:19px;height:19px;color:#7E97AA;pointer-events:none;display:inline-flex;
+  }
+  .in-ico svg{width:19px;height:19px}
+  .fld input[type=text], .fld input[type=password]{
+    width:100%;height:50px;
+    border:1.5px solid var(--line);
+    border-radius:13px;
+    padding:0 42px 0 41px;
+    font-size:16px;font-weight:600;color:var(--ink);
+    background:#FBFDFE;
+    outline:none;
+    transition:border-color .15s, box-shadow .15s, background .15s;
+    -webkit-appearance:none;appearance:none;
+  }
+  .fld input::placeholder{color:#93A8B8;font-weight:500;font-size:14.5px}
+  .fld input[type=text]:focus{
+    border-color:#0E9AA7;background:#fff;
+    box-shadow:0 0 0 4px rgba(14,154,167,.14);
+  }
+  .fld input[readonly]{
+    background:linear-gradient(180deg,#F3F8FB 0%,#EEF5F9 100%);
+    border-style:dashed;border-color:#BFD5E2;color:#4E6A80;cursor:not-allowed;
+    padding-right:14px;
+  }
+  .fld input[readonly]::placeholder{color:#5E7F97;font-weight:600;font-size:14px}
+  .fld input[readonly]:focus{box-shadow:0 0 0 4px rgba(11,99,161,.10);border-color:#8EC0D6}
+  .combo-clear{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    width:30px;height:30px;border-radius:50%;border:0;background:#EDF3F7;color:#5E7688;
+    font-size:17px;line-height:1;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  .combo-clear:hover{background:#E0EAF1}
+
+  /* 자동완성 목록 */
+  .list{
+    list-style:none;margin:6px 0 0;padding:6px;
+    position:absolute;left:0;right:0;top:100%;z-index:40;
+    background:#fff;border:1.5px solid #BFE0E8;border-radius:14px;
+    box-shadow:0 24px 46px -18px rgba(6,48,90,.40), 0 3px 10px rgba(6,48,90,.08);
+    max-height:292px;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .opt-item{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 10px;border-radius:10px;cursor:pointer;
+    border:1.5px solid transparent;
+  }
+  .opt-item + .opt-item{margin-top:2px}
+  .opt-item:hover,.opt-item.active{background:#EAF7FA;border-color:#BEE5EC}
+  .o-mark{
+    flex:none;width:34px;height:34px;border-radius:10px;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:14px;color:#fff;letter-spacing:-.02em;
+  }
+  .opt-item.live .o-mark{background:linear-gradient(145deg,#0C8FB0 0%,#0B63A1 100%)}
+  .opt-item.demo .o-mark{background:linear-gradient(145deg,#F2B23E 0%,#D98A12 100%)}
+  .o-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.32}
+  .o-txt b{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .o-txt small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 배지 */
+  .badge{
+    flex:none;display:inline-flex;align-items:center;
+    font-size:10.5px;font-weight:700;line-height:1.2;
+    padding:4px 8px;border-radius:999px;white-space:nowrap;
+  }
+  .badge.live{color:var(--ok);background:var(--ok-bg);border:1px solid var(--ok-line)}
+  .badge.demo{color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-line)}
+
+  /* 매칭 카드 */
+  .match{
+    display:flex;align-items:center;gap:11px;
+    margin-top:8px;padding:10px 12px;border-radius:14px;
+    border:1.5px solid var(--ok-line);background:linear-gradient(135deg,#F0FBF6 0%,#EAF7FB 100%);
+  }
+  .match.demo{border-color:var(--warn-line);background:linear-gradient(135deg,#FFF9EA 0%,#FFF4DC 100%)}
+  .m-mark{
+    flex:none;width:38px;height:38px;border-radius:11px;color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;
+  }
+  .match.live .m-mark{background:linear-gradient(145deg,#0FA875 0%,#0A7D5A 100%)}
+  .match.demo .m-mark{background:linear-gradient(145deg,#F2B23E 0%,#D98A12 100%)}
+  .m-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .m-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .m-top b{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+  .m-txt small{font-size:11.5px;color:var(--ink2);font-weight:600}
+  .m-txt small.m-url{color:#4E7188;font-weight:600;font-family:Consolas,"Malgun Gothic",monospace;font-size:11px}
+  .m-ok{
+    flex:none;width:26px;height:26px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:#0E9A78;color:#fff;font-size:14px;font-weight:800;
+  }
+  .match.demo .m-ok{background:#D98A12}
+
+  .msg{margin:6px 2px 0;font-size:12px;line-height:1.45;color:var(--muted);min-height:0}
+  .msg.bad{color:var(--err);font-weight:700}
+
+  .pw-note{
+    margin:6px 2px 0;font-size:11.5px;line-height:1.55;color:#3F6076;
+    padding:8px 10px;border-radius:10px;background:#F1F8FB;border:1px solid #D7E9F1;
+  }
+  .pw-note b{color:#08486F}
+
+  .checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 2px}
+  .chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer;user-select:none}
+  .chk input{width:18px;height:18px;margin:0;accent-color:#0C8CA8;cursor:pointer}
+  .chk small{font-size:11px;font-weight:600;color:var(--muted)}
+  .auto-note{
+    margin:8px 0 0;padding:8px 10px;border-radius:10px;font-size:11.5px;line-height:1.5;
+    background:#FFF8E6;border:1px solid #F2DDA3;color:#6E4B00;
+  }
+  .auto-note button{border:0;background:none;padding:0;color:#0A6E9C;font-weight:700;text-decoration:underline;font-size:inherit}
+  .auto-note code{font-family:Consolas,monospace;background:#fff;border:1px solid #EED9A2;border-radius:4px;padding:0 4px}
+
+  .go{
+    margin-top:10px;width:100%;height:54px;border:0;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    color:#fff;font-size:17px;font-weight:800;letter-spacing:.01em;
+    background:var(--btn-grad);
+    box-shadow:0 16px 26px -14px rgba(10,120,160,.75), inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .12s, box-shadow .12s, filter .12s;
+  }
+  .go svg{width:21px;height:21px}
+  .go em{font-style:normal;font-weight:700;font-size:14px;opacity:.92;margin-left:1px}
+  .go:hover{filter:brightness(1.05)}
+  .go:active{transform:translateY(1px)}
+  .go:focus-visible{outline:3px solid rgba(11,99,161,.45);outline-offset:2px}
+  .go.busy{opacity:.85;pointer-events:none}
+  .form-msg{margin:8px 2px 0;min-height:0;font-size:12.5px;font-weight:700;color:var(--err)}
+  .form-msg:empty{display:none}
+  .shake{animation:shake .32s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
+
+  .sub-actions{display:flex;gap:10px;margin-top:12px}
+  .ghost{
+    flex:1 1 0;min-width:0;min-height:46px;padding:8px 10px;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    border-radius:12px;border:1.5px solid #C9DDE9;background:#F7FBFD;
+    color:#0E4E76;font-size:12.5px;font-weight:700;line-height:1.3;
+    transition:background .15s,border-color .15s;
+  }
+  .ghost small{font-weight:600;color:#54758C;font-size:11px}
+  .ghost svg{width:17px;height:17px;flex:none}
+  .ghost:hover{background:#EAF6FA;border-color:#9CCFDD}
+  .ghost:focus-visible{outline:3px solid rgba(11,99,161,.35);outline-offset:1px}
+
+  .screen-tip{margin:8px 0 0;font-size:11.5px;color:#8A9DAD;text-align:center;font-weight:600}
+
+  .registry{
+    margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .reg-title{font-size:11px;font-weight:800;color:#7A8FA1;letter-spacing:.06em;flex:none}
+  .reg-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .reg-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:5px 10px;border-radius:999px;border:1px solid #CFE0EA;background:#fff;
+    font-size:11.5px;font-weight:700;color:#27455B;line-height:1.2;
+  }
+  .reg-chip i{width:7px;height:7px;border-radius:50%;flex:none}
+  .reg-chip.live i{background:#0E9A78;box-shadow:0 0 0 3px rgba(14,154,120,.16)}
+  .reg-chip.demo i{background:#E0A22A;box-shadow:0 0 0 3px rgba(224,162,42,.18)}
+  .reg-chip:hover{background:#EEF8FB;border-color:#9FD2E0}
+
+  /* ================= 카드 바깥 하단 버튼 ================= */
+  .outside{
+    width:min(1040px,100%);
+    display:flex;flex-wrap:wrap;gap:12px;
+    margin-top:12px;
+  }
+  .out-btn{
+    display:inline-flex;align-items:center;gap:9px;
+    min-height:50px;padding:10px 18px;
+    background:#fff;border:1.5px solid #CCDDE9;border-radius:14px;
+    color:#1B3E58;font-size:13.5px;font-weight:700;
+    box-shadow:0 10px 22px -16px rgba(6,48,90,.45);
+    transition:background .15s,border-color .15s,transform .1s;
+  }
+  .out-btn svg{width:19px;height:19px;flex:none;color:#0B84A8}
+  .out-btn:hover{background:#F1F9FC;border-color:#9CCFDF}
+  .out-btn:active{transform:translateY(1px)}
+  .out-btn:focus-visible{outline:3px solid rgba(11,99,161,.35);outline-offset:1px}
+
+  .page-foot{
+    width:min(1040px,100%);
+    margin-top:8px;padding-bottom:2px;
+    display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    font-size:11px;color:#8699A9;font-weight:600;
+  }
+
+  /* ================= 모달 ================= */
+  .modal{
+    position:fixed;inset:0;z-index:120;
+    display:flex;align-items:center;justify-content:center;
+    padding:18px;
+    background:rgba(5,28,50,.55);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    overflow-y:auto;
+  }
+  .modal-card{
+    position:relative;
+    width:min(580px,100%);
+    max-height:calc(100vh - 36px);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:#fff;border-radius:22px;
+    padding:28px 28px 22px;
+    box-shadow:0 40px 80px -30px rgba(2,24,50,.65);
+    border:1px solid rgba(11,99,161,.12);
+    animation:pop .18s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  .modal-x{
+    position:absolute;right:14px;top:14px;
+    width:36px;height:36px;border-radius:50%;border:0;background:#EDF3F7;color:#456176;
+    font-size:20px;line-height:1;font-weight:700;
+  }
+  .modal-x:hover{background:#DFEAF1}
+  .modal-card h3{
+    margin:0 36px 6px 0;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.35;color:var(--ink);
+    display:flex;align-items:center;gap:9px;
+  }
+  .modal-card h3 svg{width:22px;height:22px;flex:none;color:#0B84A8}
+  .modal-lead{margin:0 0 14px;font-size:13px;line-height:1.6;color:var(--ink2)}
+  .m-sec{
+    margin-top:12px;padding:13px 14px;border-radius:14px;
+    background:#F5FAFC;border:1px solid #DCEAF2;
+  }
+  .m-sec h4{margin:0 0 6px;font-size:13.5px;font-weight:800;color:#0A4E78;display:flex;align-items:center;gap:7px}
+  .m-sec h4 svg{width:17px;height:17px;flex:none}
+  .m-sec p{margin:0;font-size:12.5px;line-height:1.65;color:#2C475C}
+  .m-sec p + p{margin-top:6px}
+  .m-sec ul,.m-sec ol{margin:0;padding-left:18px;font-size:12.5px;line-height:1.68;color:#2C475C}
+  .m-sec li + li{margin-top:4px}
+  .m-sec b{color:#0F3E5C}
+  .m-sec code{font-family:Consolas,monospace;background:#fff;border:1px solid #D5E4EC;border-radius:4px;padding:0 4px;font-size:12px}
+  .m-steps{display:flex;flex-direction:column;gap:8px}
+  .m-step{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.6;color:#2C475C}
+  .m-step .num{
+    flex:none;width:22px;height:22px;border-radius:50%;background:#0B7FA0;color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;
+  }
+  .store-box{
+    margin-top:12px;padding:12px 14px;border-radius:14px;
+    background:#FFFBF0;border:1px solid #F0DDA6;font-size:12.5px;line-height:1.65;color:#5C4300;
+  }
+  .store-box b{font-weight:800}
+  .store-box .row{display:flex;justify-content:space-between;gap:10px}
+  .store-box .row span:first-child{color:#846A24;font-weight:700;flex:none}
+  .store-box .row span:last-child{text-align:right;min-width:0;word-break:break-all}
+  .demo-links{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+  .demo-link{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 12px;border-radius:12px;border:1.5px solid #CFE2EC;background:#fff;
+    text-decoration:none;color:#123F5E;font-size:12.5px;font-weight:700;line-height:1.35;
+  }
+  .demo-link small{display:block;font-size:11px;font-weight:600;color:#64879D;font-family:Consolas,"Malgun Gothic",monospace}
+  .demo-link span.arr{flex:none;color:#0B84A8;font-weight:800;font-size:14px}
+  .demo-link:hover{background:#EFF9FC;border-color:#9BCFDF}
+  .demo-link.main{border-color:#9ED8D2;background:linear-gradient(135deg,#F0FBF8 0%,#EBF7FB 100%)}
+  .modal-actions{display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end;margin-top:16px}
+  .btn-soft,.btn-warn,.btn-main{
+    min-height:44px;padding:9px 18px;border-radius:12px;font-size:13px;font-weight:800;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;
+  }
+  .btn-soft{border:1.5px solid #C9DDE9;background:#F7FBFD;color:#1B4A67}
+  .btn-soft:hover{background:#EAF5FA}
+  .btn-warn{border:1.5px solid #E9B6A8;background:#FDF0EB;color:#9A2E1A}
+  .btn-warn:hover{background:#FBE3DA}
+  .btn-main{border:0;background:var(--btn-grad);color:#fff;box-shadow:0 12px 22px -12px rgba(10,120,160,.7)}
+  body.modal-open{overflow:hidden}
+
+  /* ================= 자동 연결 이동 오버레이 ================= */
+  .autogo{
+    position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;
+    background:rgba(5,28,50,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:18px;
+  }
+  .autogo-card{
+    width:min(380px,100%);background:#fff;border-radius:20px;padding:26px 22px 20px;text-align:center;
+    box-shadow:0 40px 80px -30px rgba(2,24,50,.65);
+  }
+  .spinner{
+    width:42px;height:42px;margin:0 auto 12px;border-radius:50%;
+    border:4px solid #D5EAF0;border-top-color:#0C8CA8;
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .autogo-card b{display:block;font-size:15px;color:var(--ink);letter-spacing:-.01em}
+  .autogo-card p{margin:5px 0 14px;font-size:12.5px;color:var(--muted)}
+  .autogo-card button{
+    min-height:42px;padding:8px 20px;border-radius:12px;border:1.5px solid #C9DDE9;background:#F7FBFD;
+    font-size:13px;font-weight:800;color:#1B4A67;
+  }
+  .autogo-card button:hover{background:#EAF5FA}
+
+  /* ================= 토스트 ================= */
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);
+    z-index:160;max-width:min(440px,calc(100vw - 28px));
+    padding:11px 16px;border-radius:14px;
+    background:rgba(9,42,66,.95);color:#fff;font-size:12.5px;font-weight:700;line-height:1.5;
+    box-shadow:0 20px 40px -16px rgba(2,24,50,.6);
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;
+    text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ================= 반응형 ================= */
+  @media (max-width: 900px){
+    .page{padding:16px 14px 14px}
+    .shell{grid-template-columns:minmax(0,1fr);border-radius:22px}
+    .brand{padding:22px 18px 18px}
+    .brand-title{margin-top:16px;font-size:24px}
+    .brand-sub{margin-top:8px;font-size:12.5px}
+    .brand-sub br{display:none}
+    .features{flex-wrap:nowrap;gap:7px;max-width:none;margin-top:14px}
+    .features li{
+      flex:1 1 0;min-width:0;width:auto;height:auto;margin:0;
+      transform:none;border-radius:14px;padding:10px 5px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.32);
+    }
+    .features li:first-child{margin:0}
+    .fm{width:auto;transform:none;font-size:11px;gap:4px;line-height:1.3}
+    .fm br{display:none}
+    .fm svg{width:19px;height:19px}
+    .brand-note{margin-top:14px;padding:10px 12px}
+    .card{padding:20px 16px 20px}
+    .card-head h2{font-size:20px}
+    .outside{flex-direction:column;gap:9px;margin-top:14px}
+    .out-btn{width:100%;justify-content:flex-start}
+    .sub-actions{flex-direction:column}
+    .ghost{min-height:44px}
+    .modal{padding:12px;align-items:flex-start}
+    .modal-card{padding:22px 16px 18px;max-height:calc(100vh - 24px);margin:auto 0}
+    .opt-item{align-items:flex-start;flex-wrap:wrap}
+    .o-mark{margin-top:2px}
+    .o-txt{flex:1 1 calc(100% - 46px)}
+    .o-txt b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+    .o-txt small{white-space:normal;line-height:1.4}
+    .o-host{display:none}
+    .opt-item .badge{margin-left:44px;margin-top:4px}
+  }
+  @media (max-width: 380px){
+    .checks{gap:6px 12px}
+    .chk{font-size:12.5px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ================= 2단 카드 ================= -->
+  <main class="shell" aria-label="레스트리 노인장기요양 통합 ERP 통합 접속">
+
+    <!-- 좌측 브랜드 패널 -->
+    <section class="brand" aria-label="레스트리 소개">
+      <div class="brand-top">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="44" height="44">
+            <rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
+            <path d="M16 36V12h9.5c4.7 0 8 2.9 8 7.3 0 3.4-1.8 5.9-4.8 6.9L34 36h-5.2l-4.5-9.1h-3.5V36H16zm4.8-13.1h4.2c2.4 0 3.9-1.3 3.9-3.3 0-2-1.5-3.2-3.9-3.2h-4.2v6.5z" fill="#fff"/>
+            <circle cx="35.4" cy="11.6" r="3.4" fill="#8FF0E4"/>
+          </svg>
+        </span>
+        <span class="brand-word"><b>RESTREE</b><span>레스트리</span></span>
+      </div>
+
+      <h1 class="brand-title">레스트리<br>노인장기요양 <em>통합 ERP</em></h1>
+      <p class="brand-sub">기관기호 또는 요양원 이름 하나로,<br>각 기관의 ERP에 바로 접속합니다.</p>
+
+      <ul class="features" aria-label="레스트리 ERP 3대 특징">
+        <li>
+          <span class="fm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m8.8 15 2.2 2.2 4.2-4.4"/></svg>
+            <span>보호자<br>면회예약 연동</span>
+          </span>
+        </li>
+        <li>
+          <span class="fm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 19.5c.6-3.3 3-5.2 6.2-5.2s5.6 1.9 6.2 5.2"/><circle cx="17.2" cy="8.8" r="2.5"/><path d="M16.6 14.4c2.6.2 4.2 1.8 4.8 4.6"/></svg>
+            <span>직원·급여·연차<br>통합관리</span>
+          </span>
+        </li>
+        <li>
+          <span class="fm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19 6v5.4c0 4.3-2.8 7.6-7 9.4-4.2-1.8-7-5.1-7-9.4V6l7-2.8z"/><path d="m8.8 12 2.3 2.3 4.2-4.4"/></svg>
+            <span>부당청구·고시<br>자동점검</span>
+          </span>
+        </li>
+      </ul>
+
+      <div class="brand-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#9CE9E0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19 6v5.4c0 4.3-2.8 7.6-7 9.4-4.2-1.8-7-5.1-7-9.4V6l7-2.8z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>
+        <div>
+          <b>기관별 암호화 로그인</b>
+          <span>비밀번호는 통합 접속 창에 입력·저장되지 않으며, 각 기관의 암호화 로그인 화면에서만 처리됩니다.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 우측 통합 접속 카드 -->
+    <section class="card" aria-label="통합 접속">
+      <div class="card-head">
+        <span class="card-head-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M4 12h11"/><path d="m10.5 7.5 4.5 4.5-4.5 4.5"/></svg>
+        </span>
+        <div>
+          <h2>통합 접속</h2>
+          <p>기관기호(숫자) 또는 요양원 이름을 입력하면 해당 기관 ERP를 실시간으로 찾아 드립니다.</p>
+        </div>
+      </div>
+
+      <form id="loginForm" novalidate autocomplete="off">
+        <!-- 1. 기관기호·이름 -->
+        <div class="fld combo-area">
+          <label for="instInput">기관기호 또는 요양원 이름</label>
+          <div class="combo-wrap">
+            <div class="in-wrap">
+              <span class="in-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              </span>
+              <input id="instInput" name="instInput" type="text" role="combobox"
+                     aria-expanded="false" aria-controls="instList" aria-autocomplete="list"
+                     aria-describedby="instMsg" aria-label="기관기호 또는 요양원 이름"
+                     placeholder="예) 14159000634 · 비봉 · 화성 · 레스트리"
+                     autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+              <button type="button" id="instClear" class="combo-clear" aria-label="입력 지우기" hidden>×</button>
+            </div>
+            <ul id="instList" class="list" role="listbox" aria-label="기관 검색 결과" hidden></ul>
+          </div>
+          <p id="instMsg" class="msg" aria-live="polite"></p>
+          <div id="matchBox" class="match" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <!-- 2. 아이디 -->
+        <div class="fld">
+          <label for="userId">아이디 <span class="opt" title="입력한 아이디는 통합 접속 시 클립보드에 복사되어 기관 로그인 창에서 바로 붙여넣을 수 있습니다.">선택 — 입력하면 복사해 드립니다</span></label>
+          <div class="in-wrap">
+            <span class="in-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.7-4 3.7-6 7.5-6s6.8 2 7.5 6"/></svg>
+            </span>
+            <input id="userId" name="userId" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="기관 계정 아이디 (비우고 접속해도 됩니다)">
+          </div>
+        </div>
+
+        <!-- 3. 비밀번호 (이 창에서는 입력하지 않음) -->
+        <div class="fld">
+          <label for="userPw">비밀번호 <span class="opt lock-opt">🔒 이 창에서는 입력하지 않습니다</span></label>
+          <div class="in-wrap">
+            <span class="in-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>
+            </span>
+            <input id="userPw" name="userPw" type="password" readonly tabindex="0"
+                   autocomplete="off" data-lpignore="true" aria-describedby="pwNote"
+                   placeholder="기관 암호화 창에서 직접 입력">
+          </div>
+          <p class="pw-note" id="pwNote">통합 접속 창은 비밀번호를 <b>입력받지 않고 저장·전송하지도 않습니다.</b> [통합 접속]을 누르면 해당 기관의 암호화 로그인 화면으로 바로 이동하고, 비밀번호는 그 기관 화면에서만 직접 입력합니다.</p>
+        </div>
+
+        <!-- 저장 옵션 -->
+        <div class="checks">
+          <label class="chk"><input type="checkbox" id="optSaveInst"><span>기관기호/이름 저장</span></label>
+          <label class="chk"><input type="checkbox" id="optSaveId"><span>아이디 저장</span></label>
+          <label class="chk"><input type="checkbox" id="optAuto"><span>자동 연결 <small>(다음부터 바로 기관 창 열기)</small></span></label>
+        </div>
+        <p class="auto-note" id="autoNote" hidden>자동 연결이 켜져 있습니다. 끄려면 체크를 풀거나 <button type="button" data-open="mTrouble">자동 접속 안내 → 저장 초기화</button>, 주소 끝에 <code>#stay</code>를 붙여 여세요.</p>
+
+        <button type="submit" id="goBtn" class="go">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M4 12h11"/><path d="m10.5 7.5 4.5 4.5-4.5 4.5"/></svg>
+          <span>통합 접속</span><em>로그인</em>
+        </button>
+        <p id="formMsg" class="form-msg" role="alert" aria-live="assertive"></p>
+      </form>
+
+      <div class="sub-actions">
+        <button type="button" class="ghost" id="btnInquiry">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="12" rx="2.4"/><path d="M12 8v12M3.5 12.5h17"/><path d="M12 8c-1.4-3-5.4-3.2-5.4-.8 0 1.6 2.4 1.8 5.4.8zm0 0c1.4-3 5.4-3.2 5.4-.8 0 1.6-2.4 1.8-5.4.8z"/></svg>
+          <span>신규 기관 도입 문의 <small>(데모 체험)</small></span>
+        </button>
+        <button type="button" class="ghost" id="btnFind">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.2" cy="15.8" r="4.2"/><path d="m11.2 12.8 8.3-8.3M16.5 7.5l2.6 2.6M14 10l1.8 1.8"/></svg>
+          <span>아이디·비밀번호 찾기 안내</span>
+        </button>
+      </div>
+
+      <p class="screen-tip">※ PC 모니터 1600×900 이상(20인치 이상)에서 가장 편하게 사용할 수 있습니다.</p>
+
+      <div class="registry" aria-label="등록 기관">
+        <span class="reg-title">등록 기관</span>
+        <div class="reg-chips" id="regChips"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 카드 바깥 하단 버튼 2개 -->
+  <div class="outside">
+    <button type="button" class="out-btn" id="btnShortcut">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="13" rx="2.4"/><path d="M8 20h8M12 17v3"/><circle cx="12" cy="10.5" r="3"/><path d="M12 9.2v2.6M10.7 10.5h2.6"/></svg>
+      <span>바탕화면에 바로가기 추가 안내</span>
+    </button>
+    <button type="button" class="out-btn" id="btnTrouble">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-8.2 10.7"/><path d="M3.5 4v5h5"/><path d="M12 8v4.4l2.8 1.8"/></svg>
+      <span>자동 접속/로그인이 안 될 경우 안내</span>
+    </button>
+  </div>
+
+  <footer class="page-foot">
+    <span>© 2026 김종문 (Restree). All rights reserved. · 무단 복제·배포·유출 금지</span>
+    <span>레스트리 노인장기요양 통합 ERP · 통합 접속 창 v1.0</span>
+  </footer>
+</div>
+
+<!-- ================= 모달 1: 바로가기 추가 안내 ================= -->
+<div class="modal" id="mShortcut" role="dialog" aria-modal="true" aria-labelledby="mShortcutTitle" hidden>
+  <div class="modal-card">
+    <button type="button" class="modal-x" data-close aria-label="닫기">×</button>
+    <h3 id="mShortcutTitle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="13" rx="2.4"/><path d="M8 20h8M12 17v3"/><circle cx="12" cy="10.5" r="3"/><path d="M12 9.2v2.6M10.7 10.5h2.6"/></svg>
+      바탕화면·홈 화면에 바로가기 추가 안내
+    </h3>
+    <p class="modal-lead">이 통합 접속 창을 바탕화면(PC) 또는 홈 화면(휴대폰)에 바로가기로 추가해 두면, 다음부터 한 번에 열 수 있습니다.</p>
+
+    <div class="m-sec">
+      <h4>🖥 Windows PC — Chrome</h4>
+      <p>주소 표시줄 오른쪽의 <b>[설치]</b> 아이콘을 누르거나, 오른쪽 위 <b>⋮ → 저장 및 공유 → 바로가기 만들기</b>를 선택한 뒤 이름을 입력하고 <b>[만들기]</b>를 누르면 바탕화면에 바로가기가 생깁니다.</p>
+    </div>
+    <div class="m-sec">
+      <h4>🖥 Windows PC — Edge</h4>
+      <p>오른쪽 위 <b>⋯ → 앱 → 이 사이트를 앱으로 설치</b>, 또는 <b>⋯ → 추가 도구 → 바로가기에 추가</b>를 선택합니다.</p>
+    </div>
+    <div class="m-sec">
+      <h4>📱 Android — Chrome</h4>
+      <p>오른쪽 위 <b>⋮ → 홈 화면에 추가</b> → <b>[추가]</b>를 누르면 홈 화면에 아이콘이 생깁니다.</p>
+    </div>
+    <div class="m-sec">
+      <h4>📱 iPhone — Safari</h4>
+      <p>아래쪽 <b>공유(⬆) → 홈 화면에 추가</b> → 오른쪽 위 <b>[추가]</b>를 누릅니다.</p>
+    </div>
+    <div class="m-sec">
+      <h4>💡 참고</h4>
+      <p>바로가기는 지금 이 페이지 주소를 저장합니다. 주소를 복사해 두려면 아래 <b>[현재 주소 복사]</b>를 누르세요.</p>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-soft" id="btnCopyUrl">현재 주소 복사</button>
+      <button type="button" class="btn-main" data-close>확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 모달 2: 자동 접속/로그인 오류 안내 ================= -->
+<div class="modal" id="mTrouble" role="dialog" aria-modal="true" aria-labelledby="mTroubleTitle" hidden>
+  <div class="modal-card">
+    <button type="button" class="modal-x" data-close aria-label="닫기">×</button>
+    <h3 id="mTroubleTitle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-8.2 10.7"/><path d="M3.5 4v5h5"/><path d="M12 8v4.4l2.8 1.8"/></svg>
+      자동 접속·로그인이 안 될 경우 안내
+    </h3>
+
+    <div class="m-sec">
+      <h4>① 자동 연결이 바로 되지 않을 때</h4>
+      <ul>
+        <li>자동 연결을 켜면 이 창을 열자마자 <b>저장된 기관의 로그인 화면</b>으로 이동합니다. 잠시 멈추려면 이동 전에 <b>[이동 중지]</b>를 누르거나 주소 끝에 <code>#stay</code>를 붙여 여세요.</li>
+        <li>다른 기관으로 바꾸려면 자동 연결 체크를 풀고 기관을 다시 선택하세요.</li>
+        <li>브라우저가 시크릿(비공개) 모드이거나 저장이 차단돼 있으면 자동 연결·저장이 유지되지 않습니다.</li>
+      </ul>
+    </div>
+
+    <div class="m-sec">
+      <h4>② 로그인이 되지 않을 때</h4>
+      <ul>
+        <li>아이디·비밀번호는 <b>각 기관의 암호화 로그인 화면</b>에서 입력합니다. 통합 접속 창에서는 로그인할 수 없습니다.</li>
+        <li>비밀번호를 <b>5회 연속</b> 잘못 입력하면 <b>10분 동안 잠깁니다.</b> 시설장(관리자)이 [계정·권한 관리]에서 잠금을 해제할 수 있습니다.</li>
+        <li>공용 PC라면 사용 후 브라우저 탭을 닫으세요. 인증은 탭을 닫으면 다시 잠깁니다.</li>
+      </ul>
+    </div>
+
+    <div class="m-sec">
+      <h4>③ 화면이 이상하거나 캐시가 남았을 때</h4>
+      <ul>
+        <li><b>Ctrl + F5</b>(Mac은 ⌘ + Shift + R)로 새로고침하거나, 시크릿/비공개 창에서 열어 보세요.</li>
+        <li>그래도 안 되면 소속 기관의 시설장·관리자에게 문의하세요.</li>
+      </ul>
+    </div>
+
+    <div class="store-box" id="storeBox">
+      <div class="row"><span>저장된 기관기호/이름</span><span id="stInst">없음</span></div>
+      <div class="row"><span>저장된 아이디</span><span id="stId">없음</span></div>
+      <div class="row"><span>자동 연결</span><span id="stAuto">꺼짐</span></div>
+      <div class="row"><span>비밀번호</span><span><b>저장 안 함</b> (통합 접속 창은 비밀번호를 받지 않습니다)</span></div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-warn" id="btnReset">저장 초기화</button>
+      <button type="button" class="btn-main" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 모달 3: 아이디·비밀번호 찾기 안내 ================= -->
+<div class="modal" id="mFind" role="dialog" aria-modal="true" aria-labelledby="mFindTitle" hidden>
+  <div class="modal-card">
+    <button type="button" class="modal-x" data-close aria-label="닫기">×</button>
+    <h3 id="mFindTitle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.2" cy="15.8" r="4.2"/><path d="m11.2 12.8 8.3-8.3M16.5 7.5l2.6 2.6M14 10l1.8 1.8"/></svg>
+      아이디·비밀번호 찾기 안내
+    </h3>
+    <p class="modal-lead">통합 접속 창은 아이디·비밀번호를 보관하지 않습니다. 계정은 소속 기관의 <b>시설장(관리자)</b>이 발급·관리합니다.</p>
+
+    <div class="m-sec">
+      <h4>진행 순서</h4>
+      <div class="m-steps">
+        <div class="m-step"><span class="num">1</span><span>소속 기관의 <b>시설장(관리자)</b>에게 아이디 확인·비밀번호 초기화를 요청합니다.</span></div>
+        <div class="m-step"><span class="num">2</span><span>시설장이 각 기관 ERP의 <b>[계정·권한 관리]</b>에서 비밀번호를 초기화합니다. 초기 비밀번호는 보통 <b>직원 성명 아이디 · 생년월일 6자리(YYMMDD)</b> 형식으로 발급됩니다.</span></div>
+        <div class="m-step"><span class="num">3</span><span>기관 ERP의 <b>암호화 로그인 화면</b>에서 초기 비밀번호로 로그인하면 첫 로그인 비밀번호 변경 안내가 나옵니다. 본인만 아는 비밀번호로 바꿔 주세요.</span></div>
+        <div class="m-step"><span class="num">4</span><span>비밀번호를 <b>5회 연속</b> 잘못 입력하면 10분 동안 잠깁니다. 시설장이 [계정·권한 관리]에서 잠금을 해제할 수 있습니다.</span></div>
+      </div>
+    </div>
+
+    <div class="m-sec">
+      <h4>공개 데모인 경우</h4>
+      <p>레스트리 평가중심 ERP 데모는 로그인 화면에 <b>체험 계정</b> 안내가 표시되어 있으며, 안내를 누르면 계정이 자동 입력됩니다.</p>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-main" data-close>확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 모달 4: 신규 기관 도입 문의(데모 체험) ================= -->
+<div class="modal" id="mInquiry" role="dialog" aria-modal="true" aria-labelledby="mInquiryTitle" hidden>
+  <div class="modal-card">
+    <button type="button" class="modal-x" data-close aria-label="닫기">×</button>
+    <h3 id="mInquiryTitle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="12" rx="2.4"/><path d="M12 8v12M3.5 12.5h17"/><path d="M12 8c-1.4-3-5.4-3.2-5.4-.8 0 1.6 2.4 1.8 5.4.8zm0 0c1.4-3 5.4-3.2 5.4-.8 0 1.6-2.4 1.8-5.4.8z"/></svg>
+      신규 기관 도입 문의 · 데모 체험
+    </h3>
+    <p class="modal-lead">레스트리 노인장기요양 통합 ERP는 요양원·주야간보호·방문목욕·방문재가·복지용구 기관에 맞춰 도입합니다. 아래 <b>공개 데모</b>는 모두 가상 데이터이며 실제 어르신·직원 정보는 없습니다.</p>
+
+    <div class="m-sec">
+      <h4>공개 데모 체험 (가상 데이터)</h4>
+      <div class="demo-links">
+        <a class="demo-link main" href="https://restreeco.github.io/restree-reservation/eval2025/" target="_blank" rel="noopener">
+          <span>평가중심 요양원 ERP 데모 <small>restreeco.github.io/restree-reservation/eval2025/</small></span><span class="arr">→</span>
+        </a>
+        <a class="demo-link" href="https://restreeco.github.io/restree-reservation/djcare/" target="_blank" rel="noopener">
+          <span>주야간보호 v2.3 데모 <small>…/restree-reservation/djcare/</small></span><span class="arr">→</span>
+        </a>
+        <a class="demo-link" href="https://restreeco.github.io/restree-reservation/bath/" target="_blank" rel="noopener">
+          <span>방문목욕 v2.3 데모 <small>…/restree-reservation/bath/</small></span><span class="arr">→</span>
+        </a>
+        <a class="demo-link" href="https://restreeco.github.io/restree-reservation/visit/" target="_blank" rel="noopener">
+          <span>방문재가 v2.3 데모 <small>…/restree-reservation/visit/</small></span><span class="arr">→</span>
+        </a>
+        <a class="demo-link" href="https://restreeco.github.io/restree-reservation/welfare/" target="_blank" rel="noopener">
+          <span>복지용구 연결 데모 <small>…/restree-reservation/welfare/</small></span><span class="arr">→</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="m-sec">
+      <h4>도입 상담</h4>
+      <p>도입 상담은 <b>레스트리 상담 예약 앱</b>에서 신청할 수 있습니다. 기관 상황에 맞는 상담 유형을 선택해 접수해 주세요.</p>
+      <div class="demo-links">
+        <a class="demo-link" href="https://restreeco.github.io/restree-reservation/" target="_blank" rel="noopener">
+          <span>레스트리 상담 예약 앱 열기 <small>restreeco.github.io/restree-reservation/</small></span><span class="arr">→</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-main" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 자동 연결 이동 오버레이 -->
+<div class="autogo" id="autoGo" role="status" aria-live="polite" hidden>
+  <div class="autogo-card">
+    <div class="spinner" aria-hidden="true"></div>
+    <b id="autoGoName">기관 로그인 화면으로 이동합니다</b>
+    <p>암호화 로그인 화면으로 자동 연결 중입니다…</p>
+    <button type="button" id="autoGoStop">이동 중지</button>
+  </div>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     기관 등록부 — 확인된 실제 값만 사용
+     · 비봉골든케어재활요양원 : 기관기호 14159000634 (케어포 9-1 시설정보로 확인) — 실데이터 운영
+     · 화성플러스요양원       : 기관기호 14159000813 (케어포 9-1 시설정보로 확인) — 실데이터 운영
+     · 레스트리 데모(eval2025): 공개 데모(가상 데이터) — 실제 기관기호 없음
+     · 재가급여·복지용구 4종   : 공개 데모(가상 데이터)
+     개인정보·비밀번호·DEK·salt 없음.
+     ============================================================ */
+  var INSTS = [
+    {
+      id: 'bibong', name: '비봉골든케어재활요양원', short: '비봉골든케어', mark: '비',
+      code: '14159000634', kind: 'live', badge: '실데이터 운영',
+      meta: '기관기호 14159000634',
+      host: 'restreeco.github.io/bibong-erp/',
+      url: 'https://restreeco.github.io/bibong-erp/',
+      keys: ['비봉', '비봉골든케어', '비봉골든케어재활요양원', '골든케어', '재활요양원', 'bibong', 'bibong-erp'],
+      prio: 30
+    },
+    {
+      id: 'hwplus', name: '화성플러스요양원', short: '화성플러스', mark: '화',
+      code: '14159000813', kind: 'live', badge: '실데이터 운영',
+      meta: '기관기호 14159000813',
+      host: 'restreeco.github.io/hwplus-erp/',
+      url: 'https://restreeco.github.io/hwplus-erp/',
+      keys: ['화성', '화성플러스', '화성플러스요양원', 'hwplus', 'hwplus-erp', '향남'],
+      prio: 30
+    },
+    {
+      id: 'demo', name: '레스트리 데모 (평가중심 ERP)', short: '레스트리 데모', mark: '데',
+      code: '', demoCode: '00000000000', kind: 'demo', badge: '데모 · 가상 데이터',
+      meta: '공개 데모 (체험용) · 평가중심 요양원 ERP',
+      host: 'restreeco.github.io/restree-reservation/eval2025/',
+      url: 'https://restreeco.github.io/restree-reservation/eval2025/',
+      keys: ['레스트리', '데모', 'demo', 'eval2025', '평가중심', '체험', '요양원', 'restree'],
+      prio: 20
+    },
+    {
+      id: 'demo-djcare', name: '주야간보호 데모 v2.3', short: '주야간보호 데모', mark: '주',
+      code: '', demoCode: '', kind: 'demo', badge: '데모 · 가상 데이터',
+      meta: '공개 데모 (체험용) · 주야간보호센터',
+      host: 'restreeco.github.io/restree-reservation/djcare/',
+      url: 'https://restreeco.github.io/restree-reservation/djcare/',
+      keys: ['주야간', '주야간보호', 'djcare', '데모', '재가', '체험'],
+      prio: 5
+    },
+    {
+      id: 'demo-bath', name: '방문목욕 데모 v2.3', short: '방문목욕 데모', mark: '목',
+      code: '', demoCode: '', kind: 'demo', badge: '데모 · 가상 데이터',
+      meta: '공개 데모 (체험용) · 방문목욕센터',
+      host: 'restreeco.github.io/restree-reservation/bath/',
+      url: 'https://restreeco.github.io/restree-reservation/bath/',
+      keys: ['방문목욕', '목욕', 'bath', '데모', '재가', '체험'],
+      prio: 5
+    },
+    {
+      id: 'demo-visit', name: '방문재가 데모 v2.3', short: '방문재가 데모', mark: '재',
+      code: '', demoCode: '', kind: 'demo', badge: '데모 · 가상 데이터',
+      meta: '공개 데모 (체험용) · 방문재가센터',
+      host: 'restreeco.github.io/restree-reservation/visit/',
+      url: 'https://restreeco.github.io/restree-reservation/visit/',
+      keys: ['방문재가', '재가', 'visit', '데모', '체험'],
+      prio: 5
+    },
+    {
+      id: 'demo-welfare', name: '복지용구 연결 데모', short: '복지용구 데모', mark: '복',
+      code: '', demoCode: '', kind: 'demo', badge: '데모 · 가상 데이터',
+      meta: '공개 데모 (체험용) · 복지용구 연결',
+      host: 'restreeco.github.io/restree-reservation/welfare/',
+      url: 'https://restreeco.github.io/restree-reservation/welfare/',
+      keys: ['복지용구', '복지용구 연결', 'welfare', '데모', '체험'],
+      prio: 5
+    }
+  ];
+
+  var KEY = 'restree.portal.v1';   /* 이 통합 접속 창 전용 저장 키 — 다른 앱의 저장값은 건드리지 않음 */
+
+  var $ = function (id) { return document.getElementById(id); };
+  var instInput = $('instInput'), instClear = $('instClear'), instList = $('instList'),
+      instMsg = $('instMsg'), matchBox = $('matchBox'), userId = $('userId'), userPw = $('userPw'),
+      optSaveInst = $('optSaveInst'), optSaveId = $('optSaveId'), optAuto = $('optAuto'),
+      autoNote = $('autoNote'), goBtn = $('goBtn'), formMsg = $('formMsg'),
+      toastEl = $('toast'), autoGo = $('autoGo'), autoGoName = $('autoGoName'), autoGoStop = $('autoGoStop'),
+      regChips = $('regChips');
+
+  var selected = null;       /* 현재 선택된 기관 객체 */
+  var candidates = [];       /* 현재 드롭다운 목록 */
+  var activeIndex = -1;      /* 키보드 활성 항목 */
+  var autoTimer = null;      /* 자동 연결 타이머 */
+  var toastTimer = null;
+  var lastFocus = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function norm(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[\s\-_.()\/·]/g, '');
+  }
+  function byId(id) {
+    for (var i = 0; i < INSTS.length; i++) if (INSTS[i].id === id) return INSTS[i];
+    return null;
+  }
+
+  /* ---------- 토스트 ---------- */
+  function toast(msg, ms) {
+    clearTimeout(toastTimer);
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 2600);
+  }
+
+  /* ---------- 검색 ---------- */
+  function scoreOf(inst, nq) {
+    var best = 0, c, nc, k, nk, i;
+    var codes = [];
+    if (inst.code) codes.push(inst.code);
+    if (inst.demoCode) codes.push(inst.demoCode);
+    for (i = 0; i < codes.length; i++) {
+      c = codes[i]; nc = norm(c);
+      if (nc === nq) best = Math.max(best, 1000);
+      else if (nc.indexOf(nq) === 0) best = Math.max(best, 850);
+      else if (nc.indexOf(nq) >= 0) best = Math.max(best, 700);
+    }
+    var nn = norm(inst.name);
+    if (nn === nq) best = Math.max(best, 1050);
+    else if (nn.indexOf(nq) === 0) best = Math.max(best, 800);
+    else if (nn.indexOf(nq) >= 0) best = Math.max(best, 600);
+    var texts = [inst.short].concat(inst.keys || []);
+    for (i = 0; i < texts.length; i++) {
+      k = texts[i]; nk = norm(k);
+      if (!nk) continue;
+      if (nk === nq) best = Math.max(best, 500);
+      else if (nk.indexOf(nq) === 0) best = Math.max(best, 450);
+      else if (nk.indexOf(nq) >= 0) best = Math.max(best, 350);
+    }
+    /* 점수가 있을 때만 기관 우선순위(실운영 > 평가중심 데모 > 기타 데모)로 미세 조정 */
+    return best ? best + (inst.prio || 0) * 0.1 : 0;
+  }
+  function search(q) {
+    var nq = norm(q);
+    if (!nq) return [];
+    var out = [];
+    for (var i = 0; i < INSTS.length; i++) {
+      var sc = scoreOf(INSTS[i], nq);
+      if (sc > 0) out.push({ inst: INSTS[i], score: sc });
+    }
+    out.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return (b.inst.prio || 0) - (a.inst.prio || 0);
+    });
+    return out.map(function (x) { return x.inst; });
+  }
+
+  /* ---------- 드롭다운 ---------- */
+  function renderList(list) {
+    candidates = list;
+    activeIndex = list.length ? 0 : -1;
+    if (!list.length) {
+      instList.innerHTML = '';
+      instList.hidden = true;
+      instInput.setAttribute('aria-expanded', 'false');
+      instInput.removeAttribute('aria-activedescendant');
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      html += '<li class="opt-item ' + it.kind + (i === 0 ? ' active' : '') + '" role="option" id="opt-' + it.id + '" data-id="' + it.id + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' +
+        '<span class="o-mark" aria-hidden="true">' + esc(it.mark) + '</span>' +
+        '<span class="o-txt"><b>' + esc(it.name) + '</b><small>' + esc(it.meta) + '<span class="o-host"> · ' + esc(shortHost(it.host)) + '</span></small></span>' +
+        '<span class="badge ' + it.kind + '">' + esc(it.badge) + '</span>' +
+        '</li>';
+    }
+    instList.innerHTML = html;
+    instList.hidden = false;
+    instInput.setAttribute('aria-expanded', 'true');
+    if (activeIndex >= 0) instInput.setAttribute('aria-activedescendant', 'opt-' + list[activeIndex].id);
+  }
+  function shortHost(host) {
+    var h = String(host || '').replace('restreeco.github.io/', '');
+    return h.length > 34 ? h.slice(0, 32) + '…' : h;
+  }
+  function setActive(idx) {
+    if (!candidates.length) return;
+    if (idx < 0) idx = candidates.length - 1;
+    if (idx >= candidates.length) idx = 0;
+    activeIndex = idx;
+    var items = instList.querySelectorAll('.opt-item');
+    for (var i = 0; i < items.length; i++) {
+      var on = (i === idx);
+      items[i].classList.toggle('active', on);
+      items[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) {
+        instInput.setAttribute('aria-activedescendant', items[i].id);
+        if (items[i].scrollIntoView) items[i].scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }
+  function closeList() {
+    instList.hidden = true;
+    instInput.setAttribute('aria-expanded', 'false');
+    instInput.removeAttribute('aria-activedescendant');
+  }
+
+  /* ---------- 매칭/선택 ---------- */
+  function setMsg(text, bad) {
+    instMsg.textContent = text || '';
+    instMsg.className = 'msg' + (bad ? ' bad' : '');
+  }
+  function setFormMsg(text) { formMsg.textContent = text || ''; }
+  function renderMatch(inst) {
+    matchBox.className = 'match ' + inst.kind;
+    matchBox.innerHTML =
+      '<span class="m-mark" aria-hidden="true">' + esc(inst.mark) + '</span>' +
+      '<div class="m-txt">' +
+        '<div class="m-top"><b>' + esc(inst.name) + '</b><span class="badge ' + inst.kind + '">' + esc(inst.badge) + '</span></div>' +
+        '<small>' + esc(inst.meta) + '</small>' +
+        '<small class="m-url">' + esc(inst.host) + '</small>' +
+      '</div>' +
+      '<span class="m-ok" aria-hidden="true">✓</span>';
+    matchBox.hidden = false;
+  }
+  function clearMatch() {
+    selected = null;
+    matchBox.hidden = true;
+    matchBox.innerHTML = '';
+  }
+  function selectInst(inst, opts) {
+    opts = opts || {};
+    selected = inst;
+    candidates = []; activeIndex = -1;
+    closeList();
+    instList.innerHTML = '';
+    if (opts.fill) instInput.value = inst.name;
+    instClear.hidden = !instInput.value;
+    renderMatch(inst);
+    setMsg('');
+    setFormMsg('');
+    if (opts.persist !== false) persist();
+  }
+
+  /* ---------- 저장(localStorage) — 비밀번호는 절대 저장하지 않음 ---------- */
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      return (o && typeof o === 'object') ? o : null;
+    } catch (e) { return null; }
+  }
+  function persist() {
+    try {
+      var saveInst = !!optSaveInst.checked;
+      var saveId = !!optSaveId.checked;
+      var auto = !!optAuto.checked && saveInst;
+      var o = {
+        v: 1,
+        saveInst: saveInst,
+        saveId: saveId,
+        auto: auto,
+        q: saveInst ? instInput.value.trim() : '',
+        inst: (saveInst && selected) ? selected.id : '',
+        id: saveId ? userId.value.trim() : ''
+        /* 비밀번호 필드는 존재하지 않습니다 — 저장 대상 아님(userPw는 readonly, 값을 읽지 않음) */
+      };
+      if (!saveInst && !saveId && !auto) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, JSON.stringify(o));
+    } catch (e) { /* 저장 차단(시크릿 모드 등)이어도 접속은 정상 동작 */ }
+  }
+  function readStoredSummary() {
+    var st = loadState();
+    var qi = $('stInst'), idi = $('stId'), au = $('stAuto');
+    if (!qi) return;
+    qi.textContent = (st && st.saveInst && (st.q || st.inst)) ? (st.q || '') + (st.inst ? (' — ' + ((byId(st.inst) || {}).name || st.inst)) : '') : '없음';
+    idi.textContent = (st && st.saveId && st.id) ? st.id : '없음';
+    au.textContent = (st && st.auto) ? '켜짐' : '꺼짐';
+  }
+  function syncAutoNote() {
+    autoNote.hidden = !optAuto.checked;
+  }
+  function stopAutoTimer() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    autoGo.hidden = true;
+  }
+
+  /* ---------- 입력 처리 ---------- */
+  function handleInput() {
+    clearMatch();
+    setFormMsg('');
+    var q = instInput.value.trim();
+    instClear.hidden = !instInput.value;
+    if (!q) { candidates = []; closeList(); setMsg(''); return; }
+    var list = search(q);
+    if (list.length === 1) {
+      selectInst(list[0], { fill: false, persist: false });
+      return;
+    }
+    if (list.length === 0) {
+      candidates = []; closeList();
+      setMsg('“' + q + '”에 해당하는 기관을 찾지 못했습니다. 기관기호(숫자) 또는 기관 이름을 다시 확인해 주세요.', true);
+      return;
+    }
+    renderList(list);
+    setMsg(list.length + '개 기관이 검색되었습니다. 목록에서 선택하세요.');
+  }
+
+  instInput.addEventListener('input', handleInput);
+  instInput.addEventListener('focus', function () {
+    if (instInput.value.trim() && !selected) {
+      var list = search(instInput.value.trim());
+      if (list.length > 1) renderList(list);
+    }
+  });
+  instInput.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') {
+      if (instList.hidden && candidates.length) { instList.hidden = false; instInput.setAttribute('aria-expanded', 'true'); }
+      else if (instList.hidden) { var l = search(instInput.value.trim()); if (l.length > 1) renderList(l); }
+      e.preventDefault(); setActive(activeIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      if (!instList.hidden) { e.preventDefault(); setActive(activeIndex - 1); }
+    } else if (e.key === 'Enter') {
+      if (!instList.hidden && activeIndex >= 0 && candidates[activeIndex]) {
+        e.preventDefault();
+        selectInst(candidates[activeIndex], { fill: true });
+      }
+    } else if (e.key === 'Escape') {
+      if (!instList.hidden) { e.preventDefault(); closeList(); }
+    } else if (e.key === 'Tab') {
+      closeList();
+    }
+  });
+  instList.addEventListener('click', function (e) {
+    var li = e.target.closest ? e.target.closest('.opt-item') : null;
+    if (!li) return;
+    var inst = byId(li.getAttribute('data-id'));
+    if (inst) selectInst(inst, { fill: true });
+  });
+  instList.addEventListener('mousemove', function (e) {
+    var li = e.target.closest ? e.target.closest('.opt-item') : null;
+    if (!li) return;
+    var items = Array.prototype.slice.call(instList.querySelectorAll('.opt-item'));
+    var idx = items.indexOf(li);
+    if (idx >= 0 && idx !== activeIndex) setActive(idx);
+  });
+  instClear.addEventListener('click', function () {
+    instInput.value = '';
+    instClear.hidden = true;
+    clearMatch();
+    setMsg(''); setFormMsg('');
+    candidates = []; closeList();
+    persist();
+    instInput.focus();
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.combo-area')) closeList();
+  });
+
+  userId.addEventListener('input', function () { if (optSaveId.checked) persist(); });
+
+  /* 비밀번호 칸: readonly — 입력 시도 시 안내만 */
+  userPw.addEventListener('focus', function () {
+    userPw.blur();
+    toast('🔒 비밀번호는 이 창에 입력하지 않습니다. 기관을 선택해 [통합 접속]을 누르면 해당 기관의 암호화 로그인 화면으로 이동합니다.', 3400);
+  });
+  userPw.addEventListener('click', function () { userPw.blur(); });
+
+  /* 옵션 체크박스 */
+  optAuto.addEventListener('change', function () {
+    if (optAuto.checked) optSaveInst.checked = true;
+    syncAutoNote(); persist();
+  });
+  optSaveInst.addEventListener('change', function () {
+    if (!optSaveInst.checked) {
+      optAuto.checked = false;
+      stopAutoTimer();
+    }
+    syncAutoNote(); persist();
+  });
+  optSaveId.addEventListener('change', function () { persist(); });
+
+  /* ---------- 접속 ---------- */
+  function ensureSelection() {
+    if (selected) return selected;
+    var q = instInput.value.trim();
+    if (!q) {
+      setFormMsg('기관기호 또는 요양원 이름을 입력하세요.');
+      instInput.focus(); shake(instInput); return null;
+    }
+    var list = search(q);
+    if (list.length === 1) { selectInst(list[0], { fill: false, persist: false }); return list[0]; }
+    if (list.length > 1) {
+      renderList(list);
+      setFormMsg('여러 기관이 검색되었습니다. 목록에서 기관을 선택한 뒤 접속하세요.');
+      instInput.focus(); return null;
+    }
+    setFormMsg('“' + q + '”에 해당하는 기관을 찾지 못했습니다. 기관기호(숫자) 또는 이름을 확인해 주세요.');
+    shake(instInput); instInput.focus(); return null;
+  }
+  function shake(el) {
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+  }
+  function go() {
+    var inst = ensureSelection();
+    if (!inst) return;
+    persist();
+    var idv = userId.value.trim();
+    var proceed = function () {
+      goBtn.classList.add('busy');
+      goBtn.setAttribute('aria-busy', 'true');
+      location.href = inst.url;   /* 계정 정보는 URL에 싣지 않음 */
+    };
+    if (idv && navigator.clipboard && navigator.clipboard.writeText) {
+      /* 아이디만 붙여넣기 편하게 클립보드로 — 비밀번호는 다루지 않음 */
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; proceed(); } }, 400);
+      navigator.clipboard.writeText(idv).then(function () {
+        if (done) return; done = true; clearTimeout(t);
+        toast('아이디를 복사했습니다. 기관 창에서 붙여넣으세요.', 2200);
+        setTimeout(proceed, 120);
+      }).catch(function () {
+        if (done) return; done = true; clearTimeout(t); proceed();
+      });
+    } else {
+      proceed();
+    }
+  }
+  $('loginForm').addEventListener('submit', function (e) { e.preventDefault(); go(); });
+
+  /* ---------- 등록 기관 칩 ---------- */
+  (function renderReg() {
+    var html = '';
+    for (var i = 0; i < INSTS.length; i++) {
+      var it = INSTS[i];
+      html += '<button type="button" class="reg-chip ' + it.kind + '" data-inst="' + it.id + '" title="' + esc(it.meta + ' · ' + it.url) + '"><i aria-hidden="true"></i>' + esc(it.short) + '</button>';
+    }
+    regChips.innerHTML = html;
+  })();
+  regChips.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.reg-chip') : null;
+    if (!b) return;
+    var inst = byId(b.getAttribute('data-inst'));
+    if (inst) { selectInst(inst, { fill: true }); instInput.focus(); }
+  });
+
+  /* ---------- 모달 ---------- */
+  function openModal(id) {
+    var m = $(id);
+    if (!m) return;
+    lastFocus = document.activeElement;
+    if (id === 'mTrouble') readStoredSummary();
+    m.hidden = false;
+    document.body.classList.add('modal-open');
+    var f = m.querySelector('.modal-x') || m.querySelector('button, a');
+    if (f) try { f.focus(); } catch (e) {}
+  }
+  function closeModals() {
+    var ms = document.querySelectorAll('.modal');
+    for (var i = 0; i < ms.length; i++) ms[i].hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
+    lastFocus = null;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t.closest) return;
+    var op = t.closest('[data-open]');
+    if (op) { openModal(op.getAttribute('data-open')); return; }
+    var cl = t.closest('[data-close]');
+    if (cl) { closeModals(); return; }
+    if (t.classList && t.classList.contains('modal')) closeModals();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      var open = document.querySelector('.modal:not([hidden])');
+      if (open) { e.preventDefault(); closeModals(); }
+    }
+  });
+  $('btnShortcut').addEventListener('click', function () { openModal('mShortcut'); });
+  $('btnTrouble').addEventListener('click', function () { openModal('mTrouble'); });
+  $('btnFind').addEventListener('click', function () { openModal('mFind'); });
+  $('btnInquiry').addEventListener('click', function () { openModal('mInquiry'); });
+
+  $('btnCopyUrl').addEventListener('click', function () {
+    var url = location.href.split('#')[0];
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast('현재 주소를 복사했습니다.'); },
+        function () { toast('주소를 복사하지 못했습니다. 주소 표시줄에서 직접 복사해 주세요.'); });
+    } else {
+      toast('주소 표시줄의 주소를 직접 복사해 주세요.');
+    }
+  });
+
+  $('btnReset').addEventListener('click', function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    stopAutoTimer();
+    optSaveInst.checked = false; optSaveId.checked = false; optAuto.checked = false;
+    instInput.value = ''; userId.value = ''; instClear.hidden = true;
+    clearMatch(); setMsg(''); setFormMsg(''); candidates = []; closeList();
+    syncAutoNote(); readStoredSummary();
+    toast('저장된 기관기호·아이디·자동 연결을 모두 지웠습니다.');
+  });
+
+  /* ---------- 초기화: 저장값 복원 + 자동 연결 ---------- */
+  function init() {
+    var st = loadState();
+    var stay = /(^|[#&?])stay(=1)?($|&)/.test(location.hash + location.search);
+    if (st) {
+      if (st.saveInst) {
+        optSaveInst.checked = true;
+        var inst = st.inst ? byId(st.inst) : null;
+        if (inst) {
+          selected = inst;
+          instInput.value = st.q || inst.name;
+          renderMatch(inst);
+        } else if (st.q) {
+          instInput.value = st.q;
+        }
+        instClear.hidden = !instInput.value;
+      }
+      if (st.saveId) {
+        optSaveId.checked = true;
+        if (st.id) userId.value = st.id;
+      }
+      if (st.auto && st.inst && byId(st.inst)) optAuto.checked = true;
+    }
+    syncAutoNote();
+
+    /* 저장된 기관이 있고 자동 연결이 켜져 있으면 잠시 후 기관 창으로 이동 */
+    if (optAuto.checked && selected && !stay) {
+      autoGoName.textContent = selected.name + ' 로그인 화면으로 이동합니다';
+      autoGo.hidden = false;
+      autoTimer = setTimeout(function () {
+        autoTimer = null;
+        location.replace(selected.url);   /* 계정 정보 없이 기관 주소만 이동 */
+      }, 1800);
+    } else if (stay && optAuto.checked && selected) {
+      toast('이번에는 자동 연결로 이동하지 않습니다. (주소에 #stay)');
+    }
+  }
+
+  autoGoStop.addEventListener('click', function () {
+    stopAutoTimer();
+    optAuto.checked = false;
+    syncAutoNote(); persist();
+    toast('자동 연결을 껐습니다. 필요할 때 다시 체크하세요.');
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>
