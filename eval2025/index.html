@@ -14110,6 +14110,18 @@ function vRoban(tab){
 .ye-guide-i em{font-style:normal;font-size:13px;color:var(--ye-mut);line-height:1.6;word-break:keep-all}
 .ye-cards{display:none}
 .ye-sticky{display:none}
+/* ---------- NTS 국세청 양식 출력(현금영수증·의료비) ---------- */
+.ye-ntsbox{margin:0 0 10px;border:1px solid var(--ye-line);border-radius:12px;background:#fff}
+.ye-ntsbox>summary{cursor:pointer;padding:11px 13px;font-weight:800;font-size:14px;color:var(--ye-ink);list-style:none;display:flex;gap:8px;align-items:center;word-break:keep-all}
+.ye-ntsbox>summary::-webkit-details-marker{display:none}
+.ye-ntsbox>summary:before{content:'\25B8';color:var(--ye-blue);font-size:12px;flex:0 0 auto}
+.ye-ntsbox[open]>summary:before{content:'\25BE'}
+.ye-ntsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 13px 13px}
+.ye-ntsf{display:block;font-size:12px;color:var(--ye-mut);font-weight:700;min-width:0}
+.ye-ntsf .ye-in{margin-top:4px;height:38px;font-size:13px}
+.ye-rrn{min-width:168px}
+.ye-rrn .ye-badge{margin-left:4px}
+.ye-rrn .ye-in{min-width:138px}
 
 /* ---------- 모바일 앱형 (≤768px, 360px 검증) ---------- */
 @media (max-width:768px){
@@ -14167,6 +14179,11 @@ function vRoban(tab){
   .ye-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ye-tab b{font-size:11.5px}
   .ye-tab{padding:6px 8px}
+  .ye-ntsgrid{grid-template-columns:1fr}
+}
+@media (max-width:768px){
+  .ye-ntsgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ye-ntsf .ye-in{height:44px;font-size:15px}
 }
 
 </style>
@@ -14214,9 +14231,110 @@ function vRoban(tab){
   }
   function saveState(s) { try { localStorage.setItem(skey(), JSON.stringify(s)); } catch (e) {} }
   var S = null;
-  function state() { if (!S) S = loadState(); if (!S.issued) S.issued = {}; return S; }
+  function state() { if (!S) S = loadState(); if (!S.issued) S.issued = {}; if (!S.nts) S.nts = {}; if (!S.nts.rrn) S.nts.rrn = {}; if (!S.nts.org) S.nts.org = {}; return S; }
 
   function curYear() { return year == null ? String(new Date().getFullYear()) : String(year); }
+
+  /* ---------- 국세청 양식 출력 준비: 주민등록번호(모듈로-11 검증) · 기관 기본정보 · 납입내역 ---------- */
+  function rrnNorm(v) { return (window.NTSX && NTSX.rrnNorm) ? NTSX.rrnNorm(v) : String(v || ''); }
+  function rrnCheck(v) { return (window.NTSX && NTSX.rrnCheck) ? NTSX.rrnCheck(v) : 'miss'; }
+  function rrnOf(r) { var m = state().nts.rrn; return rrnNorm(m && m[r.key] ? m[r.key] : ''); }
+  function rrnBadge(v, key) {
+    var s = rrnCheck(v), a = key ? (' data-ye-rrnb="' + esc(key) + '"') : '';
+    if (s === 'ok') return '<span class="ye-badge ok"' + a + '>검증 통과</span>';
+    if (s === 'err') return '<span class="ye-badge warn"' + a + '>검증 오류</span>';
+    if (s === 'bad') return '<span class="ye-badge warn"' + a + '>자리수 오류</span>';
+    return '<span class="ye-badge gray"' + a + '>미입력</span>';
+  }
+  function rrnSummaryHtml(s) {
+    return '국세청 연말정산간소화 <b>의료비 납입내역 양식(.xlsx · 4시트: 기본정보·의료비납입내역1~3)</b>으로 내려받습니다. 표의 <b>주민등록번호</b>와 아래 기본정보(기관)를 입력하면 저장되어 다음에도 그대로 씁니다. 주민등록번호는 구형 검증번호(모듈로-11)로 미리 검사합니다.<br>내보내기 대상 <b>' + s.keys + '명</b> · 검증 통과 ' + s.ok + ' · 미입력 ' + s.miss +
+      (s.badAll ? ' · <b>검증 오류 ' + s.badAll + '명</b>(' + esc(s.badNames.slice(0, 6).join(', ')) + (s.badNames.length > 6 ? ' 등' : '') + ') — 국세청 업로드 시 반려될 수 있습니다.' : ' · 검증 오류 0명');
+  }
+  var NTS_ORG_FIELDS = [
+    ['bizno', '사업자등록번호', '예) 1234567890'],
+    ['name', '발급기관명칭', '예) 국세의료원'],
+    ['yoyang', '요양기관기호(8자리)', '없으면 99999999'],
+    ['ceo', '대표자 성명', '예) 홍길동'],
+    ['tel', '전화번호', '예) 02-1111-2222'],
+    ['dept', '담당부서', '예) 원무과'],
+    ['staff', '담당자 성명', '예) 홍길동'],
+    ['staffTel', '담당자 연락처', '예) 02-3333-4444']
+  ];
+  function ntsOrg() {
+    var s = state().nts.org || {}, o = {};
+    try { o = (typeof db !== 'undefined' && db && db.org) ? db.org : {}; } catch (e) { o = {}; }
+    function pick(k, dflt) { return (s[k] !== undefined) ? String(s[k]) : String(dflt == null ? '' : dflt); }
+    var biz = (s.bizno !== undefined) ? String(s.bizno) : String(o.bizno || o.bizNo || '').replace(/[^0-9]/g, '');
+    return {
+      bizno: biz, name: pick('name', o.name), yoyang: pick('yoyang', '99999999'),
+      ceo: pick('ceo', o.owner || o.rep || o.ceo), tel: pick('tel', o.tel),
+      dept: pick('dept', ''), staff: pick('staff', ''), staffTel: pick('staffTel', o.tel),
+      scope: pick('scope', '1 : 보험 + 비보험 모두 제출')
+    };
+  }
+  function ntsOrgHtml() {
+    var v = ntsOrg();
+    return '<details class="ye-ntsbox"><summary>국세청 의료비 양식 기본정보(기관) — 펼쳐서 확인·입력</summary><div class="ye-ntsgrid">' +
+      NTS_ORG_FIELDS.map(function (f) {
+        return '<label class="ye-ntsf">' + f[1] + '<input class="ye-in" data-nts-org="' + f[0] + '" value="' + esc(v[f[0]] || '') + '" placeholder="' + esc(f[2]) + '" aria-label="' + f[1] + '"></label>';
+      }).join('') +
+      '<label class="ye-ntsf">제출대상자료의 범위<select class="ye-in" data-nts-org="scope" aria-label="제출대상자료의 범위"><option value="1 : 보험 + 비보험 모두 제출" selected>1 : 보험 + 비보험 모두 제출</option></select></label>' +
+      '</div></details>';
+  }
+  /* 의료비 납입내역(수납일자별) — cfg.payments(year) 우선. 없으면 수급자별 연 합계 1행(12/31)으로 대체 */
+  function paymentRows() {
+    var raw = [];
+    try { raw = (cfg && typeof cfg.payments === 'function') ? (cfg.payments(curYear()) || []) : []; } catch (e) { raw = []; }
+    var out = [];
+    raw.forEach(function (p) {
+      var date = String(p.date || '').replace(/[^0-9]/g, '');
+      var amt = n(p.amount);
+      if (amt > 0 && date.length === 8) out.push({ key: String(p.key), name: String(p.name || ''), date: date, amount: amt });
+    });
+    if (!out.length && !(cfg && typeof cfg.payments === 'function')) {
+      allRows().forEach(function (r) { if (r.self > 0) out.push({ key: r.key, name: r.name, date: curYear() + '1231', amount: r.self }); });
+    }
+    return out;
+  }
+  function medExportRows() {
+    var m = {}, order = [];
+    paymentRows().forEach(function (p) {
+      var k = p.key + '|' + p.date;
+      if (!m[k]) { m[k] = { key: p.key, name: p.name, date: p.date, amount: 0 }; order.push(k); }
+      m[k].amount += p.amount;
+    });
+    var arr = order.map(function (k) { return m[k]; });
+    arr.sort(function (a, b) { return a.name.localeCompare(b.name, 'ko') || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0); });
+    var rr = state().nts.rrn || {};
+    arr.forEach(function (x) { x.rrn = rrnNorm(rr[x.key] || ''); x.rrnState = rrnCheck(x.rrn); });
+    return arr;
+  }
+  function rrnSummary() {
+    var seen = {}, s = { keys: 0, ok: 0, err: 0, bad: 0, miss: 0, badNames: [] };
+    medExportRows().forEach(function (x) {
+      if (seen[x.key]) return; seen[x.key] = 1; s.keys++;
+      if (x.rrnState === 'ok') s.ok++;
+      else if (x.rrnState === 'err') { s.err++; s.badNames.push(x.name); }
+      else if (x.rrnState === 'bad') { s.bad++; s.badNames.push(x.name); }
+      else s.miss++;
+    });
+    s.badAll = s.err + s.bad;
+    return s;
+  }
+  /* 국세청 파일검증 사전 점검(현금영수증 양식 오류코드 A01~F01 중 형식 오류) */
+  function cashPrecheck(ex) {
+    var issues = [];
+    (ex || []).forEach(function (x) {
+      var no = String(x.no || ''), d = no.replace(/-/g, '');
+      if (!no) issues.push(x.name + ' — B01 발급수단번호 미입력');
+      else if (!/^[0-9-]+$/.test(no)) issues.push(x.name + ' — B02 발급수단번호 문자 포함');
+      else if (d.length < 10 || d.length > 19) issues.push(x.name + ' — B03 발급수단번호 자리수(10~19)');
+      else if (/^01/.test(d) && !(d.length === 10 || d.length === 11)) issues.push(x.name + ' — B04 휴대전화번호 자리수(10~11)');
+      if (!(x.amount > 0) || x.amount > 900000000) issues.push(x.name + ' — C03 공급가액 0원 또는 9억 초과');
+      if (String(x.memo || '').length * 3 > 300) issues.push(x.name + ' — F01 메모 300byte 초과');
+    });
+    return issues;
+  }
 
   /* ---------- 행 정규화 ---------- */
   function allRows() {
@@ -14316,14 +14434,18 @@ function vRoban(tab){
       '<input type="search" id="yeQ" class="ye-search" placeholder="성명·생년·보호자·호실 검색" value="' + esc(q) + '" aria-label="수급자 검색">' +
       '<div class="ye-acts">' +
         '<button type="button" class="ye-btn" id="yePrintAll">납부확인서 일괄 미리보기</button>' +
+        '<button type="button" class="ye-btn pri" id="yeMedXlsx">의료비 엑셀(국세청 양식)</button>' +
       '</div>' +
     '</div>';
     h += '<div class="ye-note">※ ①급여 총액 = 공단부담 + 수급자부담 · ③수급자부담(총계) = 카드 + 현금영수증 + 현금 · ④비급여는 소득공제 제외 · ⑦소득공제 대상액 = ③수급자부담 총계. 납부일 기준(수납)으로 집계합니다.</div>';
+    var rsum = rrnSummary();
+    h += '<div class="ye-note' + (rsum.badAll ? ' warn' : '') + '" id="yeRrnSum">' + rrnSummaryHtml(rsum) + '</div>';
+    h += ntsOrgHtml();
 
     /* PC 표 */
     h += '<div class="ye-table-wrap ye-pc"><table class="ye-tbl"><thead><tr>' +
       '<th>연번</th><th>수급자</th><th>현황</th><th class="r">급여 총액</th><th class="r">공단부담</th>' +
-      '<th class="r">수급자부담 총계</th><th class="r">카드</th><th class="r">현금영수증</th><th class="r">현금</th><th class="r">비급여</th><th class="r">소득공제 대상액</th><th>납부확인서</th>' +
+      '<th class="r">수급자부담 총계</th><th class="r">카드</th><th class="r">현금영수증</th><th class="r">현금</th><th class="r">비급여</th><th class="r">소득공제 대상액</th><th>주민등록번호 (의료비 양식)</th><th>납부확인서</th>' +
       '</tr></thead><tbody>';
     list.forEach(function (r, i) {
       h += '<tr data-key="' + esc(r.key) + '">' +
@@ -14333,10 +14455,11 @@ function vRoban(tab){
         '<td class="r">' + num(r.total) + '</td><td class="r">' + num(r.gov) + '</td>' +
         '<td class="r"><b>' + num(r.self) + '</b></td><td class="r">' + num(r.card) + '</td><td class="r">' + num(r.cashReceipt) + '</td><td class="r">' + num(r.cash) + '</td>' +
         '<td class="r">' + num(r.nonBenefit) + '</td><td class="r"><b>' + num(r.target) + '</b></td>' +
+        '<td class="ye-rrn"><input class="ye-in" data-ye-rrn="' + esc(r.key) + '" value="' + esc(rrnOf(r)) + '" placeholder="YYMMDD-XXXXXXX" inputmode="numeric" maxlength="14" autocomplete="off" aria-label="주민등록번호">' + rrnBadge(rrnOf(r), r.key) + '</td>' +
         '<td><button type="button" class="ye-btn sm" data-ye-print="' + esc(r.key) + '">납부확인서</button></td></tr>';
     });
-    if (!list.length) h += '<tr><td colspan="12" class="ye-empty">표시할 수급자가 없습니다.</td></tr>';
-    h += '</tbody><tfoot><tr><td colspan="3">합계 (' + list.length + '명)</td><td class="r">' + num(total) + '</td><td class="r">' + num(gov) + '</td><td class="r">' + num(self) + '</td><td class="r">' + num(card) + '</td><td class="r">' + num(cr) + '</td><td class="r">' + num(cash) + '</td><td class="r">' + num(non) + '</td><td class="r">' + num(target) + '</td><td></td></tr></tfoot></table></div>';
+    if (!list.length) h += '<tr><td colspan="13" class="ye-empty">표시할 수급자가 없습니다.</td></tr>';
+    h += '</tbody><tfoot><tr><td colspan="3">합계 (' + list.length + '명)</td><td class="r">' + num(total) + '</td><td class="r">' + num(gov) + '</td><td class="r">' + num(self) + '</td><td class="r">' + num(card) + '</td><td class="r">' + num(cr) + '</td><td class="r">' + num(cash) + '</td><td class="r">' + num(non) + '</td><td class="r">' + num(target) + '</td><td></td><td></td></tr></tfoot></table></div>';
 
     /* 모바일 카드 */
     h += '<div class="ye-cards">';
@@ -14350,6 +14473,7 @@ function vRoban(tab){
           '<div><span>카드</span><b>' + num(r.card) + '</b></div><div><span>현금영수증</span><b>' + num(r.cashReceipt) + '</b></div>' +
           '<div><span>현금</span><b>' + num(r.cash) + '</b></div><div><span>비급여</span><b>' + num(r.nonBenefit) + '</b></div>' +
         '</div>' +
+        '<label class="ye-fl">주민등록번호 (의료비 양식) ' + rrnBadge(rrnOf(r), r.key) + '<input class="ye-in" data-ye-rrn="' + esc(r.key) + '" value="' + esc(rrnOf(r)) + '" placeholder="YYMMDD-XXXXXXX" inputmode="numeric" maxlength="14" autocomplete="off"></label>' +
         '<button type="button" class="ye-btn full" data-ye-print="' + esc(r.key) + '">납부확인서 인쇄(A4)</button>' +
       '</div>';
     });
@@ -14409,8 +14533,12 @@ function vRoban(tab){
       '<label class="ye-chk"><input type="checkbox" id="yeOut"' + (includeOut ? ' checked' : '') + '><span><b>퇴소자 포함</b> <em>연중 퇴소한 어르신도 올해 납부분 발급</em></span></label>' +
       '<button type="button" class="ye-btn" id="yeCsv">CSV 내려받기</button>' +
       '<button type="button" class="ye-btn pri" id="yeXls">Excel(국세청 6열) 내려받기</button>' +
+      '<button type="button" class="ye-btn pri" id="yeNtsXlsx">#현금영수증 엑셀(국세청 양식)</button>' +
     '</div>';
     h += '<div class="ye-note warn">⚠ <b>0원 행은 국세청 일괄업로드 [파일검증]에서 C03 오류</b>(공급가액 0원 또는 9억 초과)로 걸립니다. 기본값 "0원 행 제외" 상태로 내려받으세요. 발급수단번호를 비워 두면 자진발급번호 <b>' + AUTO_NO + '</b>(용도구분 0 소득공제)로 채워집니다.</div>';
+    var pcs = cashPrecheck(ex);
+    h += '<div class="ye-note' + (pcs.length ? ' warn' : '') + '">국세청 일괄발급 양식(.xlsx · 6시트: 엑셀업로드양식·항목설명·올바른 예시·잘못된 예시·검증결과 오류코드 설명·부가가치세 계산식)으로 내려받습니다 — 1~5행 안내·6행 머리글·<b>7행부터 데이터</b>, 국세청 안내대로 <b>XLS·XLSX 모두 업로드 가능</b>합니다.' +
+      (pcs.length ? '<br>⚠ <b>파일검증 사전 점검 ' + pcs.length + '건</b>: ' + esc(pcs.slice(0, 3).join(' · ')) + (pcs.length > 3 ? ' 외 ' + (pcs.length - 3) + '건' : '') : '<br>파일검증 사전 점검: 형식 오류 0건') + '</div>';
 
     h += '<div class="ye-table-wrap ye-pc"><table class="ye-tbl"><thead><tr>' +
       '<th>연번</th><th>수급자</th><th>현황</th><th class="r">수급자부담 총계</th><th class="r">카드</th><th class="r">현금영수증</th><th class="r">현금 발급대상액</th><th>용도구분</th><th>발급수단번호</th><th>발급상태</th>' +
@@ -14548,6 +14676,14 @@ function vRoban(tab){
   }
 
   /* ---------- 내려받기 ---------- */
+  function dlBytes(name, bytes) {
+    try {
+      var blob = new Blob([bytes], { type: (window.NTSX ? NTSX.MIME : 'application/octet-stream') });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 800);
+      return true;
+    } catch (e) { toast('내려받기에 실패했습니다.'); return false; }
+  }
   function dl(name, mime, text) {
     try {
       var blob = new Blob([text], { type: mime });
@@ -14594,6 +14730,25 @@ function vRoban(tab){
     if (t.id === 'yePrintAll') { openPrint(null); return; }
     if (t.id === 'yeCsv') { var ex = exportRows(); if (!ex.length) { toast('내려받을 행이 없습니다.'); return; } dl('현금영수증_일괄발급_' + curYear() + '.csv', 'text/csv;charset=utf-8', csvText(ex)); return; }
     if (t.id === 'yeXls') { var ex2 = exportRows(); if (!ex2.length) { toast('내려받을 행이 없습니다.'); return; } dl('현금영수증_일괄발급_' + curYear() + '.xls', 'application/vnd.ms-excel;charset=utf-8', xlsText(ex2, curYear())); return; }
+    if (t.id === 'yeNtsXlsx') {
+      if (typeof NTSX === 'undefined') { toast('국세청 양식 생성기를 불러오지 못했습니다.'); return; }
+      var exN = exportRows(); if (!exN.length) { toast('내려받을 행이 없습니다.'); return; }
+      if (exN.length > 1000) { toast('국세청 현금영수증 양식은 최대 1,000건까지 입력할 수 있습니다(현재 ' + exN.length + '건) — 연도를 나눠 내려받으세요.', true); return; }
+      var yN = curYear(), nmN = NTSX.cashName(yN);
+      dlBytes(nmN, NTSX.cashXlsx(exN, yN));
+      toast(nmN + ' 내려받음 · 국세청 양식 6시트 · ' + exN.length + '행');
+      return;
+    }
+    if (t.id === 'yeMedXlsx') {
+      if (typeof NTSX === 'undefined') { toast('국세청 양식 생성기를 불러오지 못했습니다.'); return; }
+      var yM = curYear(), exM = medExportRows();
+      if (!exM.length) { toast('내려받을 의료비 납입내역이 없습니다 — 수납일이 기록된 본인부담금 청구가 없습니다.'); return; }
+      if (exM.length > 179994) { toast('국세청 의료비 양식은 시트당 59,998행(3시트)까지입니다(현재 ' + exM.length + '행) — 연도를 나눠 내려받으세요.', true); return; }
+      var oM = ntsOrg(), sM = rrnSummary(), nmM = NTSX.medName(yM);
+      dlBytes(nmM, NTSX.medXlsx({ org: oM, rows: exM.map(function (x) { return { rrn: x.rrn, name: x.name, date: x.date, amount: x.amount }; }) }));
+      toast(nmM + ' 내려받음 · 국세청 양식 4시트 · ' + exM.length + '행 / ' + sM.keys + '명' + (sM.badAll ? ' · ⚠ 주민등록번호 검증 오류 ' + sM.badAll + '명' : '') + (sM.miss ? ' · 미입력 ' + sM.miss + '명' : ''));
+      return;
+    }
     if ((b = t.closest('[data-ye-done]'))) {
       if (!requireEdit()) return;
       var k2 = b.getAttribute('data-ye-done'); var s = state(); s.issued[k2] = s.issued[k2] || {};
@@ -14617,6 +14772,23 @@ function vRoban(tab){
       if (!requireEdit()) { render(); return; }
       var k3 = t.getAttribute('data-ye-use'); var s3 = state(); s3.issued[k3] = s3.issued[k3] || {};
       s3.issued[k3].use = t.value; s3.issued[k3].at = new Date().toISOString(); saveState(s3); return;
+    }
+    if (t.hasAttribute && t.hasAttribute('data-ye-rrn')) {
+      var kr = t.getAttribute('data-ye-rrn'); var sr = state(); var vr = rrnNorm(t.value);
+      if (!requireEdit()) { t.value = rrnNorm((sr.nts.rrn || {})[kr] || ''); return; }
+      if (vr) sr.nts.rrn[kr] = vr; else delete sr.nts.rrn[kr];
+      sr.nts.at = new Date().toISOString(); saveState(sr);
+      t.value = vr;
+      var bds = host.querySelectorAll('[data-ye-rrnb="' + kr + '"]');
+      for (var bi = 0; bi < bds.length; bi++) bds[bi].outerHTML = rrnBadge(vr, kr);
+      var sumEl = document.getElementById('yeRrnSum');
+      if (sumEl) { var ss = rrnSummary(); sumEl.innerHTML = rrnSummaryHtml(ss); sumEl.className = 'ye-note' + (ss.badAll ? ' warn' : ''); }
+      return;
+    }
+    if (t.hasAttribute && t.hasAttribute('data-nts-org')) {
+      if (!requireEdit()) { render(); return; }
+      var ko = t.getAttribute('data-nts-org'); var so = state();
+      so.nts.org[ko] = String(t.value || '').trim(); so.nts.at = new Date().toISOString(); saveState(so); return;
     }
   }
   function onInput(e) {
@@ -14647,6 +14819,11 @@ function vRoban(tab){
       filtered: function () { return filtered(allRows()); },
       exportRows: function () { return exportRows(); },
       state: function () { return state(); },
+      payments: function () { return paymentRows(); },
+      medRows: function () { return medExportRows(); },
+      rrnSummary: function () { return rrnSummary(); },
+      cashPrecheck: function () { return cashPrecheck(exportRows()); },
+      org: function () { return ntsOrg(); },
       year: curYear
     }
   };
@@ -14687,7 +14864,23 @@ window.YE_ADAPTER = (function () {
       };
     });
   }
-  return { rows: rows, yearHasBills: yearHasBills, APP: APP };
+  /* 의료비 납입내역용 — 수납일(paidDate)이 기록된 본인부담금(self) 청구를 건별로 */
+  function payments(year) {
+    var res = (typeof db !== 'undefined' && db.residents) ? db.residents : [];
+    var keys = {};
+    res.forEach(function (r, i) { if (!keys[r.name]) keys[r.name] = (r.no || r.name) + '#' + i; });
+    var bills = billRows().filter(function (b) { return String(b.month || '').slice(0, 4) === String(year); });
+    var out = [];
+    bills.forEach(function (b) {
+      var amt = Math.round(Number(b.self) || 0); if (amt <= 0) return;
+      var pd = String(b.paidDate || '').replace(/[^0-9]/g, '');
+      if (pd.length !== 8) return;
+      var k = keys[b.resident]; if (!k) return;
+      out.push({ key: k, name: String(b.resident || ''), date: pd, amount: amt });
+    });
+    return out;
+  }
+  return { rows: rows, payments: payments, yearHasBills: yearHasBills, APP: APP };
 })();
 
 function vYearend() {
@@ -14701,6 +14894,7 @@ function mountYearend() {
     app: YE_ADAPTER.APP, kind: 'facility',
     org: function () { try { return (db.org && db.org.name) || '요양원'; } catch (e) { return '요양원'; } },
     rows: YE_ADAPTER.rows,
+    payments: YE_ADAPTER.payments,
     canEdit: function () { return (typeof AUTH === 'undefined' || !AUTH.ready) ? true : AUTH.canEdit('yearend'); },
     toast: function (m) { try { if (typeof toast === 'function') toast(m); else alert(m); } catch (e) {} },
     hint: function () {
@@ -14711,6 +14905,405 @@ function mountYearend() {
   YE.mount(host);
 }
 
+</script>
+
+<script>
+/* ============================================================
+   NTSX — 국세청 제출용 엑셀 양식 2종 생성기 (.xlsx · 외부 라이브러리 없음)
+   ① 현금영수증 일괄발급 양식 — 6시트
+      엑셀업로드양식 · 항목설명 · 올바른 예시 · 잘못된 예시 · 검증결과 오류코드 설명 · 부가가치세 계산식
+      (원본 「#현금영수증_2026년.xls」 구조 그대로: 1~5행 안내 병합 A:H · 6행 머리글 · 7행부터 데이터)
+   ② 의료비 납입내역 양식 — 4시트
+      기본정보 · 의료비납입내역1 · 의료비납입내역2 · 의료비납입내역3
+      (원본 「의료비2026.xlsx」 구조 그대로: 기본정보 1~40행 · 납입내역 1행 머리글 2행 안내 3행부터 데이터 · 시트당 59,998행 분할)
+   - 국세청 양식 안내문 그대로: "엑셀 파일 확장자는 XLS, XLSX 모두 가능합니다." → 시트명·서식이 같은 .xlsx로 생성
+   - 주민등록번호 검증번호(구형 모듈로-11): 가중치 2,3,4,5,6,7,8,9,2,3,4,5 → (11 − 합%11)%10 == 끝자리
+   - 개인정보(성명·주민등록번호 등)는 이 파일에 내장하지 않고 호출 시 인자로만 받는다.
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.NTSX) return;
+
+  /* 첨부 원본 2종 양식에서 추출한 구조(시트명·머리글·안내문·오류코드표·열너비·행높이·병합). 실제 개인정보 없음. */
+  var TPL = {"cr":{"title":"엑셀 업로드 양식(현금영수증)","guides":["○ 현재 시트에 발급할 내용을 입력하시기 바랍니다.('메모'는 선택 입력 사항이며 나머지 5개 항목은 모두 빠짐없이 작성)\n  > 실제 업로드할 내용은 7행부터 입력하여야 하고, 최대 1,000건까지 입력 가능합니다.\n  > 6개 항목 작성 시 [항목설명]시트를 참고하시고, 총거래금액/공급가액/부가가치세는 [부가가치세 계산식]시트를 이용해 복사하시면 편리합니다.\n  > 총거래금액/공급가액/부가가치세 항목에 엑셀 함수(수식)가 포함되면 오류가 발생하므로 0 이상의 숫자와 ,(쉼표)만 입력하여야 합니다.\n  > 발급할 내용 입력시 [올바른 예시], [잘못된 예시]를 참고하시기 바랍니다.\n  > 일괄 발급 시 오류가 나오는 경우 [검증결과 오류코드 설명]시트를 참고하시어 오류 항목을 수정하시기 바랍니다.\n  > 임의로 행을 추가/삭제 하시면 오류가 발생할 수 있습니다.","○ 고객요청 없이 자진발급하는 경우에는 발급수단번호에 010-000-1234로 입력하고, 용도구분은 0(소득공제용)으로 입력하여야 합니다.","○ 현재 시트에 내용 입력이 완료되면, [항목설명] 등 다른 시트를 삭제(수정)하지 말고 그대로 업로드하여 [파일검증], [일괄발급] 바랍니다.\n  > 입력하는 각 항목의 셀 서식은 텍스트, 숫자 모두 가능하며, 엑셀 파일 확장자는 XLS, XLSX 모두 가능합니다.","○ 현금영수증 일괄 발급에 어려움이 있으신 경우 국세상담센터(국번없이 126 → 1번 → 1번)로 문의주시기 바랍니다."],"head":["용도구분","발급수단번호","총거래금액(합계)","공급가액","부가가치세","메모"],"widths":[15.0,28.86,17.57,15.57,15.57,19.43,16.0,18.43],"heights":[31.5,137.25,27.0,42.0,29.25,34.5],"item_title":"* 길이(byte) - 숫자는 1byte입니다.","item_head":["항목","길이(byte)","비 고"],"item_rows":[["용도구분",1,"0 -> 소득공제: 현금영수증을 발급받는 사람이 연말정산 시 본인의 소득공제 증빙용으로 사용 가능\n1 -> 지출증빙: 현금영수증을 발급받는 사업자의 매입세액공제 증빙용으로 사용 가능"],["발급수단번호",19,"현금영수증을 발급받는 사람의 주민등록번호, 사업자등록번호, 휴대전화번호, 각종 카드번호\n숫자와 -(붙임표) 만 입력 가능 (나머지 문자 금지)"],["총거래금액(합계)",9,"공급가액과 부가가치세를 합한 값으로, 1 ~ 990,000,000 까지 숫자와 ,(쉼표)만 입력 가능"],["공급가액",9,"1 ~ 900,000,000 까지 숫자와 ,(쉼표)만 입력 가능 ( . * - 등 문자 입력 금지)"],["부가가치세",9,"0 ~ 90,000,000 까지 숫자와 ,(쉼표)만 입력 가능 ( . * - 등 문자 입력 금지) "],["메모",300,"최대 300byte(한글기준 100자)까지 입력 가능 (숫자, 영문자, 공백 : 1byte, 한글 : 3byte)"]],"item_widths":[16.86,10.71,75.86],"item_heights":[24.0,18.75,30.0],"good_title":"올바른 작성 예시","ex_head":["용도구분\n(0:소비자소득공제용, 1:사업자지출증빙용)","발급수단번호","총거래금액(합계)","공급가액","부가가치세","메모"],"good_row":["0","XXXXXXXXXX","11,000","10,000","1,000","고객 요청 발급"],"good_widths":[33.71,15.0,14.57,12.71,15.71,20.29],"good_heights":[31.5,99.95,46.5,24.0],"bad_title":"잘못된 작성 예시","bad_rows":{"4":["2","XXXXXXXXX","11,001","10,000","1,000"],"8":["0","XXXXXXXXXX\n(사업자번호)","110.000","100.000","10.000"],"12":["1","XXX-XX-XXXXX","990,000,001","900,000,001","90,000,000"],"16":[null,"XXXXXXXXXX","5,500","50,000","5,000"]},"bad_widths":[33.71,15.0,15.71,14.57,12.71,14.29],"bad_heights":[34.5,65.25,46.5,24.0,24.0,24.0,24.0,40.5],"codes":[["오류코드","오류메시지","설명"],["001","항목개수 오류","항목 개수를 확인하시기 바랍니다. (5개 이외의 항목 값 입력됐는지 확인)"],["A01","용도구분 오류(미입력)","용도구분은 필수값이므로 입력해주시기 바랍니다."],["A02","용도구분 오류('0','1' 이외 값)","용도구분은 '0' 또는 '1' 만 입력해주시기 바랍니다."],["A03","용도구분 오류(발급수단번호가 사업자번호, 사업자용카드번호는 지출증빙만 가능)","발급수단번호가 사업자용인 경우, 용도구분은 '1' 만 입력 가능합니다."],["A04","용도구분 오류(자진발급인 경우 소득공제만 가능)","자진발급분으로 발급하는 경우 용도구분은 '0' 만 입력 가능합니다."],["B01","발급수단번호 오류(미입력)","발급수단번호는 필수값이므로 입력해주시기 바랍니다."],["B02","발급수단번호 오류(문자포함)","발급수단번호는 숫자와 -(붙임표)만 입력 가능합니다."],["B03","발급수단번호 오류(자리수오류. 10에서 19자리까지 가능)","발급수단번호는 문자를 제외하고 10자리 ~ 19자리까지 입력 가능합니다."],["B04","발급수단번호 오류(휴대전화번호 자리수 오류)","발급수단번호에 휴대전화번호는 10자리 또는 11자리로 입력해주시기 바랍니다."],["B05","발급수단번호 오류(사용불가 발급수단)","입력하신 발급수단번호가 유효하지 않은 번호로 확인됩니다. 발급수단번호를 수정하시기 바랍니다."],["B06","발급수단번호 오류(모바일카드번호 자리수 오류)","발급수단번호에 모바일카드번호는 12자리로 입력해주시기 바랍니다."],["B07","발급수단번호 오류(비정상 모바일카드번호)","입력하신 발급수단번호가 유효하지 않은 모바일카드번호로 확인됩니다. 발급수단번호를 수정하시기 바랍니다."],["B08","발급수단번호 오류(현금영수증카드번호 자리수 오류)","발급수단번호에 현금영수증카드번호는 18자리로 입력해주시기 바랍니다."],["B09","발급수단번호 오류(비정상 현금영수증카드번호)","입력하신 발급수단번호가  유효하지 않은 현금영수증카드번호로 확인됩니다. 발급수단번호를 수정하시기 바랍니다."],["B10","발급수단번호 오류(사용불가 휴대번화번호)","입력하신 발급수단번호가 유효하지 않은 휴대전화번호로 확인됩니다. 발급수단번호를 수정하시기 바랍니다."],["B11","발급수단번호 오류(사용불가 카드번호)","입력하신 발급수단번호가 유효하지 않은 카드번호로 확인됩니다. 발급수단번호를 수정하시기 바랍니다."],["B12","발급수단번호 오류(확인할 수 없는 사업자번호)","입력하신 사업자번호는 국세청에 등록되지 않은 사업자번호입니다. 발급수단번호를 수정하시기 바랍니다."],["B13","발급수단번호 오류(확인할 수 없는 주민등록번호)","입력하신 주민등록번호는 국세청에 등록되지 않은 주민등록번호입니다. 발급수단번호를 수정하시기 바랍니다."],["B14","발급수단번호 오류(발급 가맹점 사업자번호 사용불가)","발급수단번호에는 본인 사업자번호를 입력할 수 없습니다. 고객(수취자)의 발급수단번호를 입력해주시기 바랍니다."],["C01","공급가액 오류(미입력)","공급가액을 입력해주시기 바랍니다."],["C02","공급가액 오류(문자포함)","공급가액은 숫자와 ,(쉼표)만 입력 가능합니다."],["C03","공급가액 오류(0원이거나 9억초과)","공급가액은 1 이상 9억 이하의 금액만 입력 가능합니다."],["D02","부가가치세 오류(문자포함)","부가가치세는 숫자와 ,(쉼표)만 입력 가능합니다."],["D03","부가가치세 오류(공급가액의 10% 불일치)","부가가치세는 공급가액의 10%입니다. 부가가치세를 확인해주시기 바랍니다."],["D04","부가가치세 오류(부가가치세 입력 불가 사업자)","부가가치세를 입력할 수 없는 사업자(간이, 면세사업자 등) 입니다."],["E01","총거래금액 오류(미입력)","총거래금액을 입력해주시기 바랍니다."],["E02","총거래금액 오류(문자포함)","총거래금액은 숫자와 ,(쉼표)만 입력 가능합니다."],["E03","총거래금액 오류(공급가액 + 부가가치세와 불일치)","총거래금액은 공급가액과 부가가치세를 더한 금액입니다. 총거래금액을 확인해주시기 바랍니다."],["F01","메모 오류(글자수 초과)","메모는 300byte(한글기준 100자)까지만 입력 가능합니다. (숫자, 영문자, 공백 : 1byte, 한글 : 3byte)"]],"code_widths":[8.43,68.0,90.86],"code_heights":[15.75,27.0],"vat_note":"※ 총거래금액을 입력하면 공급가액과 부가가치세가 자동 구분됩니다.","vat_head":["번호","총거래금액","공급가액","부가가치세"],"vat_widths":[8.0,16.29,17.0,14.86],"vat_heights":[39.0,16.5,16.5]},"med":{"title":"국세청 연말정산간소화 서비스를 위한 의료비 납입내역","labels":{"3":"사업자등록번호","4":"발급기관명칭","5":"요양기관기호","6":"대표자 성명","7":"전화번호","8":"담당부서","9":"담당자 성명","10":"담당자 연락처","11":"제출대상자료의 범위"},"guides":{"3":"사업자등록번호를 입력합니다.\n예1) 1234567890          예2) 123-45-67890","4":"발급기관명칭을 입력합니다.\n예) 국세의료원","5":"심사평가원에서 부여받은 요양기관기호(8자리)를 입력합니다.\n※ 8자리 요양기관기호가 없는 경우 99999999를 입력합니다.\n예) 12345678","6":"대표자 성명을 입력합니다.\n예) 홍길동","7":"전화번호를 지역번호 포함하여 입력합니다.\n예) 02-1111-2222","8":"의료비 자료제출을 담당하는 부서명을 입력합니다.\n(담당부서가 없는 경우는 상호명 기재)\n예) 원무과","9":"의료비 자료제출을 담당하는 직원의 성명을 입력합니다.\n예) 홍길동","10":"의료비 자료제출 담당자의 전화번호를 지역번호 포함하여 입력합니다.\n예) 02-3333-4444","11":"※ 2012년 의료비 자료는 [보험+비보험] 모두 제출해야 합니다.\n※ 장기요양기관은 노인장기요양보험법 제40조 제1항의 규정에 따라 실제 지출한 본인일부부담금 자료(12개월분)을 제출해야 합니다.\n    \"1 : 보험 + 비보험 모두 제출\" 선택"},"notes":{"14":"작성시 주의사항","16":"1. 절대 서식의 형태를 변경하면 안됩니다.","17":"    . Sheet 및 Row는 복사하여 사용하십시요.","18":"    . Sheet 1장당 최대 60,000 라인까지 입력하시고, 60,000 라인 이후의 데이터는 다른 Sheet에 입력하시기 바랍니다.","20":"2. 이 파일의 주민등록번호, 날짜 데이터가 입력되는 셀의 형식은 'TEXT' 형식으로 지정되어 있습니다.","21":"    . 2000년 이후 출생자의 주민등록번호 입력시 첫자리의 '0'이 자동으로 제거될 경우 셀 입력 형식을 'TEXT'로 변경하십시요.","23":"3. 사업자등록번호 입력방법","24":"    예1) 1234567890","25":"    예2) 123-45-6789","27":"4. 주민등록번호 입력방법","28":"    예1) 0701011234567","29":"    예2) 070101-1234567","31":"5. 날짜 입력방법","32":"    예1) 20150101","33":"    예2) 2015-01-01","34":"    예3) 2015.01.01","36":"6. 중간에 빈줄이 존재할 경우 빈줄 아래의 데이터는 처리되지 않습니다.","38":"7. 기본정보 Sheet는 항상 첫번째 위치에 존재해야 합니다.","40":"8. 5MB를 초과하는 경우 엑셀로 제출하실 수 없으며 반드시 텍스트 파일로 제출하여야 합니다. Xlsx 형식으로 저장하면 저장용량을 줄일 수 있습니다."},"widths":[14.11,21.0,48.89],"heights":{"1":18.75,"2":11.25,"3":22.5,"4":22.5,"5":36.75,"6":22.5,"7":22.5,"8":33.75,"9":22.5,"10":22.5,"11":55.5,"14":11.25,"15":11.25,"16":11.25,"17":11.25,"18":11.25,"19":11.25,"20":13.5,"21":11.25,"22":11.25,"23":11.25,"24":11.25,"25":11.25,"26":11.25,"27":11.25,"28":11.25,"29":11.25,"30":11.25,"31":11.25,"32":11.25,"33":11.25,"34":11.25,"35":11.25,"36":11.25,"37":11.25,"38":13.5,"40":11.25},"merges":["A15:C15","A16:C16","A17:C17","A18:C18","A19:C19","A1:C1","A20:C20","A21:C21","A22:C22","A23:C23","A24:C24","A25:C25","A26:C26","A27:C27","A28:C28","A29:C29","A30:C30","A31:C31","A32:C32","A33:C33","A34:C34","A37:C37","A38:C38"],"hist_head":["주민등록번호","성명","수납일자","수납금액"],"hist_guides":["수진자의 주민등록번호를 입력합니다.\n예1) 7001011234567\n예2) 010203-3234567","수진자의 성명을 입력합니다.\n최대 40bytes(한글20글자)까지만 처리됩니다.\n예) 홍길동","수납일자를 '년(4)월(2)일(2)' 형식으로 연속하여 입력합니다. \n같은 날에 여러건의 수납내역이 있을 경우 합산하여 입력합니다\n예1) 20150102\n예2) 2015-01-02\n예3) 2015.01.02",null],"hist_widths":[14.11,23.89,13.66,16.11],"hist_heights":{"1":11.25,"2":101.25,"3":21.0}}};
+
+  var MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+  function xesc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function colName(i) {
+    var n = i + 1, s = '';
+    while (n > 0) { var r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+  }
+
+  /* ---------- 스타일 팔레트 (원본 양식 서식 재현) ---------- */
+  var FONTS = [
+    ['맑은 고딕', 10, 0], ['맑은 고딕', 9, 0], ['맑은 고딕', 11, 0], ['돋움', 24, 1], ['돋움', 14, 0], ['돋움', 11, 0],
+    ['돋움', 11, 1], ['돋움', 10, 0], ['돋움', 10, 1], ['맑은 고딕', 14, 1], ['돋움', 12, 0], ['돋움', 12, 1]
+  ];
+  /* 0 none · 1 gray125 · 2 FFCC00(원본 51) · 3 FFFF00(의료비 노랑) · 4 C0C0C0(안내 회색) · 5 CCCCFF(오류코드 머리글) · 6 FF9900(원본 52) · 7 FF0000(원본 10) */
+  var FILL_HEX = ['', '', 'FFFFCC00', 'FFFFFF00', 'FFC0C0C0', 'FFCCCCFF', 'FFFF9900', 'FFFF0000'];
+  var NUMFMT_CUSTOM = [
+    [164, '_-* #,##0_-;\\-* #,##0_-;_-* "-"_-;_-@_-'],
+    [165, '0_);[Red]\\(0\\)'],
+    [166, '#,##0_ ']
+  ];
+  var XF = [
+    /*0*/ { f: 0, nf: 0 },
+    /*1*/ { f: 3, nf: 49, al: 'center', va: 'center' },
+    /*2*/ { f: 4, nf: 49, al: 'left', va: 'top', wrap: 1 },
+    /*3*/ { f: 5, nf: 49, al: 'center', va: 'center', wrap: 1, fill: 2, bd: 1 },
+    /*4*/ { f: 2, nf: 49, al: 'center', va: 'center', bd: 1 },
+    /*5*/ { f: 2, nf: 164, al: 'right', va: 'center', bd: 1 },
+    /*6*/ { f: 2, nf: 0, al: 'left', va: 'center', bd: 1 },
+    /*7*/ { f: 8, nf: 0, al: 'left', va: 'bottom', bd: 2 },
+    /*8*/ { f: 6, nf: 0, al: 'center', va: 'center', bd: 1 },
+    /*9*/ { f: 7, nf: 49, al: 'center', va: 'center', wrap: 1, fill: 2, bd: 1 },
+    /*10*/ { f: 10, nf: 0, al: 'left', va: 'center', bd: 1 },
+    /*11*/ { f: 5, nf: 0, al: 'left', va: 'center', wrap: 1, bd: 1 },
+    /*12*/ { f: 6, nf: 49, al: 'center', va: 'center', wrap: 1, fill: 2, bd: 1 },
+    /*13*/ { f: 5, nf: 49, al: 'right', va: 'center', fill: 6, bd: 1 },
+    /*14*/ { f: 5, nf: 49, al: 'left', va: 'center', fill: 7, bd: 1 },
+    /*15*/ { f: 5, nf: 0, al: 'left', va: 'center', fill: 5, bd: 1 },
+    /*16*/ { f: 5, nf: 49, al: 'left', va: 'center', wrap: 1, bd: 1 },
+    /*17*/ { f: 11, nf: 0, al: 'left', va: 'center' },
+    /*18*/ { f: 6, nf: 49, al: 'center', va: 'center', wrap: 1, fill: 2, bd: 1 },
+    /*19*/ { f: 5, nf: 165, al: 'center', va: 'center', bd: 1 },
+    /*20*/ { f: 5, nf: 164, al: 'left', va: 'center', bd: 1 },
+    /*21*/ { f: 5, nf: 164, al: 'left', va: 'center', fill: 2, bd: 1 },
+    /*22*/ { f: 9, nf: 49, al: 'center', va: 'center' },
+    /*23*/ { f: 1, nf: 49, al: 'center', va: 'center', fill: 3, bd: 1 },
+    /*24*/ { f: 1, nf: 49, al: 'center', va: 'center', bd: 1 },
+    /*25*/ { f: 1, nf: 0, al: 'center', va: 'center', bd: 1 },
+    /*26*/ { f: 1, nf: 49, al: 'left', va: 'center', wrap: 1, fill: 4, bd: 1 },
+    /*27*/ { f: 1, nf: 49, al: 'left', va: 'center', wrap: 1 },
+    /*28*/ { f: 1, nf: 49, al: 'center', va: 'center', wrap: 1, fill: 3 },
+    /*29*/ { f: 1, nf: 49, al: 'center', va: 'center', wrap: 1, fill: 3, bd: 1 },
+    /*30*/ { f: 1, nf: 166, al: 'right', va: 'center', wrap: 1, fill: 4, bd: 1 },
+    /*31*/ { f: 2, nf: 49, al: 'center', va: 'center', bd: 1 },
+    /*32*/ { f: 2, nf: 166, al: 'right', va: 'center', bd: 1 }
+  ];
+
+  function stylesXml() {
+    var s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<numFmts count="' + NUMFMT_CUSTOM.length + '">' +
+      NUMFMT_CUSTOM.map(function (n) { return '<numFmt numFmtId="' + n[0] + '" formatCode="' + xesc(n[1]) + '"/>'; }).join('') +
+      '</numFmts>' +
+      '<fonts count="' + FONTS.length + '">' + FONTS.map(function (f) {
+        return '<font>' + (f[2] ? '<b/>' : '') + '<sz val="' + f[1] + '"/><name val="' + xesc(f[0]) + '"/><family val="3"/><charset val="129"/></font>';
+      }).join('') + '</fonts>' +
+      '<fills count="' + FILL_HEX.length + '">' +
+      '<fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+      FILL_HEX.slice(2).map(function (c) { return '<fill><patternFill patternType="solid"><fgColor rgb="' + c + '"/><bgColor indexed="64"/></patternFill></fill>'; }).join('') +
+      '</fills>' +
+      '<borders count="3">' +
+      '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+      '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>' +
+      '<border><left/><right/><top/><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>' +
+      '</borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="' + XF.length + '">' + XF.map(function (x) {
+        var open = '<xf numFmtId="' + (x.nf || 0) + '" fontId="' + x.f + '" fillId="' + (x.fill || 0) + '" borderId="' + (x.bd || 0) + '" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"';
+        if (x.al || x.va || x.wrap) {
+          return open + ' applyAlignment="1"><alignment' + (x.al ? ' horizontal="' + x.al + '"' : '') + (x.va ? ' vertical="' + x.va + '"' : '') + (x.wrap ? ' wrapText="1"' : '') + '/></xf>';
+        }
+        return open + '/>';
+      }).join('') + '</cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+      '<dxfs count="0"/><tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/></styleSheet>';
+    return s;
+  }
+
+  /* ---------- 시트 만들기 ---------- */
+  function newSheet(name) {
+    return { name: name, cells: {}, heights: {}, cols: [], merges: [], freeze: 0, tabSelected: false, dv: '' };
+  }
+  function put(sh, r, c, v, s, t) {
+    var key = r + ',' + c;
+    if (v === null || v === undefined || v === '') { sh.cells[key] = { s: s || 0, t: 'e' }; return; }
+    sh.cells[key] = { v: v, s: s || 0, t: t || (typeof v === 'number' ? 'n' : 's') };
+  }
+  function rowH(sh, r, h) { if (h) sh.heights[r] = h; }
+
+  function sheetXml(sh) {
+    var rows = {}, maxR = 1, maxC = 1;
+    Object.keys(sh.cells).forEach(function (k) {
+      var p = k.split(','), r = +p[0], c = +p[1], cell = sh.cells[k];
+      (rows[r] = rows[r] || []).push([c, cell]);
+      if (r > maxR) maxR = r; if (c > maxC) maxC = c;
+    });
+    Object.keys(sh.heights).forEach(function (r) { if (+r > maxR) maxR = +r; });
+    var rkeys = Object.keys(rows).map(Number);
+    Object.keys(sh.heights).map(Number).forEach(function (r) { if (rkeys.indexOf(r) < 0) rkeys.push(r); });
+    rkeys.sort(function (a, b) { return a - b; });
+
+    var out = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<dimension ref="A1:' + colName(maxC - 1) + maxR + '"/>' +
+      '<sheetViews><sheetView' + (sh.tabSelected ? ' tabSelected="1"' : '') + ' workbookViewId="0">' +
+      (sh.freeze ? '<pane ySplit="' + sh.freeze + '" topLeftCell="A' + (sh.freeze + 1) + '" activePane="bottomLeft" state="frozen"/>' : '') +
+      '</sheetView></sheetViews><sheetFormatPr defaultRowHeight="13.5"/>';
+    if (sh.cols.length) {
+      out += '<cols>' + sh.cols.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols>';
+    }
+    out += '<sheetData>';
+    rkeys.forEach(function (r) {
+      var attrs = ' r="' + r + '"';
+      if (sh.heights[r]) attrs += ' ht="' + sh.heights[r] + '" customHeight="1"';
+      var cs = (rows[r] || []).slice().sort(function (a, b) { return a[0] - b[0]; });
+      out += '<row' + attrs + '>';
+      cs.forEach(function (pair) {
+        var c = pair[0], cell = pair[1], ref = colName(c - 1) + r;
+        if (cell.t === 'e') out += '<c r="' + ref + '" s="' + cell.s + '"/>';
+        else if (cell.t === 'n') out += '<c r="' + ref + '" s="' + cell.s + '"><v>' + cell.v + '</v></c>';
+        else out += '<c r="' + ref + '" s="' + cell.s + '" t="inlineStr"><is><t xml:space="preserve">' + xesc(cell.v) + '</t></is></c>';
+      });
+      out += '</row>';
+    });
+    out += '</sheetData>';
+    if (sh.merges.length) out += '<mergeCells count="' + sh.merges.length + '">' + sh.merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>';
+    if (sh.dv) out += sh.dv;
+    out += '</worksheet>';
+    return out;
+  }
+
+  /* ---------- ZIP (무압축 store) · OOXML 패키지 ---------- */
+  var CRC_T = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function u16(v) { return new Uint8Array([v & 255, (v >>> 8) & 255]); }
+  function u32(v) { return new Uint8Array([v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]); }
+  function cat(arr) { var n = 0; arr.forEach(function (a) { n += a.length; }); var o = new Uint8Array(n), p = 0; arr.forEach(function (a) { o.set(a, p); p += a.length; }); return o; }
+  function zip(files) {
+    var enc = new TextEncoder();
+    var ent = files.map(function (f) {
+      var data = typeof f.text === 'string' ? enc.encode(f.text) : f.data;
+      return { name: enc.encode(f.name), data: data, crc: crc32(data) };
+    });
+    var d = new Date();
+    var tm = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF;
+    var dt = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+    var parts = [], central = [], off = 0;
+    ent.forEach(function (e) {
+      var lh = cat([u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(tm), u16(dt), u32(e.crc), u32(e.data.length), u32(e.data.length), u16(e.name.length), u16(0), e.name]);
+      parts.push(lh, e.data);
+      central.push(cat([u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(tm), u16(dt), u32(e.crc), u32(e.data.length), u32(e.data.length), u16(e.name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off), e.name]));
+      off += lh.length + e.data.length;
+    });
+    var cd = cat(central);
+    var end = cat([u32(0x06054b50), u16(0), u16(0), u16(ent.length), u16(ent.length), u32(cd.length), u32(off), u16(0)]);
+    return cat(parts.concat([cd, end]));
+  }
+
+  function workbookBytes(sheets, activeTab) {
+    var CT = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      sheets.map(function (s, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '</Types>';
+    var RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '</Relationships>';
+    var WB = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<bookViews><workbookView activeTab="' + (activeTab || 0) + '" xWindow="0" yWindow="0" windowWidth="24000" windowHeight="14000"/></bookViews>' +
+      '<sheets>' + sheets.map(function (s, i) { return '<sheet name="' + xesc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets></workbook>';
+    var WBR = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      sheets.map(function (s, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
+      '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '</Relationships>';
+    var files = [
+      { name: '[Content_Types].xml', text: CT },
+      { name: '_rels/.rels', text: RELS },
+      { name: 'xl/workbook.xml', text: WB },
+      { name: 'xl/_rels/workbook.xml.rels', text: WBR },
+      { name: 'xl/styles.xml', text: stylesXml() }
+    ];
+    sheets.forEach(function (s, i) { files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', text: sheetXml(s) }); });
+    return zip(files);
+  }
+
+  /* ============================================================
+     ① 현금영수증 일괄발급 양식 (6시트)
+     rows: [{use:'0'|'1', no:'010-0000-0000', amount:정수, memo:'성명'}]
+     ============================================================ */
+  function cashSheets(rows) {
+    var C = TPL.cr;
+    var list = (rows || []).map(function (x) {
+      return { use: String(x.use === '1' ? '1' : '0'), no: String(x.no || ''), amount: Math.max(0, Math.round(Number(x.amount) || 0)), memo: String(x.memo == null ? '' : x.memo) };
+    });
+    if (list.length > 1000) list = list.slice(0, 1000);  /* 양식 안내: 최대 1,000건 — 호출부에서 미리 막는다 */
+
+    /* 1) 엑셀업로드양식 */
+    var s1 = newSheet('엑셀업로드양식');
+    s1.cols = C.widths.slice();
+    for (var i = 0; i < 5; i++) s1.merges.push('A' + (i + 1) + ':H' + (i + 1));
+    for (i = 0; i < 6; i++) rowH(s1, i + 1, C.heights[i]);
+    put(s1, 1, 1, C.title, 1, 's');
+    for (i = 0; i < 4; i++) put(s1, i + 2, 1, C.guides[i], 2, 's');
+    for (var c = 0; c < 6; c++) put(s1, 6, c + 1, C.head[c], 3, 's');
+    list.forEach(function (x, k) {
+      var r = 7 + k;
+      put(s1, r, 1, x.use, 4, 's');
+      put(s1, r, 2, x.no, 4, 's');
+      put(s1, r, 3, x.amount, 5, 'n');   /* 총거래금액(합계) = 공급가액 + 부가세 = 공급가액(면세) */
+      put(s1, r, 4, x.amount, 5, 'n');   /* 공급가액 */
+      put(s1, r, 5, 0, 5, 'n');          /* 부가가치세 = 0 (노인장기요양 본인부담금 면세) */
+      put(s1, r, 6, x.memo, 6, 's');     /* 메모 = 수급자 성명 */
+    });
+
+    /* 2) 항목설명 */
+    var s2 = newSheet('항목설명');
+    s2.cols = C.item_widths.slice(); s2.merges = ['A1:C1'];
+    rowH(s2, 1, C.item_heights[0]); rowH(s2, 2, C.item_heights[1]);
+    put(s2, 1, 1, C.item_title, 7, 's');
+    for (c = 0; c < 3; c++) put(s2, 2, c + 1, C.item_head[c], 8, 's');
+    C.item_rows.forEach(function (row, k) {
+      var r = 3 + k; rowH(s2, r, C.item_heights[2]);
+      put(s2, r, 1, row[0], 9, 's'); put(s2, r, 2, Number(row[1]), 10, 'n'); put(s2, r, 3, row[2], 11, 's');
+    });
+
+    /* 3) 올바른 예시 */
+    var s3 = newSheet('올바른 예시');
+    s3.cols = C.good_widths.slice(); s3.merges = ['A1:E1'];
+    for (i = 0; i < 4; i++) rowH(s3, i + 1, C.good_heights[i]);
+    put(s3, 1, 1, C.good_title, 1, 's');
+    for (c = 0; c < 6; c++) put(s3, 3, c + 1, C.ex_head[c], 12, 's');
+    for (c = 0; c < 6; c++) put(s3, 4, c + 1, C.good_row[c], 13, 's');
+
+    /* 4) 잘못된 예시 */
+    var s4 = newSheet('잘못된 예시');
+    s4.cols = C.bad_widths.slice(); s4.merges = ['A1:E1'];
+    C.bad_heights.forEach(function (h, k) { rowH(s4, k + 1, h); });
+    put(s4, 1, 1, C.bad_title, 1, 's');
+    for (c = 0; c < 6; c++) put(s4, 3, c + 1, C.ex_head[c], 12, 's');
+    Object.keys(C.bad_rows).forEach(function (kk) {
+      var r = +kk, arr = C.bad_rows[kk];
+      arr.forEach(function (v, ci) { if (v !== null && v !== undefined && v !== '') put(s4, r, ci + 1, String(v), 14, 's'); });
+    });
+
+    /* 5) 검증결과 오류코드 설명 */
+    var s5 = newSheet('검증결과 오류코드 설명');
+    s5.cols = C.code_widths.slice();
+    rowH(s5, 1, C.code_heights[0]); rowH(s5, 2, C.code_heights[1]);
+    C.codes.forEach(function (row, k) {
+      var r = k + 1, sty = (k === 0 ? 15 : 16);
+      put(s5, r, 1, String(row[0]), sty, 's');
+      put(s5, r, 2, String(row[1]), sty, 's');
+      put(s5, r, 3, String(row[2]), sty, 's');
+    });
+
+    /* 6) 부가가치세 계산식 (원본 그대로: 1~1000번 · 총거래금액 입력란 · 공급가액/부가세 0) */
+    var s6 = newSheet('부가가치세 계산식');
+    s6.cols = C.vat_widths.slice();
+    rowH(s6, 1, C.vat_heights[0]); rowH(s6, 3, C.vat_heights[1]);
+    put(s6, 1, 1, C.vat_note, 17, 's');
+    for (c = 0; c < 4; c++) put(s6, 3, c + 1, C.vat_head[c], 18, 's');
+    for (var n = 1; n <= 1000; n++) {
+      var rr = 3 + n; rowH(s6, rr, C.vat_heights[1]);
+      put(s6, rr, 1, n, 19, 'n');
+      put(s6, rr, 2, '', 20, 'e');
+      put(s6, rr, 3, 0, 21, 'n');
+      put(s6, rr, 4, 0, 21, 'n');
+    }
+    return [s1, s2, s3, s4, s5, s6];
+  }
+
+  /* ============================================================
+     ② 의료비 납입내역 양식 (4시트)
+     data: {org:{bizno,name,yoyang,ceo,tel,dept,staff,staffTel,scope}, rows:[{rrn,name,date(YYYYMMDD),amount}]}
+     ============================================================ */
+  function medBasicSheet(org) {
+    var B = TPL.med, sh = newSheet('기본정보');
+    sh.cols = B.widths.slice();
+    B.merges.forEach(function (m) { sh.merges.push(m); });
+    Object.keys(B.heights).forEach(function (r) { rowH(sh, +r, B.heights[r]); });
+    sh.freeze = 13;
+    put(sh, 1, 1, B.title, 22, 's');
+    var vals = { 3: org.bizno, 4: org.name, 5: org.yoyang, 6: org.ceo, 7: org.tel, 8: org.dept, 9: org.staff, 10: org.staffTel, 11: org.scope };
+    for (var r = 3; r <= 11; r++) {
+      put(sh, r, 1, B.labels[String(r)], 23, 's');
+      var v = vals[r] == null ? '' : String(vals[r]);
+      if (r === 5) {
+        if (/^\d+$/.test(v)) put(sh, r, 2, Number(v), 25, 'n'); else put(sh, r, 2, v, 25, 's');
+      } else put(sh, r, 2, v, 24, 's');
+      put(sh, r, 3, B.guides[String(r)], 26, 's');
+    }
+    Object.keys(B.notes).forEach(function (k) {
+      var rr = +k;
+      put(sh, rr, 1, B.notes[k], (rr === 14 ? 28 : 27), 's');
+    });
+    sh.dv = '<dataValidations count="1"><dataValidation type="list" allowBlank="0" showInputMessage="1" showErrorMessage="1" sqref="B11"><formula1>"' + xesc('1 : 보험 + 비보험 모두 제출') + '"</formula1></dataValidation></dataValidations>';
+    return sh;
+  }
+  function medHistSheets(rows, cap) {
+    var B = TPL.med, per = cap || 59998;
+    var chunks = [[], [], []];
+    (rows || []).forEach(function (x, i) { var k = Math.floor(i / per); if (k < 3) chunks[k].push(x); });
+    return [0, 1, 2].map(function (si) {
+      var sh = newSheet('의료비납입내역' + (si + 1));
+      sh.cols = B.hist_widths.slice();
+      sh.freeze = 2;
+      sh.tabSelected = (si === 0);
+      rowH(sh, 1, B.hist_heights['1']); rowH(sh, 2, B.hist_heights['2']);
+      for (var c = 0; c < 4; c++) put(sh, 1, c + 1, B.hist_head[c], 29, 's');
+      put(sh, 2, 1, B.hist_guides[0], 26, 's');
+      put(sh, 2, 2, B.hist_guides[1], 26, 's');
+      put(sh, 2, 3, B.hist_guides[2], 26, 's');
+      put(sh, 2, 4, '', 30, 'e');
+      chunks[si].forEach(function (x, i) {
+        var r = 3 + i; rowH(sh, r, B.hist_heights['3'] || 21);
+        put(sh, r, 1, String(x.rrn || ''), 31, 's');
+        put(sh, r, 2, String(x.name || ''), 31, 's');
+        put(sh, r, 3, String(x.date || ''), 31, 's');
+        put(sh, r, 4, Math.round(Number(x.amount) || 0), 32, 'n');
+      });
+      return sh;
+    });
+  }
+  function medSheets(data, opts) {
+    data = data || {}; opts = opts || {};
+    return [medBasicSheet(data.org || {})].concat(medHistSheets(data.rows || [], opts.cap));
+  }
+
+  /* ---------- 주민등록번호 (구형 검증번호 · 모듈로 11) ---------- */
+  function rrnNorm(s) {
+    var d = String(s || '').replace(/[^0-9]/g, '').slice(0, 13);
+    return d.length > 6 ? d.slice(0, 6) + '-' + d.slice(6) : d;
+  }
+  function rrnCheck(s) {
+    var d = String(s || '').replace(/[^0-9]/g, '');
+    if (!d) return 'miss';
+    if (d.length !== 13) return 'bad';
+    var W = [2, 3, 4, 5, 6, 7, 8, 9, 2, 3, 4, 5], t = 0;
+    for (var i = 0; i < 12; i++) t += Number(d.charAt(i)) * W[i];
+    return (((11 - (t % 11)) % 10) === Number(d.charAt(12))) ? 'ok' : 'err';
+  }
+
+  window.NTSX = {
+    MIME: MIME,
+    rrnCheck: rrnCheck,
+    rrnNorm: rrnNorm,
+    cashSheets: cashSheets,
+    medSheets: medSheets,
+    cashXlsx: function (rows, year) { return workbookBytes(cashSheets(rows), 0); },
+    medXlsx: function (data, opts) { return workbookBytes(medSheets(data, opts), 1); },
+    cashName: function (year) { return '#현금영수증_' + year + '년.xlsx'; },
+    medName: function (year) { return '의료비' + year + '.xlsx'; },
+    tpl: TPL
+  };
+})();
 </script>
 <script>
 /* ============================================================
