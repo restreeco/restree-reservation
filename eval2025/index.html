@@ -2962,7 +2962,7 @@ saveForm(modId,id){
 },
 del(modId,id){
   const m=MODULES[modId];
-  this.ask('기록 삭제','이 기록을 삭제합니다. 되돌릴 수 없습니다.','삭제',()=>{
+  this.ask('기록 삭제','이 기록을 삭제합니다. 되돌릴 수 없습니다. 삭제 전 [백업]으로 JSON을 내려받아 두시길 권장합니다.','삭제',()=>{
     this.setRows(modId,this.rows(modId).filter(r=>r._id!==id));
     this.save(); this.route(); this.buildNav(); toast('삭제했습니다');
   },true);
@@ -3066,6 +3066,7 @@ moduleView(modId,noKpi,noBar){
       '<div class="mod-body">'+this.tbl(modId)+'</div>'+
       '<div class="tbl-foot">'+esc(m.nm)+' · 총 <span id="tot-'+modId+'">'+this.rows(modId).length+'</span>건 저장 · 화면 표시 <span id="vis-'+modId+'">'+arr.length+'</span>건 '+
         '<span style="margin-left:auto">자동 저장(localStorage)</span></div>'+
+      '<div class="cfp-hint">※ <b>A4 인쇄</b>·<b>CSV</b>·<b>엑셀(.xls)</b>은 이 화면 목록 그대로의 일반 출력입니다. <b>법정 별지(제16·24·25·34호)</b>와 <b>공단연동 24열 .xlsx</b>·<b>국세청 현금영수증·의료비 .xlsx</b>는 [보고서·출력]·[연말정산·현금영수증]의 전용 버튼을 사용하세요.</div>'+
     '</div>'+
     ((typeof CHKD!=='undefined' && CHKD.on(modId))?'<div class="chkd-wrap" id="chkd-'+modId+'">'+CHKD.panel(modId)+'</div>':'')+
     '</div>';
@@ -15305,6 +15306,1989 @@ function mountYearend() {
   };
 })();
 </script>
+<style>
+/* ============================================================
+   CFP — 케어포 갭 보완 Phase 1 (2027-01-01) 공용 스타일
+   · 31일 격자·주간 식단표·근무표·라벨지 등 광폭 표는 .cfp-scroll 안에서 가로 스크롤
+   · 모바일 360px에서 표·툴바·카드가 화면 밖으로 넘치지 않도록 고정폭 최소화
+   ============================================================ */
+.cfp-hint{font-size:12.5px;color:#5b6b63;line-height:1.6;padding:8px 14px;border-top:1px dashed var(--line);background:#fafcf9}
+.cfp-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.cfp-bar .sp{margin-left:auto}
+.cfp-scroll{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cfp-grid{border-collapse:collapse;font-size:12.5px;min-width:920px;width:100%}
+.cfp-grid th,.cfp-grid td{border:1px solid #d5ded8;padding:3px 4px;text-align:center;vertical-align:middle;line-height:1.25}
+.cfp-grid th{background:#eef4ef;color:#274b3e;font-weight:700;position:sticky;top:0;z-index:1}
+.cfp-grid th.res,.cfp-grid td.res{position:sticky;left:0;background:#f7faf8;z-index:2;text-align:left;min-width:88px;max-width:110px;white-space:nowrap;font-weight:700;color:#1c3a2f}
+.cfp-grid th.res{z-index:3}
+.cfp-grid td.c{cursor:pointer;min-width:26px}
+.cfp-grid td.c:hover{background:#eef8f1}
+.cfp-grid td.c.on{background:#dff1e6}
+.cfp-grid td.c.dirty{outline:2px solid #e2a03f;outline-offset:-2px}
+.cfp-grid td.dim{background:#f3f5f3;color:#aab4ae}
+.cfp-grid .mk{display:inline-block;font-size:11px;font-weight:800;color:#1c5c43;margin:0 1px}
+.cfp-grid .mk.cog{color:#7a4b00}
+.cfp-grid .mk.nt{color:#b3261e}
+.cfp-grid.sm{font-size:11.5px;min-width:860px}
+.cfp-sel{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13.5px;background:#fff;cursor:pointer;font-weight:600;color:#3b4c44}
+.cfp-sel.on{background:#1e5c45;color:#fff;border-color:#1e5c45}
+.cfp-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cfp-day{border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff;min-width:0}
+.cfp-day h4{font-size:13.5px;margin:0 0 5px;color:#274b3e;border-bottom:1px solid var(--line-2);padding-bottom:3px}
+.cfp-day.today{border-color:#2d7a5d;box-shadow:0 0 0 1px #2d7a5d inset}
+.cfp-meal{border-top:1px dashed var(--line);padding:4px 0;font-size:12.5px;line-height:1.45}
+.cfp-meal b{display:block;font-size:11.5px;color:#5b6b63;font-weight:700}
+.cfp-meal .og{color:#7c8a83;font-size:11.5px}
+.cfp-meal img{display:block;max-width:100%;max-height:64px;border-radius:4px;margin-top:3px;border:1px solid var(--line-2)}
+.cfp-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cfp-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.cfp-kv .fld label{display:block;font-size:12.5px;color:#5b6b63;font-weight:700;margin-bottom:3px}
+.cfp-kv .fld input,.cfp-kv .fld select,.cfp-kv .fld textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:14px;font-family:inherit}
+.cfp-box{border:1px solid var(--line);border-radius:10px;background:#fbfdfc;padding:11px 13px;margin-bottom:10px;font-size:13.5px;line-height:1.65}
+.cfp-note{font-size:12.5px;color:#6a7a72;line-height:1.55;margin-top:5px}
+.cfp-tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11.5px;color:#3b4c44;background:#f7faf8;margin:0 2px 2px 0;white-space:nowrap}
+.cfp-ok{color:#1c6b4c;font-weight:700}.cfp-warn{color:#a8670a;font-weight:700}.cfp-bad{color:#b3261e;font-weight:700}
+.cfp-photo-prev{max-width:140px;max-height:100px;border:1px solid var(--line);border-radius:6px;display:block;margin-top:4px}
+@media (max-width:480px){
+  .cfp-wk{grid-template-columns:1fr}
+  .cfp-2col{grid-template-columns:1fr}
+  .cfp-bar{gap:6px}
+  .cfp-bar .sp{margin-left:0}
+  .toolbar .search{flex:1 1 100%;max-width:none}
+  .tbl-foot{flex-wrap:wrap;gap:4px}
+  .page-head .act{flex-wrap:wrap}
+  .card{max-width:100%}
+  .lfbar .btns{flex-wrap:wrap}
+  .cfp-grid{min-width:840px}
+}
+</style>
+<script>
+/* ============================================================
+   CFP — 케어포 갭 보완 Phase 1 공용 엔진 (2027-01-01)
+   - 전수 비교 리포트(downloads/carefor-vs-erp-gap-audit-20270101.md)의
+     상위 15건(2-1·6-1·4-1~4-4·7-3·7-10·9-3·9-2·8-1-1·3-1-4·8-4·11-5·5-4/5-6·3-8·1-11·1-10·1-6)과
+     단기 결함 보완(폼 검증·안내문구·백업 안내·모바일 360px)을 한 곳에서 정의한다.
+   - 새 화면은 모두 기존 대메뉴의 '탭'으로 들어가므로 13직종 RBAC(대메뉴 단위)를 그대로 상속한다.
+     (새 대메뉴·새 권한 키를 만들지 않아 3종 ERP의 RBAC 시드·게이트를 건드리지 않는다)
+   - 판매용 eval2025(데모)에만 가상 시드를 넣는다. hwplus-erp(LOCK 존재)는 실데이터 보호를 위해
+     새 모듈의 시드를 비운다(CFP.DEMO=false) — 사용자가 화면에서 직접 입력·기본값 불러오기.
+   ============================================================ */
+'use strict';
+
+const CFP = {
+  DEMO: (typeof LOCK === 'undefined'),
+  st: {},
+  VIEWS: {},
+  ACTS: {},
+
+  /* ---------- 날짜·숫자 공통 ---------- */
+  today(){ return ymd(TODAY); },
+  pad(n){ return String(n).padStart(2,'0'); },
+  dim(ym){ const p=String(ym).split('-').map(Number); return new Date(p[0], p[1], 0).getDate(); },
+  ymdOf(ym,d){ return ym+'-'+this.pad(d); },
+  dateAdd(s,n){ const d=new Date((s||this.today())+'T00:00:00'); d.setDate(d.getDate()+n); return ymd(d); },
+  ymAdd(ym,n){ const p=String(ym).split('-').map(Number); const d=new Date(p[0], p[1]-1+n, 1); return d.getFullYear()+'-'+this.pad(d.getMonth()+1); },
+  monOf(s){ return String(s||'').slice(0,7); },
+  dow(s){ return koDow(s); },
+  weekMon(date){ const d=new Date((date||this.today())+'T00:00:00'); const w=d.getDay(); d.setDate(d.getDate()+(w===0?-6:1-w)); return ymd(d); },
+  validDate(s){ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||''))) return false; const d=new Date(s+'T00:00:00'); return !isNaN(d) && ymd(d)===String(s); },
+  num(v){ const n=Number(v); return isFinite(n)?n:0; },
+  won(n){ return money(Math.round(this.num(n))); },
+
+  /* ---------- 데이터 ---------- */
+  rows(id){ try{ return ERP.rows(id)||[]; }catch(e){ return []; } },
+  resActive(){ return (db.residents||[]).filter(r=>r.status!=='퇴소'); },
+  sdRes(){ return (typeof R_NAMES!=='undefined'?R_NAMES:[]); },
+  sdStaff(i){ return (typeof STAFF_NAMES!=='undefined'&&STAFF_NAMES.length)?STAFF_NAMES[i%STAFF_NAMES.length]:''; },   /* 데모 시드용 가상 직원 이름(하드코딩 금지 — hwplus 평문 검사) */   /* buildSeed 시점(db=null) 데모 시드용 — 판매용 가상 시드 이름 10명 */
+  staffAll(){ return (db.staff||[]); },
+  accName(){ try{ return (typeof AUTH!=='undefined' && AUTH.sess && AUTH.sess.name) || ''; }catch(e){ return ''; } },
+  staffOpts(sel, blank){
+    return '<option value="">'+(blank||'선택')+'</option>'+(db.staff||[]).map(s=>'<option'+(s.name===sel?' selected':'')+'>'+esc(s.name)+'</option>').join('');
+  },
+  resOpts(sel, blank){
+    return '<option value="">'+(blank||'선택')+'</option>'+this.resActive().map(r=>'<option value="'+esc(r.name)+'"'+(r.name===sel?' selected':'')+'>'+esc(r.name)+(r.room?' ('+esc(r.room)+'호)':'')+'</option>').join('');
+  },
+
+  /* ---------- 탭 뷰 연결 ---------- */
+  acts(id){ const m=MODULES[id]; if(!m || !m.cf) return null; return this.ACTS[id] ? this.ACTS[id]() : ''; },
+  view(id){ const m=MODULES[id]; if(!m || !m.cf) return ''; const f=this.VIEWS[id]; return f ? f() : ''; },
+  rr(){ ERP.route(); },
+
+  /* 모듈 목록(표·검색·A4·CSV·엑셀·새 기록) 재사용 */
+  mod(id){ return ERP.moduleView(id); },
+
+  /* ---------- 모듈 등록 도우미 ---------- */
+  reg(id, def){
+    if(!MODULES[id]){
+      if(!def.f) def.f=[];
+      if(def.sd===undefined) def.sd=[];
+      MODULES[id]=def;
+    }
+  },
+
+  /* 확인 후 저장(중복 경고에서 '계속 저장'을 눌렀을 때 — 닫힌 모달의 입력값을 그대로 저장) */
+  saveRec(modId, id, rec){
+    const m=MODULES[modId]; const o={};
+    (m.f||[]).forEach(f=>{ let v=rec[f.k]; if(f.t==='check') v=Number(v)||0; else if(f.t==='num') v=(v===''||v===undefined||v===null)?'':Number(v); o[f.k]=v; });
+    const arr=ERP.rows(modId);
+    if(id){ const r=arr.find(x=>x._id===id); if(r) Object.assign(r,o); }
+    else { o._id='r'+Date.now()+Math.random().toString(36).slice(2,6); arr.unshift(o); }
+    ERP.setRows(modId, arr); ERP.save(); ERP.closeModal(); ERP.route(); ERP.buildNav();
+    toast(id?'수정했습니다':'저장했습니다');
+  },
+
+  /* ---------- 인쇄·내보내기 ---------- */
+  printDoc(title, sub, body, cls, right){
+    ERP.print(ERP.docHead(title, sub, right)+body+
+      '<div class="note">※ 본 출력물은 '+esc(db.org.name)+' ERP에 입력된 내부 기록을 바탕으로 출력한 것입니다. 평가·점검 시 증빙자료와 함께 보관하세요.</div>'+
+      ERP.docFoot(), cls||'');
+    toast('A4 인쇄 화면을 열었습니다');
+  },
+  csv(name, lines){
+    dl('레스트리ERP_'+name+'_'+ymd(TODAY)+'.csv', '\uFEFF'+lines.join('\r\n'), 'text/csv;charset=utf-8');
+    toast('CSV 파일을 내려받았습니다');
+  },
+  csvCell(v){ return '"'+String(v===undefined||v===null?'':v).replace(/"/g,'""')+'"'; },
+  xlsDoc(title, cols, rows){
+    const t='<table border="1"><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+
+      rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table>';
+    const html='<html><head><meta charset="utf-8"><style>td,th{font-family:"Malgun Gothic","맑은 고딕",sans-serif;font-size:11pt;mso-number-format:"\\@"}</style></head><body>'+
+      '<h3 style="font-family:\'Malgun Gothic\',\'맑은 고딕\',sans-serif">'+esc(db.org.name)+' · '+esc(title)+'</h3>'+t+'</body></html>';
+    dl('레스트리ERP_'+title+'_'+ymd(TODAY)+'.xls', html, 'application/vnd.ms-excel;charset=utf-8');
+    toast('엑셀 파일을 내려받았습니다');
+  },
+  /* 월 선택 바 (prev/next 함수명은 CFP.<name>(delta) 형태로 전역 노출) */
+  ymBar(ym, fnName, extra){
+    return '<button class="btn sm" onclick="CFP.'+fnName+'(-1)">◀ 이전 달</button>'+
+      '<b style="font-size:17px;min-width:112px;text-align:center;display:inline-block">'+ym.replace('-','년 ')+'월</b>'+
+      '<button class="btn sm" onclick="CFP.'+fnName+'(1)">다음 달 ▶</button>'+(extra||'');
+  }
+};
+
+/* ============================================================
+   공통 폼 검증 강화 (단기 결함 보완)
+   - 날짜 형식(YYYY-MM-DD · 실제 존재하는 날짜) · 시간(HH:MM)
+   - 숫자 범위(f.min / f.max, 숫자 아님 차단)
+   - 중복 기록 경고(f.dupchk=1 모듈: 같은 수급자·일자(+시간·구분)가 이미 있으면 확인 후 저장)
+   - 급여 수가 마스터(fee) 변경이력 자동 기록 → db.mods.feehist
+   ============================================================ */
+(function(){
+  const orig = ERP.saveForm;
+  ERP.saveForm = function(modId, id){
+    const m = MODULES[modId], box = document.getElementById('frm');
+    let oldFeeAmt = null, hadOld = false;
+    if (modId==='fee' && id) { try{ const o=(ERP.rows('fee')||[]).find(r=>r._id===id)||null; if(o){ hadOld=true; oldFeeAmt=o.amount; } }catch(e){} }
+    if (m && m.f && m.f.length && box) {
+      let bad=null, badMsg='';
+      const rec={};
+      m.f.forEach(f=>{
+        const el = box.querySelector('[data-k="'+f.k+'"]'); if (!el) return;
+        const v = f.t==='check' ? (el.checked?1:0) : String(el.value===undefined||el.value===null?'':el.value).trim();
+        rec[f.k]=v;
+        const fd = box.querySelector('[data-fk="'+f.k+'"]'); if (fd) fd.classList.remove('err');
+        if (bad) return;
+        if (f.req && v==='') { bad=f; badMsg='필수 항목을 입력하세요: '+f.l; return; }
+        if (f.t==='date' && v && !CFP.validDate(v)) { bad=f; badMsg='날짜는 YYYY-MM-DD 형식(실제 있는 날짜)으로 입력하세요: '+f.l; return; }
+        if (f.t==='time' && v && !/^\d{1,2}:\d{2}$/.test(v)) { bad=f; badMsg='시간은 HH:MM 형식으로 입력하세요: '+f.l; return; }
+        if (f.pat && v && !(new RegExp(f.pat).test(v))) { bad=f; badMsg=(f.patMsg||'형식이 올바르지 않습니다')+': '+f.l; return; }
+        if (f.t==='num' && v!=='') {
+          const n = Number(v);
+          if (!isFinite(n)) { bad=f; badMsg='숫자만 입력하세요: '+f.l; return; }
+          if (f.min!==undefined && n < Number(f.min)) { bad=f; badMsg=f.l+'은(는) '+f.min+' 이상이어야 합니다'; return; }
+          if (f.max!==undefined && n > Number(f.max)) { bad=f; badMsg=f.l+'은(는) '+f.max+' 이하여야 합니다'; return; }
+        }
+      });
+      if (bad) {
+        const fd=box.querySelector('[data-fk="'+bad.k+'"]'); if (fd) fd.classList.add('err');
+        const inp=box.querySelector('[data-k="'+bad.k+'"]'); if (inp) inp.focus();
+        toast(badMsg); return;
+      }
+      /* 중복 기록 경고 — 저장은 막지 않고 확인 창을 띄운다 */
+      if (m.dupchk) {
+        const rk=(m.f.find(f=>f.t==='resident')||{}).k, dk=(m.f.find(f=>f.t==='date')||{}).k;
+        if (rk && dk && rec[rk] && rec[dk]) {
+          const tk=(m.f.find(f=>['time','meal','type','kind','part','category'].indexOf(f.k)>=0)||{}).k;
+          const same=r=>r[rk]===rec[rk] && r[dk]===rec[dk] && (!tk || String(r[tk]||'')===String(rec[tk]||''));
+          let dups=[]; try{ dups=(ERP.rows(modId)||[]).filter(r=>r._id!==id && same(r)); }catch(e){}
+          if (dups.length) {
+            ERP.ask('중복 기록 확인', rec[rk]+' · '+rec[dk]+'에 같은 기록이 이미 '+dups.length+'건 있습니다. 그래도 저장할까요? (중복이면 수정·삭제로 정리하세요)', '계속 저장',
+              function(){ CFP.saveRec(modId, id, rec); });
+            return;
+          }
+        }
+      }
+    }
+    orig.call(this, modId, id);
+    /* 급여 수가 마스터 변경이력 */
+    if (modId==='fee') {
+      try{
+        const arr=ERP.rows('fee')||[];
+        const nw = id ? arr.find(r=>r._id===id) : arr[0];
+        if (nw && (!hadOld || String(oldFeeAmt)!==String(nw.amount))) {
+          db.mods.feehist = db.mods.feehist || [];
+          db.mods.feehist.unshift({date: CFP.today(), year: nw.year||'', kind: nw.kind||'', item: nw.name||'', before: hadOld? oldFeeAmt : '', after: nw.amount, by: CFP.accName()||'관리자', note: nw.note||''});
+          ERP.save();
+        }
+      }catch(e){}
+    }
+  };
+})();
+</script>
+<script>
+/* ============================================================
+   CFP ② 일상·요양케어 — 2-1 요양급여 제공기록(31일 격자) · 2-1-3 특이사항 취합 ·
+                           6-1 주간/월간 식단표 · 2-1-4 식사(간식) 선호도 조사
+   ============================================================ */
+'use strict';
+
+CFP.BODY8=['이동','식사','배설','배뇨','목욕','구강','착탈의','체위변경'];
+CFP.BODY_CODE={'이동':'이','식사':'식','배설':'배','배뇨':'뇨','목욕':'목','구강':'구','착탈의':'착','체위변경':'체'};
+
+/* ---------------- 모듈 등록 ---------------- */
+CFP.reg('gcare', {menu:'care', cf:true, nm:'급여제공 31일 격자', desc:'케어포 2-1 요양급여 제공기록 — 수급자×일자 31일 격자(신체활동지원 8종·인지관리·작성자·전일자료 복사·일괄 저장)', sign:true, cf:true, dupchk:1,
+  f:[{k:'date',l:'일자',t:'date',w:100,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+     {k:'body',l:'신체활동지원',t:'text',w:170},{k:'cog',l:'인지관리',t:'text',w:60},
+     {k:'special',l:'특이사항',t:'text',w:180},{k:'staff',l:'작성자',t:'staff',w:80}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    const out=[], R=CFP.sdRes(), ym=thisMonth(), pm=CFP.ymAdd(ym,-1);
+    [pm, ym].forEach(my=>{ const last = my===ym ? Math.min(TODAY.getDate(),31) : CFP.dim(my);
+      R.forEach((r,ri)=>{ for(let k=1;k<=last;k++){ if((ri+k)%2) continue;
+        const arr=[]; if((ri+k)%3===0) arr.push('이동'); if(k%2===0) arr.push('식사'); if((ri+k)%4===0) arr.push('배설');
+        if((ri+k)%5===0) arr.push('목욕'); if(k%3===0) arr.push('구강'); if((ri+k)%3===1) arr.push('체위변경');
+        if(!arr.length) continue;
+        out.push([my+'-'+CFP.pad(k), r.name, arr.join(','), ((ri+k)%4===0?'1':''), ((ri+k)%9===0?'식사량 감소 · 보호자 안내':''), STAFF_NAMES[(ri+k)%STAFF_NAMES.length]]);
+      }});
+    });
+    return out; }});
+
+CFP.reg('gspec', {menu:'care', cf:true, nm:'요양급여 특이사항', desc:'케어포 2-1-3 요양급여 특이사항 — 모듈별 특이사항·비고를 한 화면에 취합 조회하고 특이사항을 직접 등록합니다', sign:true,
+  f:[{k:'date',l:'특이일',t:'date',w:100,req:1},{k:'resident',l:'수급자',t:'resident',w:80},
+     {k:'part',l:'구분',t:'select',o:['신체활동지원','인지관리','식사·간식','배설','목욕','구강','욕창·체위','체중','간호','투약','기타'],w:90},
+     {k:'content',l:'특이사항',t:'area',w:260,req:1},{k:'action',l:'조치·인계',t:'text',w:180},{k:'staff',l:'작성자',t:'staff',w:80}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    const R=CFP.sdRes(); const out=[]; const last=Math.min(TODAY.getDate(),31);
+    [1,3,4,6,7].forEach((ri,i)=>{ const r=R[ri]||R[i]; if(!r) return;
+      const d=thisMonth()+'-'+CFP.pad(Math.max(1,last-i*2));
+      out.push([d, r.name, ['신체활동지원','식사·간식','배설','인지관리','기타'][i], ['기침·가래 증가, 체온 36.8℃ — 경과 관찰 중','아침 식사 1/2 섭취, 간식 요구르트 전량','기저귀 교환 3회, 피부 발적 없음','프로그램 참여 시 졸음 보임 — 개별 상담 예정','보호자 면회 후 정서 안정'][i], ['간호 기록지에 인계','다음 식사량 관찰','—','사회복지사 전달','보호자에게 유선 안내'][i], STAFF_NAMES[i%STAFF_NAMES.length]]);
+    });
+    return out; }});
+
+CFP.reg('dietplan', {menu:'care', cf:true, nm:'주간·월간 식단표', desc:'케어포 6-1 주간식단표 — 조·중·석·간식 1식 4찬 식단, 원산지, 식단 사진(축소 저장), 게시용 A4·엑셀·CSV', sign:true, cf:true,
+  f:[{k:'date',l:'일자',t:'date',w:100,req:1},{k:'meal',l:'구분',t:'select',o:['조식','중식','석식','간식'],w:60,req:1},
+     {k:'menu',l:'식단(1식 4찬)',t:'text',w:260,req:1},{k:'origin',l:'원산지',t:'text',w:160},
+     {k:'note',l:'비고',t:'text',w:120},{k:'photo',l:'사진',t:'text',w:60,hid:1}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    const mon=CFP.weekMon(CFP.today()); const out=[];
+    const M=[['현미밥·된장국·계란찜·시금치나물','쌀:국내산, 배추김치:국내산, 계란:국내산'],
+             ['잡곡밥·소고기무국·고등어구이·콩나물무침','쌀:국내산, 소고기:국내산, 고등어:노르웨이산'],
+             ['백미밥·감자탕·부추겉절이·연근조림','쌀:국내산, 돼지고기:국내산, 연근:국내산'],
+             ['바나나·요구르트','바나나:필리핀산, 우유:국내산']];
+    const S=[['보리밥·미역국·닭살조림·브로콜리초무침','쌀:국내산, 닭고기:국내산, 브로콜리:국내산'],
+             ['흑미밥·북어해장국·제육볶음·상추쌈','쌀:국내산, 돼지고기:국내산, 상추:국내산'],
+             ['소고기죽·깻잎지·오이무침','쌀:국내산, 소고기:국내산, 오이:국내산'],
+             ['사과·두유','사과:국내산, 대두:수입산(미국)']];
+    for(let d=0; d<8; d++){
+      const date=CFP.dateAdd(mon,d); if(d>=7 && date>CFP.dateAdd(mon,6)) { if(d===7){} }
+      const src=d%2===0?M:S;
+      ['조식','중식','석식','간식'].forEach((me,mi)=>{ const row=src[mi%src.length]; out.push([date, me, mi===3? (d%2===0?'바나나·요구르트':'사과·두유') : row[0], mi===3? row[1] : row[1], '', '']); });
+    }
+    return out; }});
+
+CFP.reg('pref', {menu:'care', cf:true, nm:'식사·간식 선호도', desc:'케어포 2-1-4 식사(간식) 선호도 조사 및 반영 — 설문지 출력·수급자별 선호/기피 등록·월별 반영표', sign:true,
+  f:[{k:'date',l:'조사일',t:'date',w:100},{k:'resident',l:'수급자',t:'resident',w:80,req:1},
+     {k:'mealType',l:'구분',t:'select',o:['식사','간식'],w:60},{k:'like',l:'선호 음식',t:'text',w:130},
+     {k:'dislike',l:'기피·제한',t:'text',w:130},{k:'texture',l:'식사형태',t:'select',o:['일반식','다진식','미음','경관식'],w:80},
+     {k:'snack',l:'선호 간식',t:'text',w:110},{k:'reflectMonth',l:'반영월',t:'text',w:80},
+     {k:'reflect',l:'반영 내용',t:'area',w:200},{k:'staff',l:'조사자',t:'staff',w:80}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    const ym=thisMonth(); const R=CFP.sdRes(); const out=[];
+    const L=['불고기·된장국·계란찜','생선구이·나물·잡곡밥','죽·스프·부드러운 반찬','잡곡밥·두부조림·시금치'];
+    const D=['단 음식·짠 음식','견과류(치아)','매운 음식','기름진 음식'];
+    const S=['바나나·요구르트','두유·떡','사과·주스','고구마'];
+    R.forEach((r,i)=>{ out.push([dAgo(10-i%7), r.name, (i%3===0?'간식':'식사'), L[i%4], D[i%4], (i%5===0?'다진식':(i%7===0?'경관식':'일반식')), S[i%4], ym, ['선호 반찬 주 1회 반영','저염 조리·부드러운 식감','선호 간식 간식표에 반영','기피 음식 대체식 제공'][i%4], STAFF_NAMES[(i)%STAFF_NAMES.length]]);
+      if(i%4===0) out.push([dAgo(6-i%3), r.name, '간식', '', '', '일반식', S[(i+1)%4], ym, '간식 2종 중 선택 제공', STAFF_NAMES[(i+1)%STAFF_NAMES.length]]);
+    });
+    return out; }});
+
+/* ============================================================
+   2-1 급여제공 31일 격자
+   ============================================================ */
+CFP.gc = function(){
+  const s=CFP.st.gcare||(CFP.st.gcare={ym:thisMonth(), pick:'이동', staff:'', buf:{}, cdate:(thisMonth()===thisMonth()?this.today():thisMonth()+'-01')});
+  if(!s.buf) s.buf={};
+  if(!s.pick) s.pick='이동';
+  if(!s.ym) s.ym=thisMonth();
+  return s;
+};
+CFP.gcRow = function(date, name){
+  const s=CFP.gc(); const k=date+'|'+name;
+  if(s.buf[k]) return s.buf[k];
+  const r=CFP.rows('gcare').find(x=>x.date===date && x.resident===name);
+  return r ? {body:r.body||'', cog:r.cog||'', special:r.special||'', staff:r.staff||''} : {body:'',cog:'',special:'',staff:''};
+};
+CFP.gcStored = function(date, name){
+  return CFP.rows('gcare').find(x=>x.date===date && x.resident===name)||null;
+};
+CFP.gcMonth = function(d){ const s=CFP.gc(); s.ym=CFP.ymAdd(s.ym,d); s.cdate=s.ym+'-01'; s.buf={}; CFP.rr(); };
+CFP.gcPick = function(it){ CFP.gc().pick=it; CFP.gcPaint(); };
+CFP.gcSetStaff = function(v){ CFP.gc().staff=v||''; };
+CFP.gcSetDate = function(v){ if(CFP.validDate(v)) CFP.gc().cdate=v; };
+CFP.gcClearBuf = function(){ CFP.gc().buf={}; CFP.gcPaint(); toast('임시 변경을 되돌렸습니다'); };
+
+CFP.gcCellClick = function(date, name){
+  const s=CFP.gc(); if(date>CFP.today()){ toast('오늘 이후 날짜는 입력하지 않습니다'); return; }
+  const k=date+'|'+name; const v=Object.assign({}, CFP.gcRow(date,name));
+  const it=s.pick;
+  if(it==='인지관리'){ v.cog = v.cog==='1' ? '' : '1'; }
+  else {
+    const arr = v.body ? v.body.split(',').filter(Boolean) : [];
+    const i=arr.indexOf(it); if(i>=0) arr.splice(i,1); else arr.push(it);
+    v.body=arr.join(',');
+  }
+  if(s.staff && !v.staff) v.staff=s.staff;
+  /* 저장본과 같아지면 버퍼에서 제거 */
+  const st=CFP.gcStored(date,name);
+  const same = st ? (String(st.body||'')===v.body && String(st.cog||'')===v.cog && String(st.staff||'')===v.staff && String(st.special||'')===v.special)
+                  : (!v.body && !v.cog && !v.staff && !v.special);
+  if(same) delete s.buf[k]; else s.buf[k]=v;
+  CFP.gcPaint();
+};
+
+CFP.gcDetail = function(date, name){
+  const v=CFP.gcRow(date,name); const body=v.body?v.body.split(','):[];
+  const chk=CFP.BODY8.map(b=>'<label class="chkline" style="display:inline-flex;gap:5px;margin:3px 9px 3px 0;white-space:nowrap"><input type="checkbox" data-gcb="'+b+'"'+(body.indexOf(b)>=0?' checked':'')+'><span>'+b+'</span></label>').join('');
+  ERP.openModal('<div class="modal-h"><div><b>'+esc(name)+' · '+koDate(date)+' 상세</b><div class="sub">신체활동지원 8종 · 인지관리 · 작성자 · 특이사항</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>'+
+    '<div class="modal-b"><div class="form">'+
+      '<div class="fld full"><label>신체활동지원 8종</label><div>'+chk+'</div></div>'+
+      '<div class="fld"><label>인지관리</label><label class="chkline"><input type="checkbox" id="cfp-gc-cog"'+(v.cog==='1'?' checked':'')+'><span>실시</span></label></div>'+
+      '<div class="fld"><label>작성자</label><select id="cfp-gc-staff">'+CFP.staffOpts(v.staff)+'</select></div>'+
+      '<div class="fld full"><label>특이사항</label><textarea id="cfp-gc-sp" rows="2">'+esc(v.special||'')+'</textarea></div>'+
+    '</div></div>'+
+    '<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button>'+
+    '<button class="btn pri" onclick="CFP.gcDetailSave(\''+date+'\',\''+esc(name)+'\')">저장</button></div>');
+};
+CFP.gcDetailSave = function(date, name){
+  const box=document.getElementById('modalBox'); if(!box) return;
+  const arr=[]; box.querySelectorAll('[data-gcb]').forEach(c=>{ if(c.checked) arr.push(c.getAttribute('data-gcb')); });
+  const rec={date:date, resident:name, body:arr.join(','), cog:(document.getElementById('cfp-gc-cog').checked?'1':''),
+    staff:document.getElementById('cfp-gc-staff').value, special:String(document.getElementById('cfp-gc-sp').value||'').trim()};
+  CFP.gcWrite(rec); delete CFP.gc().buf[date+'|'+name];
+  ERP.closeModal(); ERP.save(); CFP.gcPaint(); toast('저장했습니다');
+};
+CFP.gcWrite = function(rec){
+  const rows=CFP.rows('gcare').slice();
+  const i=rows.findIndex(r=>r.date===rec.date && r.resident===rec.resident);
+  const empty=!rec.body && !rec.cog && !rec.staff && !rec.special;
+  if(i>=0){ if(empty) rows.splice(i,1); else Object.assign(rows[i], rec); }
+  else if(!empty){ rec._id='gc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); rows.unshift(rec); }
+  ERP.setRows('gcare', rows);
+};
+CFP.gcSave = function(){
+  const s=CFP.gc(); const keys=Object.keys(s.buf);
+  if(!keys.length){ toast('저장할 변경이 없습니다'); return; }
+  const rows=CFP.rows('gcare').slice();
+  keys.forEach(k=>{ const p=k.split('|'); const date=p[0], name=p[1]; const v=s.buf[k];
+    const i=rows.findIndex(r=>r.date===date && r.resident===name);
+    const empty=!v.body && !v.cog && !v.staff && !v.special;
+    if(i>=0){ if(empty) rows.splice(i,1); else Object.assign(rows[i], {body:v.body,cog:v.cog,staff:v.staff,special:v.special}); }
+    else if(!empty) rows.unshift({_id:'gc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), date:date, resident:name, body:v.body, cog:v.cog, staff:v.staff, special:v.special});
+  });
+  ERP.setRows('gcare', rows); s.buf={}; ERP.save(); CFP.gcPaint(); toast(keys.length+'건 일괄 저장했습니다');
+};
+CFP.gcCopyPrev = function(){
+  const s=CFP.gc(); const to=s.cdate||CFP.today(); const from=CFP.dateAdd(to,-1);
+  const rows=CFP.rows('gcare').slice(); let n=0;
+  const src=rows.filter(r=>r.date===from);
+  if(!src.length){ toast(koDate(from)+'에 복사할 기록이 없습니다'); return; }
+  ERP.ask('전일자료 복사', koDate(from)+' 기록 '+src.length+'건을 '+koDate(to)+'로 복사합니다. '+koDate(to)+'에 이미 기록이 있는 수급자는 건너뜁니다.', '복사', function(){
+    src.forEach(r=>{ if(rows.some(x=>x.date===to && x.resident===r.resident)) return;
+      rows.unshift({_id:'gc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), date:to, resident:r.resident, body:r.body||'', cog:r.cog||'', staff:r.staff||'', special:''}); n++; });
+    ERP.setRows('gcare', rows); ERP.save(); CFP.gcPaint(); toast(n+'건을 '+koDate(to)+'로 복사했습니다');
+  });
+};
+CFP.gcCellText = function(date, name){
+  const v=CFP.gcRow(date,name); const out=[];
+  if(v.body) v.body.split(',').forEach(b=>{ if(CFP.BODY_CODE[b]) out.push('<span class="mk">'+CFP.BODY_CODE[b]+'</span>'); });
+  if(v.cog==='1') out.push('<span class="mk cog">인</span>');
+  if(v.special) out.push('<span class="mk nt" title="'+esc(v.special)+'">!</span>');
+  return out.join('');
+};
+CFP.gcKpiHTML = function(){
+  const s=CFP.gc(); const ym=s.ym; const dim=CFP.dim(ym); const R=CFP.resActive();
+  const rows=CFP.rows('gcare'); const lastDay = (ym===thisMonth()) ? Math.min(TODAY.getDate(), dim) : (ym<thisMonth()?dim:0);
+  const mrows=rows.filter(r=>String(r.date||'').slice(0,7)===ym);
+  const cells=lastDay*R.length; const filled=mrows.filter(r=>r.resident && R.some(x=>x.name===r.resident)).length;
+  const resWith=new Set(mrows.map(r=>r.resident)).size;
+  return ERP.kpiHTML([
+    {l:'이번 달 작성 칸', v:filled, s:'/'+(cells||0)+'칸', bar:pct(filled,cells||1), cls:filled<cells?'amber':''},
+    {l:'기록 있는 수급자', v:resWith, s:'/'+R.length+'명', bar:pct(resWith,R.length)},
+    {l:'특이사항', v:mrows.filter(r=>r.special).length, s:'건', cls:mrows.some(r=>r.special)?'amber':''},
+    {l:'임시 변경(일괄저장 전)', v:Object.keys(s.buf).length, s:'칸', cls:Object.keys(s.buf).length?'blue':''}
+  ]);
+};
+CFP.gcBody = function(){
+  const s=CFP.gc(); const ym=s.ym; const dim=CFP.dim(ym); const R=CFP.resActive();
+  const today=CFP.today();
+  let h='<div class="cfp-scroll"><table class="cfp-grid"><thead><tr><th class="res">수급자</th>';
+  for(let d=1; d<=dim; d++){ const dt=CFP.ymdOf(ym,d); const wd=CFP.dow(dt);
+    h+='<th'+(wd==='일'?' style="color:#b3261e"':(wd==='토'?' style="color:#1d4ed8"':''))+' title="'+dt+'">'+d+'<br><span style="font-size:10px;font-weight:600">'+wd+'</span></th>'; }
+  h+='</tr></thead><tbody>';
+  R.forEach(r=>{
+    h+='<tr><td class="res">'+esc(r.name)+'<br><span style="font-size:10px;color:#7c8a83;font-weight:600">'+esc(r.room||'')+(r.room?'호':'')+'</span></td>';
+    for(let d=1; d<=dim; d++){
+      const dt=CFP.ymdOf(ym,d); const k=dt+'|'+r.name;
+      const fut=dt>today; const dimCell=(r.admit && dt<r.admit);
+      const cls='c'+(s.buf[k]?' dirty':'')+(fut||dimCell?' dim':'');
+      h+='<td class="'+cls+'" title="'+esc(r.name+' '+dt)+(fut?' (오늘 이후)':'')+'" onclick="CFP.gcCellClick(\''+dt+'\',\''+esc(r.name)+'\')" ondblclick="CFP.gcDetail(\''+dt+'\',\''+esc(r.name)+'\')">'+((fut||dimCell)?'':CFP.gcCellText(dt,r.name))+'</td>';
+    }
+    h+='</tr>';
+  });
+  if(!R.length) h+='<tr><td class="res">수급자</td><td colspan="'+dim+'">수급자 대장에 재원 수급자가 없습니다</td></tr>';
+  h+='</tbody></table></div>';
+  h+='<div class="cfp-note">칸을 한 번 누르면 위에서 고른 항목(신체활동지원 8종·인지관리)이 표시/해제됩니다 — <b>[일괄 저장]</b> 전까지는 노란 테두리의 임시 변경입니다. 칸을 두 번 누르면 상세(작성자·특이사항) 창이 열립니다.<br>표시: 이=이동 · 식=식사 · 배=배설 · 뇨=배뇨 · 목=목욕 · 구=구강 · 착=착탈의 · 체=체위변경 · <span class="cfp-warn">인</span>=인지관리 · <span class="cfp-bad">!</span>=특이사항</div>';
+  return h;
+};
+CFP.gcPaint = function(){
+  const g=document.getElementById('cfp-gc-grid'); if(g) g.innerHTML=CFP.gcBody();
+  const k=document.getElementById('cfp-gc-kpi'); if(k) k.innerHTML=CFP.gcKpiHTML();
+  const d=document.getElementById('cfp-gc-dirty'); if(d) d.textContent=Object.keys(CFP.gc().buf).length+'건';
+};
+CFP.gcPrintBody = function(){
+  const s=CFP.gc(); const ym=s.ym, dim=CFP.dim(ym), R=CFP.resActive();
+  let h='<table class="cfpg"><thead><tr><th>수급자</th>';
+  for(let d=1; d<=dim; d++) h+='<th>'+d+'</th>';
+  h+='</tr></thead><tbody>';
+  R.forEach(r=>{ h+='<tr><td style="white-space:nowrap;font-weight:700">'+esc(r.name)+'</td>';
+    for(let d=1; d<=dim; d++){ const dt=CFP.ymdOf(ym,d); const v=CFP.gcRow(dt,r.name); let t='';
+      if(v.body) v.body.split(',').forEach(b=>{ if(CFP.BODY_CODE[b]) t+=CFP.BODY_CODE[b]; });
+      if(v.cog==='1') t+='인'; if(v.special) t+='!';
+      h+='<td class="c">'+esc(t)+'</td>'; }
+    h+='</tr>'; });
+  h+='</tbody></table>';
+  return h;
+};
+CFP.gcPrint = function(){
+  const s=CFP.gc(); const ym=s.ym;
+  CFP.printDoc('요양급여 제공기록지(월간 31일 격자)', ym.replace('-','년 ')+'월 · 신체활동지원 8종·인지관리 · 재원 '+CFP.resActive().length+'명', CFP.gcPrintBody()+
+    '<div class="note">표시: 이=이동 · 식=식사 · 배=배설 · 뇨=배뇨 · 목=목욕 · 구=구강 · 착=착탈의 · 체=체위변경 · 인=인지관리 · !=특이사항 (특이사항 원문은 [요양급여 특이사항] 탭에서 출력)</div>', 'dense');
+};
+CFP.gcCsv = function(){
+  const ym=CFP.gc().ym; const rows=CFP.rows('gcare').filter(r=>String(r.date||'').slice(0,7)===ym).slice().sort((a,b)=>a.date<b.date?-1:1);
+  const lines=[['일자','수급자','신체활동지원','인지관리','특이사항','작성자'].map(CFP.csvCell).join(',')];
+  rows.forEach(r=>lines.push([r.date,r.resident,r.body||'',r.cog==='1'?'실시':'',r.special||'',r.staff||''].map(CFP.csvCell).join(',')));
+  CFP.csv('요양급여제공기록_'+ym, lines);
+};
+CFP.VIEWS.gcare = function(){
+  const s=CFP.gc();
+  const chips=CFP.BODY8.concat(['인지관리']).map(it=>'<button type="button" class="cfp-sel'+(s.pick===it?' on':'')+'" onclick="CFP.gcPick(\''+it+'\')">'+it+'</button>').join('');
+  let h='<div class="cfp-bar"><b style="font-size:14px">입력 항목</b>'+chips+'</div>';
+  h+='<div class="cfp-bar">'+CFP.ymBar(s.ym,'gcMonth')+
+    '<span class="sp"></span>'+
+    '<label style="font-size:13px;color:#5b6b63">기준일 <input type="date" value="'+esc(s.cdate||'')+'" onchange="CFP.gcSetDate(this.value)" style="border:1px solid var(--line);border-radius:8px;padding:4px 6px"></label>'+
+    '<button class="btn sm" onclick="CFP.gcCopyPrev()">'+ic('clip')+'전일자료 복사</button>'+
+    '<label style="font-size:13px;color:#5b6b63">작성자 일괄 <select onchange="CFP.gcSetStaff(this.value)" style="border:1px solid var(--line);border-radius:8px;padding:4px 6px">'+CFP.staffOpts(s.staff,'(비움)')+'</select></label>'+
+    '<button class="btn sm" onclick="CFP.gcClearBuf()">되돌리기</button>'+
+    '<button class="btn sm pri" onclick="CFP.gcSave()">일괄 저장 <span id="cfp-gc-dirty">'+Object.keys(s.buf).length+'건</span></button>'+
+    '<button class="btn sm" onclick="CFP.gcPrint()">'+ic('print')+'A4 인쇄</button>'+
+    '<button class="btn sm" onclick="CFP.gcCsv()">'+ic('down')+'CSV</button></div>';
+  h+='<div id="cfp-gc-kpi">'+CFP.gcKpiHTML()+'</div>';
+  h+='<div class="card"><div class="mod-body" id="cfp-gc-grid">'+CFP.gcBody()+'</div></div>';
+  return h;
+};
+
+/* ============================================================
+   2-1-3 요양급여 특이사항 — 모듈별 특이사항 취합
+   ============================================================ */
+CFP.gs = function(){ const s=CFP.st.gspec||(CFP.st.gspec={ym:thisMonth()}); return s; };
+CFP.gspecMonth = function(d){ const s=CFP.gs(); s.ym=CFP.ymAdd(s.ym,d); CFP.rr(); };
+CFP.gspecCollect = function(ym){
+  const out=[]; const push=(r,date,name,src,text,action,staff)=>{ if(!text) return; if(String(date||'').slice(0,7)!==ym) return;
+    out.push({date:date, resident:name||'', src:src, text:text, action:action||'', staff:staff||''}); };
+  CFP.rows('gcare').forEach(r=>push(r,r.date,r.resident,'요양급여(격자)',r.special,'',r.staff));
+  CFP.rows('gspec').forEach(r=>push(r,r.date,r.resident,'특이사항('+(r.part||'기타')+')',r.content,r.action,r.staff));
+  const simple=[['oral','구강관리','note'],['bath','목욕','note'],['toilet','배설','note'],['meal','식사·간식','note'],['weight','체중','note'],['med','투약','note'],['rehab','기능회복','note'],['nursing','간호기록','symptom']];
+  simple.forEach(([id,nm,key])=>{ CFP.rows(id).forEach(r=>{ const t=String(r[key]||''); if(key==='symptom' && (!t || t==='특이사항 없음')) return; push(r,r.date,r.resident,nm,t,'',r.staff||r.writer||''); }); });
+  out.sort((a,b)=>a.date<b.date?1:(a.date>b.date?-1:0));
+  return out;
+};
+CFP.gspecBody = function(){
+  const ym=CFP.gs().ym; const list=CFP.gspecCollect(ym);
+  if(!list.length) return '<div class="empty"><div class="em">'+ic('doc')+'</div>'+ym.replace('-','년 ')+'월에 취합된 특이사항이 없습니다.</div>';
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>일자</th><th>수급자</th><th>구분</th><th>특이사항</th><th>조치·인계</th><th>작성자</th></tr></thead><tbody>'+
+    list.map(x=>'<tr><td>'+esc(koDate(x.date))+'</td><td class="name">'+esc(x.resident)+'</td><td>'+esc(x.src)+'</td><td class="wrap">'+esc(x.text)+'</td><td class="wrap">'+esc(x.action||'-')+'</td><td>'+esc(x.staff||'')+'</td></tr>').join('')+
+    '</tbody></table></div>';
+};
+CFP.gspecPrint = function(){
+  const ym=CFP.gs().ym; const list=CFP.gspecCollect(ym);
+  const rows='<table><thead><tr><th style="width:62px">일자</th><th style="width:56px">수급자</th><th style="width:72px">구분</th><th>특이사항</th><th style="width:120px">조치·인계</th><th style="width:50px">작성자</th></tr></thead><tbody>'+
+    (list.length?list.map(x=>'<tr><td class="c">'+esc(x.date.slice(5))+'</td><td class="c">'+esc(x.resident)+'</td><td>'+esc(x.src)+'</td><td>'+esc(x.text)+'</td><td>'+esc(x.action||'')+'</td><td class="c">'+esc(x.staff||'')+'</td></tr>').join(''):'<tr><td colspan="6" class="c">기록 없음</td></tr>')+
+    '</tbody></table>';
+  CFP.printDoc('요양급여 특이사항 취합(월간)', ym.replace('-','년 ')+'월 · '+list.length+'건', rows, 'dense');
+};
+CFP.gspecCsv = function(){
+  const ym=CFP.gs().ym; const list=CFP.gspecCollect(ym);
+  const lines=[['일자','수급자','구분','특이사항','조치·인계','작성자'].map(CFP.csvCell).join(',')];
+  list.forEach(x=>lines.push([x.date,x.resident,x.src,x.text,x.action,x.staff].map(CFP.csvCell).join(',')));
+  CFP.csv('요양급여특이사항_'+ym, lines);
+};
+CFP.VIEWS.gspec = function(){
+  const s=CFP.gs();
+  let h='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>모듈별 특이사항 취합</h2><span class="note">신체활동 격자·구강·목욕·배설·식사·체중·간호·투약·기능회복·특이사항 등록의 비고를 한 화면에 모읍니다</span></div>'+
+    '<div class="card-b"><div class="cfp-bar">'+CFP.ymBar(s.ym,'gspecMonth')+'<span class="sp"></span>'+
+    '<button class="btn sm" onclick="CFP.gspecPrint()">'+ic('print')+'취합 A4 인쇄</button>'+
+    '<button class="btn sm" onclick="CFP.gspecCsv()">'+ic('down')+'취합 CSV</button></div>'+
+    '<div id="cfp-gs-body">'+CFP.gspecBody()+'</div></div></div>';
+  h+='<div class="sec-h">특이사항 등록<span>요양급여 특이사항 직접 입력·수정·삭제</span></div>';
+  h+=CFP.mod('gspec');
+  return h;
+};
+
+/* ============================================================
+   6-1 주간·월간 식단표
+   ============================================================ */
+CFP.dt = function(){
+  const s=CFP.st.diet||(CFP.st.diet={mode:'week', anchor:CFP.weekMon(CFP.today()), ym:thisMonth()});
+  if(!s.mode) s.mode='week';
+  return s;
+};
+CFP.dietMode = function(m){ CFP.dt().mode=m; CFP.rr(); };
+CFP.dietStep = function(d){ const s=CFP.dt(); if(s.mode==='week') s.anchor=CFP.dateAdd(s.anchor, 7*d); else s.ym=CFP.ymAdd(s.ym,d); CFP.rr(); };
+CFP.dietToday = function(){ const s=CFP.dt(); s.anchor=CFP.weekMon(CFP.today()); s.ym=thisMonth(); CFP.rr(); };
+CFP.dietRow = function(date, meal){ return CFP.rows('dietplan').find(r=>r.date===date && r.meal===meal)||null; };
+CFP.dietEdit = function(date, meal){
+  const r=CFP.dietRow(date,meal); const photo=(r&&r.photo)||''; CFP.st.dietPhoto=photo;
+  ERP.openModal('<div class="modal-h"><div><b>식단 작성 · '+koDate(date)+' ('+CFP.dow(date)+') '+meal+'</b><div class="sub">1식 4찬 기준 · 원산지 표시 · 사진은 자동 축소(최대 360px)되어 저장됩니다</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>'+
+    '<div class="modal-b"><div class="form">'+
+      '<div class="fld"><label>구분</label><select id="cfp-dt-meal">'+['조식','중식','석식','간식'].map(m=>'<option'+(m===meal?' selected':'')+'>'+m+'</option>').join('')+'</select></div>'+
+      '<div class="fld"><label>일자</label><input type="date" id="cfp-dt-date" value="'+esc(date)+'"></div>'+
+      '<div class="fld full"><label>식단(1식 4찬)</label><textarea id="cfp-dt-menu" rows="2" placeholder="예) 현미밥·된장국·계란찜·시금치나물">'+esc(r?r.menu||'':'')+'</textarea></div>'+
+      '<div class="fld full"><label>원산지</label><input type="text" id="cfp-dt-origin" value="'+esc(r?r.origin||'':'')+'" placeholder="예) 쌀:국내산, 배추김치:국내산"></div>'+
+      '<div class="fld full"><label>비고</label><input type="text" id="cfp-dt-note" value="'+esc(r?r.note||'':'')+'"></div>'+
+      '<div class="fld full"><label>식단 사진</label><input type="file" accept="image/*" onchange="CFP.dietPhoto(this)">'+
+        '<img id="cfp-diet-prev" class="cfp-photo-prev" src="'+(photo||'')+'" style="'+(photo?'':'display:none')+'">'+
+        '<button type="button" class="btn sm" id="cfp-diet-rm" style="'+(photo?'':'display:none')+'" onclick="CFP.dietRmPhoto()">사진 삭제</button></div>'+
+    '</div></div>'+
+    '<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button><button class="btn pri" onclick="CFP.dietSave(\''+date+'\',\''+meal+'\')">저장</button></div>');
+};
+CFP.dietPhoto = function(inp){
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  const fr=new FileReader();
+  fr.onload=function(){ const im=new Image();
+    im.onload=function(){ const max=360; const r=Math.min(1, max/Math.max(im.width||1, im.height||1)); const w=Math.max(1,Math.round(im.width*r)), h=Math.max(1,Math.round(im.height*r));
+      const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(im,0,0,w,h);
+      const url=c.toDataURL('image/jpeg',0.6); CFP.st.dietPhoto=url;
+      const pv=document.getElementById('cfp-diet-prev'); if(pv){ pv.src=url; pv.style.display='block'; }
+      const rm=document.getElementById('cfp-diet-rm'); if(rm) rm.style.display='inline-block'; toast('사진을 축소해 첨부했습니다'); };
+    im.src=fr.result; };
+  fr.readAsDataURL(f);
+};
+CFP.dietRmPhoto = function(){ CFP.st.dietPhoto=''; const pv=document.getElementById('cfp-diet-prev'); if(pv){ pv.src=''; pv.style.display='none'; } const rm=document.getElementById('cfp-diet-rm'); if(rm) rm.style.display='none'; };
+CFP.dietSave = function(origDate, origMeal){
+  const date=document.getElementById('cfp-dt-date').value, meal=document.getElementById('cfp-dt-meal').value;
+  const menu=String(document.getElementById('cfp-dt-menu').value||'').trim();
+  if(!CFP.validDate(date)){ toast('일자를 선택하세요'); return; }
+  if(!menu){ toast('식단(1식 4찬)을 입력하세요'); return; }
+  const rows=CFP.rows('dietplan').slice();
+  const old=rows.findIndex(r=>r.date===origDate && r.meal===origMeal);
+  const dup=rows.findIndex(r=>r.date===date && r.meal===meal);
+  if(dup>=0 && dup!==old){ toast(date+' '+meal+' 식단이 이미 있습니다 — 그 칸을 눌러 수정하세요'); return; }
+  const rec={date:date, meal:meal, menu:menu, origin:String(document.getElementById('cfp-dt-origin').value||'').trim(), note:String(document.getElementById('cfp-dt-note').value||'').trim(), photo:CFP.st.dietPhoto||''};
+  if(old>=0) Object.assign(rows[old], rec);
+  else { rec._id='dt'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); rows.unshift(rec); }
+  ERP.setRows('dietplan', rows); ERP.save(); ERP.closeModal(); CFP.rr(); toast('식단을 저장했습니다');
+};
+CFP.dietWeeks = function(){ const s=CFP.dt(); const out=[]; for(let i=0;i<7;i++) out.push(CFP.dateAdd(s.anchor,i)); return out; };
+CFP.dietWeekHTML = function(){
+  const days=CFP.dietWeeks(); const today=CFP.today();
+  let h='<div class="cfp-wk">';
+  days.forEach(dt=>{
+    h+='<div class="cfp-day'+(dt===today?' today':'')+'"><h4>'+Number(dt.slice(5,7))+'/'+Number(dt.slice(8,10))+' ('+CFP.dow(dt)+')'+(dt===today?' · 오늘':'')+'</h4>';
+    ['조식','중식','석식','간식'].forEach(me=>{ const r=CFP.dietRow(dt,me);
+      h+='<div class="cfp-meal" style="cursor:pointer" title="눌러서 작성·수정" onclick="CFP.dietEdit(\''+dt+'\',\''+me+'\')"><b>'+me+'</b>'+
+        (r? esc(r.menu||'')+(r.origin?'<span class="og"><br>원산지 '+esc(r.origin)+'</span>':'')+(r.photo?'<img src="'+r.photo+'" alt="식단 사진">':'')
+           : '<span style="color:#9aa8a1">눌러서 입력</span>')+'</div>';
+    });
+    h+='</div>';
+  });
+  h+='</div>';
+  return h;
+};
+CFP.dietMonthHTML = function(){
+  const s=CFP.dt(); const ym=s.ym, dim=CFP.dim(ym);
+  let h='<div class="cfp-scroll"><table class="cfp-grid" style="min-width:860px"><thead><tr><th class="res">일자</th><th>조식</th><th>중식</th><th>석식</th><th>간식</th></tr></thead><tbody>';
+  for(let d=1; d<=dim; d++){ const dt=CFP.ymdOf(ym,d);
+    h+='<tr><td class="res" style="font-weight:700">'+d+'일 ('+CFP.dow(dt)+')</td>';
+    ['조식','중식','석식','간식'].forEach(me=>{ const r=CFP.dietRow(dt,me);
+      h+='<td style="cursor:pointer;text-align:left" title="눌러서 작성·수정" onclick="CFP.dietEdit(\''+dt+'\',\''+me+'\')">'+(r?esc(r.menu||''):'<span style="color:#9aa8a1">-</span>')+'</td>';
+    });
+    h+='</tr>'; }
+  h+='</tbody></table></div>';
+  return h;
+};
+CFP.dietPrint = function(){
+  const s=CFP.dt();
+  if(s.mode==='week'){
+    const days=CFP.dietWeeks();
+    let h='<table><thead><tr><th style="width:44px">구분</th>'+days.map(d=>'<th>'+Number(d.slice(5,7))+'/'+Number(d.slice(8,10))+' ('+CFP.dow(d)+')</th>').join('')+'</tr></thead><tbody>';
+    ['조식','중식','석식','간식'].forEach(me=>{ h+='<tr><td class="c" style="font-weight:700">'+me+'</td>';
+      days.forEach(dt=>{ const r=CFP.dietRow(dt,me);
+        h+='<td>'+(r? esc(r.menu||'')+(r.origin?'<br><span style="font-size:7pt;color:#555">'+esc(r.origin)+'</span>':'')+(r.photo?'<br><img src="'+r.photo+'" style="max-width:100%;max-height:52px">':'') : '')+'</td>'; });
+      h+='</tr>'; });
+    h+='</tbody></table>';
+    CFP.printDoc('주간 식단표', s.anchor.replace(/-/g,'. ')+' ~ '+days[6].replace(/-/g,'. ')+' · 1식 4찬 · 원산지 표시', h+
+      '<div class="note">※ 게시용 식단표입니다. 식단은 식자재 수급·수급자 건강상태에 따라 일부 변경될 수 있으며, 원산지는 그날의 실제 식자재 기준으로 표시합니다.</div>', 'dense');
+  } else {
+    const ym=s.ym, dim=CFP.dim(ym);
+    let h='<table><thead><tr><th style="width:52px">일자</th><th>조식</th><th>중식</th><th>석식</th><th>간식</th></tr></thead><tbody>';
+    for(let d=1; d<=dim; d++){ const dt=CFP.ymdOf(ym,d);
+      h+='<tr><td class="c">'+d+'일 ('+CFP.dow(dt)+')</td>';
+      ['조식','중식','석식','간식'].forEach(me=>{ const r=CFP.dietRow(dt,me); h+='<td>'+(r?esc(r.menu||'')+(r.origin?'<br><span style="font-size:7pt;color:#555">'+esc(r.origin)+'</span>':''):'')+'</td>'; });
+      h+='</tr>'; }
+    h+='</tbody></table>';
+    CFP.printDoc('월간 식단표', ym.replace('-','년 ')+'월 · 1식 4찬 · 원산지 표시', h, 'dense');
+  }
+};
+CFP.dietCsv = function(){
+  const s=CFP.dt(); const lines=[]; 
+  if(s.mode==='week'){
+    const days=CFP.dietWeeks();
+    lines.push(['구분'].concat(days.map(d=>d+' ('+CFP.dow(d)+')')).map(CFP.csvCell).join(','));
+    ['조식','중식','석식','간식'].forEach(me=>{ lines.push([me].concat(days.map(dt=>{ const r=CFP.dietRow(dt,me); return r? [r.menu||'', r.origin||''].filter(Boolean).join(' / ') : ''; })).map(CFP.csvCell).join(',')); });
+    CFP.csv('주간식단표_'+s.anchor, lines);
+  } else {
+    const ym=s.ym, dim=CFP.dim(ym);
+    lines.push(['일자','요일','조식','중식','석식','간식'].map(CFP.csvCell).join(','));
+    for(let d=1; d<=dim; d++){ const dt=CFP.ymdOf(ym,d); lines.push([dt,CFP.dow(dt)].concat(['조식','중식','석식','간식'].map(me=>{ const r=CFP.dietRow(dt,me); return r? [r.menu||'',r.origin||''].filter(Boolean).join(' / ') : ''; })).map(CFP.csvCell).join(',')); }
+    CFP.csv('월간식단표_'+ym, lines);
+  }
+};
+CFP.dietXls = function(){
+  const s=CFP.dt();
+  if(s.mode==='week'){
+    const days=CFP.dietWeeks(); const cols=['구분'].concat(days.map(d=>d+' ('+CFP.dow(d)+')'));
+    const rows=['조식','중식','석식','간식'].map(me=>[me].concat(days.map(dt=>{ const r=CFP.dietRow(dt,me); return r? [r.menu||'', r.origin||''].filter(Boolean).join(' / ') : ''; })));
+    CFP.xlsDoc('주간식단표_'+s.anchor, cols, rows);
+  } else {
+    const ym=s.ym, dim=CFP.dim(ym); const cols=['일자','요일','조식','중식','석식','간식']; const rows=[];
+    for(let d=1; d<=dim; d++){ const dt=CFP.ymdOf(ym,d); rows.push([dt,CFP.dow(dt)].concat(['조식','중식','석식','간식'].map(me=>{ const r=CFP.dietRow(dt,me); return r? [r.menu||'',r.origin||''].filter(Boolean).join(' / ') : ''; }))); }
+    CFP.xlsDoc('월간식단표_'+ym, cols, rows);
+  }
+};
+CFP.VIEWS.dietplan = function(){
+  const s=CFP.dt();
+  const lbl = s.mode==='week' ? (s.anchor.replace(/-/g,'. ')+' ~ '+CFP.dateAdd(s.anchor,6).replace(/-/g,'. ')) : s.ym.replace('-','년 ')+'월';
+  let h='<div class="cfp-bar">'+
+    '<button class="cfp-sel'+(s.mode==='week'?' on':'')+'" onclick="CFP.dietMode(\'week\')">주간 식단표</button>'+
+    '<button class="cfp-sel'+(s.mode==='month'?' on':'')+'" onclick="CFP.dietMode(\'month\')">월간 식단표</button>'+
+    '<button class="btn sm" onclick="CFP.dietStep(-1)">◀ 이전</button><b style="min-width:150px;text-align:center">'+esc(lbl)+'</b><button class="btn sm" onclick="CFP.dietStep(1)">다음 ▶</button>'+
+    '<button class="btn sm" onclick="CFP.dietToday()">이번 주</button>'+
+    '<span class="sp"></span>'+
+    '<button class="btn sm" onclick="CFP.dietPrint()">'+ic('print')+'게시용 A4 인쇄</button>'+
+    '<button class="btn sm" onclick="CFP.dietXls()">'+ic('down')+'엑셀(.xls)</button>'+
+    '<button class="btn sm" onclick="CFP.dietCsv()">'+ic('down')+'CSV</button></div>';
+  h+='<div class="card"><div class="card-b">'+(s.mode==='week'?CFP.dietWeekHTML():CFP.dietMonthHTML())+
+    '<div class="cfp-note">식사 칸을 누르면 그날 그끼니의 식단(1식 4찬)·원산지·사진을 입력·수정합니다. 사진은 최대 360px·JPEG로 축소해 저장합니다(dataURL).</div></div></div>';
+  return h;
+};
+
+/* ============================================================
+   2-1-4 식사(간식) 선호도 조사 및 반영
+   ============================================================ */
+CFP.pf = function(){ const s=CFP.st.pref||(CFP.st.pref={ym:thisMonth()}); return s; };
+CFP.prefMonth = function(d){ const s=CFP.pf(); s.ym=CFP.ymAdd(s.ym,d); CFP.rr(); };
+CFP.prefSurvey = function(){
+  const qs=[['1','평소 좋아하는 음식·반찬이 무엇인지 적어 주세요.'],['2','먹기 어렵거나 싫어하는 음식(치아·소화 불편 포함)이 있습니까?'],['3','좋아하는 간식과 음료가 있습니까?'],['4','식사 형태는 어느 정도가 편하십니까? (일반식 · 다진식 · 미음 · 경관식)'],['5','식사·간식에 대해 바라는 점이나 건의사항을 적어 주세요.']];
+  let h='<div style="text-align:center;margin-bottom:6px"><div style="font-size:15pt;font-weight:700">식사(간식) 선호도 조사 설문지</div><div style="font-size:8.5pt;color:#555">'+esc(db.org.name)+' · 조사 결과는 월별 식단(1식 4찬)에 반영합니다</div></div>'+
+    '<table style="margin-bottom:8px"><tbody><tr><th style="width:70px">수급자</th><td style="width:130px"></td><th style="width:70px">작성자(관계)</th><td></td></tr>'+
+    '<tr><th>조사일</th><td colspan="3">20&nbsp;&nbsp;&nbsp;&nbsp;년&nbsp;&nbsp;&nbsp;&nbsp;월&nbsp;&nbsp;&nbsp;&nbsp;일</td></tr></tbody></table>';
+  qs.forEach(q=>{ h+='<div style="margin:8px 0 3px;font-size:9.5pt"><b>'+q[0]+'. '+esc(q[1])+'</b></div><div style="border:1px solid #b9c2bb;height:26px;margin-bottom:2px"></div><div style="border:1px solid #b9c2bb;height:26px"></div>'; });
+  h+='<div class="note">※ 응답 내용은 영양 상담과 월별 식단 반영표에 기록하고, 조사일로부터 1개월 이내 식단에 반영합니다.</div>';
+  CFP.printDoc('식사(간식) 선호도 조사 설문지', '수급자·보호자 작성용 양식', h);
+};
+CFP.prefReflectRows = function(){
+  const ym=CFP.pf().ym; const pref=CFP.rows('pref').filter(r=>String(r.reflectMonth||'').slice(0,7)===ym);
+  const by={}; pref.forEach(r=>{ (by[r.resident]=by[r.resident]||[]).push(r); });
+  return CFP.resActive().map(r=>({name:r.name, room:r.room, rows:by[r.name]||[]}));
+};
+CFP.prefBody = function(){
+  const ym=CFP.pf().ym; const list=CFP.prefReflectRows();
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>수급자</th><th>선호 음식</th><th>기피·제한</th><th>식사형태</th><th>선호 간식</th><th>반영 내용</th></tr></thead><tbody>'+
+    list.map(x=>{ if(!x.rows.length) return '<tr><td class="name">'+esc(x.name)+'</td><td colspan="5" style="color:#9aa8a1">'+esc(ym.replace('-','년 ')+'월 조사·반영 기록 없음')+'</td></tr>';
+      const g=k=>Array.from(new Set(x.rows.map(r=>r[k]).filter(Boolean))).join(', ');
+      return '<tr><td class="name">'+esc(x.name)+'</td><td>'+esc(g('like')||'-')+'</td><td>'+esc(g('dislike')||'-')+'</td><td>'+esc(g('texture')||'-')+'</td><td>'+esc(g('snack')||'-')+'</td><td class="wrap">'+esc(g('reflect')||'-')+'</td></tr>'; }).join('')+
+    '</tbody></table></div>';
+};
+CFP.prefPrint = function(){
+  const ym=CFP.pf().ym; const list=CFP.prefReflectRows();
+  let h='<table><thead><tr><th style="width:58px">수급자</th><th>선호 음식</th><th>기피·제한</th><th style="width:52px">식사형태</th><th>선호 간식</th><th>반영 내용</th></tr></thead><tbody>';
+  list.forEach(x=>{ if(!x.rows.length){ h+='<tr><td class="c">'+esc(x.name)+'</td><td colspan="5" class="c">기록 없음</td></tr>'; return; }
+    const g=k=>Array.from(new Set(x.rows.map(r=>r[k]).filter(Boolean))).join(', ');
+    h+='<tr><td class="c">'+esc(x.name)+'</td><td>'+esc(g('like'))+'</td><td>'+esc(g('dislike'))+'</td><td class="c">'+esc(g('texture'))+'</td><td>'+esc(g('snack'))+'</td><td>'+esc(g('reflect'))+'</td></tr>'; });
+  h+='</tbody></table>';
+  CFP.printDoc('식사(간식) 선호도 조사 결과 반영표', ym.replace('-','년 ')+'월 · 재원 '+list.length+'명', h, 'dense');
+};
+CFP.prefCsv = function(){
+  const ym=CFP.pf().ym; const list=CFP.prefReflectRows();
+  const lines=[['반영월','수급자','선호 음식','기피·제한','식사형태','선호 간식','반영 내용'].map(CFP.csvCell).join(',')];
+  list.forEach(x=>{ if(!x.rows.length){ lines.push([ym,x.name,'','','','',''].map(CFP.csvCell).join(',')); return; }
+    const g=k=>Array.from(new Set(x.rows.map(r=>r[k]).filter(Boolean))).join(', ');
+    lines.push([ym,x.name,g('like'),g('dislike'),g('texture'),g('snack'),g('reflect')].map(CFP.csvCell).join(',')); });
+  CFP.csv('식사선호도반영표_'+ym, lines);
+};
+CFP.VIEWS.pref = function(){
+  const s=CFP.pf();
+  let h='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>월별 반영표</h2><span class="note">수급자별 선호·기피·식사형태·간식과 식단 반영 내용</span></div>'+
+    '<div class="card-b"><div class="cfp-bar">'+CFP.ymBar(s.ym,'prefMonth')+'<span class="sp"></span>'+
+    '<button class="btn sm" onclick="CFP.prefSurvey()">'+ic('doc')+'설문지 양식 A4</button>'+
+    '<button class="btn sm" onclick="CFP.prefPrint()">'+ic('print')+'반영표 A4</button>'+
+    '<button class="btn sm" onclick="CFP.prefCsv()">'+ic('down')+'반영표 CSV</button></div>'+
+    '<div id="cfp-pf-body">'+CFP.prefBody()+'</div></div></div>';
+  h+='<div class="sec-h">선호도 조사 등록<span>조사일·반영월을 입력하면 위 반영표에 자동으로 모입니다</span></div>';
+  h+=CFP.mod('pref');
+  return h;
+};
+</script>
+<script>
+/* ============================================================
+   CFP ③ 기능회복·프로그램 — 4-1~4-4 물리(작업)치료 급여제공
+     · 4-1 제공기록(ptrec) · 4-2 일정(ptsch) · 기본동작·ADL 평가(pteval)
+     · 치료방법·그룹 관리(ptmgr) · 제공/일정 리포트(ptrep)
+   ============================================================ */
+'use strict';
+
+const CFP_PT_METHODS=['관절운동','근력강화운동','보행훈련','균형훈련','ADL(일상생활동작)훈련','상지기능훈련','일상동작 작업치료','인지·지각 작업치료'];
+
+CFP.reg('ptrec', {menu:'prog', nm:'물리·작업치료 제공기록', desc:'케어포 4-1 물리(작업)치료 제공기록 — 물리치료사·작업치료사 제공기록(방법·부위·시간·반응)', sign:true, dupchk:1,
+  f:[{k:'date',l:'제공일',t:'date',w:100,req:1},{k:'resident',l:'수급자',t:'resident',w:80,req:1},
+     {k:'kind',l:'구분',t:'select',o:['물리치료','작업치료'],w:75},{k:'method',l:'치료방법',t:'text',w:120},
+     {k:'area',l:'부위·적용',t:'text',w:110},{k:'content',l:'제공내용',t:'area',w:200},
+     {k:'minutes',l:'시간(분)',t:'num',w:70,min:0,max:180},{k:'reaction',l:'반응·상태',t:'text',w:110},
+     {k:'staff',l:'치료사',t:'staff',w:80},{k:'note',l:'비고',t:'text',w:100}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    const ym=thisMonth(), out=[], R=CFP.sdRes(); const last=Math.min(TODAY.getDate(),31);
+    R.forEach((r,ri)=>{ if(ri%2===1 && ri%3===1) return;
+      for(let k=1;k<=last;k++){ if((ri*3+k*2)%7!==0) continue;
+        const kind=(ri%3===0?'작업치료':'물리치료'); const me=CFP_PT_METHODS[(ri+k)%CFP_PT_METHODS.length];
+        out.push([ym+'-'+CFP.pad(k), r.name, kind, me, ['관절·하지','어깨·상지','전신 균형','손·팔'][(ri+k)%4], me+' 20분 적용, 통증 호소 없음', 20+((ri+k)%3)*10, ['양호','약간 피로 호소','호전 반응'][(ri+k)%3], [CFP.sdStaff(7),CFP.sdStaff(7),CFP.sdStaff(7)][0], '']);
+      }});
+    return out; }});
+
+CFP.reg('ptsch', {menu:'prog', cf:true, nm:'물리·작업치료 일정', desc:'케어포 4-2 물리(작업)치료 일정 — 주간 일정표·치료사 배정·그룹·상태(예정/완료/취소)', sign:true, cf:true,
+  f:[{k:'date',l:'일자',t:'date',w:100,req:1},{k:'time',l:'시간',t:'select',o:['09:00','09:30','10:00','10:30','11:00','11:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30'],w:70},
+     {k:'resident',l:'수급자',t:'resident',w:80,req:1},{k:'kind',l:'구분',t:'select',o:['물리치료','작업치료'],w:75},
+     {k:'method',l:'치료방법',t:'text',w:110},{k:'group',l:'그룹',t:'select',o:['A그룹','B그룹','C그룹','개별'],w:65},
+     {k:'therapist',l:'치료사',t:'staff',w:75},{k:'room',l:'장소',t:'select',o:['물리치료실','작업치료실','생활실','침실'],w:85},
+     {k:'status',l:'상태',t:'select',o:['예정','완료','취소'],w:60},{k:'note',l:'비고',t:'text',w:100}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    const mon=CFP.weekMon(CFP.today()), out=[], R=CFP.sdRes();
+    for(let w=0; w<2; w++){
+      R.forEach((r,ri)=>{ [0,2,4].forEach((wd,wi)=>{ if((ri+wi)%2===1 && ri>3) return;
+        const d=CFP.dateAdd(mon, w*7+wd); const kind=(ri%3===0?'작업치료':'물리치료');
+        out.push([d, (ri%2===0?'10:00':'14:00'), r.name, kind, CFP_PT_METHODS[(ri+wd)%CFP_PT_METHODS.length], (ri%3===0?'B그룹':'A그룹'), CFP.sdStaff(7), kind==='작업치료'?'작업치료실':'물리치료실', (d<CFP.today()||w===0?'완료':'예정'), '']);
+      }); });
+    }
+    return out; }});
+
+CFP.reg('pteval', {menu:'prog', nm:'기본동작·ADL 평가', desc:'케어포 4-2 물리(작업)치료 평가 — 기본동작·일상생활동작(ADL) 평가와 목표·치료계획', sign:true,
+  f:[{k:'date',l:'평가일',t:'date',w:100,req:1},{k:'resident',l:'수급자',t:'resident',w:80,req:1},
+     {k:'type',l:'평가구분',t:'select',o:['기본동작평가','ADL(일상생활동작)평가'],w:130},
+     {k:'item',l:'평가항목',t:'text',w:140},{k:'level',l:'수준',t:'select',o:['독립','부분도움','전적도움','불가'],w:75},
+     {k:'score',l:'점수(100)',t:'num',w:70,min:0,max:100},{k:'goal',l:'목표',t:'text',w:130},
+     {k:'plan',l:'치료계획',t:'area',w:200},{k:'evaluator',l:'평가자',t:'staff',w:80}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    const out=[]; const R=CFP.sdRes();
+    const items=[['기본동작평가','앉기·서기·보행'],['기본동작평가','침대↔휠체어 이동'],['ADL(일상생활동작)평가','식사·세면·착탈의'],['ADL(일상생활동작)평가','화장실 이동·배설']];
+    R.slice(0,6).forEach((r,ri)=>{ items.forEach((it,ii)=>{ if((ri+ii)%2) return;
+      out.push([dAgo(3+ii*2), r.name, it[0], it[1], ['부분도움','전적도움','독립','부분도움'][(ri+ii)%4], 40+((ri*7+ii*5)%50), ['보행 거리 확대','이동 시 낙상 예방','자립 식사 유지','화장실 이동 보조 축소'][(ri+ii)%4], '주 2~3회 훈련, 보조기 착용 지도', CFP.sdStaff(7)]);
+    }); });
+    return out; }});
+
+CFP.reg('ptmgr', {menu:'prog', nm:'치료방법·그룹 관리', desc:'케어포 4-2 물리(작업)치료 치료방법·그룹 관리 — 방법별 대상·시간·주기·담당·운영내용', sign:true,
+  f:[{k:'method',l:'치료방법',t:'text',w:130,req:1},{k:'kind',l:'구분',t:'select',o:['물리치료','작업치료'],w:75},
+     {k:'group',l:'대상 그룹',t:'select',o:['A그룹','B그룹','C그룹','개별'],w:70},{k:'target',l:'대상 특성',t:'text',w:150},
+     {k:'minutes',l:'기본 시간(분)',t:'num',w:80,min:0,max:180},{k:'perWeek',l:'주기',t:'text',w:70},
+     {k:'therapist',l:'담당',t:'staff',w:75},{k:'desc',l:'운영 내용',t:'area',w:220},{k:'use',l:'사용',t:'select',o:['사용','중지'],w:55}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    return [['관절운동','물리치료','A그룹','관절 가동범위 제한·구축 예방 대상',20,'주 3회',CFP.sdStaff(7),'각 관절 10회씩 3세트, 통증 확인 후 진행', '사용'],
+            ['보행훈련','물리치료','B그룹','보행 보조기 사용 수급자',30,'주 2회',CFP.sdStaff(7),'평행봉·보행기 훈련 후 거리 기록', '사용'],
+            ['ADL(일상생활동작)훈련','작업치료','C그룹','식사·세면 부분 도움 수급자',30,'주 2회',CFP.sdStaff(7),'자세 유지·도구 사용 훈련, 수행도 평가', '사용'],
+            ['상지기능훈련','작업치료','개별','편마비 상지 기능 저하 대상',20,'주 2회',CFP.sdStaff(7),'과제 중심 상지 운동(집기·옮기기)', '사용']]; }});
+
+/* ---------------- 일정(주간 일정표) ---------------- */
+CFP.ps = function(){ const s=CFP.st.ptsch||(CFP.st.ptsch={anchor:CFP.weekMon(CFP.today())}); if(!s.anchor) s.anchor=CFP.weekMon(CFP.today()); return s; };
+CFP.ptschStep = function(d){ CFP.ps().anchor=CFP.dateAdd(CFP.ps().anchor, 7*d); CFP.rr(); };
+CFP.ptschToday = function(){ CFP.ps().anchor=CFP.weekMon(CFP.today()); CFP.rr(); };
+CFP.ptschWeek = function(){
+  const s=CFP.ps(); const days=[]; for(let i=0;i<7;i++) days.push(CFP.dateAdd(s.anchor,i));
+  const all=CFP.rows('ptsch').filter(r=>days.indexOf(r.date)>=0);
+  const today=CFP.today();
+  let h='<div class="cfp-wk">';
+  days.forEach(dt=>{ const list=all.filter(r=>r.date===dt).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
+    h+='<div class="cfp-day'+(dt===today?' today':'')+'"><h4>'+Number(dt.slice(5,7))+'/'+Number(dt.slice(8,10))+' ('+CFP.dow(dt)+')</h4>';
+    if(!list.length) h+='<div class="cfp-meal" style="color:#9aa8a1">일정 없음</div>';
+    list.forEach(r=>{ h+='<div class="cfp-meal" style="cursor:pointer" title="눌러서 수정" onclick="ERP.form(\'ptsch\',\''+r._id+'\')"><b>'+esc(r.time||'-')+' · '+esc(r.kind||'')+'</b>'+esc(r.resident)+'<br><span class="og">'+esc(r.method||'')+(r.group?' · '+esc(r.group):'')+' · '+esc(r.therapist||'')+'</span> '+
+      (r.status==='완료'?'<span class="cfp-ok">완료</span>':(r.status==='취소'?'<span class="cfp-bad">취소</span>':'<span class="cfp-warn">예정</span>'))+'</div>'; });
+    h+='</div>'; });
+  h+='</div>';
+  return h;
+};
+CFP.ptschMonthPrint = function(){
+  const s=CFP.ps(); const days=[]; for(let i=0;i<7;i++) days.push(CFP.dateAdd(s.anchor,i));
+  const all=CFP.rows('ptsch').filter(r=>days.indexOf(r.date)>=0).sort((a,b)=>(a.date+a.time<b.date+b.time?-1:1));
+  let h='<table><thead><tr><th style="width:52px">일자</th><th style="width:44px">시간</th><th style="width:58px">수급자</th><th style="width:52px">구분</th><th>치료방법</th><th style="width:46px">그룹</th><th style="width:50px">치료사</th><th style="width:52px">장소</th><th style="width:36px">상태</th></tr></thead><tbody>'+
+    (all.length?all.map(r=>'<tr><td class="c">'+esc(r.date.slice(5))+' ('+CFP.dow(r.date)+')</td><td class="c">'+esc(r.time||'')+'</td><td class="c">'+esc(r.resident)+'</td><td class="c">'+esc(r.kind||'')+'</td><td>'+esc(r.method||'')+'</td><td class="c">'+esc(r.group||'')+'</td><td class="c">'+esc(r.therapist||'')+'</td><td class="c">'+esc(r.room||'')+'</td><td class="c">'+esc(r.status||'')+'</td></tr>').join(''):'<tr><td colspan="9" class="c">일정 없음</td></tr>')+
+    '</tbody></table>';
+  CFP.printDoc('물리(작업)치료 주간 일정표', s.anchor.replace(/-/g,'. ')+' ~ '+days[6].replace(/-/g,'. ')+' · '+all.length+'건', h, 'dense');
+};
+CFP.VIEWS.ptsch = function(){
+  const s=CFP.ps(); const lbl=s.anchor.replace(/-/g,'. ')+' ~ '+CFP.dateAdd(s.anchor,6).replace(/-/g,'. ');
+  let h='<div class="cfp-bar"><button class="btn sm" onclick="CFP.ptschStep(-1)">◀ 이전 주</button><b style="min-width:170px;text-align:center">'+esc(lbl)+'</b>'+
+    '<button class="btn sm" onclick="CFP.ptschStep(1)">다음 주 ▶</button><button class="btn sm" onclick="CFP.ptschToday()">이번 주</button>'+
+    '<span class="sp"></span><button class="btn sm" onclick="CFP.ptschMonthPrint()">'+ic('print')+'주간 일정표 A4</button></div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="card-b">'+CFP.ptschWeek()+
+    '<div class="cfp-note">일정 카드를 누르면 수정 창이 열립니다. 새 일정은 아래 목록의 [새 기록]으로 추가합니다.</div></div></div>';
+  h+='<div class="sec-h">일정 목록<span>수정·삭제·검색</span></div>';
+  h+=CFP.mod('ptsch');
+  return h;
+};
+
+/* ---------------- 제공/일정 리포트 (4-3·4-4) ---------------- */
+CFP.pr = function(){ const s=CFP.st.ptrep||(CFP.st.ptrep={ym:thisMonth(), mode:'rec'}); if(!s.ym){ s.ym=thisMonth(); s.mode='rec'; } return s; };
+CFP.ptrepMode = function(m){ CFP.pr().mode=m; CFP.rr(); };
+CFP.ptrepMonth = function(d){ const s=CFP.pr(); s.ym=CFP.ymAdd(s.ym,d); CFP.rr(); };
+CFP.ptrepRecRows = function(){
+  const ym=CFP.pr().ym; const recs=CFP.rows('ptrec').filter(r=>String(r.date||'').slice(0,7)===ym);
+  const names=Array.from(new Set(recs.map(r=>r.resident).filter(Boolean)));
+  const evals=CFP.rows('pteval').slice().sort((a,b)=>a.date<b.date?1:-1);
+  return names.map(nm=>{
+    const list=recs.filter(r=>r.resident===nm);
+    const ev=evals.find(e=>e.resident===nm)||null;
+    return {name:nm, pt:list.filter(r=>r.kind==='물리치료').length, ot:list.filter(r=>r.kind==='작업치료').length,
+      min:list.reduce((s,r)=>s+(Number(r.minutes)||0),0), methods:Array.from(new Set(list.map(r=>r.method).filter(Boolean))).join(', '),
+      eval: ev? (ev.type+' · '+(ev.level||'')+(ev.score!==''&&ev.score!==undefined&&ev.score!==null?' ('+ev.score+'점)':'')) : '-'};
+  }).sort((a,b)=>a.name<b.name?-1:1);
+};
+CFP.ptrepRecHTML = function(){
+  const ym=CFP.pr().ym; const rows=CFP.ptrepRecRows(); if(!rows.length) return '<div class="empty"><div class="em">'+ic('doc')+'</div>'+ym.replace('-','년 ')+'월 물리(작업)치료 제공기록이 없습니다.</div>';
+  const tot=k=>rows.reduce((s,r)=>s+(Number(r[k])||0),0);
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>수급자</th><th>물리 제공</th><th>작업 제공</th><th>총 시간(분)</th><th>주요 치료방법</th><th>최근 평가</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td class="name">'+esc(r.name)+'</td><td class="num">'+r.pt+'회</td><td class="num">'+r.ot+'회</td><td class="num">'+r.min+'</td><td class="wrap">'+esc(r.methods||'-')+'</td><td class="wrap">'+esc(r.eval)+'</td></tr>').join('')+
+    '<tr style="font-weight:700;background:#f7faf8"><td>합계</td><td class="num">'+tot('pt')+'회</td><td class="num">'+tot('ot')+'회</td><td class="num">'+tot('min')+'</td><td colspan="2">'+rows.length+'명</td></tr>'+
+    '</tbody></table></div>';
+};
+CFP.ptrepSchRows = function(){
+  const ym=CFP.pr().ym; return CFP.rows('ptsch').filter(r=>String(r.date||'').slice(0,7)===ym).slice().sort((a,b)=>(String(a.date)+String(a.time))<(String(b.date)+String(b.time))?-1:1);
+};
+CFP.ptrepSchHTML = function(){
+  const ym=CFP.pr().ym; const list=CFP.ptrepSchRows();
+  if(!list.length) return '<div class="empty"><div class="em">'+ic('doc')+'</div>'+ym.replace('-','년 ')+'월 물리(작업)치료 일정이 없습니다.</div>';
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>일자</th><th>시간</th><th>수급자</th><th>구분</th><th>치료방법</th><th>그룹</th><th>치료사</th><th>장소</th><th>상태</th></tr></thead><tbody>'+
+    list.map(r=>'<tr><td>'+esc(koDate(r.date))+' ('+CFP.dow(r.date)+')</td><td>'+esc(r.time||'')+'</td><td class="name">'+esc(r.resident)+'</td><td>'+esc(r.kind||'')+'</td><td>'+esc(r.method||'')+'</td><td>'+esc(r.group||'')+'</td><td>'+esc(r.therapist||'')+'</td><td>'+esc(r.room||'')+'</td><td>'+esc(r.status||'')+'</td></tr>').join('')+
+    '</tbody></table></div>';
+};
+CFP.ptrepPrint = function(){
+  const s=CFP.pr(); const ym=s.ym;
+  if(s.mode==='rec'){
+    const rows=CFP.ptrepRecRows();
+    const h='<table><thead><tr><th style="width:62px">수급자</th><th style="width:48px">물리</th><th style="width:48px">작업</th><th style="width:56px">총 시간(분)</th><th>주요 치료방법</th><th style="width:110px">최근 평가</th></tr></thead><tbody>'+
+      (rows.length?rows.map(r=>'<tr><td class="c">'+esc(r.name)+'</td><td class="c">'+r.pt+'</td><td class="c">'+r.ot+'</td><td class="r">'+r.min+'</td><td>'+esc(r.methods)+'</td><td>'+esc(r.eval)+'</td></tr>').join(''):'<tr><td colspan="6" class="c">기록 없음</td></tr>')+
+      '</tbody></table>';
+    CFP.printDoc('물리(작업)치료 제공 리포트', ym.replace('-','년 ')+'월 · 수급자별 제공횟수·시간 · '+rows.length+'명', h, 'dense');
+  } else {
+    const list=CFP.ptrepSchRows();
+    const h='<table><thead><tr><th style="width:52px">일자</th><th style="width:40px">시간</th><th style="width:56px">수급자</th><th style="width:48px">구분</th><th>치료방법</th><th style="width:42px">그룹</th><th style="width:48px">치료사</th><th style="width:52px">장소</th><th style="width:34px">상태</th></tr></thead><tbody>'+
+      (list.length?list.map(r=>'<tr><td class="c">'+esc(r.date.slice(5))+' ('+CFP.dow(r.date)+')</td><td class="c">'+esc(r.time||'')+'</td><td class="c">'+esc(r.resident)+'</td><td class="c">'+esc(r.kind||'')+'</td><td>'+esc(r.method||'')+'</td><td class="c">'+esc(r.group||'')+'</td><td class="c">'+esc(r.therapist||'')+'</td><td class="c">'+esc(r.room||'')+'</td><td class="c">'+esc(r.status||'')+'</td></tr>').join(''):'<tr><td colspan="9" class="c">일정 없음</td></tr>')+
+      '</tbody></table>';
+    CFP.printDoc('물리(작업)치료 일정 리포트', ym.replace('-','년 ')+'월 · 월간/수급자별 일정 · '+list.length+'건', h, 'dense');
+  }
+};
+CFP.ptrepCsv = function(){
+  const s=CFP.pr(); const ym=s.ym; const lines=[];
+  if(s.mode==='rec'){
+    lines.push(['수급자','물리 제공(회)','작업 제공(회)','총 시간(분)','주요 치료방법','최근 평가'].map(CFP.csvCell).join(','));
+    CFP.ptrepRecRows().forEach(r=>lines.push([r.name,r.pt,r.ot,r.min,r.methods,r.eval].map(CFP.csvCell).join(',')));
+    CFP.csv('물리작업치료_제공리포트_'+ym, lines);
+  } else {
+    lines.push(['일자','시간','수급자','구분','치료방법','그룹','치료사','장소','상태'].map(CFP.csvCell).join(','));
+    CFP.ptrepSchRows().forEach(r=>lines.push([r.date,r.time,r.resident,r.kind,r.method,r.group,r.therapist,r.room,r.status].map(CFP.csvCell).join(',')));
+    CFP.csv('물리작업치료_일정리포트_'+ym, lines);
+  }
+};
+CFP.reg('ptrep', {menu:'prog', nm:'물리치료 리포트', desc:'케어포 4-3·4-4 물리(작업)치료 제공 리포트·일정 리포트(월간/수급자별) — A4·CSV', sign:true, cf:true});
+
+CFP.VIEWS.ptrep = function(){
+  const s=CFP.pr();
+  let h='<div class="cfp-bar">'+
+    '<button class="cfp-sel'+(s.mode==='rec'?' on':'')+'" onclick="CFP.ptrepMode(\'rec\')">제공 리포트(4-3)</button>'+
+    '<button class="cfp-sel'+(s.mode==='sch'?' on':'')+'" onclick="CFP.ptrepMode(\'sch\')">일정 리포트(4-4)</button>'+
+    CFP.ymBar(s.ym,'ptrepMonth')+'<span class="sp"></span>'+
+    '<button class="btn sm" onclick="CFP.ptrepPrint()">'+ic('print')+'A4 인쇄</button>'+
+    '<button class="btn sm" onclick="CFP.ptrepCsv()">'+ic('down')+'CSV</button></div>';
+  h+='<div class="card"><div class="card-h"><h2>'+(s.mode==='rec'?'물리(작업)치료 제공 리포트':'물리(작업)치료 일정 리포트')+'</h2><span class="note">'+esc(s.ym.replace('-','년 ')+'월')+'</span></div><div class="card-b">'+
+    (s.mode==='rec'?CFP.ptrepRecHTML():CFP.ptrepSchHTML())+'</div></div>';
+  return h;
+};
+</script>
+<script>
+/* ============================================================
+   CFP ④ 기관 운영·직원 — 9-3 요양급여 수가설정 · 9-2 건물·생활실 ·
+        11-5 인건비 지출비율 · 8-1-1 선임 요양보호사 업무수행일지 · 8-4 출퇴근·근무관리
+   ============================================================ */
+'use strict';
+
+/* ============================================================
+   9-3 요양급여 수가 설정 (기본값 2026/2027 + 변경이력)
+   ============================================================ */
+CFP.FEE_KIND=['시설급여(1일당)','시설급여(1일당·2.1명당 1명 미만)','공동생활가정(1일당)','재가 월한도액','진찰비','비급여'];
+CFP.FEE_DEFAULT={
+ '2027': {basis:'보건복지부고시 제2026-310호 (2026-12-31 발령 · 2027-01-01 시행) · 제13조 월한도액 · 제44조 시설급여 · 제44조의2 계약의사 활동비용', note:'식사재료비·간식비·경관유동식·상급침실비·이미용비는 법정 금액이 없는 기관 자율 비급여입니다(예시값 — 기관 계약·게시 금액으로 수정하세요).', rows:[
+   ['시설급여(1일당)','요양원-1','노인요양시설 1등급 1일당','원/일',96380,'제44조'],
+   ['시설급여(1일당)','요양원-2','노인요양시설 2등급 1일당','원/일',89410,'제44조'],
+   ['시설급여(1일당)','요양원-3','노인요양시설 3~5등급 1일당','원/일',84440,'제44조'],
+   ['공동생활가정(1일당)','가정-1','노인요양공동생활가정 1등급 1일당','원/일',77260,'제44조'],
+   ['공동생활가정(1일당)','가정-2','노인요양공동생활가정 2등급 1일당','원/일',71690,'제44조'],
+   ['공동생활가정(1일당)','가정-3','노인요양공동생활가정 3~5등급 1일당','원/일',66080,'제44조'],
+   ['재가 월한도액','재가-1','재가급여 월한도액 1등급','원/월',2891400,'제13조'],
+   ['재가 월한도액','재가-2','재가급여 월한도액 2등급','원/월',2682300,'제13조'],
+   ['재가 월한도액','재가-3','재가급여 월한도액 3등급','원/월',1586300,'제13조'],
+   ['재가 월한도액','재가-4','재가급여 월한도액 4등급','원/월',1462000,'제13조'],
+   ['재가 월한도액','재가-5','재가급여 월한도액 5등급','원/월',1254900,'제13조'],
+   ['재가 월한도액','재가-인지','재가급여 월한도액 인지지원등급','원/월',700200,'제13조'],
+   ['진찰비','진찰-초진','계약의사 초진 진찰비(1회)','원/회',21210,'제44조의2① — 2027년 의원급 외래 초진 진찰료 단가 기준, 기관 계약 단가로 확인'],
+   ['진찰비','진찰-재진','계약의사 재진 진찰비(1회)','원/회',14030,'제44조의2① — 2027년 의원급 외래 재진 진찰료 단가 기준, 기관 계약 단가로 확인'],
+   ['진찰비','방문-1','계약의사 방문비용(1회·수급자 비부담)','원/회',53000,'제44조의2②'],
+   ['비급여','식사재료비','식사재료비(1일 3식 기준)','원/일',8000,'기관 자율 — 예시값'],
+   ['비급여','간식비','간식비(1일 기준)','원/일',1500,'기관 자율 — 예시값'],
+   ['비급여','경관유동식','경관유동식(1식)','원/식',3500,'기관 자율 — 예시값'],
+   ['비급여','상급침실-1인실','상급침실(1인실) 1일','원/일',20000,'기관 자율 — 예시값'],
+   ['비급여','상급침실-2인실','상급침실(2인실) 1일','원/일',10000,'기관 자율 — 예시값'],
+   ['비급여','이미용비','이미용비(1회)','원/회',10000,'기관 자율 — 예시값'] ]},
+ '2026': {basis:'보건복지부고시 제2025-247호 (2025-12-30 발령 · 2026-01-01 시행) · 제13조 · 제44조 · 제44조의2', note:'2026년 1월 1일 시행 고시 제2025-247호 기준. 진찰비는 2026년 안내 기준값이므로 기관 계약 단가로 확인하세요.', rows:[
+   ['시설급여(1일당)','요양원-1','노인요양시설 1등급 1일당(2.1명당 1명 이상)','원/일',93070,'제44조'],
+   ['시설급여(1일당)','요양원-2','노인요양시설 2등급 1일당(2.1명당 1명 이상)','원/일',86340,'제44조'],
+   ['시설급여(1일당)','요양원-3','노인요양시설 3~5등급 1일당(2.1명당 1명 이상)','원/일',81540,'제44조'],
+   ['시설급여(1일당·2.1명당 1명 미만)','미만-1','노인요양시설 1등급 1일당(2.1명당 1명 미만)','원/일',88520,'제44조'],
+   ['시설급여(1일당·2.1명당 1명 미만)','미만-2','노인요양시설 2등급 1일당(2.1명당 1명 미만)','원/일',82120,'제44조'],
+   ['시설급여(1일당·2.1명당 1명 미만)','미만-3','노인요양시설 3~5등급 1일당(2.1명당 1명 미만)','원/일',77540,'제44조'],
+   ['공동생활가정(1일당)','가정-1','노인요양공동생활가정 1등급 1일당','원/일',74590,'제44조'],
+   ['공동생활가정(1일당)','가정-2','노인요양공동생활가정 2등급 1일당','원/일',69210,'제44조'],
+   ['공동생활가정(1일당)','가정-3','노인요양공동생활가정 3~5등급 1일당','원/일',63800,'제44조'],
+   ['재가 월한도액','재가-1','재가급여 월한도액 1등급','원/월',2512900,'제13조'],
+   ['재가 월한도액','재가-2','재가급여 월한도액 2등급','원/월',2331200,'제13조'],
+   ['재가 월한도액','재가-3','재가급여 월한도액 3등급','원/월',1528200,'제13조'],
+   ['재가 월한도액','재가-4','재가급여 월한도액 4등급','원/월',1409700,'제13조'],
+   ['재가 월한도액','재가-5','재가급여 월한도액 5등급','원/월',1208900,'제13조'],
+   ['재가 월한도액','재가-인지','재가급여 월한도액 인지지원등급','원/월',676320,'제13조'],
+   ['진찰비','진찰-초진','계약의사 초진 진찰비(1회)','원/회',18840,'제44조의2① — 2026년 안내 기준, 기관 계약 단가로 확인'],
+   ['진찰비','진찰-재진','계약의사 재진 진찰비(1회)','원/회',13370,'제44조의2① — 2026년 안내 기준, 기관 계약 단가로 확인'],
+   ['진찰비','방문-1','계약의사 방문비용(1회·수급자 비부담)','원/회',53000,'제44조의2②'] ]}
+};
+CFP.feeRows = function(year){ const y=String(year||'2027'); const d=CFP.FEE_DEFAULT[y]; if(!d) return [];
+  const eff=(y==='2027'?'2027-01-01':'2026-01-01');
+  return d.rows.map(r=>[y, r[0], r[1], r[2], r[3], r[4], '', eff, d.basis+' '+(r[5]||''), '']); };
+CFP.reg('fee', {menu:'ops', cf:true, nm:'요양급여 수가 설정', desc:'케어포 9-3 요양급여 수가설정 — 급여 수가·비급여(식사재료비·경관유동식·상급침실비·이미용비)·진찰비·월한도액 마스터와 변경이력', sign:false, cf:true, dupchk:0,
+  f:[{k:'year',l:'적용연도',t:'select',o:['2027','2026'],w:70},{k:'kind',l:'구분',t:'select',o:['시설급여(1일당)','시설급여(1일당·2.1명당 1명 미만)','공동생활가정(1일당)','재가 월한도액','진찰비','비급여'],w:130,req:1},
+     {k:'code',l:'코드',t:'text',w:80},{k:'name',l:'항목명',t:'text',w:200,req:1},{k:'unit',l:'단위',t:'text',w:60},
+     {k:'amount',l:'금액',t:'num',w:90,req:1,min:0},{k:'prevAmount',l:'이전 금액',t:'num',w:90,min:0},
+     {k:'effectiveFrom',l:'시행일',t:'date',w:100},{k:'basis',l:'근거',t:'text',w:220},{k:'note',l:'비고',t:'text',w:140}],
+  sd:function(){ if(!CFP.DEMO) return []; return CFP.feeRows('2027'); }});
+CFP.feeLoad = function(year){
+  year=String(year); const d=CFP.FEE_DEFAULT[year]; if(!d) return;
+  ERP.ask(year+'년 수가 기본값 불러오기', year+'년 고시 기준 수가 '+d.rows.length+'개 항목을 마스터에 반영합니다. 같은 연도·코드 항목은 금액을 기본값으로 맞추고, 없는 항목은 새로 추가합니다. (비급여 예시값은 기관 금액으로 수정하세요)', '불러오기', function(){
+    const rows=CFP.rows('fee').slice(); let add=0, upd=0; const hist=[];
+    d.rows.forEach(r=>{ const [kind,code,name,unit,amount,txt]=r;
+      const i=rows.findIndex(x=>String(x.year)===year && x.code===code);
+      const basis=d.basis+' '+txt;
+      if(i>=0){ if(String(rows[i].amount)!==String(amount)){ hist.push({date:CFP.today(), year:year, kind:kind, item:name, before:rows[i].amount, after:amount, by:CFP.accName()||'관리자', note:'기본값 불러오기'}); rows[i].amount=amount; upd++; }
+        if(!rows[i].basis) rows[i].basis=basis; }
+      else { rows.push({_id:'fe'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), year:year, kind:kind, code:code, name:name, unit:unit, amount:amount, prevAmount:'', effectiveFrom: year==='2027'?'2027-01-01':'2026-01-01', basis:basis, note:''}); add++; }
+    });
+    ERP.setRows('fee', rows);
+    if(hist.length){ db.mods.feehist=(db.mods.feehist||[]); db.mods.feehist=hist.concat(db.mods.feehist); }
+    ERP.save(); CFP.rr(); toast(year+'년 수가 기본값 '+add+'개 추가 · '+upd+'개 갱신');
+  });
+};
+CFP.FEE_NOTE = '시설급여 1일당: 2027년 1등급 96,380원 / 2등급 89,410원 / 3~5등급 84,440원(고시 제2026-310호 · 2026년 93,070/86,340/81,540에서 인상, 2026년의 2.1명당 1명 미만 구분은 2027년 고시에서 삭제). 비급여는 법정 금액이 없어 기관이 정합니다.';
+CFP.feeBody = function(){
+  const rows=CFP.rows('fee').slice().sort((a,b)=>String(b.year).localeCompare(String(a.year)) || CFP.FEE_KIND.indexOf(a.kind)-CFP.FEE_KIND.indexOf(b.kind) || String(a.code).localeCompare(String(b.code)));
+  if(!rows.length) return '<div class="empty"><div class="em">'+ic('doc')+'</div>수가 마스터가 비어 있습니다 — 위 [2027년 수가 기본값]·[2026년 수가 기본값]으로 불러온 뒤 기관 금액으로 수정하세요.</div>';
+  return '<div class="cfp-scroll"><table class="cfp-grid" style="min-width:900px;text-align:left"><thead><tr><th style="width:46px">연도</th><th style="width:120px">구분</th><th style="width:72px">코드</th><th>항목명</th><th style="width:50px">단위</th><th style="width:82px">금액</th><th style="width:76px">시행일</th><th>근거·비고</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td style="text-align:center">'+esc(r.year||'')+'</td><td>'+esc(r.kind||'')+'</td><td>'+esc(r.code||'')+'</td><td style="text-align:left;font-weight:600">'+esc(r.name||'')+'</td><td style="text-align:center">'+esc(r.unit||'')+'</td><td style="text-align:right;font-weight:700">'+CFP.won(r.amount)+'</td><td style="text-align:center">'+esc(r.effectiveFrom||'')+'</td><td style="text-align:left;font-size:11.5px">'+esc(r.basis||'')+'</td></tr>').join('')+
+    '</tbody></table></div>';
+};
+CFP.feeHistBody = function(){
+  const hs=(db.mods.feehist||[]).slice(0,30);
+  if(!hs.length) return '<div class="cfp-note">변경이력이 없습니다 — 수가 마스터의 금액을 수정하면 여기에 이전 금액 → 새 금액과 변경자·시각이 기록됩니다.</div>';
+  return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>일자</th><th>연도</th><th>구분</th><th>항목</th><th>이전</th><th>변경</th><th>변경자</th></tr></thead><tbody>'+
+    hs.map(x=>'<tr><td>'+esc(koDate(x.date))+'</td><td>'+esc(x.year||'')+'</td><td>'+esc(x.kind||'')+'</td><td class="wrap">'+esc(x.item||'')+'</td><td class="num">'+(x.before===''?'-':CFP.won(x.before))+'</td><td class="num">'+CFP.won(x.after)+'</td><td>'+esc(x.by||'')+'</td></tr>').join('')+
+    '</tbody></table></div>';
+};
+CFP.feePrint = function(){
+  const rows=CFP.rows('fee').slice().sort((a,b)=>String(b.year).localeCompare(String(a.year)) || String(a.kind||'').localeCompare(String(b.kind||'')) || String(a.code||'').localeCompare(String(b.code||'')));
+  const h='<table><thead><tr><th style="width:34px">연도</th><th style="width:84px">구분</th><th>항목명</th><th style="width:34px">단위</th><th style="width:66px">금액</th><th>근거</th></tr></thead><tbody>'+
+    (rows.length?rows.map(r=>'<tr><td class="c">'+esc(r.year||'')+'</td><td>'+esc(r.kind||'')+'</td><td>'+esc(r.name||'')+'</td><td class="c">'+esc(r.unit||'')+'</td><td class="r">'+CFP.won(r.amount)+'</td><td style="font-size:7.4pt">'+esc(r.basis||'')+'</td></tr>').join(''):'<tr><td colspan="6" class="c">기록 없음</td></tr>')+'</tbody></table>';
+  CFP.printDoc('요양급여 수가 설정(마스터)', '급여 수가 · 비급여 · 진찰비 · 월한도액 · '+rows.length+'항목', h, 'dense');
+};
+CFP.feeCsv = function(){
+  const lines=[['연도','구분','코드','항목명','단위','금액','시행일','근거','비고'].map(CFP.csvCell).join(',')];
+  CFP.rows('fee').forEach(r=>lines.push([r.year,r.kind,r.code,r.name,r.unit,r.amount,r.effectiveFrom,r.basis,r.note].map(CFP.csvCell).join(',')));
+  CFP.csv('요양급여_수가설정', lines);
+};
+CFP.VIEWS.fee = function(){
+  let h='<div class="cfp-box"><b>요양급여 수가·비급여 마스터</b> — '+esc(CFP.FEE_NOTE)+'<br><span class="cfp-note">기본값은 고시 기준으로 불러오고, 실제 청구·안내 금액은 기관 계약(비급여 게시 금액)에 맞게 수정해 사용하세요. 금액을 수정하면 아래 변경이력에 자동 기록됩니다.</span></div>';
+  h+='<div class="cfp-bar">'+
+    '<button class="btn sm" onclick="CFP.feeLoad(\'2027\')">2027년 수가 기본값 불러오기</button>'+
+    '<button class="btn sm" onclick="CFP.feeLoad(\'2026\')">2026년 수가 기본값 불러오기</button>'+
+    '<span class="sp"></span><button class="btn sm" onclick="CFP.feePrint()">'+ic('print')+'A4 인쇄</button>'+
+    '<button class="btn sm" onclick="CFP.feeCsv()">'+ic('down')+'CSV</button>'+
+    '<button class="btn sm pri" onclick="ERP.form(\'fee\')">'+ic('plus')+'새 항목</button></div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>수가 마스터</h2><span class="note">'+CFP.rows('fee').length+'항목</span></div><div class="card-b">'+CFP.feeBody()+
+    '<div class="cfp-note">항목 수정은 표의 항목을 눌러 [수정]하거나 [새 항목]으로 추가합니다.</div></div></div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>수가 항목 목록(수정·삭제)</h2><span class="note">같은 목록을 표·검색·엑셀(.xls)로도 관리합니다</span></div>'+CFP.mod('fee')+'</div>';
+  h+='<div class="card"><div class="card-h"><h2>변경이력</h2><span class="note">최근 30건</span></div><div class="card-b">'+CFP.feeHistBody()+'</div></div>';
+  return h;
+};
+
+/* ============================================================
+   9-2 건물 및 생활실 설정
+   ============================================================ */
+CFP.reg('rooms', {menu:'ops', cf:true, nm:'건물·생활실 설정', desc:'케어포 9-2 건물 및 생활실 설정 — 층·호실 마스터(정원·구분·상급침실료)와 생활실별 수급자 현황', sign:false,
+  f:[{k:'floor',l:'층',t:'select',o:['1층','2층','3층','4층','지하1층'],w:70,req:1},{k:'room',l:'호실',t:'text',w:70,req:1},
+     {k:'name',l:'생활실명',t:'text',w:110},{k:'gender',l:'구분',t:'select',o:['남','여','공용'],w:60},
+     {k:'cap',l:'정원',t:'num',w:60,min:0,max:20},{k:'grade',l:'침실등급',t:'select',o:['일반침실','상급침실(1인실)','상급침실(2인실)'],w:110},
+     {k:'extraFee',l:'상급침실료(월)',t:'num',w:100,min:0},{k:'use',l:'사용',t:'select',o:['사용','미사용'],w:60},{k:'note',l:'비고',t:'text',w:120}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    const out=[]; const add=(fl,rm,nm,gd,cap,gr,fee)=>out.push([fl,rm,nm,gd,cap,gr,fee,'사용','']);
+    add('2층','201','2층 1호실','여',2,'일반침실',0); add('2층','202','2층 2호실','남',2,'일반침실',0); add('2층','203','2층 3호실','남',2,'일반침실',0);
+    add('2층','204','2층 4호실','여',2,'일반침실',0); add('2층','205','2층 5호실','여',2,'일반침실',0); add('2층','206','2층 6호실','여',2,'일반침실',0);
+    add('2층','207','2층 7호실','여',2,'일반침실',0);
+    add('3층','301','3층 1호실','남',2,'일반침실',0); add('3층','302','3층 2호실','여',2,'일반침실',0); add('3층','303','3층 3호실','남',2,'일반침실',0);
+    add('1층','101','1층 상급 1호실','공용',1,'상급침실(1인실)',0); add('1층','102','1층 상급 2호실','공용',2,'상급침실(2인실)',0);
+    return out; }});
+CFP.roomList = function(){
+  const rooms=CFP.rows('rooms').slice().sort((a,b)=>String(a.floor).localeCompare(String(b.floor))||String(a.room).localeCompare(String(b.room)));
+  const R=CFP.resActive();
+  return rooms.map(r=>{ const occ=R.filter(x=>String(x.room||'')===String(r.room||''));
+    return {room:r.room, floor:r.floor, name:r.name, gender:r.gender, cap:Number(r.cap)||0, grade:r.grade, extraFee:Number(r.extraFee)||0, use:r.use||'사용', occ:occ, over: occ.length>(Number(r.cap)||0)}; });
+};
+CFP.views_roomsBody = function(){
+  const list=CFP.roomList();
+  if(!list.length) return '<div class="empty"><div class="em">'+ic('doc')+'</div>생활실 마스터가 없습니다 — 아래 [새 기록]으로 층·호실을 등록하세요.</div>';
+  return '<div class="cfp-scroll"><table class="cfp-grid" style="min-width:880px"><thead><tr><th>층</th><th>호실</th><th>생활실명</th><th>구분</th><th>정원</th><th>침실등급</th><th>상급침실료(월)</th><th>배정 인원</th><th>입소자</th><th>사용</th></tr></thead><tbody>'+
+    list.map(r=>'<tr><td>'+esc(r.floor||'')+'</td><td style="font-weight:700">'+esc(r.room||'')+'</td><td style="text-align:left">'+esc(r.name||'')+'</td><td>'+esc(r.gender||'')+'</td><td>'+r.cap+'</td><td>'+esc(r.grade||'')+'</td><td style="text-align:right">'+(r.extraFee?CFP.won(r.extraFee):'-')+'</td>'+
+      '<td class="'+(r.over?'off':'')+'" style="font-weight:700;'+(r.over?'color:#b3261e':'')+'">'+r.occ.length+'</td><td style="text-align:left">'+esc(r.occ.map(x=>x.name).join(', ')||'-')+'</td><td>'+esc(r.use)+'</td></tr>').join('')+
+    '</tbody></table></div>';
+};
+CFP.roomsKpi = function(){
+  const list=CFP.roomList(); const cap=list.reduce((s,r)=>s+r.cap,0); const occ=list.reduce((s,r)=>s+r.occ.length,0);
+  const over=list.filter(r=>r.over).length; const senior=list.filter(r=>/상급/.test(r.grade||'')).length;
+  return ERP.kpiHTML([{l:'생활실', v:list.length, s:'실', d:'상급침실 '+senior+'실'},
+    {l:'정원 합계', v:cap, s:'인', bar:pct(occ,cap||1), d:'배정 '+occ+'명'},
+    {l:'정원 초과 호실', v:over, s:'실', cls:over?'red':''},
+    {l:'미배정 생활실', v:list.filter(r=>!r.occ.length&&r.use==='사용').length, s:'실'}]);
+};
+CFP.roomsPrint = function(){
+  const list=CFP.roomList();
+  const h='<table><thead><tr><th style="width:34px">층</th><th style="width:40px">호실</th><th style="width:70px">생활실명</th><th style="width:32px">구분</th><th style="width:30px">정원</th><th style="width:70px">침실등급</th><th style="width:62px">상급침실료(월)</th><th>입소자</th></tr></thead><tbody>'+
+    (list.length?list.map(r=>'<tr><td class="c">'+esc(r.floor||'')+'</td><td class="c">'+esc(r.room||'')+'</td><td>'+esc(r.name||'')+'</td><td class="c">'+esc(r.gender||'')+'</td><td class="c">'+r.cap+'</td><td>'+esc(r.grade||'')+'</td><td class="r">'+(r.extraFee?CFP.won(r.extraFee):'')+'</td><td>'+esc(r.occ.map(x=>x.name+'('+(x.grade||'')+')').join(', ')||'')+'</td></tr>').join(''):'<tr><td colspan="8" class="c">기록 없음</td></tr>')+
+    '</tbody></table>';
+  CFP.printDoc('생활실별 수급자 현황', '건물·생활실 설정 · '+list.length+'실 · 재원 '+CFP.resActive().length+'명', h, 'dense');
+};
+CFP.VIEWS.rooms = function(){
+  let h='<div id="cfp-rm-kpi">'+CFP.roomsKpi()+'</div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>생활실별 수급자 현황</h2><span class="note">호실 문자열이 수급자 대장의 생활실과 같은 사람을 자동으로 모읍니다</span>'+
+    '<div class="right"><button class="btn sm" onclick="CFP.roomsPrint()">'+ic('print')+'A4 인쇄</button></div></div><div class="card-b">'+CFP.views_roomsBody()+'</div></div>';
+  h+='<div class="sec-h">건물·생활실 마스터<span>층·호실·정원·상급침실료 등록</span></div>';
+  h+=CFP.mod('rooms');
+  return h;
+};
+
+/* ============================================================
+   11-5 인건비 지출비율 참고자료
+   ============================================================ */
+CFP.LABOR_STD=62.6;
+CFP.DIRECT_ROLES=['요양보호사','사회복지사','간호사','간호조무사','물리치료사','작업치료사'];
+CFP.lr = function(){ const s=CFP.st.labor||(CFP.st.labor={year:String(TODAY.getFullYear())});
+  /* 급여·청구 자료가 없는 연도면 전년도로 이동 */
+  if(!s._init){ s._init=1; const y=s.year; const has=(db.payMonthly||[]).some(r=>String(r.ym).slice(0,4)===y)||(db.mods.bill||[]).some(r=>String(r.month).slice(0,4)===y); if(!has) s.year=String(Number(y)-1); }
+  return s; };
+CFP.laborStep = function(d){ const s=CFP.lr(); s.year=String(Number(s.year)+d); CFP.rr(); };
+CFP.roleOfStaff = function(name){
+  try{ if(typeof PAY!=='undefined' && PAY.roleOf) return PAY.roleOf(name); }catch(e){}
+  const s=(db.staff||[]).find(x=>x.name===name); return s? (s.role||'') : '';
+};
+CFP.laborRows = function(year){
+  const out=[]; const pays=(db.payMonthly||[]); const bills=(db.mods.bill||[]); const adj=(db.mods.laboradj||[]);
+  for(let m=1; m<=12; m++){
+    const ym=year+'-'+CFP.pad(m);
+    const recs=pays.filter(r=>r.ym===ym);
+    const direct=recs.filter(r=>CFP.DIRECT_ROLES.indexOf(CFP.roleOfStaff(r.staff))>=0);
+    const pay=direct.reduce((s,r)=>s+CFP.num((r.lines||{}).gross),0);
+    const retire=direct.reduce((s,r)=>s+CFP.num((r.lines||{}).retire),0);
+    const ins=Math.round(pay*0.108);
+    const a=adj.filter(r=>r.ym===ym).reduce((s,r)=>s+CFP.num(r.amount),0);
+    const benefit=bills.filter(b=>b.month===ym).reduce((s,b)=>s+CFP.num(b.benefit)+CFP.num(b.self),0);
+    const labor=pay+ins+retire+a;
+    if(!recs.length && !benefit && !a) continue;
+    const ratio=benefit>0?Math.round(labor/benefit*10000)/100:0;
+    out.push({ym, benefit, pay, ins, retire, adj:a, labor, ratio, ok: benefit>0 && ratio>=CFP.LABOR_STD});
+  }
+  return out;
+};
+CFP.laborAdj = function(ym){
+  const cur=(db.mods.laboradj||[]).find(r=>r.ym===ym);
+  ERP.openModal('<div class="modal-h"><div><b>겸직 인건비 입력 · '+esc(ym.replace('-','년 ')+'월')+'</b><div class="sub">직접직종 외(시설장·사무국장·조리원 등) 겸직 인건비 중 인건비 지출비율에 반영할 금액</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>'+
+    '<div class="modal-b"><div class="form">'+
+      '<div class="fld"><label>금액(원)</label><input type="number" id="cfp-la-amt" min="0" value="'+(cur?CFP.num(cur.amount):0)+'"></div>'+
+      '<div class="fld"><label>비고</label><input type="text" id="cfp-la-note" value="'+esc(cur?cur.note||'':'')+'"></div>'+
+    '</div></div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button><button class="btn pri" onclick="CFP.laborAdjSave(\''+ym+'\')">저장</button></div>');
+};
+CFP.laborAdjSave = function(ym){
+  const amt=Number(document.getElementById('cfp-la-amt').value||0); const note=String(document.getElementById('cfp-la-note').value||'').trim();
+  if(!isFinite(amt)||amt<0){ toast('금액은 0 이상의 숫자로 입력하세요'); return; }
+  db.mods.laboradj = db.mods.laboradj||[];
+  const i=db.mods.laboradj.findIndex(r=>r.ym===ym);
+  if(i>=0){ db.mods.laboradj[i].amount=amt; db.mods.laboradj[i].note=note; }
+  else db.mods.laboradj.push({ym, amount:amt, note:note});
+  ERP.save(); ERP.closeModal(); CFP.rr(); toast('겸직 인건비를 저장했습니다');
+};
+CFP.laborTable = function(){
+  const s=CFP.lr(); const rows=CFP.laborRows(s.year);
+  if(!rows.length) return '<div class="empty"><div class="em">'+ic('doc')+'</div>'+s.year+'년 급여대장·청구 자료가 없어 산출할 수 없습니다. [직원 급여]의 월별 급여대장을 생성하거나 [수납·청구]의 월별 청구를 입력하세요.</div>';
+  const tot=rows.reduce((o,r)=>{ ['benefit','pay','ins','retire','adj','labor'].forEach(k=>o[k]=(o[k]||0)+r[k]); return o; },{});
+  const tr=Object.assign({ym:'합계'}, tot, {ratio: tot.benefit>0?Math.round(tot.labor/tot.benefit*10000)/100:0});
+  tr.ok = tot.benefit>0 && tr.ratio>=CFP.LABOR_STD;
+  return '<div class="cfp-scroll"><table class="cfp-grid" style="min-width:900px"><thead><tr><th>월</th><th>인건비반영 급여비용</th><th>임금총액(직접직종)</th><th>사회보험(기관 10.8%)</th><th>퇴직적립금</th><th>겸직 인건비</th><th>인건비 합계</th><th>지출비율</th><th>판정('+CFP.LABOR_STD+'%)</th><th>조정</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td style="font-weight:700">'+Number(r.ym.slice(5))+'월</td><td style="text-align:right">'+CFP.won(r.benefit)+'</td><td style="text-align:right">'+CFP.won(r.pay)+'</td><td style="text-align:right">'+CFP.won(r.ins)+'</td><td style="text-align:right">'+CFP.won(r.retire)+'</td><td style="text-align:right">'+CFP.won(r.adj)+'</td><td style="text-align:right;font-weight:700">'+CFP.won(r.labor)+'</td>'+
+      '<td style="font-weight:800;color:'+(r.ok?'#1c6b4c':'#b3261e')+'">'+r.ratio.toFixed(2)+'%</td><td>'+(r.ok?'충족':'미달·확인')+'</td><td><button class="btn sm" onclick="CFP.laborAdj(\''+r.ym+'\')">겸직 입력</button></td></tr>').join('')+
+    '<tr style="background:#f7faf8;font-weight:800"><td>'+esc(tr.ym)+'</td><td style="text-align:right">'+CFP.won(tr.benefit)+'</td><td style="text-align:right">'+CFP.won(tr.pay)+'</td><td style="text-align:right">'+CFP.won(tr.ins)+'</td><td style="text-align:right">'+CFP.won(tr.retire)+'</td><td style="text-align:right">'+CFP.won(tr.adj)+'</td><td style="text-align:right">'+CFP.won(tr.labor)+'</td>'+
+    '<td style="color:'+(tr.ok?'#1c6b4c':'#b3261e')+'">'+tr.ratio.toFixed(2)+'%</td><td>'+(tr.ok?'충족':'미달·확인')+'</td><td></td></tr>'+
+    '</tbody></table></div>';
+};
+CFP.laborKpi = function(){
+  const s=CFP.lr(); const rows=CFP.laborRows(s.year);
+  const tot=rows.reduce((o,r)=>{ ['benefit','labor'].forEach(k=>o[k]=(o[k]||0)+r[k]); return o; },{benefit:0,labor:0});
+  const ratio=tot.benefit>0?Math.round(tot.labor/tot.benefit*10000)/100:0;
+  return ERP.kpiHTML([
+    {l:s.year+'년 인건비 지출비율(누계)', v:ratio.toFixed(2)+'%', s:'', cls:(tot.benefit&&ratio>=CFP.LABOR_STD)?'':'red', bar:Math.min(100, ratio/CFP.LABOR_STD*100), d:'기준 '+CFP.LABOR_STD+'% 이상 (고시 제11조의2)'},
+    {l:'인건비 합계(누계)', v:CFP.won(tot.labor), s:'원'},
+    {l:'인건비반영 급여비용(누계)', v:CFP.won(tot.benefit), s:'원'},
+    {l:'산출 월', v:rows.length, s:'개월'}
+  ]);
+};
+CFP.laborPrint = function(){
+  const s=CFP.lr(); const rows=CFP.laborRows(s.year);
+  const tot=rows.reduce((o,r)=>{ ['benefit','pay','ins','retire','adj','labor'].forEach(k=>o[k]=(o[k]||0)+r[k]); return o; },{benefit:0,pay:0,ins:0,retire:0,adj:0,labor:0});
+  const ratio=tot.benefit>0?Math.round(tot.labor/tot.benefit*10000)/100:0;
+  const h='<table><thead><tr><th style="width:30px">월</th><th>인건비반영 급여비용</th><th>임금총액</th><th>사회보험(10.8%)</th><th>퇴직적립금</th><th>겸직 인건비</th><th>인건비 합계</th><th style="width:44px">지출비율</th><th style="width:44px">판정</th></tr></thead><tbody>'+
+    (rows.length?rows.map(r=>'<tr><td class="c">'+Number(r.ym.slice(5))+'</td><td class="r">'+CFP.won(r.benefit)+'</td><td class="r">'+CFP.won(r.pay)+'</td><td class="r">'+CFP.won(r.ins)+'</td><td class="r">'+CFP.won(r.retire)+'</td><td class="r">'+CFP.won(r.adj)+'</td><td class="r">'+CFP.won(r.labor)+'</td><td class="c">'+r.ratio.toFixed(2)+'%</td><td class="c">'+(r.ok?'충족':'확인')+'</td></tr>').join(''):'<tr><td colspan="9" class="c">기록 없음</td></tr>')+
+    (rows.length?'<tr style="font-weight:700"><td class="c">합계</td><td class="r">'+CFP.won(tot.benefit)+'</td><td class="r">'+CFP.won(tot.pay)+'</td><td class="r">'+CFP.won(tot.ins)+'</td><td class="r">'+CFP.won(tot.retire)+'</td><td class="r">'+CFP.won(tot.adj)+'</td><td class="r">'+CFP.won(tot.labor)+'</td><td class="c">'+ratio.toFixed(2)+'%</td><td class="c">'+(ratio>=CFP.LABOR_STD?'충족':'확인')+'</td></tr>':'')+
+    '</tbody></table>'+
+    '<div class="note">※ 인건비 지출비율 = (직접직종 임금총액 + 사회보험 기관부담 10.8% + 퇴직적립금 + 겸직 인건비) ÷ 인건비반영 급여비용(공단부담+본인부담) × 100. 노인요양시설 기준 62.6% 이상(고시 제11조의2 · 2026년 기준, 1.1~12.31). 월별 인건비 지출내역은 매월 제출(제11조의3)합니다. 실제 제출 금액은 급여대장·사회보험 납부확인서·퇴직적립금 적립내역으로 최종 대조하세요.</div>';
+  CFP.printDoc('인건비 지출비율 참고자료', s.year+'년 월별 산출표 · 기준 '+CFP.LABOR_STD+'%', h, 'dense');
+};
+CFP.laborCsv = function(){
+  const s=CFP.lr(); const lines=[['연월','인건비반영 급여비용','임금총액','사회보험(10.8%)','퇴직적립금','겸직 인건비','인건비 합계','지출비율(%)','판정'].map(CFP.csvCell).join(',')];
+  CFP.laborRows(s.year).forEach(r=>lines.push([r.ym,r.benefit,r.pay,r.ins,r.retire,r.adj,r.labor,r.ratio,(r.ok?'충족':'확인')].map(CFP.csvCell).join(',')));
+  CFP.csv('인건비_지출비율_'+s.year, lines);
+};
+CFP.reg('laborratio', {menu:'ops', nm:'인건비 지출비율', desc:'케어포 11-5 인건비 지출비율 참고자료 — 월별 인건비반영 급여비용·임금총액·사회보험·퇴직적립금·겸직 인건비·지출비율(62.6% 기준) A4·CSV', sign:true, cf:true});
+
+CFP.VIEWS.laborratio = function(){
+  const s=CFP.lr();
+  let h='<div class="cfp-bar"><button class="btn sm" onclick="CFP.laborStep(-1)">◀ '+ (Number(s.year)-1) +'년</button><b style="font-size:17px">'+s.year+'년</b><button class="btn sm" onclick="CFP.laborStep(1)">'+ (Number(s.year)+1) +'년 ▶</button>'+
+    '<span class="sp"></span><button class="btn sm" onclick="CFP.laborPrint()">'+ic('print')+'A4 인쇄</button><button class="btn sm" onclick="CFP.laborCsv()">'+ic('down')+'CSV</button></div>';
+  h+='<div id="cfp-lr-kpi">'+CFP.laborKpi()+'</div>';
+  h+='<div class="card"><div class="card-h"><h2>월별 인건비 지출비율 산출표</h2><span class="note">직접직종(요양보호사·사회복지사·간호(조무)사·물리(작업)치료사) 기준 · 급여대장·청구 자료에서 자동 집계</span></div><div class="card-b">'+CFP.laborTable()+
+    '<div class="cfp-note">ㆍ 임금총액·퇴직적립금은 [직원 급여] 월별 급여대장의 세전 급여(gross)·퇴직적립금에서, 급여비용은 [수납·청구] 월별 청구(공단부담+본인부담)에서 자동 합산합니다.<br>ㆍ 겸직 인건비 등 표에 없는 금액은 각 월 [겸직 입력]으로 더합니다. 사회보험 기관부담은 임금총액×10.8%(국민연금 4.75%·건강 3.595%·장기요양·고용·산재)로 참고 산출한 값입니다.</div></div></div>';
+  return h;
+};
+
+/* ============================================================
+   8-1-1 선임 요양보호사 업무수행일지
+   ============================================================ */
+CFP.reg('srlog', {menu:'staff', cf:true, nm:'선임 요양보호사 업무일지', desc:'케어포 8-1-1 선임 요양보호사 업무수행일지 — 월간 작성·수급자 수 자동 연동·시설장 확인/서명란·A4 출력', sign:true,
+  f:[{k:'month',l:'작성월',t:'text',w:80,req:1,pat:'^\\d{4}-\\d{2}$',patMsg:'YYYY-MM 형식으로 입력하세요(예 2027-01)'},
+     {k:'senior',l:'선임 요양보호사',t:'staff',w:90,req:1},{k:'written',l:'작성일',t:'date',w:100},
+     {k:'duty',l:'업무 수행 내용',t:'area',w:300,req:1},{k:'guide',l:'요양보호사 지도·교육',t:'area',w:260},
+     {k:'issue',l:'특이사항·건의',t:'text',w:150},{k:'confirm',l:'시설장 확인',t:'select',o:['확인','미확인'],w:70},
+     {k:'confirmDate',l:'확인일',t:'date',w:100},{k:'note',l:'비고',t:'text',w:110}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    return [[thisMonth(), CFP.sdStaff(4), dAgo(1), 'ㆍ요양보호사 근무표·담당구역 점검 및 업무 배분\nㆍ신규 입소자 적응 상태 확인(식사·수면·배설)\nㆍ욕창 고위험 수급자 체위변경 2시간 준수 점검\nㆍ프로그램 참석 인원 확인 및 이동 지원', 'ㆍ신규 요양보호사 2명 현장 실습 지도(이동·식사 보조)\nㆍ구강관리 도구 세척·교체 교육\nㆍ낙상 예방 이동 방법 교육', '야간근무 인수인계 기록 강화 요청', '확인', dAgo(1), '']]; }});
+CFP.sr = function(){ const s=CFP.st.srlog||(CFP.st.srlog={ym:thisMonth()}); return s; };
+CFP.srlogMonth = function(d){ const s=CFP.sr(); s.ym=CFP.ymAdd(s.ym,d); CFP.rr(); };
+CFP.srlogRow = function(ym){ return CFP.rows('srlog').find(r=>String(r.month||'').slice(0,7)===ym)||null; };
+CFP.srlogKpi = function(){
+  const s=CFP.sr(); const r=CFP.srlogRow(s.ym);
+  const year=s.ym.slice(0,4); const yrows=CFP.rows('srlog').filter(x=>String(x.month||'').slice(0,4)===year);
+  return ERP.kpiHTML([
+    {l:s.ym.replace('-','년 ')+'월 일지', v:r?('작성'):'미작성', s:'', cls:r?'':'red', d:r?('선임 '+(r.senior||'')):'선임 요양보호사 업무수행일지 필요'},
+    {l:'담당 수급자 수(자동)', v:CFP.resActive().length, s:'명', d:'수급자 대장 재원자'},
+    {l:'시설장 확인', v:r&&r.confirm==='확인'?'확인':'미확인', s:'', cls:r&&r.confirm==='확인'?'':'amber'},
+    {l:year+'년 작성', v:yrows.length, s:'개월'}
+  ]);
+};
+CFP.srlogPrint = function(){
+  const s=CFP.sr(); const ym=s.ym; const r=CFP.srlogRow(ym); const cnt=CFP.resActive().length;
+  if(!r){ toast(ym+' 일지가 없습니다 — 먼저 작성하세요'); return; }
+  const nl=t=>esc(String(t||'')).replace(/\n/g,'<br>');
+  let h='<table style="margin-bottom:8px"><tbody>'+
+    '<tr><th style="width:96px">기관명</th><td>'+esc(db.org.name)+'</td><th style="width:70px">작성월</th><td style="width:90px" class="c">'+esc(ym.replace('-','년 '))+'월</td></tr>'+
+    '<tr><th>선임 요양보호사</th><td>'+esc(r.senior||'')+'</td><th>담당 수급자 수</th><td class="c">'+cnt+'명</td></tr>'+
+    '<tr><th>작성일</th><td>'+esc(r.written?koDate(r.written):'')+'</td><th>시설장 확인</th><td class="c">'+esc(r.confirm||'미확인')+'</td></tr>'+
+    '</tbody></table>'+
+    '<h3>1. 업무 수행 내용</h3><div style="border:1px solid #b9c2bb;padding:7px 9px;min-height:90px;font-size:9pt;line-height:1.65">'+nl(r.duty)+'</div>'+
+    '<h3>2. 요양보호사 지도·교육</h3><div style="border:1px solid #b9c2bb;padding:7px 9px;min-height:70px;font-size:9pt;line-height:1.65">'+nl(r.guide)+'</div>'+
+    '<h3>3. 특이사항·건의</h3><div style="border:1px solid #b9c2bb;padding:7px 9px;min-height:40px;font-size:9pt;line-height:1.65">'+nl(r.issue)+'</div>'+
+    '<div class="sig" style="margin-top:26px"><div><i></i>선임 요양보호사 '+esc(r.senior||'')+' (인)</div><div><i></i>시설장 '+esc(db.org.owner||'')+' (인)</div></div>'+
+    '<div class="note">'+(r.confirmDate?'시설장 확인일: '+esc(koDate(r.confirmDate))+' · ':'')+'선임 요양보호사 업무수행일지는 월 1회 작성하고 시설장이 확인·서명합니다.</div>';
+  CFP.printDoc('선임 요양보호사 업무수행일지', ym.replace('-','년 ')+'월 · 담당 수급자 '+cnt+'명(자동)', h);
+};
+CFP.VIEWS.srlog = function(){
+  const s=CFP.sr();
+  let h='<div id="cfp-sr-kpi">'+CFP.srlogKpi()+'</div>';
+  h+='<div class="cfp-bar">'+CFP.ymBar(s.ym,'srlogMonth')+'<span class="sp"></span>'+
+    '<button class="btn sm pri" onclick="CFP.srlogPrint()">'+ic('print')+'월간 일지 A4 인쇄</button>'+
+    (CFP.srlogRow(s.ym)?'':'<button class="btn sm" onclick="ERP.form(\'srlog\')">'+ic('plus')+'일지 새로 작성</button>')+'</div>';
+  const r=CFP.srlogRow(s.ym);
+  h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>'+esc(s.ym.replace('-','년 ')+'월')+' 선임 요양보호사 업무수행일지</h2><span class="note">재원 수급자 '+CFP.resActive().length+'명 자동 연동</span></div><div class="card-b">'+
+    (r? '<div class="cfp-box"><b>선임 요양보호사</b> '+esc(r.senior||'')+' · 작성일 '+esc(r.written?koDate(r.written):'-')+' · 시설장 확인 <span class="'+(r.confirm==='확인'?'cfp-ok':'cfp-warn')+'">'+esc(r.confirm||'미확인')+'</span></div>'+
+        '<div class="cfp-box"><b>1. 업무 수행 내용</b><br>'+esc(r.duty||'').replace(/\n/g,'<br>')+'</div>'+
+        '<div class="cfp-box"><b>2. 요양보호사 지도·교육</b><br>'+esc(r.guide||'').replace(/\n/g,'<br>')+'</div>'+
+        '<div class="cfp-box"><b>3. 특이사항·건의</b> '+esc(r.issue||'-')+'</div>'
+      : '<div class="cfp-box">'+esc(s.ym.replace('-','년 ')+'월')+' 일지가 아직 없습니다. 아래 <b>[새 기록]</b>으로 작성하세요.</div>')+
+    '</div></div>';
+  h+='<div class="sec-h">일지 목록<span>월별 작성·수정·삭제</span></div>';
+  h+=CFP.mod('srlog');
+  return h;
+};
+
+/* ============================================================
+   8-4 출퇴근 및 근무관리
+   ============================================================ */
+CFP.reg('attend', {menu:'staff', cf:true, nm:'출퇴근·근무관리', desc:'케어포 8-4 출퇴근 및 근무관리 — 일일 출퇴근/근무현황·월간 근무일지·출퇴근 근무표·연간 요약(근무표 계획 대조)', sign:true, cf:true, dupchk:1,
+  f:[{k:'date',l:'일자',t:'date',w:100,req:1},{k:'staff',l:'직원',t:'staff',w:80,req:1},
+     {k:'inTime',l:'출근',t:'time',w:70},{k:'outTime',l:'퇴근',t:'time',w:70},{k:'brk',l:'휴게(분)',t:'num',w:70,min:0,max:600},
+     {k:'workType',l:'근무구분',t:'select',o:['정상','연장','야간','휴일','휴무'],w:70},{k:'status',l:'상태',t:'select',o:['출근','지각','조퇴','결근','휴무'],w:65},
+     {k:'note',l:'비고',t:'text',w:120}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    /* 데모: 최근 14일간 재직 직원(가상)의 출근부 — 평일 주간 09:00~18:00, 주말 일부 근무 */
+    const out=[]; const names=(typeof STAFF_NAMES!=='undefined'?STAFF_NAMES:[]);
+    for(let back=13; back>=0; back--){ const dt=dAgo(back); const wd=new Date(dt+'T00:00:00').getDay();
+      names.forEach((nm,i)=>{ if(wd===0 && i%2===0) return; if(wd===6 && i%3===1) return;
+        out.push([dt, nm, '09:00', '18:00', 60, (wd===6?'휴일':'정상'), '출근', '']); });
+    }
+    return out; }});
+
+CFP.att = function(){
+  const s=CFP.st.attend||(CFP.st.attend={mode:'daily', date:CFP.today(), ym:thisMonth(), year:String(TODAY.getFullYear())});
+  if(!s.mode) s.mode='daily'; if(!s.date) s.date=CFP.today(); if(!s.ym) s.ym=thisMonth(); if(!s.year) s.year=String(TODAY.getFullYear());
+  return s;
+};
+CFP.attMode = function(m){ CFP.att().mode=m; CFP.rr(); };
+CFP.attDayStep = function(d){ const s=CFP.att(); s.date=CFP.dateAdd(s.date,d); CFP.rr(); };
+CFP.attMonth = function(d){ const s=CFP.att(); s.ym=CFP.ymAdd(s.ym,d); CFP.rr(); };
+CFP.attYear = function(d){ const s=CFP.att(); s.year=String(Number(s.year)+d); CFP.rr(); };
+CFP.attHours = function(r){
+  if(!r || !r.inTime || !r.outTime) return 0;
+  const a=String(r.inTime).split(':').map(Number), b=String(r.outTime).split(':').map(Number);
+  let m=(b[0]*60+(b[1]||0))-(a[0]*60+(a[1]||0)); if(m<0) m+=1440; m-=Number(r.brk)||0; return Math.max(0,m)/60;
+};
+CFP.attPlan = function(date, staff){ return (db.mods.shift||[]).find(r=>r.date===date && r.staff===staff)||null; };
+CFP.attCompare = function(plan, rec){
+  const planWork = plan && plan.shift!=='휴' && plan.shift!=='오프' && !plan.leave;
+  const planOff = plan && (plan.shift==='휴' || plan.shift==='오프' || plan.leave);
+  if(rec && rec.status==='휴무') rec=null;
+  if(rec && planWork) return rec.status==='출근' ? {t:'○ 계획·기록 일치', c:'cfp-ok'} : {t:'△ '+rec.status, c:'cfp-warn'};
+  if(rec && planOff) return {t:'△ 휴무일 근무(휴일)', c:'cfp-warn'};
+  if(rec && !plan) return {t:'○ 기록(계획 없음)', c:''};
+  if(!rec && planWork) return {t:'✕ 미기록', c:'cfp-bad'};
+  if(!rec && planOff) return {t:'– 휴무', c:''};
+  return {t:'–', c:''};
+};
+CFP.attDayRows = function(date){
+  const recs=CFP.rows('attend').filter(r=>r.date===date);
+  const names=Array.from(new Set((db.staff||[]).map(s=>s.name).concat(recs.map(r=>r.staff||'')))).filter(Boolean);
+  return names.map(nm=>{ const rec=recs.find(r=>r.staff===nm)||null; const plan=CFP.attPlan(date,nm);
+    const st=(db.staff||[]).find(s=>s.name===nm)||{};
+    return {name:nm, role:st.role||CFP.roleOfStaff(nm), plan:plan, rec:rec, cmp:CFP.attCompare(plan,rec)}; });
+};
+CFP.attDailyHTML = function(){
+  const s=CFP.att(); const rows=CFP.attDayRows(s.date);
+  const done=rows.filter(r=>r.rec&&r.rec.status!=='휴무').length, missing=rows.filter(r=>r.cmp.t==='✕ 미기록').length;
+  let h='<div class="cfp-bar">'+
+    '<button class="btn sm" onclick="CFP.attDayStep(-1)">◀ 이전 날</button><input type="date" value="'+esc(s.date)+'" onchange="CFP.attSetDate(this.value)" style="border:1px solid var(--line);border-radius:8px;padding:4px 6px"><button class="btn sm" onclick="CFP.attDayStep(1)">다음 날 ▶</button>'+
+    '<button class="btn sm" onclick="CFP.attSetDate(\''+CFP.today()+'\')">오늘</button>'+
+    '<span class="sp"></span><b class="cfp-ok">출근 '+done+'명</b> · <b class="'+(missing?'cfp-bad':'')+'">미기록 '+missing+'명</b>'+
+    '<button class="btn sm" onclick="CFP.attFromPlan()">계획(근무표)대로 출근부 채우기</button>'+
+    '<button class="btn sm pri" onclick="ERP.form(\'attend\',null,{date:\''+s.date+'\'})">'+ic('plus')+'출퇴근 기록</button></div>';
+  h+='<div class="cfp-scroll"><table class="cfp-grid" style="min-width:860px"><thead><tr><th class="res">직원</th><th>직종</th><th>근무표 계획</th><th>출근</th><th>퇴근</th><th>근무시간</th><th>구분</th><th>상태</th><th>계획 대조</th><th>관리</th></tr></thead><tbody>';
+  rows.forEach(r=>{ const p=r.plan, rec=r.rec;
+    h+='<tr><td class="res">'+esc(r.name)+'</td><td>'+esc(r.role||'')+'</td>'+
+      '<td>'+(p?(esc(p.shift||'')+(p.leave?'·'+esc(p.leave):'')+(p.start?' '+esc(p.start)+'~'+esc(p.end):'')):'<span style="color:#9aa8a1">계획 없음</span>')+'</td>'+
+      '<td>'+(rec&&rec.inTime?esc(rec.inTime):'')+'</td><td>'+(rec&&rec.outTime?esc(rec.outTime):'')+'</td><td>'+(rec?CFP.attHours(rec).toFixed(1)+'h':'')+'</td>'+
+      '<td>'+(rec?esc(rec.workType||''):'')+'</td><td>'+(rec?(rec.status==='출근'?'<span class="cfp-ok">출근</span>':(rec.status==='휴무'?'휴무':'<span class="cfp-warn">'+esc(rec.status||'')+'</span>')):'')+'</td>'+
+      '<td class="'+r.cmp.c+'">'+esc(r.cmp.t)+'</td>'+
+      '<td>'+(rec?'<button class="btn sm" onclick="ERP.form(\'attend\',\''+rec._id+'\')">수정</button>':'<button class="btn sm" onclick="ERP.form(\'attend\',null,{date:\''+s.date+'\',staff:\''+esc(r.name)+'\'})">기록</button>')+'</td></tr>'; });
+  h+='</tbody></table></div>';
+  return h;
+};
+CFP.attSetDate = function(v){ if(CFP.validDate(v)){ CFP.att().date=v; CFP.rr(); } };
+CFP.attFromPlan = function(){
+  const s=CFP.att(); const date=s.date; const rows=CFP.rows('attend').slice(); let n=0;
+  (db.mods.shift||[]).forEach(p=>{ if(p.date!==date) return; const work=p.start&&p.end&&!p.leave&&p.shift!=='휴'&&p.shift!=='오프'; if(!work) return;
+    if(rows.some(x=>x.date===date&&x.staff===p.staff)) return;
+    rows.unshift({_id:'at'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), date:date, staff:p.staff, inTime:p.start, outTime:p.end, brk:Number(p.brk)||0,
+      workType:(p.shift==='야간'||p.shift==='퐁')?'야간':'정상', status:'출근', note:'근무표 계획에서 생성'}); n++; });
+  ERP.setRows('attend', rows); ERP.save(); CFP.rr(); toast(n+'명 출근부를 근무표 계획대로 채웠습니다');
+};
+CFP.attMonthSummary = function(ym){
+  const recs=CFP.rows('attend').filter(r=>String(r.date||'').slice(0,7)===ym);
+  const names=Array.from(new Set((db.staff||[]).map(s=>s.name).concat(recs.map(r=>r.staff||'')))).filter(Boolean);
+  return names.map(nm=>{ const list=recs.filter(r=>r.staff===nm && r.status!=='휴무' && r.status!=='결근');
+    const hrs=list.reduce((s,r)=>s+CFP.attHours(r),0);
+    return {name:nm, role:CFP.roleOfStaff(nm), days:list.length, hours:hrs,
+      ot:list.filter(r=>r.workType==='연장').length, night:list.filter(r=>r.workType==='야간').length, holiday:list.filter(r=>r.workType==='휴일').length,
+      late:recs.filter(r=>r.staff===nm&&r.status==='지각').length, early:recs.filter(r=>r.staff===nm&&r.status==='조퇴').length, absent:recs.filter(r=>r.staff===nm&&r.status==='결근').length};
+  });
+};
+CFP.attMonthlyHTML = function(){
+  const s=CFP.att(); const rows=CFP.attMonthSummary(s.ym); const has=rows.some(r=>r.days||r.late||r.early||r.absent);
+  let h='<div class="cfp-bar">'+CFP.ymBar(s.ym,'attMonth')+'<span class="sp"></span><button class="btn sm" onclick="CFP.attMonthPrint()">'+ic('print')+'월간 근무일지 A4</button><button class="btn sm" onclick="CFP.attMonthCsv()">'+ic('down')+'CSV</button></div>';
+  if(!has) return h+'<div class="empty"><div class="em">'+ic('doc')+'</div>'+esc(s.ym.replace('-','년 ')+'월')+' 출퇴근 기록이 없습니다.</div>';
+  h+='<div class="cfp-scroll"><table class="cfp-grid" style="min-width:780px"><thead><tr><th class="res">직원</th><th>직종</th><th>출근일수</th><th>근무시간 합</th><th>연장</th><th>야간</th><th>휴일</th><th>지각</th><th>조퇴</th><th>결근</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td class="res">'+esc(r.name)+'</td><td>'+esc(r.role||'')+'</td><td>'+r.days+'일</td><td>'+r.hours.toFixed(1)+'h</td><td>'+r.ot+'</td><td>'+r.night+'</td><td>'+r.holiday+'</td><td>'+r.late+'</td><td>'+r.early+'</td><td>'+r.absent+'</td></tr>').join('')+
+    '</tbody></table></div>';
+  return h;
+};
+CFP.attMonthPrint = function(){
+  const s=CFP.att(); const rows=CFP.attMonthSummary(s.ym);
+  const h='<table><thead><tr><th style="width:64px">직원</th><th style="width:70px">직종</th><th>출근일수</th><th>근무시간 합</th><th>연장</th><th>야간</th><th>휴일</th><th>지각</th><th>조퇴</th><th>결근</th></tr></thead><tbody>'+
+    (rows.some(r=>r.days)?rows.map(r=>'<tr><td class="c">'+esc(r.name)+'</td><td>'+esc(r.role||'')+'</td><td class="c">'+r.days+'일</td><td class="r">'+r.hours.toFixed(1)+'h</td><td class="c">'+r.ot+'</td><td class="c">'+r.night+'</td><td class="c">'+r.holiday+'</td><td class="c">'+r.late+'</td><td class="c">'+r.early+'</td><td class="c">'+r.absent+'</td></tr>').join(''):'<tr><td colspan="10" class="c">기록 없음</td></tr>')+
+    '</tbody></table>';
+  CFP.printDoc('월간 근무일지(출퇴근)', s.ym.replace('-','년 ')+'월 · 직원별 출근일수·근무시간·연장·야간·휴일', h, 'dense');
+};
+CFP.attMonthCsv = function(){
+  const s=CFP.att(); const lines=[['연월','직원','직종','출근일수','근무시간합','연장','야간','휴일','지각','조퇴','결근'].map(CFP.csvCell).join(',')];
+  CFP.attMonthSummary(s.ym).forEach(r=>lines.push([s.ym,r.name,r.role,r.days,r.hours.toFixed(1),r.ot,r.night,r.holiday,r.late,r.early,r.absent].map(CFP.csvCell).join(',')));
+  CFP.csv('월간근무일지_'+s.ym, lines);
+};
+CFP.attGridHTML = function(){
+  const s=CFP.att(); const ym=s.ym, dim=CFP.dim(ym); const recs=CFP.rows('attend').filter(r=>String(r.date||'').slice(0,7)===ym);
+  const names=(db.staff||[]).map(x=>x.name);
+  let h='<div class="cfp-bar">'+CFP.ymBar(s.ym,'attMonth')+'<span class="sp"></span><button class="btn sm" onclick="CFP.attGridPrint()">'+ic('print')+'출퇴근 근무표 A4</button></div>';
+  h+='<div class="cfp-scroll"><table class="cfp-grid sm" style="min-width:1000px"><thead><tr><th class="res">직원</th>';
+  for(let d=1; d<=dim; d++){ const dt=CFP.ymdOf(ym,d); const wd=CFP.dow(dt);
+    h+='<th'+(wd==='일'?' style="color:#b3261e"':(wd==='토'?' style="color:#1d4ed8"':''))+' title="'+dt+'">'+d+'<br><span style="font-size:9px;font-weight:600">'+wd+'</span></th>'; }
+  h+='</tr></thead><tbody>';
+  names.forEach(nm=>{ h+='<tr><td class="res">'+esc(nm)+'</td>';
+    for(let d=1; d<=dim; d++){ const dt=CFP.ymdOf(ym,d); const rec=recs.find(r=>r.date===dt&&r.staff===nm); const plan=CFP.attPlan(dt,nm);
+      if(!rec){ const off=plan&&(plan.shift==='휴'||plan.shift==='오프'||plan.leave); const pw=plan&&!off;
+        h+='<td class="'+(pw?'dim':'')+'" title="'+esc(nm+' '+dt+' · '+(off?'휴무(계획)':(pw?'계획 있음 · 미기록':'기록 없음')))+'">'+(off?'휴':(pw?'<span style="color:#b3261e">✕</span>':''))+'</td>'; continue; }
+      const cmp=CFP.attCompare(plan, rec);
+      const bad=(cmp.t.indexOf('△')===0||rec.status==='지각'||rec.status==='조퇴'||rec.status==='결근');
+      h+='<td class="'+(bad?'off':'on')+'" title="'+esc(nm+' '+dt+' · '+(rec.inTime||'')+'~'+(rec.outTime||'')+' · '+cmp.t)+'">'+esc(String(rec.inTime||'').slice(0,5).replace(':',''))+'<br>'+esc(String(rec.outTime||'').slice(0,5).replace(':',''))+'<br><span style="font-size:9px">'+(rec.status==='출근'?'':esc(rec.status))+(cmp.t.indexOf('△')===0?'△':'')+'</span></td>'; }
+    h+='</tr>'; });
+  h+='</tbody></table></div><div class="cfp-note">칸에는 출근·퇴근 시각(HHMM)이 표시됩니다. <span style="color:#b3261e">✕</span>=근무표 계획은 있는데 출퇴근 기록이 없는 날, △=계획과 다르거나 지각·조퇴·휴일근무, 휴=휴무(계획).</div>';
+  return h;
+};
+CFP.attGridPrint = function(){
+  const s=CFP.att(); const ym=s.ym, dim=CFP.dim(ym); const recs=CFP.rows('attend').filter(r=>String(r.date||'').slice(0,7)===ym);
+  let h='<table class="cfpg"><thead><tr><th>직원</th>'; for(let d=1; d<=dim; d++) h+='<th>'+d+'</th>'; h+='</tr></thead><tbody>';
+  (db.staff||[]).forEach(st=>{ h+='<tr><td style="white-space:nowrap;font-weight:700">'+esc(st.name)+'</td>';
+    for(let d=1; d<=dim; d++){ const dt=CFP.ymdOf(ym,d); const rec=recs.find(r=>r.date===dt&&r.staff===st.name); const plan=CFP.attPlan(dt,st.name);
+      if(!rec){ const off=plan&&(plan.shift==='휴'||plan.shift==='오프'||plan.leave); const pw=plan&&!off; h+='<td class="c">'+(off?'휴':(pw?'✕':''))+'</td>'; continue; }
+      h+='<td class="c">'+esc(String(rec.inTime||'').slice(0,5).replace(':',''))+'<br>'+esc(String(rec.outTime||'').slice(0,5).replace(':',''))+(rec.status&&rec.status!=='출근'?'<br>'+esc(rec.status):'')+'</td>'; }
+    h+='</tr>'; });
+  h+='</tbody></table>';
+  CFP.printDoc('출퇴근 근무표', ym.replace('-','년 ')+'월 · 출근·퇴근 시각(HHMM) · 휴=휴무 · ✕=계획 대비 미기록', h, 'dense');
+};
+CFP.attYearRows = function(){
+  const s=CFP.att(); const year=s.year; const recs=CFP.rows('attend').filter(r=>String(r.date||'').slice(0,4)===year);
+  return (db.staff||[]).map(st=>{ const list=recs.filter(r=>r.staff===st.name&&r.status!=='휴무'&&r.status!=='결근');
+    return {name:st.name, role:st.role||'', days:list.length, hours:list.reduce((a,r)=>a+CFP.attHours(r),0),
+      night:list.filter(r=>r.workType==='야간').length, holiday:list.filter(r=>r.workType==='휴일').length,
+      late:recs.filter(r=>r.staff===st.name&&r.status==='지각').length, early:recs.filter(r=>r.staff===st.name&&r.status==='조퇴').length, absent:recs.filter(r=>r.staff===st.name&&r.status==='결근').length};
+  });
+};
+CFP.attYearHTML = function(){
+  const s=CFP.att(); const rows=CFP.attYearRows();
+  let h='<div class="cfp-bar"><button class="btn sm" onclick="CFP.attYear(-1)">◀ '+(Number(s.year)-1)+'년</button><b style="font-size:17px">'+s.year+'년</b><button class="btn sm" onclick="CFP.attYear(1)">'+(Number(s.year)+1)+'년 ▶</button>'+
+    '<span class="sp"></span><button class="btn sm" onclick="CFP.attYearPrint()">'+ic('print')+'연간 요약 A4</button><button class="btn sm" onclick="CFP.attYearCsv()">'+ic('down')+'CSV</button></div>';
+  if(!rows.some(r=>r.days||r.late||r.absent)) return h+'<div class="empty"><div class="em">'+ic('doc')+'</div>'+s.year+'년 출퇴근 기록이 없습니다.</div>';
+  h+='<div class="cfp-scroll"><table class="cfp-grid" style="min-width:780px"><thead><tr><th class="res">직원</th><th>직종</th><th>연간 근무일</th><th>연간 근무시간</th><th>야간</th><th>휴일</th><th>지각</th><th>조퇴</th><th>결근</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td class="res">'+esc(r.name)+'</td><td>'+esc(r.role||'')+'</td><td>'+r.days+'일</td><td>'+r.hours.toFixed(1)+'h</td><td>'+r.night+'</td><td>'+r.holiday+'</td><td>'+r.late+'</td><td>'+r.early+'</td><td>'+r.absent+'</td></tr>').join('')+
+    '</tbody></table></div>';
+  return h;
+};
+CFP.attYearPrint = function(){
+  const s=CFP.att(); const rows=CFP.attYearRows();
+  const h='<table><thead><tr><th style="width:64px">직원</th><th style="width:70px">직종</th><th>연간 근무일</th><th>연간 근무시간</th><th>야간</th><th>휴일</th><th>지각</th><th>조퇴</th><th>결근</th></tr></thead><tbody>'+
+    (rows.some(r=>r.days)?rows.map(r=>'<tr><td class="c">'+esc(r.name)+'</td><td>'+esc(r.role||'')+'</td><td class="c">'+r.days+'일</td><td class="r">'+r.hours.toFixed(1)+'h</td><td class="c">'+r.night+'</td><td class="c">'+r.holiday+'</td><td class="c">'+r.late+'</td><td class="c">'+r.early+'</td><td class="c">'+r.absent+'</td></tr>').join(''):'<tr><td colspan="9" class="c">기록 없음</td></tr>')+
+    '</tbody></table>';
+  CFP.printDoc('연간 근무현황 요약', s.year+'년 · 직원별 근무일·근무시간·야간·휴일·지각·조퇴·결근', h, 'dense');
+};
+CFP.attYearCsv = function(){
+  const s=CFP.att(); const lines=[['연도','직원','직종','연간근무일','연간근무시간','야간','휴일','지각','조퇴','결근'].map(CFP.csvCell).join(',')];
+  CFP.attYearRows().forEach(r=>lines.push([s.year,r.name,r.role,r.days,r.hours.toFixed(1),r.night,r.holiday,r.late,r.early,r.absent].map(CFP.csvCell).join(',')));
+  CFP.csv('연간근무현황_'+s.year, lines);
+};
+CFP.VIEWS.attend = function(){
+  const s=CFP.att();
+  let h='<div class="cfp-bar"><button class="cfp-sel'+(s.mode==='daily'?' on':'')+'" onclick="CFP.attMode(\'daily\')">일일 근무현황</button>'+
+    '<button class="cfp-sel'+(s.mode==='monthly'?' on':'')+'" onclick="CFP.attMode(\'monthly\')">월간 근무일지</button>'+
+    '<button class="cfp-sel'+(s.mode==='grid'?' on':'')+'" onclick="CFP.attMode(\'grid\')">출퇴근 근무표</button>'+
+    '<button class="cfp-sel'+(s.mode==='year'?' on':'')+'" onclick="CFP.attMode(\'year\')">연간 요약</button></div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="card-b">'+
+    (s.mode==='daily'?CFP.attDailyHTML():(s.mode==='monthly'?CFP.attMonthlyHTML():(s.mode==='grid'?CFP.attGridHTML():CFP.attYearHTML())))+'</div></div>';
+  if(s.mode==='daily'){ h+='<div class="sec-h">출퇴근 기록 목록<span>수정·삭제·검색</span></div>'+CFP.mod('attend'); }
+  return h;
+};
+</script>
+<script>
+/* ============================================================
+   CFP ⑤ 건강·간호 / 입소·사정·계획 — 3-1-4 응급상황 기록 · 3-8 병의원/계약의사 진료내역 ·
+        1-11 수급자 호전현황(관절·욕창) · 1-10 수급자 월별 통계 리포트
+   ============================================================ */
+'use strict';
+
+/* ============================================================
+   3-1-4 응급상황 기록
+   ============================================================ */
+CFP.reg('emerg', {menu:'health', cf:true, nm:'응급상황 기록', desc:'케어포 3-1-4 응급상황 기록 — 발생일시·증상·응급조치·이송병원·보호자 통지·결과, 수급자별 기록지 A4', sign:true,
+  f:[{k:'date',l:'발생일',t:'date',w:100,req:1},{k:'time',l:'발생시각',t:'time',w:70},
+     {k:'resident',l:'수급자',t:'resident',w:80,req:1},{k:'symptom',l:'증상·상황',t:'area',w:220,req:1},
+     {k:'action',l:'응급조치',t:'area',w:200},{k:'hospital',l:'이송병원·기관',t:'text',w:130},
+     {k:'guardian',l:'보호자 통지',t:'select',o:['통지','미통지','불필요'],w:75},{k:'noticeTime',l:'통지 일시',t:'text',w:100},
+     {k:'result',l:'결과',t:'select',o:['이송·입원','진료 후 귀가','경과 관찰','완치','기타'],w:95},
+     {k:'staff',l:'작성자',t:'staff',w:80},{k:'note',l:'비고',t:'text',w:100}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    const R=CFP.sdRes(); const out=[];
+    if(R[3]) out.push([dAgo(9),'14:20', R[3].name, '식사 중 기침·질식 징후(얼굴 청색), 산소포화도 88%', '등 두드림·흡인기 흡인 후 의식 회복, 산소 2L 공급', '요양병원 응급실', '통지', dAgo(9)+' 14:35 보호자 유선', '이송·입원', CFP.sdStaff(2), '3일 후 복귀']);
+    if(R[9]) out.push([dAgo(15),'08:10', R[9].name, '침상에서 낙상, 좌측 손목 통증·부종', '움직임 제한·냉찜질, 의료진 진찰 의뢰', 'H요양병원', '통지', dAgo(15)+' 08:30 보호자 유선', '진료 후 귀가', CFP.sdStaff(2), 'X-ray 이상 없음']);
+    if(R[2]) out.push([dAgo(22),'19:40', R[2].name, '고열 38.6℃, 오한·식욕 저하', '해열제 투약·체온 관찰, 보호자·병원 연락', 'B의원', '통지', dAgo(22)+' 19:55 보호자 유선', '경과 관찰', CFP.sdStaff(3), '다음 날 체온 정상']);
+    return out; }});
+CFP.em = function(){ const s=CFP.st.emerg||(CFP.st.emerg={res:''}); return s; };
+CFP.emergPick = function(v){ CFP.em().res=v||''; CFP.rr(); };
+CFP.emergPrint = function(){
+  const s=CFP.em(); const sel=document.getElementById('cfp-em-res'); const name=(sel&&sel.value)||s.res;
+  if(!name){ toast('수급자를 선택하세요'); return; }
+  const list=CFP.rows('emerg').filter(r=>r.resident===name).slice().sort((a,b)=>String(a.date+b.time)<String(b.date+b.time)?1:-1);
+  const r0=(db.residents||[]).find(x=>x.name===name)||{};
+  let h='<div class="sum"><div>수급자 <b>'+esc(name)+'</b></div><div>생년월일 '+(r0.birth?esc(r0.birth):'-')+'</div><div>인정등급 '+esc(r0.grade||'-')+'</div><div>생활실 '+esc(r0.room||'-')+'</div><div>기록 '+list.length+'건</div></div>'+
+    '<table><thead><tr><th style="width:66px">발생일시</th><th style="width:110px">증상·상황</th><th style="width:100px">응급조치</th><th style="width:60px">이송병원</th><th style="width:66px">보호자 통지</th><th style="width:56px">결과</th><th style="width:42px">작성자</th></tr></thead><tbody>'+
+    (list.length?list.map(r=>'<tr><td class="c">'+esc(koDate(r.date))+(r.time?'<br>'+esc(r.time):'')+'</td><td>'+esc(r.symptom||'')+'</td><td>'+esc(r.action||'')+'</td><td>'+esc(r.hospital||'')+'</td><td>'+esc((r.guardian||'')+(r.noticeTime?'<br>'+r.noticeTime:''))+'</td><td class="c">'+esc(r.result||'')+'</td><td class="c">'+esc(r.staff||'')+'</td></tr>').join(''):'<tr><td colspan="7" class="c">응급상황 기록 없음</td></tr>')+
+    '</tbody></table><div class="note">※ 응급상황 발생 시 응급조치·이송·보호자 통지 내용을 사실대로 기록하고, 의료기관 진료 기록과 함께 보관합니다.</div>';
+  CFP.printDoc('응급상황 기록지(수급자별)', name+' · '+list.length+'건', h, 'dense');
+};
+CFP.VIEWS.emerg = function(){
+  const s=CFP.em();
+  const cnt={}; CFP.rows('emerg').forEach(r=>{ if(r.resident) cnt[r.resident]=(cnt[r.resident]||0)+1; });
+  let h='<div class="cfp-box"><b>수급자별 응급상황 기록지</b> — 아래에서 수급자를 골라 [선택 수급자 기록지 A4]를 누르면 그 어르신의 응급상황 기록만 서식으로 출력합니다.'+
+    '<div class="cfp-bar" style="margin:8px 0 0"><select id="cfp-em-res" onchange="CFP.emergPick(this.value)" style="border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:180px">'+CFP.resOpts(s.res,'수급자 선택')+'</select>'+
+    '<button class="btn sm pri" onclick="CFP.emergPrint()">'+ic('print')+'선택 수급자 기록지 A4</button>'+
+    '<span class="sp cfp-note">수급자별 기록: '+CFP.resActive().map(r=>esc(r.name)+' '+(cnt[r.name]||0)+'건').join(' · ')+'</span></div></div>';
+  h+=CFP.mod('emerg');
+  return h;
+};
+
+/* ============================================================
+   3-8 병의원/계약의사 진료내역
+   ============================================================ */
+CFP.reg('exam', {menu:'health', cf:true, nm:'병의원·계약의사 진료', desc:'케어포 3-8 병의원/계약의사 진료내역 리포트 — 진료내역·진찰비 청구 내역·월별 리포트', sign:true,
+  f:[{k:'date',l:'진료일',t:'date',w:100,req:1},{k:'resident',l:'수급자',t:'resident',w:80,req:1},
+     {k:'kind',l:'구분',t:'select',o:['계약의사','병의원'],w:70},{k:'place',l:'병원·의사',t:'text',w:110},
+     {k:'category',l:'진료구분',t:'select',o:['초진','재진','방문진찰','응급','기타'],w:70},
+     {k:'diagnosis',l:'증상·진단',t:'text',w:170},{k:'fee',l:'진찰비',t:'num',w:80,min:0},
+     {k:'copay',l:'본인부담금',t:'num',w:80,min:0},{k:'result',l:'진료결과·처방',t:'text',w:150},
+     {k:'nextVisit',l:'다음 진료일',t:'date',w:100},{k:'staff',l:'기록자',t:'staff',w:75}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    const R=CFP.sdRes(); const ym=thisMonth(); const out=[]; const last=Math.min(TODAY.getDate(),31);
+    R.slice(0,8).forEach((r,ri)=>{ const d1=ym+'-'+CFP.pad(Math.max(1,last-(ri%5))); const d2=ym+'-'+CFP.pad(Math.max(1,last-((ri+3)%6)));
+      if(ri%2===0) out.push([d1, r.name, '계약의사', CFP.sdStaff(2)+' 계약의사', '재진', ['혈압·혈당 조절 양호','관절 통증 경감 확인','식사량·체중 확인'][ri%3], 14030, 2800, '현행 약물 유지', '', CFP.sdStaff(2)]);
+      if(ri%3===0) out.push([d2, r.name, '병의원', ['H요양병원','B의원','S내과'][ri%3], ri%2===0?'재진':'초진', ['정기 혈액검사·당뇨 관리','호흡기 증상 진료(기침·가래)','피부 발진 진료'][ri%3], 21000+ri*500, 4200+ri*100, '처방 후 경과 관찰', '', CFP.sdStaff(2)]);
+    });
+    return out; }});
+CFP.ex = function(){ const s=CFP.st.exam||(CFP.st.exam={ym:thisMonth()}); return s; };
+CFP.examMonth = function(d){ const s=CFP.ex(); s.ym=CFP.ymAdd(s.ym,d); CFP.rr(); };
+CFP.examMonthRows = function(){
+  const ym=CFP.ex().ym; return CFP.rows('exam').filter(r=>String(r.date||'').slice(0,7)===ym).slice().sort((a,b)=>String(a.date)<String(b.date)?-1:1);
+};
+CFP.examKpi = function(){
+  const ym=CFP.ex().ym; const list=CFP.examMonthRows(); const sum=k=>list.reduce((s,r)=>s+CFP.num(r[k]),0);
+  const ca=list.filter(r=>r.kind==='계약의사');
+  return ERP.kpiHTML([
+    {l:ym.replace('-','년 ')+'월 진료내역', v:list.length, s:'건'},
+    {l:'계약의사 진찰', v:ca.length, s:'건', d:'진찰비 '+CFP.won(ca.reduce((s,r)=>s+CFP.num(r.fee),0))+'원'},
+    {l:'병의원 진료', v:list.filter(r=>r.kind==='병의원').length, s:'건'},
+    {l:'진찰비 합계', v:CFP.won(sum('fee')), s:'원', d:'본인부담 '+CFP.won(sum('copay'))+'원'}
+  ]);
+};
+CFP.examTableBody = function(){
+  const list=CFP.examMonthRows(); if(!list.length) return '<div class="empty"><div class="em">'+ic('doc')+'</div>'+esc(CFP.ex().ym.replace('-','년 ')+'월')+' 진료내역이 없습니다.</div>';
+  const sum=k=>list.reduce((s,r)=>s+CFP.num(r[k]),0);
+  return '<div class="cfp-scroll"><table class="cfp-grid" style="min-width:940px"><thead><tr><th>일자</th><th>수급자</th><th>구분</th><th>병원·의사</th><th>진료구분</th><th>증상·진단</th><th>진찰비</th><th>본인부담</th><th>결과·처방</th><th>기록자</th></tr></thead><tbody>'+
+    list.map(r=>'<tr><td>'+esc(r.date.slice(5))+'</td><td style="font-weight:700">'+esc(r.resident||'')+'</td><td>'+esc(r.kind||'')+'</td><td>'+esc(r.place||'')+'</td><td>'+esc(r.category||'')+'</td><td style="text-align:left">'+esc(r.diagnosis||'')+'</td><td style="text-align:right">'+CFP.won(r.fee)+'</td><td style="text-align:right">'+CFP.won(r.copay)+'</td><td style="text-align:left">'+esc(r.result||'')+'</td><td>'+esc(r.staff||'')+'</td></tr>').join('')+
+    '<tr style="background:#f7faf8;font-weight:800"><td colspan="6">합계 ('+list.length+'건)</td><td style="text-align:right">'+CFP.won(sum('fee'))+'</td><td style="text-align:right">'+CFP.won(sum('copay'))+'</td><td colspan="2"></td></tr>'+
+    '</tbody></table></div>';
+};
+CFP.examPrint = function(){
+  const s=CFP.ex(); const list=CFP.examMonthRows(); const sum=k=>list.reduce((a,r)=>a+CFP.num(r[k]),0);
+  const ca=list.filter(r=>r.kind==='계약의사');
+  const h='<div class="sum"><div>총 진료 <b>'+list.length+'건</b></div><div>계약의사 <b>'+ca.length+'건</b> (진찰비 '+CFP.won(ca.reduce((a,r)=>a+CFP.num(r.fee),0))+'원)</div><div>병의원 <b>'+list.filter(r=>r.kind==='병의원').length+'건</b></div><div>진찰비 합계 <b>'+CFP.won(sum('fee'))+'원</b></div><div>본인부담 <b>'+CFP.won(sum('copay'))+'원</b></div></div>'+
+    '<table><thead><tr><th style="width:44px">일자</th><th style="width:42px">수급자</th><th style="width:42px">구분</th><th style="width:64px">병원·의사</th><th style="width:36px">구분</th><th>증상·진단</th><th style="width:48px">진찰비</th><th style="width:48px">본인부담</th><th style="width:70px">결과·처방</th></tr></thead><tbody>'+
+    (list.length?list.map(r=>'<tr><td class="c">'+esc(r.date.slice(5))+'</td><td class="c">'+esc(r.resident||'')+'</td><td class="c">'+esc(r.kind||'')+'</td><td>'+esc(r.place||'')+'</td><td class="c">'+esc(r.category||'')+'</td><td>'+esc(r.diagnosis||'')+'</td><td class="r">'+CFP.won(r.fee)+'</td><td class="r">'+CFP.won(r.copay)+'</td><td>'+esc(r.result||'')+'</td></tr>').join(''):'<tr><td colspan="9" class="c">기록 없음</td></tr>')+
+    (list.length?'<tr style="font-weight:700"><td colspan="6" class="c">합계</td><td class="r">'+CFP.won(sum('fee'))+'</td><td class="r">'+CFP.won(sum('copay'))+'</td><td></td></tr>':'')+
+    '</tbody></table><div class="note">※ 계약의사 진찰비는 고시 제44조의2(계약의사 활동비용)에 따라 수급자 1인당 1일 1회·월 2회까지 산정하며, 방문비용(1회 53,000원)은 수급자가 부담하지 않습니다. 진찰비 중 본인부담금은 시설이 계약의사 소속 의료기관에 지급합니다.</div>';
+  CFP.printDoc('병의원·계약의사 진료내역 리포트', s.ym.replace('-','년 ')+'월 · '+list.length+'건', h, 'dense');
+};
+CFP.examCsv = function(){
+  const s=CFP.ex(); const lines=[['연월','진료일','수급자','구분','병원·의사','진료구분','증상·진단','진찰비','본인부담금','결과·처방','다음 진료일','기록자'].map(CFP.csvCell).join(',')];
+  CFP.examMonthRows().forEach(r=>lines.push([s.ym,r.date,r.resident,r.kind,r.place,r.category,r.diagnosis,r.fee,r.copay,r.result,r.nextVisit,r.staff].map(CFP.csvCell).join(',')));
+  CFP.csv('병의원_계약의사_진료내역_'+s.ym, lines);
+};
+CFP.VIEWS.exam = function(){
+  const s=CFP.ex();
+  let h='<div class="cfp-bar">'+CFP.ymBar(s.ym,'examMonth')+'<span class="sp"></span>'+
+    '<button class="btn sm" onclick="CFP.examPrint()">'+ic('print')+'월별 리포트 A4</button>'+
+    '<button class="btn sm" onclick="CFP.examCsv()">'+ic('down')+'CSV</button>'+
+    '<button class="btn sm pri" onclick="ERP.form(\'exam\')">'+ic('plus')+'새 진료내역</button></div>';
+  h+='<div id="cfp-ex-kpi">'+CFP.examKpi()+'</div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>'+esc(s.ym.replace('-','년 ')+'월')+' 진료내역 · 진찰비 청구</h2><span class="note">계약의사 진찰(초진·재진·방문)과 병의원 진료</span></div><div class="card-b">'+CFP.examTableBody()+'</div></div>';
+  h+='<div class="sec-h">진료내역 목록<span>수정·삭제·검색</span></div>';
+  h+=CFP.mod('exam');
+  return h;
+};
+
+/* ============================================================
+   1-11 수급자 호전현황(관절·욕창) — 1·2차 욕구사정·위험도 비교
+   ============================================================ */
+CFP.im = function(){ const s=CFP.st.improve||(CFP.st.improve={}); return s; };
+CFP.improveRows = function(){
+  const J={'유지':2,'경미 저하':1,'저하':0}; const P={'낮음':2,'보통':1,'높음':0}; const W={'없음':0,'1기':1,'2기':2,'3기':3,'4기':4};
+  const by={}; CFP.rows('assess').forEach(r=>{ if(!r.resident) return; (by[r.resident]=by[r.resident]||[]).push(r); });
+  const pw={}; CFP.rows('pressure').forEach(r=>{ if(!r.resident) return; (pw[r.resident]=pw[r.resident]||[]).push(r); });
+  const names=Array.from(new Set(Object.keys(by).concat(Object.keys(pw)))).filter(n=>CFP.resActive().some(r=>r.name===n)||by[n]);
+  const cmp=(a,b)=>{ if(a===undefined||b===undefined||a===null||b===null||a===''||b==='') return ''; if(b>a) return '호전'; if(b<a) return '악화'; return '유지'; };
+  return names.map(nm=>{
+    const l=(by[nm]||[]).slice().sort((a,b)=>String(a.date)<String(b.date)?-1:1);
+    const f=l[0]||null, z=l[l.length-1]||null; const two=l.length>=2;
+    const jr=two?cmp(J[f.joint], J[z.joint]):''; const rr=two?cmp(P[f.pres], P[z.pres]):'';
+    const pl=(pw[nm]||[]).slice().sort((a,b)=>String(a.date)<String(b.date)?-1:1);
+    const pf=pl[0]||null, pz=pl[pl.length-1]||null;
+    const wr=(pl.length>=2)? cmp(W[String(pf.stage||'없음')]!==undefined?W[pf.stage]:0, W[String(pz.stage||'없음')]!==undefined?W[pz.stage]:0) : (pz? (String(pz.stage||'없음')==='없음'?'유지(욕창 없음)':''):'');
+    return {name:nm, n:l.length, d1:f?f.date:'', d2:two?z.date:'', joint1:f?f.joint||'':'' , joint2:two?z.joint||'':'', joint:jr||(l.length===1?'사정 1회':''),
+      risk1:f?f.pres||'':'', risk2:two?z.pres||'':'', risk:rr||(l.length===1?'사정 1회':''), wound1:pf?pf.stage||'없음':'', wound2:pz?pz.stage||'없음':'', wound:wr||'기록 부족'};
+  }).sort((a,b)=>a.name<b.name?-1:1);
+};
+CFP.improveKpi = function(){
+  const rows=CFP.improveRows(); const c=(k,v)=>rows.filter(r=>r[k]===v).length;
+  const hj=c('joint','호전'), jj=rows.filter(r=>r.joint==='유지'||r.joint==='악화');
+  return ERP.kpiHTML([
+    {l:'관절(재활) 호전', v:hj, s:'명', cls:hj?'':'', d:'유지 '+c('joint','유지')+' · 악화 '+c('joint','악화')},
+    {l:'욕창위험 호전', v:c('risk','호전'), s:'명', d:'유지 '+c('risk','유지')+' · 악화 '+c('risk','악화')},
+    {l:'욕창(단계) 호전', v:c('wound','호전'), s:'명', d:'유지 '+c('wound','유지')+' · 악화 '+c('wound','악화')},
+    {l:'비교 대상(2회 이상 사정)', v:rows.filter(r=>r.n>=2).length, s:'명', d:'전체 '+rows.length+'명'}
+  ]);
+};
+CFP.improveTable = function(){
+  const rows=CFP.improveRows(); if(!rows.length) return '<div class="empty"><div class="em">'+ic('doc')+'</div>비교할 욕구사정 기록이 없습니다.</div>';
+  const cl=v=>v==='호전'?'cfp-ok':(v==='악화'?'cfp-bad':'');
+  return '<div class="cfp-scroll"><table class="cfp-grid" style="min-width:960px"><thead><tr><th class="res">수급자</th><th>1차 사정일</th><th>2차 사정일</th><th>관절 1차→2차</th><th>관절 판정</th><th>욕창위험 1차→2차</th><th>위험도 판정</th><th>욕창단계 최초→최근</th><th>욕창 판정</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td class="res">'+esc(r.name)+'</td><td>'+esc(r.d1||'')+'</td><td>'+esc(r.d2||'')+'</td><td>'+esc((r.joint1||'-')+' → '+(r.joint2||'-'))+'</td><td class="'+cl(r.joint)+'">'+esc(r.joint||'-')+'</td><td>'+esc((r.risk1||'-')+' → '+(r.risk2||'-'))+'</td><td class="'+cl(r.risk)+'">'+esc(r.risk||'-')+'</td><td>'+esc((r.wound1||'-')+' → '+(r.wound2||'-'))+'</td><td class="'+cl(r.wound)+'">'+esc(r.wound||'-')+'</td></tr>').join('')+
+    '</tbody></table></div>';
+};
+CFP.improvePrint = function(){
+  const rows=CFP.improveRows();
+  const counts=k=>{ const o={호전:0,유지:0,악화:0}; rows.forEach(r=>{ if(o[r[k]]!==undefined) o[r[k]]++; }); return o; };
+  const j=counts('joint'), rk=counts('risk'), w=counts('wound');
+  const h='<div class="sum"><div>관절(재활) 호전 <b>'+j.호전+'명</b> · 유지 '+j.유지+' · 악화 '+j.악화+'</div><div>욕창위험 호전 <b>'+rk.호전+'명</b> · 유지 '+rk.유지+' · 악화 '+rk.악화+'</div><div>욕창(단계) 호전 <b>'+w.호전+'명</b> · 유지 '+w.유지+' · 악화 '+w.악화+'</div></div>'+
+    '<table><thead><tr><th style="width:56px">수급자</th><th style="width:52px">1차 사정</th><th style="width:52px">2차 사정</th><th>관절 1→2차</th><th style="width:44px">판정</th><th>욕창위험 1→2차</th><th style="width:44px">판정</th><th>욕창단계 최초→최근</th><th style="width:44px">판정</th></tr></thead><tbody>'+
+    (rows.length?rows.map(r=>'<tr><td class="c">'+esc(r.name)+'</td><td class="c">'+esc(r.d1||'')+'</td><td class="c">'+esc(r.d2||'')+'</td><td>'+esc((r.joint1||'-')+'→'+(r.joint2||'-'))+'</td><td class="c">'+esc(r.joint||'')+'</td><td>'+esc((r.risk1||'-')+'→'+(r.risk2||'-'))+'</td><td class="c">'+esc(r.risk||'')+'</td><td>'+esc((r.wound1||'-')+'→'+(r.wound2||'-'))+'</td><td class="c">'+esc(r.wound||'')+'</td></tr>').join(''):'<tr><td colspan="9" class="c">기록 없음</td></tr>')+
+    '</tbody></table><div class="note">※ 최근 2회 통합 욕구사정의 관절(재활) 영역과 욕창위험도, 욕창·체위변경 기록의 욕창 단계를 처음↔최근으로 비교한 자동 집계입니다(평가 36 관절구축 예방 · 42 욕창 회복관리 증빙).</div>';
+  CFP.printDoc('수급자 호전현황(관절·욕창)', '1·2차 욕구사정·위험도 비교 · '+rows.length+'명', h, 'dense');
+};
+CFP.improveCsv = function(){
+  const lines=[['수급자','1차 사정일','2차 사정일','관절 1차','관절 2차','관절 판정','욕창위험 1차','욕창위험 2차','위험도 판정','욕창단계 최초','욕창단계 최근','욕창 판정','사정 횟수'].map(CFP.csvCell).join(',')];
+  CFP.improveRows().forEach(r=>lines.push([r.name,r.d1,r.d2,r.joint1,r.joint2,r.joint,r.risk1,r.risk2,r.risk,r.wound1,r.wound2,r.wound,r.n].map(CFP.csvCell).join(',')));
+  CFP.csv('수급자_호전현황_관절욕창', lines);
+};
+CFP.reg('improve', {menu:'assess', nm:'호전현황(관절·욕창)', desc:'케어포 1-11 수급자 호전현황 — 1·2차 욕구사정/위험도 비교로 관절구축·욕창 호전/유지/악화 자동 집계 · A4·CSV', sign:true, cf:true});
+
+CFP.VIEWS.improve = function(){
+  let h='<div id="cfp-im-kpi">'+CFP.improveKpi()+'</div>';
+  h+='<div class="cfp-bar"><span class="cfp-note">기준: [입소·사정·계획] 통합 욕구사정(관절(재활)·욕창위험도)의 1차·2차 비교 + [욕창·체위변경]의 욕창 단계 처음·최근 비교</span><span class="sp"></span>'+
+    '<button class="btn sm" onclick="CFP.improvePrint()">'+ic('print')+'A4 인쇄</button><button class="btn sm" onclick="CFP.improveCsv()">'+ic('down')+'CSV</button></div>';
+  h+='<div class="card"><div class="card-h"><h2>수급자 호전현황(관절·욕창)</h2><span class="note">호전·유지·악화 자동 집계</span></div><div class="card-b">'+CFP.improveTable()+
+    '<div class="cfp-note">ㆍ 관절(재활): 유지 &gt; 경미 저하 &gt; 저하 순으로 비교 — 2차 값이 좋아지면 <span class="cfp-ok">호전</span>, 나빠지면 <span class="cfp-bad">악화</span>.<br>ㆍ 욕창위험도: 낮음 &gt; 보통 &gt; 높음 순. ㆍ 욕창 단계: 없음 &lt; 1기 &lt; 2기 &lt; 3기 &lt; 4기 — 단계가 낮아지면 호전.</div></div></div>';
+  return h;
+};
+
+/* ============================================================
+   1-10 수급자 월별 통계 리포트
+   ============================================================ */
+CFP.ms = function(){ const s=CFP.st.mstat||(CFP.st.mstat={ym:thisMonth()}); return s; };
+CFP.mstatMonth = function(d){ const s=CFP.ms(); s.ym=CFP.ymAdd(s.ym,d); CFP.rr(); };
+CFP.certEnd = function(r){ const m=String(r.certPeriod||'').match(/(\d{4}-\d{2}-\d{2})\s*~\s*(\d{4}-\d{2}-\d{2})/); return m? m[2] : ''; };
+CFP.mstatData = function(){
+  const ym=CFP.ms().ym; const R=CFP.resActive(); const today=CFP.today();
+  const ageOf=r=>{ const m=String(r.birth||'').match(/^(\d{4})/); return m? (TODAY.getFullYear()-Number(m[1])) : null; };
+  const band=a=>a===null?'미상':(a<70?'60대 이하':(a<80?'70대':(a<90?'80대':'90대 이상')));
+  const grades=['1등급','2등급','3등급','4등급','5등급','인지지원'];
+  const gcount={}; grades.forEach(g=>gcount[g]=R.filter(r=>r.grade===g).length);
+  const bands=['60대 이하','70대','80대','90대 이상','미상']; const bcount={}; bands.forEach(b=>bcount[b]=R.filter(r=>band(ageOf(r))===b).length);
+  const male=R.filter(r=>r.gender==='남').length, female=R.filter(r=>r.gender==='여').length;
+  const ages=R.map(ageOf).filter(a=>a!==null); const avgAge=ages.length?Math.round(ages.reduce((a,b)=>a+b,0)/ages.length*10)/10:0;
+  const admitNew=R.filter(r=>String(r.admit||'').slice(0,7)===ym);
+  const dis=(db.mods.discharged||[]).filter(r=>String(r.disDate||'').slice(0,7)===ym);
+  const exp=R.map(r=>{ const e=CFP.certEnd(r); if(!e) return null; const days=Math.ceil((new Date(e+'T00:00:00')-new Date(today+'T00:00:00'))/86400000); return {name:r.name, grade:r.grade, end:e, days:days}; }).filter(Boolean).sort((a,b)=>a.days-b.days);
+  const exp90=exp.filter(x=>x.days<=90);
+  const bills=(db.mods.bill||[]).filter(b=>b.month===ym);
+  const billed=new Set(bills.map(b=>b.resident));
+  const noBill=R.filter(r=>!billed.has(r.name));
+  return {ym, R, gcount, bands, bcount, male, female, avgAge, admitNew, dis, exp, exp90, bills, noBill};
+};
+CFP.mstatKpi = function(){
+  const d=CFP.mstatData();
+  return ERP.kpiHTML([
+    {l:'재원 수급자', v:d.R.length, s:'명', d:'남 '+d.male+' · 여 '+d.female},
+    {l:'평균 연령', v:d.avgAge, s:'세'},
+    {l:'이번 달 신규 입소', v:d.admitNew.length, s:'명', d:'퇴소 '+d.dis.length+'명'},
+    {l:'인정기간 90일 내 만료', v:d.exp90.length, s:'명', cls:d.exp90.length?'amber':''}
+  ]);
+};
+CFP.mstatTable = function(){
+  const d=CFP.mstatData();
+  let h='<div class="cfp-2col">';
+  h+='<div class="cfp-box"><b>등급별 현황</b><br>'+Object.keys(d.gcount).map(g=>'<span class="cfp-tag">'+g+' '+d.gcount[g]+'명</span>').join('')+'</div>';
+  h+='<div class="cfp-box"><b>연령대별 현황</b><br>'+d.bands.map(b=>'<span class="cfp-tag">'+b+' '+d.bcount[b]+'명</span>').join('')+'</div>';
+  h+='<div class="cfp-box"><b>성별 현황</b><br><span class="cfp-tag">남 '+d.male+'명</span><span class="cfp-tag">여 '+d.female+'명</span> · 평균 연령 '+d.avgAge+'세</div>';
+  h+='<div class="cfp-box"><b>청구서 생성 현황('+esc(d.ym.replace('-','년 ')+'월')+')</b><br><span class="cfp-tag">청구 '+d.bills.length+'건</span><span class="cfp-tag">미생성 '+d.noBill.length+'명</span>'+(d.noBill.length?'<div class="cfp-note">미생성: '+esc(d.noBill.map(r=>r.name).join(', '))+'</div>':'')+'</div>';
+  h+='</div>';
+  h+='<div class="sec-h" style="margin-top:12px">인정기간 만료 임박 안내 목록<span>90일 이내 만료 '+d.exp90.length+'명 · 만료 후 갱신 신청 필요</span></div>';
+  h+=(d.exp90.length?'<div class="cfp-scroll"><table class="cfp-grid" style="min-width:560px"><thead><tr><th>수급자</th><th>등급</th><th>인정기간 만료일</th><th>남은 기간</th><th>안내</th></tr></thead><tbody>'+
+      d.exp90.map(x=>'<tr><td style="font-weight:700">'+esc(x.name)+'</td><td>'+esc(x.grade||'')+'</td><td>'+esc(x.end)+'</td><td class="'+(x.days<=30?'cfp-bad':'cfp-warn')+'">'+(x.days<0?'만료 '+(-x.days)+'일 경과':'D-'+x.days)+'</td><td>보호자 안내·갱신 신청 안내 필요</td></tr>').join('')+'</tbody></table></div>'
+    :'<div class="cfp-box">90일 이내 인정기간 만료 대상자가 없습니다.</div>');
+  return h;
+};
+CFP.mstatPrint = function(){
+  const d=CFP.mstatData();
+  const gtab='<table><thead><tr><th>구분</th><th>명</th><th>구분</th><th>명</th><th>구분</th><th>명</th></tr></thead><tbody><tr>'+
+    Object.keys(d.gcount).map((g,i)=>(i%3===0?'</tr><tr>':'')+'<td>'+g+'</td><td class="c">'+d.gcount[g]+'명</td>').join('')+'</tr><tr>'+
+    d.bands.map(b=>'<td>'+b+'</td><td class="c">'+d.bcount[b]+'명</td>').join('')+'</tr><tr><td>남</td><td class="c">'+d.male+'명</td><td>여</td><td class="c">'+d.female+'명</td><td>평균 연령</td><td class="c">'+d.avgAge+'세</td></tr></tbody></table>';
+  let h='<div class="sum"><div>재원 <b>'+d.R.length+'명</b></div><div>신규 입소 <b>'+d.admitNew.length+'명</b></div><div>퇴소 <b>'+d.dis.length+'명</b></div><div>청구 <b>'+d.bills.length+'건</b> · 미생성 '+d.noBill.length+'명</div><div>인정기간 90일 내 만료 <b>'+d.exp90.length+'명</b></div></div>'+gtab;
+  h+='<h3>인정기간 만료 임박 안내 목록</h3><table><thead><tr><th style="width:60px">수급자</th><th style="width:46px">등급</th><th style="width:70px">만료일</th><th style="width:60px">남은 기간</th><th>안내</th></tr></thead><tbody>'+
+    (d.exp90.length?d.exp90.map(x=>'<tr><td class="c">'+esc(x.name)+'</td><td class="c">'+esc(x.grade||'')+'</td><td class="c">'+esc(x.end)+'</td><td class="c">'+(x.days<0?'만료 '+(-x.days)+'일':'D-'+x.days)+'</td><td>보호자 안내·갱신 신청 안내 필요</td></tr>').join(''):'<tr><td colspan="5" class="c">대상자 없음</td></tr>')+'</tbody></table>';
+  if(d.noBill.length) h+='<div class="note">'+esc(d.ym.replace('-','년 ')+'월')+' 청구서 미생성: '+esc(d.noBill.map(r=>r.name).join(', '))+'</div>';
+  CFP.printDoc('수급자 월별 통계 리포트', d.ym.replace('-','년 ')+'월 · 등급·연령·성별·인정만료·청구서생성', h, 'dense');
+};
+CFP.mstatCsv = function(){
+  const d=CFP.mstatData(); const lines=[];
+  lines.push([d.ym+' 수급자 월별 통계'].map(CFP.csvCell).join(','));
+  lines.push(['구분','값'].map(CFP.csvCell).join(','));
+  lines.push(['재원 수급자',d.R.length].map(CFP.csvCell).join(','));
+  lines.push(['남',d.male].map(CFP.csvCell).join(',')); lines.push(['여',d.female].map(CFP.csvCell).join(','));
+  lines.push(['평균 연령',d.avgAge].map(CFP.csvCell).join(','));
+  Object.keys(d.gcount).forEach(g=>lines.push([g,d.gcount[g]].map(CFP.csvCell).join(',')));
+  d.bands.forEach(b=>lines.push([b,d.bcount[b]].map(CFP.csvCell).join(',')));
+  lines.push(['신규 입소',d.admitNew.length].map(CFP.csvCell).join(',')); lines.push(['퇴소',d.dis.length].map(CFP.csvCell).join(','));
+  lines.push(['청구서 생성',d.bills.length].map(CFP.csvCell).join(',')); lines.push(['청구서 미생성',d.noBill.length].map(CFP.csvCell).join(','));
+  lines.push(''); lines.push(['수급자','등급','인정기간 만료일','남은 일수'].map(CFP.csvCell).join(','));
+  d.exp90.forEach(x=>lines.push([x.name,x.grade,x.end,x.days].map(CFP.csvCell).join(',')));
+  CFP.csv('수급자_월별통계_'+d.ym, lines);
+};
+CFP.reg('mstat', {menu:'assess', nm:'수급자 월별 통계', desc:'케어포 1-10 수급자 월별 통계 리포트 — 등급·연령·성별·인정만료·청구서생성 통계 + 인정기간 만료 임박 안내 목록 · A4·CSV', sign:true, cf:true});
+
+CFP.VIEWS.mstat = function(){
+  const s=CFP.ms();
+  let h='<div class="cfp-bar">'+CFP.ymBar(s.ym,'mstatMonth')+'<span class="sp"></span>'+
+    '<button class="btn sm" onclick="CFP.mstatPrint()">'+ic('print')+'A4 인쇄</button><button class="btn sm" onclick="CFP.mstatCsv()">'+ic('down')+'CSV</button></div>';
+  h+='<div id="cfp-ms-kpi">'+CFP.mstatKpi()+'</div>';
+  h+='<div class="card"><div class="card-h"><h2>수급자 월별 통계 리포트</h2><span class="note">'+esc(s.ym.replace('-','년 ')+'월')+' · 수급자 대장·청구·퇴소자 자료 자동 집계</span></div><div class="card-b">'+CFP.mstatTable()+'</div></div>';
+  return h;
+};
+</script>
+<script>
+/* ============================================================
+   CFP ⑥ 수급자 권리 / 수납·청구 — 1-6 가정통신문 · 7-3 본인부담금 미납관리 ·
+        7-10 본인부담금 간편계산기
+   ============================================================ */
+'use strict';
+
+/* ============================================================
+   1-6 가정통신문 (사용항목 + 인사말 + 통신문 A4 + 보호자 주소라벨지)
+   ============================================================ */
+CFP.reg('famitem', {menu:'rights', noTab:true, nm:'가정통신문 사용항목', desc:'가정통신문에 실을 항목(제목·내용·사용여부)', sign:false,
+  f:[{k:'no',l:'순서',t:'num',w:50,min:0},{k:'title',l:'항목명',t:'text',w:150,req:1},
+     {k:'content',l:'내용',t:'area',w:300,req:1},{k:'use',l:'사용',t:'check',w:55}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    return [['1','어르신 근황 안내','모든 어르신이 식사·수면·프로그램 참여를 꾸준히 잘하고 있습니다. 이번 달 생신을 맞은 어르신께는 생신상을 준비했습니다.',1],
+            ['2','프로그램 소식','신체기능 프로그램(주 3회)·인지기능 프로그램(주 3회)·여가활동(주 2회)을 운영하고 있습니다. 보호자 참여 프로그램은 매월 첫째 주 수요일에 열립니다.',1],
+            ['3','식단·영양 안내','영양사가 1식 4찬 식단을 주간 단위로 작성해 게시하고 있으며, 어르신 선호도 조사 결과를 월별 식단에 반영하고 있습니다.',1],
+            ['4','감염병 예방 안내','독감 등 호흡기 감염병 유행 시 면회 전 발열·기침 증상 확인과 마스크 착용에 협조해 주시기 바랍니다.',1],
+            ['5','면회·외출 안내','면회는 예약제로 운영합니다(10:30~16:00). 외출·외박 시 보호자 동행과 복귀 시간을 지켜 주세요.',1],
+            ['6','공지사항','어르신 건강 상태 변화나 낙상 등 주요 상황은 즉시 보호자님께 연락드리고 있습니다.',0]]; }});
+
+CFP.fa = function(){ const s=CFP.st.fam||(CFP.st.fam={}); return s; };
+CFP.famCfg = function(){
+  if(!db.mods.famcfg) db.mods.famcfg={issue:'1', title:'가정통신문', greeting:'안녕하십니까. 늘 어르신을 정성껏 모시는 '+((db.org&&db.org.name)||'요양원')+'입니다.\n어르신의 하루가 더 편안하고 건강하도록 이번 달에도 가정통신문으로 소식을 전해 드립니다.', closing:'항상 건강하시길 기원드리며, 궁금한 점은 언제든 기관으로 연락 주시기 바랍니다. 감사합니다.', writer:(db.org&&db.org.owner)||'', date:CFP.today()};
+  return db.mods.famcfg;
+};
+CFP.famCfgSave = function(){
+  const g=id=>{ const el=document.getElementById(id); return el? String(el.value||'').trim() : ''; };
+  const c=CFP.famCfg();
+  c.issue=g('cfp-fa-issue'); c.title=g('cfp-fa-title'); c.date=g('cfp-fa-date'); c.writer=g('cfp-fa-writer'); c.greeting=g('cfp-fa-greet'); c.closing=g('cfp-fa-close');
+  ERP.save(); CFP.rr(); toast('가정통신문 설정을 저장했습니다');
+};
+CFP.famItems = function(){ return CFP.rows('famitem').filter(r=>r.use).slice().sort((a,b)=>(Number(a.no)||0)-(Number(b.no)||0)); };
+CFP.famAddr = function(){ db.mods.famaddr = db.mods.famaddr||[]; return db.mods.famaddr; };
+CFP.famAddrEdit = function(name){
+  const r=CFP.famAddr().find(x=>x.resident===name)||{}; const res=(db.residents||[]).find(x=>x.name===name)||{};
+  ERP.openModal('<div class="modal-h"><div><b>보호자 주소 입력 · '+esc(name)+'</b><div class="sub">가정통신문 주소라벨지에 쓰는 보호자 주소입니다</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>'+
+    '<div class="modal-b"><div class="form">'+
+      '<div class="fld"><label>보호자</label><input type="text" value="'+esc(res.guardian||'')+'" disabled></div>'+
+      '<div class="fld"><label>우편번호</label><input type="text" id="cfp-fad-zip" value="'+esc(r.zip||'')+'"></div>'+
+      '<div class="fld full"><label>주소</label><input type="text" id="cfp-fad-addr" value="'+esc(r.addr||'')+'" placeholder="예) 경기도 수원시 영통구 망포로 00, 101동 1203호"></div>'+
+    '</div></div><div class="modal-f"><button class="btn" onclick="ERP.closeModal()">취소</button><button class="btn pri" onclick="CFP.famAddrSave(\''+esc(name)+'\')">저장</button></div>');
+};
+CFP.famAddrSave = function(name){
+  const zip=String(document.getElementById('cfp-fad-zip').value||'').trim(), addr=String(document.getElementById('cfp-fad-addr').value||'').trim();
+  const list=CFP.famAddr(); const i=list.findIndex(x=>x.resident===name);
+  if(i>=0){ list[i].zip=zip; list[i].addr=addr; } else list.push({resident:name, zip:zip, addr:addr});
+  const res=(db.residents||[]).find(x=>x.name===name)||{}; const rec=list.find(x=>x.resident===name); rec.guardian=res.guardian||''; rec.relation=res.relation||''; rec.phone=res.mobile||'';
+  ERP.save(); ERP.closeModal(); CFP.rr(); toast('보호자 주소를 저장했습니다');
+};
+CFP.famPrint = function(){
+  const c=CFP.famCfg(); const items=CFP.famItems(); const nl=t=>esc(String(t||'')).replace(/\n/g,'<br>');
+  let h='<div style="text-align:center;margin:4px 0 10px"><div style="font-size:20pt;font-weight:800;letter-spacing:4px">'+esc(c.title||'가정통신문')+'</div>'+
+    '<div style="font-size:9pt;color:#555">'+esc(db.org.name)+' · 제'+esc(c.issue||'1')+'호 · '+esc(c.date?koDate(c.date):'')+'</div></div>';
+  h+='<div style="border:1px solid #b9c2bb;border-radius:4px;padding:9px 12px;font-size:10pt;line-height:1.8;margin-bottom:10px">'+nl(c.greeting)+'</div>';
+  items.forEach((it,i)=>{ h+='<div style="margin:10px 0 3px"><b style="font-size:10.5pt">'+(i+1)+'. '+esc(it.title||'')+'</b></div><div style="font-size:9.5pt;line-height:1.75;padding-left:4px">'+nl(it.content)+'</div>'; });
+  h+='<div style="border-top:1px dashed #b9c2bb;margin-top:12px;padding-top:8px;font-size:9.5pt;line-height:1.75">'+nl(c.closing)+'</div>';
+  h+='<div style="text-align:right;margin-top:16px;font-size:10.5pt;font-weight:700">'+esc(db.org.name)+' '+esc(c.writer||'')+' <span class="seal" style="display:inline-block;border:1.5px solid #b3261e;color:#b3261e;border-radius:4px;padding:1px 4px;font-size:8pt;margin-left:4px">직인</span></div>';
+  CFP.printDoc(c.title||'가정통신문', '제'+(c.issue||'1')+'호 · 사용항목 '+items.length+'개', h);
+};
+CFP.famLabelPrint = function(){
+  const R=CFP.resActive(); const addrs=CFP.famAddr();
+  const cells=R.map(r=>{ const a=addrs.find(x=>x.resident===r.name)||{}; return {name:r.name, guardian:r.guardian||'', rel:r.relation||'', phone:r.mobile||'', addr:a.addr||'', zip:a.zip||''}; });
+  let h='<div class="note" style="margin-bottom:6px">※ 받는 사람(보호자) 주소 라벨지 — A4 라벨 용지에 맞춰 인쇄하세요. 주소가 비어 있는 항목은 [보호자 주소 입력]에서 먼저 입력합니다.</div>'+
+    '<table style="table-layout:fixed"><tbody>';
+  for(let i=0;i<cells.length;i+=2){ h+='<tr>';
+    for(let j=0;j<2;j++){ const c=cells[i+j];
+      h+='<td style="height:88px;vertical-align:top;width:50%">'+(c?'<div style="font-size:8pt;color:#666">받는 사람</div><div style="font-size:10.5pt;font-weight:700">'+esc(c.guardian||'(보호자 미등록)')+(c.rel?' ('+esc(c.rel)+')':'')+'</div>'+
+        '<div style="font-size:8.5pt">'+esc(c.name)+' 어르신 보호자</div><div style="font-size:9.5pt;margin-top:2px">'+esc(c.addr||'(주소 미입력)')+'</div>'+
+        '<div style="font-size:8.5pt;color:#444">'+(c.zip?'(우편번호 '+esc(c.zip)+') ':'')+esc(c.phone||'')+'</div>':'')+'</td>';
+    }
+    h+='</tr>'; }
+  h+='</tbody></table>';
+  CFP.printDoc('보호자 주소라벨지', '가정통신문 발송용 · 재원 '+cells.length+'명', h);
+};
+CFP.famAddrTable = function(){
+  const R=CFP.resActive(); const addrs=CFP.famAddr();
+  return '<div class="cfp-scroll"><table class="cfp-grid" style="min-width:760px"><thead><tr><th class="res">수급자</th><th>보호자</th><th>관계</th><th>휴대폰</th><th>우편번호</th><th>주소</th><th>관리</th></tr></thead><tbody>'+
+    R.map(r=>{ const a=addrs.find(x=>x.resident===r.name)||{};
+      return '<tr><td class="res">'+esc(r.name)+'</td><td>'+esc(r.guardian||'')+'</td><td>'+esc(r.relation||'')+'</td><td>'+esc(r.mobile||'')+'</td><td>'+esc(a.zip||'')+'</td><td style="text-align:left">'+esc(a.addr||'<미입력>')+'</td><td><button class="btn sm" onclick="CFP.famAddrEdit(\''+esc(r.name)+'\')">주소 입력</button></td></tr>'; }).join('')+
+    '</tbody></table></div>';
+};
+CFP.reg('famletter', {menu:'rights', nm:'가정통신문', desc:'케어포 1-6 가정통신문 — 사용항목·인사말 등록·통신문 A4 인쇄·보호자 주소라벨지(A4) 출력', sign:true, cf:true});
+
+CFP.VIEWS.famletter = function(){
+  const c=CFP.famCfg(); const items=CFP.famItems(); const noAddr=CFP.resActive().filter(r=>{ const a=CFP.famAddr().find(x=>x.resident===r.name); return !a||!a.addr; }).length;
+  let h='<div id="cfp-fa-kpi">'+ERP.kpiHTML([
+    {l:'사용항목', v:items.length, s:'개', d:'전체 '+CFP.rows('famitem').length+'개'},
+    {l:'주소 입력 완료', v:CFP.resActive().length-noAddr, s:'/'+CFP.resActive().length+'명', bar:pct(CFP.resActive().length-noAddr,CFP.resActive().length||1)},
+    {l:'주소 미입력', v:noAddr, s:'명', cls:noAddr?'amber':''},
+    {l:'발행 호수', v:'제'+(c.issue||'1')+'호', s:'', d:(c.date?koDate(c.date):'')}
+  ])+'</div>';
+  h+='<div class="cfp-bar"><button class="btn sm pri" onclick="CFP.famPrint()">'+ic('print')+'가정통신문 A4 인쇄</button>'+
+    '<button class="btn sm" onclick="CFP.famLabelPrint()">'+ic('print')+'보호자 주소라벨지 A4</button></div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>통신문 설정(인사말·호수)</h2><span class="note">저장하면 바로 인쇄물에 반영됩니다</span></div><div class="card-b"><div class="cfp-kv">'+
+    '<div class="fld"><label>제목</label><input id="cfp-fa-title" type="text" value="'+esc(c.title||'')+'"></div>'+
+    '<div class="fld"><label>호수</label><input id="cfp-fa-issue" type="text" value="'+esc(c.issue||'')+'"></div>'+
+    '<div class="fld"><label>발행일</label><input id="cfp-fa-date" type="date" value="'+esc(c.date||'')+'"></div>'+
+    '<div class="fld"><label>작성자(기관장)</label><input id="cfp-fa-writer" type="text" value="'+esc(c.writer||'')+'"></div>'+
+    '<div class="fld" style="grid-column:1/-1"><label>인사말</label><textarea id="cfp-fa-greet" rows="3">'+esc(c.greeting||'')+'</textarea></div>'+
+    '<div class="fld" style="grid-column:1/-1"><label>맺음말</label><textarea id="cfp-fa-close" rows="2">'+esc(c.closing||'')+'</textarea></div>'+
+    '</div><div class="cfp-bar" style="margin:8px 0 0"><button class="btn sm pri" onclick="CFP.famCfgSave()">설정 저장</button></div></div></div>';
+  h+='<div class="sec-h">가정통신문 사용항목<span>순서·항목명·내용·사용여부 (사용 체크한 항목만 인쇄됩니다)</span></div>';
+  h+=CFP.mod('famitem');
+  h+='<div class="sec-h" style="margin-top:16px">보호자 주소록(라벨지)</div><div class="card"><div class="card-b">'+CFP.famAddrTable()+'</div></div>';
+  return h;
+};
+
+/* ============================================================
+   7-3 본인부담금 미납관리 · 7-10 간편계산기 (수납·청구 메뉴 탭)
+   ============================================================ */
+CFP.billTabs = function(active){
+  const tabs=[['bill','월별 청구·수납'],['unpaid','미납관리'],['calcp','간편계산기']];
+  const cur=active||(UI.tab.bill==='unpaid'||UI.tab.bill==='calcp'?UI.tab.bill:'bill');
+  return '<div class="tabs">'+tabs.map(t=>'<button class="tab '+(t[0]===cur?'on':'')+'" onclick="ERP.go(\'bill\',\''+t[0]+'\')">'+esc(t[1])+'</button>').join('')+'</div>';
+};
+CFP.reg('unpaid', {menu:'bill', cf:true, nm:'본인부담금 미납관리', desc:'케어포 7-3 본인부담금 미납관리 — 미납 신규등록·조정처리·미납 리스트 A4·안내문 문구 생성', sign:true,
+  f:[{k:'date',l:'등록일',t:'date',w:100,req:1},{k:'resident',l:'수급자',t:'resident',w:80,req:1},
+     {k:'month',l:'미납월',t:'text',w:80,req:1,pat:'^\\d{4}-\\d{2}$',patMsg:'YYYY-MM 형식으로 입력하세요(예 2027-01)'},
+     {k:'amount',l:'미납액',t:'num',w:90,req:1,min:0},{k:'reason',l:'사유',t:'select',o:['납부지연','감경 신청 중','금액 이의','연락 두절','분할 요청','기타'],w:85},
+     {k:'status',l:'상태',t:'select',o:['미납','독촉','분할약정','조정완료','납부완료','면제'],w:70},
+     {k:'adjust',l:'조정액',t:'num',w:80,min:0},{k:'adjustedDate',l:'조정일',t:'date',w:100},
+     {k:'note',l:'조치·비고',t:'text',w:150}],
+  sd:function(){ if(!CFP.DEMO) return [];
+    const R=CFP.sdRes(); const m=lastMonth(), t=thisMonth(); const out=[];
+    if(R[0]) out.push([dAgo(12), R[0].name, m, 256000, '납부지연', '미납', 0, '', '유선 안내 1회(보호자 부재)']);
+    if(R[2]) out.push([dAgo(10), R[2].name, m, 103200, '분할 요청', '분할약정', 0, '', '2회 분할 합의(월말·다음달 10일)']);
+    if(R[5]) out.push([dAgo(8), R[5].name, m, 284000, '감경 신청 중', '독촉', 0, '', '감경 결정 후 조정 예정']);
+    if(R[7]) out.push([dAgo(5), R[7].name, m, 196000, '금액 이의', '조정완료', 60000, dAgo(3), '비급여 식사재료비 일수 조정 -60,000원']);
+    if(R[4]) out.push([dAgo(3), R[4].name, t, 238000, '납부지연', '미납', 0, '', '문자 안내 발송']);
+    return out; }});
+CFP.up = function(){ const s=CFP.st.unpaid||(CFP.st.unpaid={}); return s; };
+CFP.unpaidDue = function(r){ const st=String(r.status||''); if(st==='납부완료'||st==='면제'||st==='조정완료') return 0; return Math.max(0, CFP.num(r.amount)-CFP.num(r.adjust)); };
+CFP.unpaidOpen = function(){ return CFP.rows('unpaid').filter(r=>CFP.unpaidDue(r)>0); };
+CFP.unpaidKpi = function(){
+  const all=CFP.rows('unpaid'); const open=CFP.unpaidOpen(); const due=open.reduce((s,r)=>s+CFP.unpaidDue(r),0);
+  const names=new Set(open.map(r=>r.resident)).size; const done=all.filter(r=>['납부완료','면제','조정완료'].includes(String(r.status||'')));
+  return ERP.kpiHTML([
+    {l:'미납 잔액', v:CFP.won(due), s:'원', cls:due?'red':''},
+    {l:'미납 건수·인원', v:open.length, s:'건', d:names+'명'},
+    {l:'정리 완료(납부·조정·면제)', v:done.length, s:'건', d:'조정액 합 '+CFP.won(all.reduce((s,r)=>s+CFP.num(r.adjust),0))+'원'},
+    {l:'전체 등록', v:all.length, s:'건'}
+  ]);
+};
+CFP.unpaidTable = function(){
+  const open=CFP.unpaidOpen();
+  if(!open.length) return '<div class="cfp-box">미납 중인 본인부담금이 없습니다.</div>';
+  return '<div class="cfp-scroll"><table class="cfp-grid" style="min-width:840px"><thead><tr><th>수급자</th><th>미납월</th><th>미납액</th><th>조정액</th><th>미납 잔액</th><th>사유</th><th>상태</th><th>조치·비고</th><th>안내문</th></tr></thead><tbody>'+
+    open.map(r=>'<tr><td style="font-weight:700">'+esc(r.resident||'')+'</td><td>'+esc(r.month||'')+'</td><td style="text-align:right">'+CFP.won(r.amount)+'</td><td style="text-align:right">'+CFP.won(r.adjust)+'</td><td style="text-align:right;font-weight:800;color:#b3261e">'+CFP.won(CFP.unpaidDue(r))+'</td><td>'+esc(r.reason||'')+'</td><td>'+esc(r.status||'')+'</td><td style="text-align:left">'+esc(r.note||'')+'</td><td><button class="btn sm" onclick="CFP.unpaidNotice(\''+esc(r._id)+'\')">문구</button></td></tr>').join('')+
+    '</tbody></table></div>';
+};
+CFP.unpaidPrint = function(){
+  const all=CFP.rows('unpaid').slice().sort((a,b)=>String(a.month+b.resident)<String(b.month+a.resident)?-1:1); const open=CFP.unpaidOpen();
+  const h='<div class="sum"><div>미납 <b>'+open.length+'건</b></div><div>미납 잔액 <b>'+CFP.won(open.reduce((s,r)=>s+CFP.unpaidDue(r),0))+'원</b></div><div>정리 완료 '+all.filter(r=>CFP.unpaidDue(r)===0).length+'건</div></div>'+
+    '<table><thead><tr><th style="width:56px">수급자</th><th style="width:50px">미납월</th><th style="width:64px">미납액</th><th style="width:56px">조정액</th><th style="width:64px">미납 잔액</th><th style="width:60px">사유</th><th style="width:50px">상태</th><th>조치·비고</th></tr></thead><tbody>'+
+    (all.length?all.map(r=>'<tr><td class="c">'+esc(r.resident||'')+'</td><td class="c">'+esc(r.month||'')+'</td><td class="r">'+CFP.won(r.amount)+'</td><td class="r">'+CFP.won(r.adjust)+'</td><td class="r">'+CFP.won(CFP.unpaidDue(r))+'</td><td>'+esc(r.reason||'')+'</td><td class="c">'+esc(r.status||'')+'</td><td>'+esc(r.note||'')+'</td></tr>').join(''):'<tr><td colspan="8" class="c">기록 없음</td></tr>')+
+    '</tbody></table><div class="note">※ 미납 잔액 = 미납액 − 조정액(납부완료·면제·조정완료는 0). 조정(감액·면제)은 사유와 조정일을 남기고 보호자에게 안내한 뒤 처리합니다.</div>';
+  CFP.printDoc('본인부담금 미납 리스트', '미납 '+open.length+'건 · 잔액 '+CFP.won(open.reduce((s,r)=>s+CFP.unpaidDue(r),0))+'원', h, 'dense');
+};
+CFP.unpaidCsv = function(){
+  const lines=[['등록일','수급자','미납월','미납액','조정액','미납잔액','사유','상태','조정일','조치·비고'].map(CFP.csvCell).join(',')];
+  CFP.rows('unpaid').forEach(r=>lines.push([r.date,r.resident,r.month,r.amount,r.adjust,CFP.unpaidDue(r),r.reason,r.status,r.adjustedDate,r.note].map(CFP.csvCell).join(',')));
+  CFP.csv('본인부담금_미납리스트', lines);
+};
+CFP.unpaidNotice = function(id){
+  const r=CFP.rows('unpaid').find(x=>x._id===id); if(!r) return;
+  const res=(db.residents||[]).find(x=>x.name===r.resident)||{}; const due=CFP.unpaidDue(r);
+  const mm=String(r.month||'').split('-'); const txt=(res.guardian||'보호자')+'님께\n\n안녕하세요. '+db.org.name+'입니다.\n'+(mm[0]||'')+'년 '+(mm[1]||'')+'월 '+r.resident+' 어르신의 본인부담금 중 '+CFP.won(due)+'원이 아직 납부되지 않아 안내드립니다.\n\n· 미납 금액: '+CFP.won(due)+'원\n· 문의: '+(db.org.tel||'기관 대표번호')+'\n\n납부 또는 조정(감액·분할)에 대해 궁금하신 점은 기관으로 연락 주시기 바랍니다. 감사합니다.';
+  ERP.openModal('<div class="modal-h"><div><b>미납 안내문 문구 · '+esc(r.resident)+'</b><div class="sub">'+esc(r.month)+' · 미납 잔액 '+CFP.won(due)+'원 — 문자·우편 안내에 붙여 넣어 사용하세요</div></div><button class="x" onclick="ERP.closeModal()">✕</button></div>'+
+    '<div class="modal-b"><div class="form"><div class="fld full"><label>안내 문구</label><textarea id="cfp-up-txt" rows="10">'+esc(txt)+'</textarea></div></div></div>'+
+    '<div class="modal-f"><button class="btn" onclick="ERP.closeModal()">닫기</button><button class="btn pri" onclick="CFP.copyText(\'cfp-up-txt\')">문구 복사</button></div>');
+};
+CFP.copyText = function(id){
+  const el=document.getElementById(id); if(!el) return; el.focus(); el.select();
+  try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(el.value); toast('복사했습니다'); return; } }catch(e){}
+  try{ document.execCommand('copy'); toast('복사했습니다'); }catch(e){ toast('문구를 선택했으니 직접 복사(Ctrl+C)하세요'); }
+};
+CFP.unpaidView = function(){
+  let h='<div id="cfp-up-kpi">'+CFP.unpaidKpi()+'</div>';
+  h+='<div class="cfp-bar"><span class="cfp-note">미납 신규등록·조정은 아래 [새 기록]/[수정]에서, 안내문 문구는 미납 현황의 [문구] 버튼에서 만듭니다.</span><span class="sp"></span>'+
+    '<button class="btn sm" onclick="CFP.unpaidPrint()">'+ic('print')+'미납 리스트 A4</button>'+
+    '<button class="btn sm" onclick="CFP.unpaidCsv()">'+ic('down')+'CSV</button>'+
+    '<button class="btn sm pri" onclick="ERP.form(\'unpaid\')">'+ic('plus')+'미납 신규등록</button></div>';
+  h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>미납 현황</h2><span class="note">미납 잔액이 남은 건만 표시(납부완료·면제·조정완료 제외)</span></div><div class="card-b">'+CFP.unpaidTable()+'</div></div>';
+  h+='<div class="sec-h">미납 관리대장<span>등록·조정·수정·삭제</span></div>';
+  h+=CFP.mod('unpaid');
+  return h;
+};
+
+/* ---------------- 7-10 본인부담금 간편계산기 ---------------- */
+CFP.calcFee = function(year, fac, grade){
+  const key=String(grade).replace('등급','').replace('3~5','3').trim();
+  const code=(fac==='공동생활가정'?'가정-':'요양원-')+key;
+  const fd=CFP.FEE_DEFAULT[String(year)]||CFP.FEE_DEFAULT['2027'];
+  const row=(CFP.rows('fee')||[]).find(r=>String(r.year)===String(year) && r.code===code && !/미만/.test(r.kind||''));
+  if(row && CFP.num(row.amount)>0) return {amount:CFP.num(row.amount), src:'수가 마스터'};
+  const d=fd.rows.find(r=>r[1]===code); return {amount: d? d[4] : 0, src:'고시 기본값'};
+};
+CFP.calcDef = function(){
+  const get=(code)=>{ const r=(CFP.rows('fee')||[]).find(x=>x.code===code && String(x.year)==='2027'); return r? CFP.num(r.amount) : null; };
+  return {year:'2027', fac:'요양원', grade:'1등급', days:30, rate:20,
+    meal:get('식사재료비')!==null?get('식사재료비'):8000, snack:get('간식비')!==null?get('간식비'):1500,
+    room:get('상급침실-1인실')!==null?0:0, tube:0, etc:0};
+};
+CFP.calcHTML = function(v){
+  const fee=CFP.calcFee(v.year, v.fac, v.grade);
+  const benefit=fee.amount*CFP.num(v.days);
+  const copay=Math.round(benefit*CFP.num(v.rate)/100);
+  const publicAmt=benefit-copay;
+  const meal=(CFP.num(v.meal)+CFP.num(v.snack))*CFP.num(v.days);
+  const room=CFP.num(v.room)*CFP.num(v.days);
+  const nonpay=meal+room+CFP.num(v.tube)+CFP.num(v.etc);
+  const total=copay+nonpay;
+  return '<div class="kpis">'+
+    '<div class="kpi"><div class="lb">급여비용(1일 '+CFP.won(fee.amount)+'원 × '+CFP.num(v.days)+'일)</div><div class="vl">'+CFP.won(benefit)+'<small>원</small></div><div class="dsc">'+esc(fee.src)+' · 공단부담 '+CFP.won(publicAmt)+'원</div></div>'+
+    '<div class="kpi blue"><div class="lb">본인부담금('+CFP.num(v.rate)+'%)</div><div class="vl">'+CFP.won(copay)+'<small>원</small></div><div class="dsc">급여비용 × 부담률</div></div>'+
+    '<div class="kpi amber"><div class="lb">비급여 합계</div><div class="vl">'+CFP.won(nonpay)+'<small>원</small></div><div class="dsc">식사·간식 '+CFP.won(meal)+' · 침실 '+CFP.won(room)+'</div></div>'+
+    '<div class="kpi"><div class="lb">월 예상 납부액</div><div class="vl">'+CFP.won(total)+'<small>원</small></div><div class="dsc">본인부담 + 비급여</div></div></div>'+
+    '<div class="cfp-note">산출: 급여비용 '+CFP.won(fee.amount)+'원 × '+CFP.num(v.days)+'일 = '+CFP.won(benefit)+'원 · 본인부담 '+CFP.num(v.rate)+'% = '+CFP.won(copay)+'원 · 비급여(식사·간식·상급침실·경관유동식·기타) '+CFP.won(nonpay)+'원 → <b>합계 '+CFP.won(total)+'원</b></div>';
+};
+CFP.calcVals = function(){
+  const g=(id,d)=>{ const el=document.getElementById(id); return el? el.value : d; };
+  return {year:g('cfp-cc-year','2027'), fac:g('cfp-cc-fac','요양원'), grade:g('cfp-cc-grade','1등급'), days:CFP.num(g('cfp-cc-days',30)), rate:CFP.num(g('cfp-cc-rate',20)),
+    meal:CFP.num(g('cfp-cc-meal',0)), snack:CFP.num(g('cfp-cc-snack',0)), room:CFP.num(g('cfp-cc-room',0)), tube:CFP.num(g('cfp-cc-tube',0)), etc:CFP.num(g('cfp-cc-etc',0))};
+};
+CFP.calcRun = function(){
+  const out=document.getElementById('cfp-cc-out'); if(!out) return;
+  CFP.st.calcVal=CFP.calcVals();
+  out.innerHTML=CFP.calcHTML(CFP.st.calcVal);
+};
+CFP.calcPrint = function(){
+  const v=CFP.st.calcVal||CFP.calcVals();
+  const fee=CFP.calcFee(v.year, v.fac, v.grade); const benefit=fee.amount*CFP.num(v.days);
+  const copay=Math.round(benefit*CFP.num(v.rate)/100); const publicAmt=benefit-copay;
+  const meal=(CFP.num(v.meal)+CFP.num(v.snack))*CFP.num(v.days); const room=CFP.num(v.room)*CFP.num(v.days); const nonpay=meal+room+CFP.num(v.tube)+CFP.num(v.etc);
+  const total=copay+nonpay;
+  const h='<div class="sum"><div>구분 <b>'+esc(v.fac)+' '+esc(v.grade)+'</b></div><div>적용연도 <b>'+esc(v.year)+'년</b></div><div>재원일수 <b>'+CFP.num(v.days)+'일</b></div><div>본인부담률 <b>'+CFP.num(v.rate)+'%</b></div></div>'+
+    '<table><thead><tr><th style="width:180px">항목</th><th style="width:110px">산출</th><th>금액</th></tr></thead><tbody>'+
+    '<tr><td>급여비용(1일 '+CFP.won(fee.amount)+'원)</td><td class="c">× '+CFP.num(v.days)+'일</td><td class="r">'+CFP.won(benefit)+'원</td></tr>'+
+    '<tr><td>본인부담금('+CFP.num(v.rate)+'%)</td><td class="c">급여비용 × '+CFP.num(v.rate)+'%</td><td class="r">'+CFP.won(copay)+'원</td></tr>'+
+    '<tr><td>공단부담분</td><td class="c">급여비용 − 본인부담</td><td class="r">'+CFP.won(publicAmt)+'원</td></tr>'+
+    '<tr><td>식사재료비·간식비</td><td class="c">1일 '+CFP.won(CFP.num(v.meal)+CFP.num(v.snack))+'원 × '+CFP.num(v.days)+'일</td><td class="r">'+CFP.won(meal)+'원</td></tr>'+
+    '<tr><td>상급침실비</td><td class="c">1일 '+CFP.won(v.room)+'원 × '+CFP.num(v.days)+'일</td><td class="r">'+CFP.won(room)+'원</td></tr>'+
+    '<tr><td>경관유동식</td><td class="c">직접 입력</td><td class="r">'+CFP.won(v.tube)+'원</td></tr>'+
+    '<tr><td>기타 비급여</td><td class="c">직접 입력</td><td class="r">'+CFP.won(v.etc)+'원</td></tr>'+
+    '<tr style="font-weight:700"><td>본인부담 + 비급여 합계</td><td class="c">월 예상 납부액</td><td class="r">'+CFP.won(total)+'원</td></tr>'+
+    '</tbody></table><div class="note">※ 상담용 간편 견적입니다. 실제 청구액은 입소 기간·등급 변동·감경 신청 결과·가산(야간·휴일 등)·실제 식사 일수에 따라 달라지며, 비급여는 기관이 정한 금액(예시값)입니다. 수가 근거: '+esc(fee.src)+' · 고시 제2026-310호(2027년 시행).</div>';
+  CFP.printDoc('본인부담금 간편계산 결과(상담용)', v.year+'년 '+v.fac+' '+v.grade+' · '+CFP.num(v.days)+'일', h);
+};
+CFP.calcView = function(){
+  const v=CFP.calcDef();
+  const num=id=>'<input type="number" id="'+id+'" min="0" value="';
+  let h='<div class="card" oninput="CFP.calcRun()" onchange="CFP.calcRun()"><div class="card-h"><h2>본인부담금 간편계산기(상담 견적용)</h2><span class="note">등급·부담률·비급여를 합산해 월 예상 납부액을 계산합니다</span></div><div class="card-b">';
+  h+='<div class="cfp-kv">'+
+    '<div class="fld"><label>적용연도</label><select id="cfp-cc-year">'+['2027','2026'].map(y=>'<option'+(y===v.year?' selected':'')+'>'+y+'</option>').join('')+'</select></div>'+
+    '<div class="fld"><label>시설 구분</label><select id="cfp-cc-fac">'+['요양원','공동생활가정'].map(x=>'<option'+(x===v.fac?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+    '<div class="fld"><label>등급</label><select id="cfp-cc-grade">'+['1등급','2등급','3~5등급'].map(x=>'<option'+(x===v.grade?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+    '<div class="fld"><label>재원일수</label>'+num('cfp-cc-days')+v.days+'"></div>'+
+    '<div class="fld"><label>본인부담률</label><select id="cfp-cc-rate">'+['20','12','8','6','0'].map(x=>'<option value="'+x+'"'+(Number(x)===v.rate?' selected':'')+'>'+(x==='20'?'일반 20%':(x==='0'?'기초·면제 0%':'감경 '+x+'%'))+'</option>').join('')+'</select></div>'+
+    '<div class="fld"><label>식사재료비(1일, 원)</label>'+num('cfp-cc-meal')+v.meal+'"></div>'+
+    '<div class="fld"><label>간식비(1일, 원)</label>'+num('cfp-cc-snack')+v.snack+'"></div>'+
+    '<div class="fld"><label>상급침실비(1일, 원)</label>'+num('cfp-cc-room')+v.room+'"></div>'+
+    '<div class="fld"><label>경관유동식(월 합계, 원)</label>'+num('cfp-cc-tube')+v.tube+'"></div>'+
+    '<div class="fld"><label>기타 비급여(월, 원)</label>'+num('cfp-cc-etc')+v.etc+'"></div>'+
+  '</div>';
+  h+='<div class="cfp-bar" style="margin:10px 0 0"><span class="cfp-note">비급여 기본값은 수가 마스터(2027)의 식사재료비·간식비 예시값입니다 — 상담 시 실제 게시 금액으로 바꿔 입력하세요.</span>'+
+    '<span class="sp"></span><button class="btn sm" onclick="CFP.calcPrint()">'+ic('print')+'상담 견적서 A4</button></div>';
+  h+='<div id="cfp-cc-out" style="margin-top:12px">'+CFP.calcHTML({year:v.year, fac:v.fac, grade:v.grade, days:v.days, rate:v.rate, meal:v.meal, snack:v.snack, room:v.room, tube:v.tube, etc:v.etc})+'</div>';
+  h+='</div></div>';
+  return h;
+};
+CFP.billTab = function(id){
+  UI.tab.bill=id;
+  let h=pageHead(id==='unpaid'?'수납·청구 — 본인부담금 미납관리':'수납·청구 — 본인부담금 간편계산기',
+    id==='unpaid'?'케어포 7-3 본인부담금 미납관리 — 미납 신규등록·조정처리·미납 리스트 A4·안내문 문구 생성':'케어포 7-10 본인부담금 간편계산기 — 등급·부담률·비급여 합산 상담 견적', '');
+  h+=CFP.billTabs(id);
+  if(typeof AUDIT!=='undefined') h+=AUDIT.banner('bill');
+  h+= (id==='unpaid'? CFP.unpaidView() : CFP.calcView());
+  return h;
+};
+</script>
 <script>
 /* ============================================================
    시드 · 화면(대시보드·지표·메뉴·면회·수납·보고서) · 시작
@@ -15590,7 +17574,7 @@ ERP.refreshInd=function(){
 function tabsFor(menuId){
   if(menuId==='payroll' && typeof PAY_TABS!=='undefined') return PAY_TABS.map(t=>({id:t.id,nm:t.nm,cnt:null,sub:t.sub}));
   if(menuId==='roban' && typeof ROBAN_TABS!=='undefined') return ROBAN_TABS.map(t=>({id:t.id,nm:t.nm,cnt:null,sub:t.sub}));
-  const mods=Object.keys(MODULES).filter(k=>MODULES[k].menu===menuId).map(k=>({id:k,nm:MODULES[k].nm,cnt:ERP.rows(k).length}));
+  const mods=Object.keys(MODULES).filter(k=>MODULES[k].menu===menuId && !MODULES[k].noTab).map(k=>({id:k,nm:MODULES[k].nm,cnt:ERP.rows(k).length}));
   if(menuId==='prog') mods.push({id:'week',nm:'주간 편성표',cnt:null});
   if(menuId==='staff') mods.push({id:'tenure',nm:'장기근속 현황',cnt:null});
   /* 카톡·문자 발송 연동 (v1.6) — 발송 이력 건수를 탭에 표시 */
@@ -15602,14 +17586,16 @@ function vMenu(menuId){
   const tabs=tabsFor(menuId);
   const cur=UI.tab[menuId]&&tabs.some(t=>t.id===UI.tab[menuId])?UI.tab[menuId]:tabs[0].id;
   const mod=MODULES[cur];
+  const cfpA=(typeof CFP!=='undefined'&&CFP.acts)?CFP.acts(cur):null;
   let html=pageHead(m.nm, m.sub+' · '+m.nm+' 업무 기록은 모두 자동 저장되고 A4 인쇄·CSV/엑셀 내보내기가 됩니다.',
-    mod? '<button class="btn" onclick="ERP.printModule(\''+cur+'\')">'+ic('print')+'현재 목록 인쇄</button>'+
-         '<button class="btn pri" onclick="ERP.form(\''+cur+'\')">'+ic('plus')+'새 기록</button>':'');
+    cfpA!==null?cfpA:(mod? '<button class="btn" onclick="ERP.printModule(\''+cur+'\')">'+ic('print')+'현재 목록 인쇄</button>'+
+         '<button class="btn pri" onclick="ERP.form(\''+cur+'\')">'+ic('plus')+'새 기록</button>':''));
   if(typeof AUDIT!=='undefined') html+=AUDIT.banner(menuId);
   html+='<div class="tabs">'+tabs.map(t=>'<button class="tab '+(t.id===cur?'on':'')+'" onclick="ERP.go(\''+menuId+'\',\''+t.id+'\')">'+esc(t.nm)+(t.cnt!==null?'<span class="n">'+t.cnt+'</span>':'')+'</button>').join('')+'</div>';
   /* v1.15 ④ 입소·사정·계획 — 수급자 체크 → 개인별 확인 (퇴소자 현황 탭 제외) */
   if(menuId==='assess' && cur!=='discharged' && typeof RCHK!=='undefined') html+=RCHK.panel();
-  if(cur==='week') html+=vWeek();
+  if(typeof CFP!=='undefined' && CFP.view && CFP.view(cur)) html+=CFP.view(cur);
+  else if(cur==='week') html+=vWeek();
   else if(cur==='tenure') html+=vTenure();
   else if(cur==='msg') html+=vMsgCenter();
   else if(cur==='discharged' && typeof DIS!=='undefined') html+=vDischarged();
@@ -15806,9 +17792,11 @@ ERP.resvStep=function(n){ const d=new Date((UI.resvDate||ymd(TODAY))+'T00:00:00'
 
 /* ---------------- 수납·청구 ---------------- */
 function vBill(){
+  if(typeof CFP!=='undefined' && CFP.billTab && (UI.tab.bill==='unpaid'||UI.tab.bill==='calcp')) return CFP.billTab(UI.tab.bill);
   let html=pageHead('수납·청구','월별 급여비(공단)·본인부담·식사재료비·비급여와 수납 상태를 정리합니다. 공단 전송은 하지 않고 내부 집계·출력만 합니다.',
     '<button class="btn" onclick="ERP.printBill()">'+ic('print')+'청구·수납 대장 인쇄</button>'+
     '<button class="btn pri" onclick="ERP.form(\'bill\')">'+ic('plus')+'새 청구</button>');
+  if(typeof CFP!=='undefined' && CFP.billTabs) html+=CFP.billTabs('bill');
   if(typeof AUDIT!=='undefined') html+=AUDIT.banner('bill');
   html+='<div class="lfbar"><div class="lb"><b>법정 별지 서식</b><span>노인장기요양보험법 시행규칙 별지 제24호 · 제34호 · 제25호서식 그대로 A4 출력</span></div>'+
     '<div class="btns">'+
@@ -16079,6 +18067,7 @@ function vHome(){
     '욕창 관찰 기록 이번 주 <b>'+(db.mods.pressure||[]).filter(p=>p.date>=dAgo(7)).length+'건</b></div></div></div>';
   html+='</div>';
   html+='<div class="card" style="margin-top:14px"><div class="card-h"><h2>사용 안내</h2><span class="note">단일 HTML · 외부 연동 없음</span></div><div class="card-b" style="font-size:15.6px;color:var(--muted);line-height:1.85">'+
+    '• <b style="color:var(--ink)">백업 주기</b>: JSON 백업은 <b style="color:var(--ink)">월 1회(매월 마지막 근무일)</b>와 주요 입력·일괄수정 전에 내려받고, 받은 파일은 PC 외 저장소(드라이브·USB)에도 함께 보관하세요. <b style="color:var(--ink)">기록을 삭제하기 전에도 먼저 백업</b>해 두길 권장합니다 — 삭제는 되돌릴 수 없습니다.<br>'+
     '• 입력한 모든 내용은 <b style="color:var(--ink)">이 브라우저의 localStorage</b>에 자동 저장됩니다. 다른 PC·브라우저로 옮길 때는 왼쪽 아래 <b style="color:var(--ink)">백업</b>으로 JSON을 내려받아 <b style="color:var(--ink)">복원</b>하세요.<br>'+
     '• 공단 전송·희망이음·CMS·PG·문자 대행·케어포 연동은 넣지 않았습니다. 내부 기록·집계·출력만 동작합니다.<br>'+
     '• A4 인쇄는 맑은 고딕으로 출력되며, 브라우저 인쇄 창에서 <b style="color:var(--ink)">PDF로 저장</b>하면 보관용 파일이 됩니다.<br>'+
