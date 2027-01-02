@@ -181,50 +181,51 @@
 
   
   .card{
-    padding:24px 34px 18px;
-    display:flex;flex-direction:column;justify-content:center;
+    padding:22px 34px 18px;
+    display:flex;flex-direction:column;justify-content:space-between;
     background:
       radial-gradient(520px 240px at 100% 0%, #EEF9FB 0%, rgba(238,249,251,0) 70%),
       #fff;
   }
-  .card-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+  .card-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+  #loginForm{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between}
   .card-head-ico{
-    flex:none;width:42px;height:42px;border-radius:13px;
+    flex:none;width:52px;height:52px;border-radius:16px;
     display:inline-flex;align-items:center;justify-content:center;
     color:#0B7FA0;
     background:linear-gradient(145deg,#E3F6F5 0%,#DDEEFB 100%);
     border:1px solid #C5E4EE;
   }
-  .card-head-ico svg{width:22px;height:22px}
-  .card-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
-  .card-head p{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+  .card-head-ico svg{width:27px;height:27px}
+  .card-head h2{margin:0;font-size:29px;font-weight:800;letter-spacing:-.02em;line-height:1.22}
+  .card-head p{margin:6px 0 0;font-size:16px;color:var(--muted);line-height:1.5}
 
-  .fld{margin-bottom:11px;position:relative}
+  .fld{margin-bottom:8px;position:relative}
   .fld > label{
-    display:flex;align-items:baseline;gap:8px;
-    font-size:12.5px;font-weight:700;color:var(--ink2);
-    margin-bottom:6px;
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+    font-size:16px;font-weight:700;color:var(--ink2);
+    margin-bottom:8px;
   }
-  .opt{font-size:11px;font-weight:600;color:var(--muted)}
+  .opt{font-size:14px;font-weight:600;color:var(--muted)}
   .opt.lock-opt{color:#0A7A8F;font-weight:700}
   .in-wrap{position:relative;display:flex;align-items:center}
   .in-ico{
-    position:absolute;left:13px;top:50%;transform:translateY(-50%);
-    width:19px;height:19px;color:#7E97AA;pointer-events:none;display:inline-flex;
+    position:absolute;left:16px;top:50%;transform:translateY(-50%);
+    width:24px;height:24px;color:#7E97AA;pointer-events:none;display:inline-flex;
   }
-  .in-ico svg{width:19px;height:19px}
+  .in-ico svg{width:24px;height:24px}
   .fld input[type=text], .fld input[type=password]{
-    width:100%;height:50px;
+    width:100%;height:64px;
     border:1.5px solid var(--line);
-    border-radius:13px;
-    padding:0 42px 0 41px;
-    font-size:16px;font-weight:600;color:var(--ink);
+    border-radius:15px;
+    padding:0 52px 0 52px;
+    font-size:21px;font-weight:600;color:var(--ink);
     background:#FBFDFE;
     outline:none;
     transition:border-color .15s, box-shadow .15s, background .15s;
     -webkit-appearance:none;appearance:none;
   }
-  .fld input::placeholder{color:#93A8B8;font-weight:500;font-size:14.5px}
+  .fld input::placeholder{color:#93A8B8;font-weight:500;font-size:19px}
   .fld input[type=text]:focus{
     border-color:#0E9AA7;background:#fff;
     box-shadow:0 0 0 4px rgba(14,154,167,.14);
@@ -232,127 +233,127 @@
   .fld input[readonly]{
     background:linear-gradient(180deg,#F3F8FB 0%,#EEF5F9 100%);
     border-style:dashed;border-color:#BFD5E2;color:#4E6A80;cursor:not-allowed;
-    padding-right:14px;
+    padding-right:16px;
   }
-  .fld input[readonly]::placeholder{color:#5E7F97;font-weight:600;font-size:14px}
+  .fld input[readonly]::placeholder{color:#5E7F97;font-weight:600;font-size:18px}
   .fld input[readonly]:focus{box-shadow:0 0 0 4px rgba(11,99,161,.10);border-color:#8EC0D6}
   .combo-clear{
-    position:absolute;right:8px;top:50%;transform:translateY(-50%);
-    width:30px;height:30px;border-radius:50%;border:0;background:#EDF3F7;color:#5E7688;
-    font-size:17px;line-height:1;font-weight:700;display:flex;align-items:center;justify-content:center;
+    position:absolute;right:12px;top:50%;transform:translateY(-50%);
+    width:38px;height:38px;border-radius:50%;border:0;background:#EDF3F7;color:#5E7688;
+    font-size:21px;line-height:1;font-weight:700;display:flex;align-items:center;justify-content:center;
   }
   .combo-clear:hover{background:#E0EAF1}
 
   
   .list{
-    list-style:none;margin:6px 0 0;padding:6px;
+    list-style:none;margin:6px 0 0;padding:7px;
     position:absolute;left:0;right:0;top:100%;z-index:40;
     background:#fff;border:1.5px solid #BFE0E8;border-radius:14px;
     box-shadow:0 24px 46px -18px rgba(6,48,90,.40), 0 3px 10px rgba(6,48,90,.08);
-    max-height:292px;overflow-y:auto;
+    max-height:340px;overflow-y:auto;
     -webkit-overflow-scrolling:touch;
   }
   .opt-item{
-    display:flex;align-items:center;gap:10px;
-    padding:9px 10px;border-radius:10px;cursor:pointer;
+    display:flex;align-items:center;gap:12px;
+    padding:10px 11px;border-radius:11px;cursor:pointer;
     border:1.5px solid transparent;
   }
   .opt-item + .opt-item{margin-top:2px}
   .opt-item:hover,.opt-item.active{background:#EAF7FA;border-color:#BEE5EC}
   .o-mark{
-    flex:none;width:34px;height:34px;border-radius:10px;
+    flex:none;width:42px;height:42px;border-radius:12px;
     display:inline-flex;align-items:center;justify-content:center;
-    font-weight:800;font-size:14px;color:#fff;letter-spacing:-.02em;
+    font-weight:800;font-size:17px;color:#fff;letter-spacing:-.02em;
   }
   .opt-item.live .o-mark{background:linear-gradient(145deg,#0C8FB0 0%,#0B63A1 100%)}
   .opt-item.demo .o-mark{background:linear-gradient(145deg,#F2B23E 0%,#D98A12 100%)}
   .o-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.32}
-  .o-txt b{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .o-txt small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .o-txt b{font-size:18px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .o-txt small{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   
   .badge{
     flex:none;display:inline-flex;align-items:center;
-    font-size:10.5px;font-weight:700;line-height:1.2;
-    padding:4px 8px;border-radius:999px;white-space:nowrap;
+    font-size:12.5px;font-weight:700;line-height:1.2;
+    padding:5px 9px;border-radius:999px;white-space:nowrap;
   }
   .badge.live{color:var(--ok);background:var(--ok-bg);border:1px solid var(--ok-line)}
   .badge.demo{color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-line)}
 
   
   .match{
-    display:flex;align-items:center;gap:11px;
-    margin-top:8px;padding:10px 12px;border-radius:14px;
+    display:flex;align-items:center;gap:12px;
+    margin-top:9px;padding:11px 13px;border-radius:15px;
     border:1.5px solid var(--ok-line);background:linear-gradient(135deg,#F0FBF6 0%,#EAF7FB 100%);
   }
   .match.demo{border-color:var(--warn-line);background:linear-gradient(135deg,#FFF9EA 0%,#FFF4DC 100%)}
   .m-mark{
-    flex:none;width:38px;height:38px;border-radius:11px;color:#fff;
-    display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;
+    flex:none;width:44px;height:44px;border-radius:12px;color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;
   }
   .match.live .m-mark{background:linear-gradient(145deg,#0FA875 0%,#0A7D5A 100%)}
   .match.demo .m-mark{background:linear-gradient(145deg,#F2B23E 0%,#D98A12 100%)}
   .m-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
   .m-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-  .m-top b{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
-  .m-txt small{font-size:11.5px;color:var(--ink2);font-weight:600}
-  .m-txt small.m-url{color:#4E7188;font-weight:600;font-family:Consolas,"Malgun Gothic",monospace;font-size:11px}
+  .m-top b{font-size:18px;font-weight:800;letter-spacing:-.01em}
+  .m-txt small{font-size:14px;color:var(--ink2);font-weight:600}
+  .m-txt small.m-url{color:#4E7188;font-weight:600;font-family:Consolas,"Malgun Gothic",monospace;font-size:13px}
   .m-ok{
-    flex:none;width:26px;height:26px;border-radius:50%;
+    flex:none;width:30px;height:30px;border-radius:50%;
     display:inline-flex;align-items:center;justify-content:center;
-    background:#0E9A78;color:#fff;font-size:14px;font-weight:800;
+    background:#0E9A78;color:#fff;font-size:16px;font-weight:800;
   }
   .match.demo .m-ok{background:#D98A12}
 
-  .msg{margin:6px 2px 0;font-size:12px;line-height:1.45;color:var(--muted);min-height:0}
+  .msg{margin:6px 2px 0;font-size:15px;line-height:1.45;color:var(--muted);min-height:0}
   .msg.bad{color:var(--err);font-weight:700}
 
   .pw-note{
-    margin:6px 2px 0;font-size:11.5px;line-height:1.55;color:#3F6076;
-    padding:8px 10px;border-radius:10px;background:#F1F8FB;border:1px solid #D7E9F1;
+    margin:8px 2px 0;font-size:15px;line-height:1.5;color:#3F6076;
+    padding:10px 12px;border-radius:12px;background:#F1F8FB;border:1px solid #D7E9F1;
   }
   .pw-note b{color:#08486F}
 
-  .checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 2px}
-  .chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer;user-select:none}
-  .chk input{width:18px;height:18px;margin:0;accent-color:#0C8CA8;cursor:pointer}
-  .chk small{font-size:11px;font-weight:600;color:var(--muted)}
+  .checks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0}
+  .chk{display:inline-flex;align-items:center;gap:9px;font-size:17px;font-weight:700;color:var(--ink2);cursor:pointer;user-select:none}
+  .chk input{width:22px;height:22px;margin:0;accent-color:#0C8CA8;cursor:pointer}
+  .chk small{font-size:14px;font-weight:600;color:var(--muted)}
   .auto-note{
-    margin:8px 0 0;padding:8px 10px;border-radius:10px;font-size:11.5px;line-height:1.5;
+    margin:8px 0 0;padding:10px 12px;border-radius:12px;font-size:15px;line-height:1.5;
     background:#FFF8E6;border:1px solid #F2DDA3;color:#6E4B00;
   }
   .auto-note button{border:0;background:none;padding:0;color:#0A6E9C;font-weight:700;text-decoration:underline;font-size:inherit}
   .auto-note code{font-family:Consolas,monospace;background:#fff;border:1px solid #EED9A2;border-radius:4px;padding:0 4px}
 
   .go{
-    margin-top:10px;width:100%;height:54px;border:0;border-radius:14px;
-    display:flex;align-items:center;justify-content:center;gap:9px;
-    color:#fff;font-size:17px;font-weight:800;letter-spacing:.01em;
+    margin-top:12px;width:100%;height:64px;border:0;border-radius:16px;
+    display:flex;align-items:center;justify-content:center;gap:11px;
+    color:#fff;font-size:22px;font-weight:800;letter-spacing:.01em;
     background:var(--btn-grad);
     box-shadow:0 16px 26px -14px rgba(10,120,160,.75), inset 0 1px 0 rgba(255,255,255,.35);
     transition:transform .12s, box-shadow .12s, filter .12s;
   }
-  .go svg{width:21px;height:21px}
-  .go em{font-style:normal;font-weight:700;font-size:14px;opacity:.92;margin-left:1px}
+  .go svg{width:27px;height:27px}
+  .go em{font-style:normal;font-weight:700;font-size:18px;opacity:.92;margin-left:1px}
   .go:hover{filter:brightness(1.05)}
   .go:active{transform:translateY(1px)}
   .go:focus-visible{outline:3px solid rgba(11,99,161,.45);outline-offset:2px}
   .go.busy{opacity:.85;pointer-events:none}
-  .form-msg{margin:8px 2px 0;min-height:0;font-size:12.5px;font-weight:700;color:var(--err)}
+  .form-msg{margin:8px 2px 0;min-height:0;font-size:16px;font-weight:700;color:var(--err)}
   .form-msg:empty{display:none}
   .shake{animation:shake .32s ease}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
 
-  .sub-actions{display:flex;gap:10px;margin-top:12px}
+  .sub-actions{display:flex;gap:12px;margin-top:14px}
   .ghost{
-    flex:1 1 0;min-width:0;min-height:46px;padding:8px 10px;
+    flex:1 1 0;min-width:0;min-height:58px;padding:9px 8px;
     display:inline-flex;align-items:center;justify-content:center;gap:7px;
-    border-radius:12px;border:1.5px solid #C9DDE9;background:#F7FBFD;
-    color:#0E4E76;font-size:12.5px;font-weight:700;line-height:1.3;
+    border-radius:14px;border:1.5px solid #C9DDE9;background:#F7FBFD;
+    color:#0E4E76;font-size:16px;font-weight:700;line-height:1.3;
     transition:background .15s,border-color .15s;
   }
-  .ghost small{font-weight:600;color:#54758C;font-size:11px}
-  .ghost svg{width:17px;height:17px;flex:none}
+  .ghost small{display:block;font-weight:600;color:#54758C;font-size:14px;line-height:1.25}
+  .ghost svg{width:20px;height:20px;flex:none}
   .ghost:hover{background:#EAF6FA;border-color:#9CCFDD}
   .ghost:focus-visible{outline:3px solid rgba(11,99,161,.35);outline-offset:1px}
 
@@ -378,15 +379,17 @@
 
   .page-foot{
     width:min(1040px,100%);
-    margin-top:8px;padding-bottom:2px;
-    display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    margin-top:12px;padding-bottom:2px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;text-align:center;
     font-size:11px;color:#8699A9;font-weight:600;
   }
-  .page-foot .foot-links{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;color:#7C8FA1;font-weight:600}
+  .page-foot .foot-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 6px;color:#7C8FA1;font-weight:600}
   .page-foot .foot-links a{color:#0B63A1;font-weight:700;text-decoration:underline;text-underline-offset:2px}
   .page-foot .foot-links a:hover{color:#08486F}
   .page-foot .foot-links .sep{opacity:.5}
-  .page-foot .foot-links .note{color:#8699A9}
+  .page-foot .foot-ver{color:#8296A8}
+  .page-foot .foot-copy .nowrap{white-space:nowrap}
 
   
   .modal{
@@ -505,6 +508,11 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
   
+  @media (max-width: 1150px){
+    .sub-actions{flex-direction:column;gap:9px}
+    .ghost{min-height:52px;padding:9px 12px}
+    .ghost small{display:inline}
+  }
   @media (max-width: 900px){
     .page{padding:16px 14px 14px}
     .shell{grid-template-columns:minmax(0,1fr);border-radius:22px}
@@ -527,12 +535,47 @@
     .fm br{display:none}
     .fm svg{width:19px;height:19px}
     .brand-note{margin-top:14px;padding:10px 12px}
-    .card{padding:20px 16px 20px}
-    .card-head h2{font-size:20px}
+    .card{padding:22px 18px 22px;justify-content:flex-start}
+    #loginForm{flex:none;display:block}
+    .fld{margin-bottom:12px}
+    .card-head{gap:11px;margin-bottom:8px}
+    .card-head-ico{width:44px;height:44px;border-radius:14px}
+    .card-head-ico svg{width:23px;height:23px}
+    .card-head h2{font-size:23px}
+    .card-head p{font-size:14px}
+    .fld > label{font-size:14px;gap:7px;margin-bottom:7px}
+    .opt{font-size:12.5px}
+    .in-ico{left:14px;width:21px;height:21px}
+    .in-ico svg{width:21px;height:21px}
+    .fld input[type=text], .fld input[type=password]{height:56px;padding:0 46px 0 44px;font-size:17px;border-radius:14px}
+    .fld input::placeholder{font-size:15.5px}
+    .fld input[readonly]::placeholder{font-size:15px}
+    .combo-clear{width:34px;height:34px;font-size:19px;right:10px}
+    .pw-note{font-size:13px;padding:9px 11px}
+    .chk{font-size:15px;gap:8px}
+    .chk input{width:20px;height:20px}
+    .chk small{font-size:12.5px}
+    .auto-note{font-size:13px}
+    .go{height:60px;font-size:19px;border-radius:15px}
+    .go svg{width:23px;height:23px}
+    .go em{font-size:15.5px}
+    .form-msg{font-size:14px}
+    .msg{font-size:13.5px}
     .outside{flex-direction:column;gap:9px;margin-top:14px}
     .out-btn{width:100%;justify-content:flex-start}
-    .sub-actions{flex-direction:column}
-    .ghost{min-height:44px}
+    .sub-actions{flex-direction:column;gap:9px;margin-top:12px}
+    .ghost{min-height:52px;font-size:15px;padding:10px 12px}
+    .ghost small{display:inline;font-size:13px}
+    .ghost svg{width:19px;height:19px}
+    .opt-item{gap:10px;padding:9px 10px}
+    .o-mark{width:38px;height:38px;font-size:15px}
+    .o-txt b{font-size:16px}
+    .o-txt small{font-size:13px}
+    .badge{font-size:11.5px}
+    .m-top b{font-size:16px}
+    .m-txt small{font-size:13px}
+    .m-mark{width:40px;height:40px;font-size:16px}
+    .m-ok{width:28px;height:28px}
     .modal{padding:12px;align-items:flex-start}
     .modal-card{padding:22px 16px 18px;max-height:calc(100vh - 24px);margin:auto 0}
     .opt-item{align-items:flex-start;flex-wrap:wrap}
@@ -690,60 +733,12 @@
   </main>
 
   
-  <div class="outside">
-    <button type="button" class="out-btn" id="btnShortcut">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="13" rx="2.4"/><path d="M8 20h8M12 17v3"/><circle cx="12" cy="10.5" r="3"/><path d="M12 9.2v2.6M10.7 10.5h2.6"/></svg>
-      <span>바탕화면에 바로가기 추가 안내</span>
-    </button>
-    <button type="button" class="out-btn" id="btnTrouble">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-8.2 10.7"/><path d="M3.5 4v5h5"/><path d="M12 8v4.4l2.8 1.8"/></svg>
-      <span>자동 접속/로그인이 안 될 경우 안내</span>
-    </button>
-  </div>
 
   <footer class="page-foot">
-    <span>© 2026 김종문 (Restree). All rights reserved. · 무단 복제·배포·유출 금지</span>
-    <span>레스트리 노인장기요양 통합 ERP · 통합 접속 창 v1.0</span>
-    <span class="foot-links"><a href="../privacy/">개인정보처리방침</a><span class="sep">·</span><a href="../account-deletion/">계정 삭제 안내</a><span class="sep">·</span><span class="note">본 앱은 의료기기가 아니며 의료행위·진단·치료를 대체하지 않습니다.</span></span>
+    <span class="foot-copy"><span>© 2026 김종문 (Restree). All rights reserved.</span> <span class="nowrap">· 무단 복제·배포·유출 금지</span></span>
+    <span class="foot-links"><a href="../privacy/">개인정보처리방침</a><span class="sep">·</span><a href="../account-deletion/">계정 삭제 안내</a></span>
+    <span class="foot-ver">레스트리 노인장기요양 통합 ERP · 통합 접속 창 v1.0</span>
   </footer>
-</div>
-
-
-<div class="modal" id="mShortcut" role="dialog" aria-modal="true" aria-labelledby="mShortcutTitle" hidden>
-  <div class="modal-card">
-    <button type="button" class="modal-x" data-close aria-label="닫기">×</button>
-    <h3 id="mShortcutTitle">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="13" rx="2.4"/><path d="M8 20h8M12 17v3"/><circle cx="12" cy="10.5" r="3"/><path d="M12 9.2v2.6M10.7 10.5h2.6"/></svg>
-      바탕화면·홈 화면에 바로가기 추가 안내
-    </h3>
-    <p class="modal-lead">이 통합 접속 창을 바탕화면(PC) 또는 홈 화면(휴대폰)에 바로가기로 추가해 두면, 다음부터 한 번에 열 수 있습니다.</p>
-
-    <div class="m-sec">
-      <h4>🖥 Windows PC — Chrome</h4>
-      <p>주소 표시줄 오른쪽의 <b>[설치]</b> 아이콘을 누르거나, 오른쪽 위 <b>⋮ → 저장 및 공유 → 바로가기 만들기</b>를 선택한 뒤 이름을 입력하고 <b>[만들기]</b>를 누르면 바탕화면에 바로가기가 생깁니다.</p>
-    </div>
-    <div class="m-sec">
-      <h4>🖥 Windows PC — Edge</h4>
-      <p>오른쪽 위 <b>⋯ → 앱 → 이 사이트를 앱으로 설치</b>, 또는 <b>⋯ → 추가 도구 → 바로가기에 추가</b>를 선택합니다.</p>
-    </div>
-    <div class="m-sec">
-      <h4>📱 Android — Chrome</h4>
-      <p>오른쪽 위 <b>⋮ → 홈 화면에 추가</b> → <b>[추가]</b>를 누르면 홈 화면에 아이콘이 생깁니다.</p>
-    </div>
-    <div class="m-sec">
-      <h4>📱 iPhone — Safari</h4>
-      <p>아래쪽 <b>공유(⬆) → 홈 화면에 추가</b> → 오른쪽 위 <b>[추가]</b>를 누릅니다.</p>
-    </div>
-    <div class="m-sec">
-      <h4>💡 참고</h4>
-      <p>바로가기는 지금 이 페이지 주소를 저장합니다. 주소를 복사해 두려면 아래 <b>[현재 주소 복사]</b>를 누르세요.</p>
-    </div>
-
-    <div class="modal-actions">
-      <button type="button" class="btn-soft" id="btnCopyUrl">현재 주소 복사</button>
-      <button type="button" class="btn-main" data-close>확인</button>
-    </div>
-  </div>
 </div>
 
 
@@ -887,7 +882,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script id="sec-guard">(function(){"use strict";var e=window,t=document;if(e.__SEC_GUARD_V1__)return;e.__SEC_GUARD_V1__="1.0.0";try{var r=function(){};if(e.console){try{e.console.log=r}catch(e){}try{e.console.debug=r}catch(e){}try{e.console.info=r}catch(e){}}}catch(e){}var n='input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], .allow-select';function a(e){try{if(!e||e.nodeType!==1)return false;if(e.closest)return!!e.closest(n);return false}catch(e){return false}}t.addEventListener("contextmenu",function(e){if(a(e.target))return;e.preventDefault();if(e.stopPropagation)e.stopPropagation();return false},true);function i(e){var t=e.key||"";var r=e.code||"";var n=t.length===1?t.toLowerCase():t;if(n==="F12"||r==="F12")return true;var a=e.ctrlKey||e.metaKey;if(!a)return false;var i=e.altKey,o=e.shiftKey;if(o&&!i&&(n==="i"||n==="j"||n==="c"||n==="k"||r==="KeyI"||r==="KeyJ"||r==="KeyC"||r==="KeyK"))return true;if(!o&&!i&&(n==="u"||r==="KeyU"))return true;if(!o&&!i&&(n==="s"||r==="KeyS"))return true;if(e.metaKey&&i&&(n==="i"||n==="j"||n==="c"||n==="u"))return true;return false}e.addEventListener("keydown",function(e){try{if(e.isComposing)return;if(!i(e))return;e.preventDefault();if(e.stopPropagation)e.stopPropagation();return false}catch(e){}},true);var o=1024;var s=768;var c=300;var l=300;var u="rst.secguard.ack";var f=false;try{f=e.sessionStorage.getItem(u)==="1"}catch(e){}function d(){try{if(!e.matchMedia)return false;if(e.matchMedia("(pointer: coarse)").matches)return false;if(e.navigator&&e.navigator.maxTouchPoints>0)return false;if(e.screen&&Math.min(e.screen.width,e.screen.height)<s)return false;if(e.innerWidth<o)return false;var t=e.outerWidth||0,r=e.outerHeight||0;var n=e.innerWidth||0,a=e.innerHeight||0;if(t<=0||r<=0||n<=0||a<=0)return false;return t-n>=c||r-a>=l}catch(e){return false}}var p=null;function h(){if(p&&p.parentNode)p.parentNode.removeChild(p);p=null}function y(){if(p||f||!t.body)return;p=t.createElement("div");p.id="secGuardOverlay";p.setAttribute("role","alertdialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-label","개발자 도구 사용 경고");p.style.cssText='position:fixed;inset:0;z-index:2147483646;background:rgba(9,20,17,.88);display:flex;align-items:center;justify-content:center;padding:24px;font-family:"Malgun Gothic","맑은 고딕",sans-serif;';var r=t.createElement("div");r.style.cssText="max-width:440px;width:100%;background:#fff;color:#12211c;border-radius:16px;padding:26px 24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);text-align:center;box-sizing:border-box;";var n=t.createElement("div");n.textContent="⚠ 개발자 도구 사용이 감지되었습니다";n.style.cssText="font-size:19px;font-weight:800;color:#8a1f1f;margin-bottom:10px;";var a=t.createElement("div");a.innerHTML="본 시스템은 레스트리(김종문)의 저작권 보호 대상입니다.<br>소스 코드의 열람·복제·배포는 허용되지 않습니다.";a.style.cssText="font-size:15px;line-height:1.65;color:#333;word-break:keep-all;";var i=t.createElement("button");i.type="button";i.id="secGuardOverlayClose";i.textContent="확인";i.style.cssText="margin-top:18px;min-width:120px;height:44px;border:0;border-radius:10px;background:#0f6b58;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;";i.onclick=function(){f=true;try{e.sessionStorage.setItem(u,"1")}catch(e){}h()};r.appendChild(n);r.appendChild(a);r.appendChild(i);p.appendChild(r);t.body.appendChild(p)}var v=null;function g(){if(v)return;v=setTimeout(function(){v=null;try{if(d())y();else h()}catch(e){}},300)}e.addEventListener("resize",g);e.addEventListener("load",g);t.addEventListener("DOMContentLoaded",g);g()})();</script>
-<script>(function(){"use strict";var e=[{id:"bibong",name:"비봉골든케어재활요양원",short:"비봉골든케어",mark:"비",code:"14159000634",kind:"live",badge:"실데이터 운영",meta:"기관기호 14159000634",host:"bibong.restreeco.kr/",url:"https://bibong.restreeco.kr/",keys:["비봉","비봉골든케어","비봉골든케어재활요양원","골든케어","재활요양원","bibong","bibong-erp"],prio:30},{id:"hwplus",name:"화성플러스요양원",short:"화성플러스",mark:"화",code:"14159000813",kind:"live",badge:"실데이터 운영",meta:"기관기호 14159000813",host:"hwplus.restreeco.kr/",url:"https://hwplus.restreeco.kr/",keys:["화성","화성플러스","화성플러스요양원","hwplus","hwplus-erp","향남"],prio:30},{id:"demo",name:"레스트리 데모 (평가중심 ERP)",short:"레스트리 데모",mark:"데",code:"",demoCode:"00000000000",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 평가중심 요양원 ERP",host:"erp.restreeco.kr/eval2025/",url:"https://erp.restreeco.kr/eval2025/",keys:["레스트리","데모","demo","eval2025","평가중심","체험","요양원","restree"],prio:20},{id:"demo-djcare",name:"주야간보호 데모 v2.3",short:"주야간보호 데모",mark:"주",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 주야간보호센터",host:"erp.restreeco.kr/djcare/",url:"https://erp.restreeco.kr/djcare/",keys:["주야간","주야간보호","djcare","데모","재가","체험"],prio:5},{id:"demo-bath",name:"방문목욕 데모 v2.3",short:"방문목욕 데모",mark:"목",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 방문목욕센터",host:"erp.restreeco.kr/bath/",url:"https://erp.restreeco.kr/bath/",keys:["방문목욕","목욕","bath","데모","재가","체험"],prio:5},{id:"demo-visit",name:"방문재가 데모 v2.3",short:"방문재가 데모",mark:"재",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 방문재가센터",host:"erp.restreeco.kr/visit/",url:"https://erp.restreeco.kr/visit/",keys:["방문재가","재가","visit","데모","체험"],prio:5},{id:"demo-welfare",name:"복지용구 연결 데모",short:"복지용구 데모",mark:"복",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 복지용구 연결",host:"erp.restreeco.kr/welfare/",url:"https://erp.restreeco.kr/welfare/",keys:["복지용구","복지용구 연결","welfare","데모","체험"],prio:5}];var t="restree.portal.v1";var r=function(e){return document.getElementById(e)};var n=r("instInput"),i=r("instClear"),a=r("instList"),o=r("instMsg"),s=r("matchBox"),l=r("userId"),c=r("userPw"),u=r("optSaveInst"),d=r("optSaveId"),f=r("optAuto"),v=r("autoNote"),h=r("goBtn"),m=r("formMsg"),p=r("toast"),g=r("autoGo"),b=r("autoGoName"),k=r("autoGoStop"),y=r("regChips");var L=null;var x=[];var E=-1;var w=null;var T=null;var A=null;function I(e){return String(e==null?"":e).replace(/[&<>"']/g,function(e){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e]})}function S(e){return String(e==null?"":e).toLowerCase().replace(/[\s\-_.()\/·]/g,"")}function C(t){for(var r=0;r<e.length;r++)if(e[r].id===t)return e[r];return null}function M(e,t){clearTimeout(T);p.textContent=e;p.classList.add("show");T=setTimeout(function(){p.classList.remove("show")},t||2600)}function q(e,t){var r=0,n,i,a,o,s;var l=[];if(e.code)l.push(e.code);if(e.demoCode)l.push(e.demoCode);for(s=0;s<l.length;s++){n=l[s];i=S(n);if(i===t)r=Math.max(r,1e3);else if(i.indexOf(t)===0)r=Math.max(r,850);else if(i.indexOf(t)>=0)r=Math.max(r,700)}var c=S(e.name);if(c===t)r=Math.max(r,1050);else if(c.indexOf(t)===0)r=Math.max(r,800);else if(c.indexOf(t)>=0)r=Math.max(r,600);var u=[e.short].concat(e.keys||[]);for(s=0;s<u.length;s++){a=u[s];o=S(a);if(!o)continue;if(o===t)r=Math.max(r,500);else if(o.indexOf(t)===0)r=Math.max(r,450);else if(o.indexOf(t)>=0)r=Math.max(r,350)}return r?r+(e.prio||0)*.1:0}function O(t){var r=S(t);if(!r)return[];var n=[];for(var i=0;i<e.length;i++){var a=q(e[i],r);if(a>0)n.push({inst:e[i],score:a})}n.sort(function(e,t){if(t.score!==e.score)return t.score-e.score;return(t.inst.prio||0)-(e.inst.prio||0)});return n.map(function(e){return e.inst})}function D(e){x=e;E=e.length?0:-1;if(!e.length){a.innerHTML="";a.hidden=true;n.setAttribute("aria-expanded","false");n.removeAttribute("aria-activedescendant");return}var t="";for(var r=0;r<e.length;r++){var i=e[r];t+='<li class="opt-item '+i.kind+(r===0?" active":"")+'" role="option" id="opt-'+i.id+'" data-id="'+i.id+'" aria-selected="'+(r===0?"true":"false")+'">'+'<span class="o-mark" aria-hidden="true">'+I(i.mark)+"</span>"+'<span class="o-txt"><b>'+I(i.name)+"</b><small>"+I(i.meta)+'<span class="o-host"> · '+I(H(i.host))+"</span></small></span>"+'<span class="badge '+i.kind+'">'+I(i.badge)+"</span>"+"</li>"}a.innerHTML=t;a.hidden=false;n.setAttribute("aria-expanded","true");if(E>=0)n.setAttribute("aria-activedescendant","opt-"+e[E].id)}function H(e){var t=String(e||"").replace("restreeco.github.io/","");return t.length>34?t.slice(0,32)+"…":t}function N(e){if(!x.length)return;if(e<0)e=x.length-1;if(e>=x.length)e=0;E=e;var t=a.querySelectorAll(".opt-item");for(var r=0;r<t.length;r++){var i=r===e;t[r].classList.toggle("active",i);t[r].setAttribute("aria-selected",i?"true":"false");if(i){n.setAttribute("aria-activedescendant",t[r].id);if(t[r].scrollIntoView)t[r].scrollIntoView({block:"nearest"})}}}function j(){a.hidden=true;n.setAttribute("aria-expanded","false");n.removeAttribute("aria-activedescendant")}function B(e,t){o.textContent=e||"";o.className="msg"+(t?" bad":"")}function F(e){m.textContent=e||""}function G(e){s.className="match "+e.kind;s.innerHTML='<span class="m-mark" aria-hidden="true">'+I(e.mark)+"</span>"+'<div class="m-txt">'+'<div class="m-top"><b>'+I(e.name)+'</b><span class="badge '+e.kind+'">'+I(e.badge)+"</span></div>"+"<small>"+I(e.meta)+"</small>"+'<small class="m-url">'+I(e.host)+"</small>"+"</div>"+'<span class="m-ok" aria-hidden="true">✓</span>';s.hidden=false}function P(){L=null;s.hidden=true;s.innerHTML=""}function R(e,t){t=t||{};L=e;x=[];E=-1;j();a.innerHTML="";if(t.fill)n.value=e.name;i.hidden=!n.value;G(e);B("");F("");if(t.persist!==false)U()}function J(){try{var e=localStorage.getItem(t);if(!e)return null;var r=JSON.parse(e);return r&&typeof r==="object"?r:null}catch(e){return null}}function U(){try{var e=!!u.checked;var r=!!d.checked;var i=!!f.checked&&e;var a={v:1,saveInst:e,saveId:r,auto:i,q:e?n.value.trim():"",inst:e&&L?L.id:"",id:r?l.value.trim():""};if(!e&&!r&&!i)localStorage.removeItem(t);else localStorage.setItem(t,JSON.stringify(a))}catch(e){}}function V(){var e=J();var t=r("stInst"),n=r("stId"),i=r("stAuto");if(!t)return;t.textContent=e&&e.saveInst&&(e.q||e.inst)?(e.q||"")+(e.inst?" — "+((C(e.inst)||{}).name||e.inst):""):"없음";n.textContent=e&&e.saveId&&e.id?e.id:"없음";i.textContent=e&&e.auto?"켜짐":"꺼짐"}function W(){v.hidden=!f.checked}function $(){if(w){clearTimeout(w);w=null}g.hidden=true}function _(){P();F("");var e=n.value.trim();i.hidden=!n.value;if(!e){x=[];j();B("");return}var t=O(e);if(t.length===1){R(t[0],{fill:false,persist:false});return}if(t.length===0){x=[];j();B("“"+e+"”에 해당하는 기관을 찾지 못했습니다. 기관기호(숫자) 또는 기관 이름을 다시 확인해 주세요.",true);return}D(t);B(t.length+"개 기관이 검색되었습니다. 목록에서 선택하세요.")}n.addEventListener("input",_);n.addEventListener("focus",function(){if(n.value.trim()&&!L){var e=O(n.value.trim());if(e.length>1)D(e)}});n.addEventListener("keydown",function(e){if(e.key==="ArrowDown"){if(a.hidden&&x.length){a.hidden=false;n.setAttribute("aria-expanded","true")}else if(a.hidden){var t=O(n.value.trim());if(t.length>1)D(t)}e.preventDefault();N(E+1)}else if(e.key==="ArrowUp"){if(!a.hidden){e.preventDefault();N(E-1)}}else if(e.key==="Enter"){if(!a.hidden&&E>=0&&x[E]){e.preventDefault();R(x[E],{fill:true})}}else if(e.key==="Escape"){if(!a.hidden){e.preventDefault();j()}}else if(e.key==="Tab")j()});a.addEventListener("click",function(e){var t=e.target.closest?e.target.closest(".opt-item"):null;if(!t)return;var r=C(t.getAttribute("data-id"));if(r)R(r,{fill:true})});a.addEventListener("mousemove",function(e){var t=e.target.closest?e.target.closest(".opt-item"):null;if(!t)return;var r=Array.prototype.slice.call(a.querySelectorAll(".opt-item"));var n=r.indexOf(t);if(n>=0&&n!==E)N(n)});i.addEventListener("click",function(){n.value="";i.hidden=true;P();B("");F("");x=[];j();U();n.focus()});document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest(".combo-area"))j()});l.addEventListener("input",function(){if(d.checked)U()});c.addEventListener("focus",function(){c.blur();M("🔒 비밀번호는 이 창에 입력하지 않습니다. 기관을 선택해 [통합 접속]을 누르면 해당 기관의 암호화 로그인 화면으로 이동합니다.",3400)});c.addEventListener("click",function(){c.blur()});f.addEventListener("change",function(){if(f.checked)u.checked=true;W();U()});u.addEventListener("change",function(){if(!u.checked){f.checked=false;$()}W();U()});d.addEventListener("change",function(){U()});function z(){if(L)return L;var e=n.value.trim();if(!e){F("기관기호 또는 요양원 이름을 입력하세요.");n.focus();K(n);return null}var t=O(e);if(t.length===1){R(t[0],{fill:false,persist:false});return t[0]}if(t.length>1){D(t);F("여러 기관이 검색되었습니다. 목록에서 기관을 선택한 뒤 접속하세요.");n.focus();return null}F("“"+e+"”에 해당하는 기관을 찾지 못했습니다. 기관기호(숫자) 또는 이름을 확인해 주세요.");K(n);n.focus();return null}function K(e){e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake")}function Q(){var e=z();if(!e)return;U();var t=l.value.trim();var r=function(){h.classList.add("busy");h.setAttribute("aria-busy","true");location.href=e.url};if(t&&navigator.clipboard&&navigator.clipboard.writeText){var n=false;var i=setTimeout(function(){if(!n){n=true;r()}},400);navigator.clipboard.writeText(t).then(function(){if(n)return;n=true;clearTimeout(i);M("아이디를 복사했습니다. 기관 창에서 붙여넣으세요.",2200);setTimeout(r,120)}).catch(function(){if(n)return;n=true;clearTimeout(i);r()})}else r()}r("loginForm").addEventListener("submit",function(e){e.preventDefault();Q()});(function t(){var r="";for(var n=0;n<e.length;n++){var i=e[n];r+='<button type="button" class="reg-chip '+i.kind+'" data-inst="'+i.id+'" title="'+I(i.meta+" · "+i.url)+'"><i aria-hidden="true"></i>'+I(i.short)+"</button>"}y.innerHTML=r})();y.addEventListener("click",function(e){var t=e.target.closest?e.target.closest(".reg-chip"):null;if(!t)return;var r=C(t.getAttribute("data-inst"));if(r){R(r,{fill:true});n.focus()}});function X(e){var t=r(e);if(!t)return;A=document.activeElement;if(e==="mTrouble")V();t.hidden=false;document.body.classList.add("modal-open");var n=t.querySelector(".modal-x")||t.querySelector("button, a");if(n)try{n.focus()}catch(e){}}function Y(){var e=document.querySelectorAll(".modal");for(var t=0;t<e.length;t++)e[t].hidden=true;document.body.classList.remove("modal-open");if(A&&A.focus)try{A.focus()}catch(e){}A=null}document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var r=t.closest("[data-open]");if(r){X(r.getAttribute("data-open"));return}var n=t.closest("[data-close]");if(n){Y();return}if(t.classList&&t.classList.contains("modal"))Y()});document.addEventListener("keydown",function(e){if(e.key==="Escape"){var t=document.querySelector(".modal:not([hidden])");if(t){e.preventDefault();Y()}}});r("btnShortcut").addEventListener("click",function(){X("mShortcut")});r("btnTrouble").addEventListener("click",function(){X("mTrouble")});r("btnFind").addEventListener("click",function(){X("mFind")});r("btnInquiry").addEventListener("click",function(){X("mInquiry")});r("btnCopyUrl").addEventListener("click",function(){var e=location.href.split("#")[0];if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(e).then(function(){M("현재 주소를 복사했습니다.")},function(){M("주소를 복사하지 못했습니다. 주소 표시줄에서 직접 복사해 주세요.")});else M("주소 표시줄의 주소를 직접 복사해 주세요.")});r("btnReset").addEventListener("click",function(){try{localStorage.removeItem(t)}catch(e){}$();u.checked=false;d.checked=false;f.checked=false;n.value="";l.value="";i.hidden=true;P();B("");F("");x=[];j();W();V();M("저장된 기관기호·아이디·자동 연결을 모두 지웠습니다.")});function Z(){var e=J();var t=/(^|[#&?])stay(=1)?($|&)/.test(location.hash+location.search);if(e){if(e.saveInst){u.checked=true;var r=e.inst?C(e.inst):null;if(r){L=r;n.value=e.q||r.name;G(r)}else if(e.q)n.value=e.q;i.hidden=!n.value}if(e.saveId){d.checked=true;if(e.id)l.value=e.id}if(e.auto&&e.inst&&C(e.inst))f.checked=true}W();if(f.checked&&L&&!t){b.textContent=L.name+" 로그인 화면으로 이동합니다";g.hidden=false;w=setTimeout(function(){w=null;location.replace(L.url)},1800)}else if(t&&f.checked&&L)M("이번에는 자동 연결로 이동하지 않습니다. (주소에 #stay)")}k.addEventListener("click",function(){$();f.checked=false;W();U();M("자동 연결을 껐습니다. 필요할 때 다시 체크하세요.")});Z()})();</script>
+<script>(function(){"use strict";var e=[{id:"bibong",name:"비봉골든케어재활요양원",short:"비봉골든케어",mark:"비",code:"14159000634",kind:"live",badge:"실데이터 운영",meta:"기관기호 14159000634",host:"bibong.restreeco.kr/",url:"https://bibong.restreeco.kr/",keys:["비봉","비봉골든케어","비봉골든케어재활요양원","골든케어","재활요양원","bibong","bibong-erp"],prio:30},{id:"hwplus",name:"화성플러스요양원",short:"화성플러스",mark:"화",code:"14159000813",kind:"live",badge:"실데이터 운영",meta:"기관기호 14159000813",host:"hwplus.restreeco.kr/",url:"https://hwplus.restreeco.kr/",keys:["화성","화성플러스","화성플러스요양원","hwplus","hwplus-erp","향남"],prio:30},{id:"demo",name:"레스트리 데모 (평가중심 ERP)",short:"레스트리 데모",mark:"데",code:"",demoCode:"00000000000",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 평가중심 요양원 ERP",host:"erp.restreeco.kr/eval2025/",url:"https://erp.restreeco.kr/eval2025/",keys:["레스트리","데모","demo","eval2025","평가중심","체험","요양원","restree"],prio:20},{id:"demo-djcare",name:"주야간보호 데모 v2.3",short:"주야간보호 데모",mark:"주",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 주야간보호센터",host:"erp.restreeco.kr/djcare/",url:"https://erp.restreeco.kr/djcare/",keys:["주야간","주야간보호","djcare","데모","재가","체험"],prio:5},{id:"demo-bath",name:"방문목욕 데모 v2.3",short:"방문목욕 데모",mark:"목",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 방문목욕센터",host:"erp.restreeco.kr/bath/",url:"https://erp.restreeco.kr/bath/",keys:["방문목욕","목욕","bath","데모","재가","체험"],prio:5},{id:"demo-visit",name:"방문재가 데모 v2.3",short:"방문재가 데모",mark:"재",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 방문재가센터",host:"erp.restreeco.kr/visit/",url:"https://erp.restreeco.kr/visit/",keys:["방문재가","재가","visit","데모","체험"],prio:5},{id:"demo-welfare",name:"복지용구 연결 데모",short:"복지용구 데모",mark:"복",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 복지용구 연결",host:"erp.restreeco.kr/welfare/",url:"https://erp.restreeco.kr/welfare/",keys:["복지용구","복지용구 연결","welfare","데모","체험"],prio:5}];var t="restree.portal.v1";var r=function(e){return document.getElementById(e)};var n=r("instInput"),i=r("instClear"),a=r("instList"),o=r("instMsg"),s=r("matchBox"),l=r("userId"),c=r("userPw"),u=r("optSaveInst"),d=r("optSaveId"),f=r("optAuto"),v=r("autoNote"),h=r("goBtn"),m=r("formMsg"),p=r("toast"),g=r("autoGo"),b=r("autoGoName"),k=r("autoGoStop"),y=r("regChips");var L=null;var x=[];var E=-1;var w=null;var T=null;var A=null;function I(e){return String(e==null?"":e).replace(/[&<>"']/g,function(e){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e]})}function S(e){return String(e==null?"":e).toLowerCase().replace(/[\s\-_.()\/·]/g,"")}function C(t){for(var r=0;r<e.length;r++)if(e[r].id===t)return e[r];return null}function M(e,t){clearTimeout(T);p.textContent=e;p.classList.add("show");T=setTimeout(function(){p.classList.remove("show")},t||2600)}function q(e,t){var r=0,n,i,a,o,s;var l=[];if(e.code)l.push(e.code);if(e.demoCode)l.push(e.demoCode);for(s=0;s<l.length;s++){n=l[s];i=S(n);if(i===t)r=Math.max(r,1e3);else if(i.indexOf(t)===0)r=Math.max(r,850);else if(i.indexOf(t)>=0)r=Math.max(r,700)}var c=S(e.name);if(c===t)r=Math.max(r,1050);else if(c.indexOf(t)===0)r=Math.max(r,800);else if(c.indexOf(t)>=0)r=Math.max(r,600);var u=[e.short].concat(e.keys||[]);for(s=0;s<u.length;s++){a=u[s];o=S(a);if(!o)continue;if(o===t)r=Math.max(r,500);else if(o.indexOf(t)===0)r=Math.max(r,450);else if(o.indexOf(t)>=0)r=Math.max(r,350)}return r?r+(e.prio||0)*.1:0}function O(t){var r=S(t);if(!r)return[];var n=[];for(var i=0;i<e.length;i++){var a=q(e[i],r);if(a>0)n.push({inst:e[i],score:a})}n.sort(function(e,t){if(t.score!==e.score)return t.score-e.score;return(t.inst.prio||0)-(e.inst.prio||0)});return n.map(function(e){return e.inst})}function D(e){x=e;E=e.length?0:-1;if(!e.length){a.innerHTML="";a.hidden=true;n.setAttribute("aria-expanded","false");n.removeAttribute("aria-activedescendant");return}var t="";for(var r=0;r<e.length;r++){var i=e[r];t+='<li class="opt-item '+i.kind+(r===0?" active":"")+'" role="option" id="opt-'+i.id+'" data-id="'+i.id+'" aria-selected="'+(r===0?"true":"false")+'">'+'<span class="o-mark" aria-hidden="true">'+I(i.mark)+"</span>"+'<span class="o-txt"><b>'+I(i.name)+"</b><small>"+I(i.meta)+'<span class="o-host"> · '+I(H(i.host))+"</span></small></span>"+'<span class="badge '+i.kind+'">'+I(i.badge)+"</span>"+"</li>"}a.innerHTML=t;a.hidden=false;n.setAttribute("aria-expanded","true");if(E>=0)n.setAttribute("aria-activedescendant","opt-"+e[E].id)}function H(e){var t=String(e||"").replace("restreeco.github.io/","");return t.length>34?t.slice(0,32)+"…":t}function N(e){if(!x.length)return;if(e<0)e=x.length-1;if(e>=x.length)e=0;E=e;var t=a.querySelectorAll(".opt-item");for(var r=0;r<t.length;r++){var i=r===e;t[r].classList.toggle("active",i);t[r].setAttribute("aria-selected",i?"true":"false");if(i){n.setAttribute("aria-activedescendant",t[r].id);if(t[r].scrollIntoView)t[r].scrollIntoView({block:"nearest"})}}}function j(){a.hidden=true;n.setAttribute("aria-expanded","false");n.removeAttribute("aria-activedescendant")}function B(e,t){o.textContent=e||"";o.className="msg"+(t?" bad":"")}function F(e){m.textContent=e||""}function G(e){s.className="match "+e.kind;s.innerHTML='<span class="m-mark" aria-hidden="true">'+I(e.mark)+"</span>"+'<div class="m-txt">'+'<div class="m-top"><b>'+I(e.name)+'</b><span class="badge '+e.kind+'">'+I(e.badge)+"</span></div>"+"<small>"+I(e.meta)+"</small>"+'<small class="m-url">'+I(e.host)+"</small>"+"</div>"+'<span class="m-ok" aria-hidden="true">✓</span>';s.hidden=false}function P(){L=null;s.hidden=true;s.innerHTML=""}function R(e,t){t=t||{};L=e;x=[];E=-1;j();a.innerHTML="";if(t.fill)n.value=e.name;i.hidden=!n.value;G(e);B("");F("");if(t.persist!==false)U()}function J(){try{var e=localStorage.getItem(t);if(!e)return null;var r=JSON.parse(e);return r&&typeof r==="object"?r:null}catch(e){return null}}function U(){try{var e=!!u.checked;var r=!!d.checked;var i=!!f.checked&&e;var a={v:1,saveInst:e,saveId:r,auto:i,q:e?n.value.trim():"",inst:e&&L?L.id:"",id:r?l.value.trim():""};if(!e&&!r&&!i)localStorage.removeItem(t);else localStorage.setItem(t,JSON.stringify(a))}catch(e){}}function V(){var e=J();var t=r("stInst"),n=r("stId"),i=r("stAuto");if(!t)return;t.textContent=e&&e.saveInst&&(e.q||e.inst)?(e.q||"")+(e.inst?" — "+((C(e.inst)||{}).name||e.inst):""):"없음";n.textContent=e&&e.saveId&&e.id?e.id:"없음";i.textContent=e&&e.auto?"켜짐":"꺼짐"}function W(){v.hidden=!f.checked}function $(){if(w){clearTimeout(w);w=null}g.hidden=true}function _(){P();F("");var e=n.value.trim();i.hidden=!n.value;if(!e){x=[];j();B("");return}var t=O(e);if(t.length===1){R(t[0],{fill:false,persist:false});return}if(t.length===0){x=[];j();B("“"+e+"”에 해당하는 기관을 찾지 못했습니다. 기관기호(숫자) 또는 기관 이름을 다시 확인해 주세요.",true);return}D(t);B(t.length+"개 기관이 검색되었습니다. 목록에서 선택하세요.")}n.addEventListener("input",_);n.addEventListener("focus",function(){if(n.value.trim()&&!L){var e=O(n.value.trim());if(e.length>1)D(e)}});n.addEventListener("keydown",function(e){if(e.key==="ArrowDown"){if(a.hidden&&x.length){a.hidden=false;n.setAttribute("aria-expanded","true")}else if(a.hidden){var t=O(n.value.trim());if(t.length>1)D(t)}e.preventDefault();N(E+1)}else if(e.key==="ArrowUp"){if(!a.hidden){e.preventDefault();N(E-1)}}else if(e.key==="Enter"){if(!a.hidden&&E>=0&&x[E]){e.preventDefault();R(x[E],{fill:true})}}else if(e.key==="Escape"){if(!a.hidden){e.preventDefault();j()}}else if(e.key==="Tab")j()});a.addEventListener("click",function(e){var t=e.target.closest?e.target.closest(".opt-item"):null;if(!t)return;var r=C(t.getAttribute("data-id"));if(r)R(r,{fill:true})});a.addEventListener("mousemove",function(e){var t=e.target.closest?e.target.closest(".opt-item"):null;if(!t)return;var r=Array.prototype.slice.call(a.querySelectorAll(".opt-item"));var n=r.indexOf(t);if(n>=0&&n!==E)N(n)});i.addEventListener("click",function(){n.value="";i.hidden=true;P();B("");F("");x=[];j();U();n.focus()});document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest(".combo-area"))j()});l.addEventListener("input",function(){if(d.checked)U()});c.addEventListener("focus",function(){c.blur();M("🔒 비밀번호는 이 창에 입력하지 않습니다. 기관을 선택해 [통합 접속]을 누르면 해당 기관의 암호화 로그인 화면으로 이동합니다.",3400)});c.addEventListener("click",function(){c.blur()});f.addEventListener("change",function(){if(f.checked)u.checked=true;W();U()});u.addEventListener("change",function(){if(!u.checked){f.checked=false;$()}W();U()});d.addEventListener("change",function(){U()});function z(){if(L)return L;var e=n.value.trim();if(!e){F("기관기호 또는 요양원 이름을 입력하세요.");n.focus();K(n);return null}var t=O(e);if(t.length===1){R(t[0],{fill:false,persist:false});return t[0]}if(t.length>1){D(t);F("여러 기관이 검색되었습니다. 목록에서 기관을 선택한 뒤 접속하세요.");n.focus();return null}F("“"+e+"”에 해당하는 기관을 찾지 못했습니다. 기관기호(숫자) 또는 이름을 확인해 주세요.");K(n);n.focus();return null}function K(e){e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake")}function Q(){var e=z();if(!e)return;U();var t=l.value.trim();var r=function(){h.classList.add("busy");h.setAttribute("aria-busy","true");location.href=e.url};if(t&&navigator.clipboard&&navigator.clipboard.writeText){var n=false;var i=setTimeout(function(){if(!n){n=true;r()}},400);navigator.clipboard.writeText(t).then(function(){if(n)return;n=true;clearTimeout(i);M("아이디를 복사했습니다. 기관 창에서 붙여넣으세요.",2200);setTimeout(r,120)}).catch(function(){if(n)return;n=true;clearTimeout(i);r()})}else r()}r("loginForm").addEventListener("submit",function(e){e.preventDefault();Q()});(function t(){var r="";for(var n=0;n<e.length;n++){var i=e[n];r+='<button type="button" class="reg-chip '+i.kind+'" data-inst="'+i.id+'" title="'+I(i.meta+" · "+i.url)+'"><i aria-hidden="true"></i>'+I(i.short)+"</button>"}y.innerHTML=r})();y.addEventListener("click",function(e){var t=e.target.closest?e.target.closest(".reg-chip"):null;if(!t)return;var r=C(t.getAttribute("data-inst"));if(r){R(r,{fill:true});n.focus()}});function X(e){var t=r(e);if(!t)return;A=document.activeElement;if(e==="mTrouble")V();t.hidden=false;document.body.classList.add("modal-open");var n=t.querySelector(".modal-x")||t.querySelector("button, a");if(n)try{n.focus()}catch(e){}}function Y(){var e=document.querySelectorAll(".modal");for(var t=0;t<e.length;t++)e[t].hidden=true;document.body.classList.remove("modal-open");if(A&&A.focus)try{A.focus()}catch(e){}A=null}document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var r=t.closest("[data-open]");if(r){X(r.getAttribute("data-open"));return}var n=t.closest("[data-close]");if(n){Y();return}if(t.classList&&t.classList.contains("modal"))Y()});document.addEventListener("keydown",function(e){if(e.key==="Escape"){var t=document.querySelector(".modal:not([hidden])");if(t){e.preventDefault();Y()}}});r("btnFind").addEventListener("click",function(){X("mFind")});r("btnInquiry").addEventListener("click",function(){X("mInquiry")});r("btnReset").addEventListener("click",function(){try{localStorage.removeItem(t)}catch(e){}$();u.checked=false;d.checked=false;f.checked=false;n.value="";l.value="";i.hidden=true;P();B("");F("");x=[];j();W();V();M("저장된 기관기호·아이디·자동 연결을 모두 지웠습니다.")});function Z(){var e=J();var t=/(^|[#&?])stay(=1)?($|&)/.test(location.hash+location.search);if(e){if(e.saveInst){u.checked=true;var r=e.inst?C(e.inst):null;if(r){L=r;n.value=e.q||r.name;G(r)}else if(e.q)n.value=e.q;i.hidden=!n.value}if(e.saveId){d.checked=true;if(e.id)l.value=e.id}if(e.auto&&e.inst&&C(e.inst))f.checked=true}W();if(f.checked&&L&&!t){b.textContent=L.name+" 로그인 화면으로 이동합니다";g.hidden=false;w=setTimeout(function(){w=null;location.replace(L.url)},1800)}else if(t&&f.checked&&L)M("이번에는 자동 연결로 이동하지 않습니다. (주소에 #stay)")}k.addEventListener("click",function(){$();f.checked=false;W();U();M("자동 연결을 껐습니다. 필요할 때 다시 체크하세요.")});Z()})();</script>
 <script>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol==="http:"))window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})});</script>
 </body>
 </html>
