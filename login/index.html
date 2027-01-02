@@ -47,7 +47,8 @@
     --ok:#0A6E52; --ok-bg:#E2F6EE; --ok-line:#B4E4D2;
     --warn:#875800; --warn-bg:#FFF3D9; --warn-line:#EFD898;
     --err:#AE2F1C; --err-bg:#FDECE7;
-    --brand-grad:linear-gradient(180deg,#1B4B22 0%,#23592B 12%,#2B6733 26%,#2F6E37 46%,#336F3B calc(100% - 172px),#35763D calc(100% - 156px),#4C8E53 calc(100% - 142px),#8BB98D calc(100% - 130px),#CFE3CF calc(100% - 122px),#FFFFFF calc(100% - 118px),#FFFFFF 100%);
+    /* v9: 패널 최상단(#1B4B22)부터 하단 로고 영역 직전(#FFFFFF)까지 전체 높이에 걸쳐 매끄럽게 옅어지는 그라데이션 (OKLab 보간 22스톱) */
+    --brand-grad:linear-gradient(180deg,#1B4B22 0%,#1C4E24 6%,#1E5027 12%,#1F5329 18%,#22582C 24%,#265D2F 30%,#296332 36%,#2D6936 42%,#33703A 48%,#38773F 54%,#43824A 60%,#4E8D56 66%,#5E9966 71%,#6EA576 76%,#80B189 80%,#97BFA0 85%,#B0D1B6 89%,#C3DEC6 92%,#D9EADB 95%,#E8F2E9 97%,#F3F8F4 98.5%,#FFFFFF 100%);
     --btn-grad:linear-gradient(90deg,#1F5C28 0%,#3A8543 100%);
     --shadow:0 34px 70px -34px rgba(28,40,22,.42), 0 2px 6px rgba(28,40,22,.06);
     --font:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
@@ -106,7 +107,13 @@
     overflow:hidden;
     padding:28px 34px 24px;
     color:#fff;
-    background:var(--brand-grad);
+    /* v9: 그라데이션을 로고 영역(하단 132px) 직전까지만 늘이지 않고 패널 전체에 깔아
+       위→아래로 끊김 없이 옅어지게 하고, 로고 뒤는 순백으로 둔다 */
+    background-color:#FFFFFF;
+    background-image:var(--brand-grad);
+    background-repeat:no-repeat;
+    background-position:top;
+    background-size:100% calc(100% - 132px);
     display:flex;flex-direction:column;
   }
   .brand::before{
@@ -130,12 +137,16 @@
   }
   .brand-title em{
     font-style:normal;
-    background:linear-gradient(90deg,#F0FBE4 0%,#B4E6A8 100%);
+    /* v9: '통합 ERP' 선명한 코랄·크림슨 레드 강조 (어두운 초록 위 대비 확보 + 드롭섀도) */
+    background:linear-gradient(180deg,#FF8474 0%,#FF5A5A 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
+    -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 2px 5px rgba(44,4,4,.55));
   }
   .brand-title .brand-name{font-style:normal;letter-spacing:-.01em;padding-right:2px}
   .brand-sub{
-    margin:12px 0 0;font-size:14px;line-height:1.62;color:#DCECD2;font-weight:500;
+    margin:12px 0 0;font-size:14px;line-height:1.62;color:#F1F8EC;font-weight:500;
+    text-shadow:0 1px 4px rgba(8,28,12,.28);
   }
   .features{
     list-style:none;margin:6px auto 0;padding:0;
@@ -149,9 +160,12 @@
     margin:14px 30px;
     transform:rotate(45deg);
     border-radius:24px;
-    background:linear-gradient(145deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.06) 42%, rgba(8,38,15,.24) 100%);
+    /* v9: 밝아지는 중간 그라데이션 위에서도 글자 대비가 떨어지지 않도록 짙은 초록 글래스로 */
+    background:
+      linear-gradient(145deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.03) 42%, rgba(4,24,10,.42) 100%),
+      linear-gradient(160deg, #256431 0%, #16451F 100%);
     border:1px solid rgba(255,255,255,.42);
-    box-shadow:0 18px 30px -18px rgba(8,30,12,.65), inset 0 1px 0 rgba(255,255,255,.38);
+    box-shadow:0 18px 30px -18px rgba(8,30,12,.5), inset 0 1px 0 rgba(255,255,255,.34);
     display:flex;align-items:center;justify-content:center;
   }
   .features li:first-child{
@@ -164,7 +178,7 @@
     display:flex;flex-direction:column;align-items:center;gap:3px;
     text-align:center;
     font-size:16px;font-weight:800;line-height:1.2;letter-spacing:-.04em;
-    color:#fff;text-shadow:0 1px 3px rgba(10,20,10,.35);
+    color:#fff;text-shadow:0 1px 3px rgba(6,20,8,.5);
   }
   .fm svg{width:34px;height:34px;flex:none}
   .brand-logo{
@@ -516,7 +530,7 @@
   @media (max-width: 900px){
     .page{padding:16px 14px}
     .shell{grid-template-columns:minmax(0,1fr);border-radius:22px}
-    .brand{padding:22px 18px 18px;background:linear-gradient(180deg,#1B4B22 0%,#23592B 14%,#2B6733 30%,#2F6E37 44%,#33733B calc(100% - 108px),#35763D calc(100% - 98px),#4C8E53 calc(100% - 90px),#8BB98D calc(100% - 84px),#CFE3CF calc(100% - 80px),#FFFFFF calc(100% - 76px),#FFFFFF 100%)}
+    .brand{padding:22px 18px 18px;background-size:100% calc(100% - 96px)}
     .brand-title{margin-top:2px;font-size:24px}
     .brand-sub{margin-top:8px;font-size:12.5px}
     .brand-sub br{display:none}
