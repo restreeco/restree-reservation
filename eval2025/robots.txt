@@ -1,0 +1,4 @@
+# 레스트리 요양원 ERP 평가중심 (eval2025) — 검색엔진·아카이브 수집 차단
+User-agent: *
+Disallow: /restree-reservation/eval2025/
+Disallow: /eval2025/

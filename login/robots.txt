@@ -1,0 +1,4 @@
+# 레스트리 요양원 ERP 통합 접속 창 (login) — 검색엔진·아카이브 수집 차단
+User-agent: *
+Disallow: /restree-reservation/login/
+Disallow: /login/
