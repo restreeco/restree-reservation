@@ -2,7 +2,7 @@
 
 요양원 운영 컨설팅 상담을 신청하는 웹앱입니다. `index.html` 단일 파일로 동작하며 GitHub Pages로 서비스됩니다.
 
-- 접속 주소(저장소 생성·Pages 활성화 후): https://restreeco.github.io/restree-reservation/
+- 접속 주소: https://erp.restreeco.kr/ (구 주소 https://restreeco.github.io/restree-reservation/ 는 새 주소로 자동 이동)
 - 휴대폰에서 주소를 연 뒤 브라우저 메뉴 → 「홈 화면에 추가」로 앱처럼 설치할 수 있습니다.
 - 관리자 화면: 앱 오른쪽 위 [관리자] → 비밀번호 `1560`
 
@@ -11,7 +11,7 @@
 | 구분 | 비봉골든케어재활요양원 | 레스트리 |
 | --- | --- | --- |
 | GitHub 저장소 | `restreeco/bibong-reservation` | `restreeco/restree-reservation` (이 저장소) |
-| 접속 주소 | https://restreeco.github.io/bibong-reservation/ | https://restreeco.github.io/restree-reservation/ |
+| 접속 주소 | https://restreeco.github.io/bibong-reservation/ | https://erp.restreeco.kr/ |
 | 구글 시트 | 비봉골든케어_면회외출예약 (`bbgc8700@gmail.com`) | 레스트리_요양원상담예약 (`restreeco@gmail.com`) |
 | Apps Script | `bibong-reservation-apps-script.gs` (케어포 연동 포함) | `restree-reservation-apps-script.gs` (케어포 연동 없음) |
 

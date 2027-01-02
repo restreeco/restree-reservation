@@ -1,12 +1,8 @@
-# 레스트리 요양원 ERP (restreeco.github.io/restree-reservation) — 검색엔진·아카이브 수집 정책
+# 레스트리 요양원 ERP (erp.restreeco.kr) — 검색엔진·아카이브 수집 정책
 #  · /eval2025/ (평가중심 ERP) 와 /login/ (통합 접속 창)은 수집을 차단합니다.
 #  · 스토어 심사 제출용 /privacy/ · /account-deletion/ 페이지는 접근·수집을 허용합니다.
 User-agent: *
 Allow: /privacy/
 Allow: /account-deletion/
-Allow: /restree-reservation/privacy/
-Allow: /restree-reservation/account-deletion/
 Disallow: /eval2025/
 Disallow: /login/
-Disallow: /restree-reservation/eval2025/
-Disallow: /restree-reservation/login/
