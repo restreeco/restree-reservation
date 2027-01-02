@@ -5,9 +5,11 @@
 
    레스트리 노인장기요양 통합 ERP — 통합 접속 창 (/login/)
    - 기관기호(숫자) 또는 요양원 이름으로 각 기관의 ERP 로그인 화면을 찾아 이동합니다.
-   - 보안 원칙: 이 창은 비밀번호를 입력받지 않으며 저장·전송하지 않습니다.
-     비밀번호는 이동한 기관의 암호화 로그인 화면(PBKDF2 + AES-256-GCM)에서만
-     직접 입력합니다. URL 쿼리에도 어떤 계정 정보도 싣지 않습니다.
+   - 보안 원칙(2027-01-02 원스톱 로그인): 비밀번호는 저장(localStorage·sessionStorage·
+     쿠키)하거나 서버·URL 쿼리로 전송하지 않습니다. 입력한 경우에만 URL #fragment
+     (#_s=일회성 토큰, 30초 유효)로 대상 기관에 전달되고, 기관 페이지가 즉시
+     history.replaceState 로 주소에서 지운 뒤(PBKDF2 + AES-256-GCM) 검증합니다.
+     비워 두면 기존처럼 기관 로그인 화면에서 직접 입력합니다.
    - 기관 목록은 공개된 기관명·기관기호·공개 URL 뿐이며, 개인정보·DEK·salt·
      어르신/직원 명단은 0건입니다.
    - 외부 CDN·폰트 의존 없는 단일 파일(오프라인 동작). 글꼴: 맑은 고딕.
@@ -141,13 +143,13 @@
   .features{
     list-style:none;margin:6px auto 0;padding:0;
     display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
-    max-width:356px;
+    max-width:384px;
   }
   .features li{
-    --dm:116px;
+    --dm:128px;
     flex:0 0 auto;
     width:var(--dm);height:var(--dm);
-    margin:14px 30px;
+    margin:16px 32px;
     transform:rotate(45deg);
     border-radius:24px;
     background:linear-gradient(145deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.08) 100%);
@@ -156,18 +158,18 @@
     display:flex;align-items:center;justify-content:center;
   }
   .features li:first-child{
-    margin-left:calc(50% - 58px);
-    margin-right:calc(50% - 58px);
+    margin-left:calc(50% - 64px);
+    margin-right:calc(50% - 64px);
   }
   .fm{
-    width:78px;
+    width:104px;
     transform:rotate(-45deg);
-    display:flex;flex-direction:column;align-items:center;gap:5px;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
     text-align:center;
-    font-size:11px;font-weight:700;line-height:1.34;letter-spacing:-.03em;
+    font-size:16px;font-weight:800;line-height:1.2;letter-spacing:-.04em;
     color:#fff;text-shadow:0 1px 3px rgba(2,30,64,.35);
   }
-  .fm svg{width:22px;height:22px;flex:none}
+  .fm svg{width:34px;height:34px;flex:none}
   .brand-note{
     margin-top:auto;
     display:flex;gap:11px;align-items:flex-start;
@@ -244,6 +246,15 @@
     font-size:21px;line-height:1;font-weight:700;display:flex;align-items:center;justify-content:center;
   }
   .combo-clear:hover{background:#E0EAF1}
+  .pw-eye{
+    position:absolute;right:10px;top:50%;transform:translateY(-50%);
+    width:40px;height:40px;border-radius:50%;border:0;background:transparent;
+    color:#5E7688;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+  }
+  .pw-eye:hover{background:#EDF3F7;color:#0B63A1}
+  .pw-eye:focus-visible{outline:3px solid rgba(11,99,161,.35);outline-offset:1px}
+  .pw-eye svg{width:23px;height:23px;pointer-events:none}
+  #userPw{padding-right:58px}
 
   
   .list{
@@ -315,10 +326,10 @@
   }
   .pw-note b{color:#08486F}
 
-  .checks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0}
-  .chk{display:inline-flex;align-items:center;gap:9px;font-size:17px;font-weight:700;color:var(--ink2);cursor:pointer;user-select:none}
-  .chk input{width:22px;height:22px;margin:0;accent-color:#0C8CA8;cursor:pointer}
-  .chk small{font-size:14px;font-weight:600;color:var(--muted)}
+  .checks{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 12px;margin:2px 0}
+  .chk{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink2);cursor:pointer;user-select:none;white-space:nowrap;flex:0 0 auto}
+  .chk input{width:16px;height:16px;margin:0;accent-color:#0C8CA8;cursor:pointer;flex:none}
+  .chk small{font-size:11.5px;font-weight:600;color:var(--muted)}
   .auto-note{
     margin:8px 0 0;padding:10px 12px;border-radius:12px;font-size:15px;line-height:1.5;
     background:#FFF8E6;border:1px solid #F2DDA3;color:#6E4B00;
@@ -525,16 +536,16 @@
     .brand-title{margin-top:16px;font-size:24px}
     .brand-sub{margin-top:8px;font-size:12.5px}
     .brand-sub br{display:none}
-    .features{flex-wrap:nowrap;gap:7px;max-width:none;margin-top:14px}
+    .features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:7px;width:100%;max-width:none;margin-top:14px}
     .features li{
-      flex:1 1 0;min-width:0;width:auto;height:auto;margin:0;
-      transform:none;border-radius:14px;padding:10px 5px;
+      width:auto;height:100%;min-width:0;margin:0;
+      transform:none;border-radius:14px;padding:10px 4px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
       box-shadow:inset 0 1px 0 rgba(255,255,255,.32);
     }
     .features li:first-child{margin:0}
-    .fm{width:auto;transform:none;font-size:11px;gap:4px;line-height:1.3}
-    .fm br{display:none}
-    .fm svg{width:19px;height:19px}
+    .fm{width:100%;transform:none;font-size:13px;font-weight:800;gap:3px;line-height:1.24;letter-spacing:-.04em}
+    .fm svg{width:24px;height:24px}
     .brand-note{margin-top:14px;padding:10px 12px}
     .card{padding:22px 18px 22px;justify-content:flex-start}
     #loginForm{flex:none;display:block}
@@ -552,8 +563,11 @@
     .fld input::placeholder{font-size:15.5px}
     .fld input[readonly]::placeholder{font-size:15px}
     .combo-clear{width:34px;height:34px;font-size:19px;right:10px}
+    .pw-eye{width:36px;height:36px;right:8px}
+    .pw-eye svg{width:21px;height:21px}
     .pw-note{font-size:13px;padding:9px 11px}
-    .chk{font-size:15px;gap:8px}
+    .checks{flex-wrap:wrap;gap:6px 14px}
+    .chk{font-size:15px;gap:8px;white-space:normal}
     .chk input{width:20px;height:20px}
     .chk small{font-size:12.5px}
     .auto-note{font-size:13px}
@@ -586,6 +600,12 @@
     .o-txt small{white-space:normal;line-height:1.4}
     .o-host{display:none}
     .opt-item .badge{margin-left:44px;margin-top:4px}
+  }
+  @media (max-width: 1150px) and (min-width: 901px){
+    .checks{gap:6px 8px}
+    .chk{font-size:12.5px;gap:5px;letter-spacing:-.03em}
+    .chk input{width:15px;height:15px}
+    .chk small{font-size:11px}
   }
   @media (max-width: 380px){
     .checks{gap:6px 12px}
@@ -639,7 +659,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="#9CE9E0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19 6v5.4c0 4.3-2.8 7.6-7 9.4-4.2-1.8-7-5.1-7-9.4V6l7-2.8z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>
         <div>
           <b>기관별 암호화 로그인</b>
-          <span>비밀번호는 통합 접속 창에 입력·저장되지 않으며, 각 기관의 암호화 로그인 화면에서만 처리됩니다.</span>
+          <span>비밀번호는 저장·서버 전송 없이, 암호화된 일회성 메모리로 해당 기관 로그인 창에만 전달된 뒤 즉시 삭제됩니다.</span>
         </div>
       </div>
     </section>
@@ -668,7 +688,7 @@
               <input id="instInput" name="instInput" type="text" role="combobox"
                      aria-expanded="false" aria-controls="instList" aria-autocomplete="list"
                      aria-describedby="instMsg" aria-label="기관기호 또는 요양원 이름"
-                     placeholder="예) 14159000634 · 화성 · 레스트리"
+                     placeholder="기관기호(숫자) 또는 요양원 이름 입력"
                      autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
               <button type="button" id="instClear" class="combo-clear" aria-label="입력 지우기" hidden>×</button>
             </div>
@@ -680,7 +700,7 @@
 
         
         <div class="fld">
-          <label for="userId">아이디 <span class="opt" title="입력한 아이디는 통합 접속 시 클립보드에 복사되어 기관 로그인 창에서 바로 붙여넣을 수 있습니다.">선택 — 입력하면 복사해 드립니다</span></label>
+          <label for="userId">아이디 <span class="opt" title="비밀번호를 함께 입력하면 바로 로그인하고, 비밀번호를 비워 두면 클립보드에 복사해 드립니다.">선택 — 입력하면 로그인·복사</span></label>
           <div class="in-wrap">
             <span class="in-ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.7-4 3.7-6 7.5-6s6.8 2 7.5 6"/></svg>
@@ -691,23 +711,26 @@
 
         
         <div class="fld">
-          <label for="userPw">비밀번호 <span class="opt lock-opt">🔒 이 창에서는 입력하지 않습니다</span></label>
+          <label for="userPw">비밀번호 <span class="opt lock-opt">선택 — 입력하면 바로 로그인</span></label>
           <div class="in-wrap">
             <span class="in-ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>
             </span>
-            <input id="userPw" name="userPw" type="password" readonly tabindex="0"
-                   autocomplete="off" data-lpignore="true" aria-describedby="pwNote"
-                   placeholder="기관 암호화 창에서 직접 입력">
+            <input id="userPw" name="userPw" type="password" tabindex="0"
+                   autocomplete="current-password" data-lpignore="true" aria-describedby="pwNote"
+                   placeholder="기관 계정 비밀번호">
+            <button type="button" id="pwEye" class="pw-eye" aria-label="비밀번호 보기" title="비밀번호 보기" aria-pressed="false" aria-controls="userPw">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.6 12S5.6 4.6 12 4.6 22.4 12 22.4 12 18.4 19.4 12 19.4 1.6 12 1.6 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
+            </button>
           </div>
-          <p class="pw-note" id="pwNote">통합 접속 창은 비밀번호를 <b>입력받지 않고 저장·전송하지도 않습니다.</b> [통합 접속]을 누르면 해당 기관의 암호화 로그인 화면으로 바로 이동하고, 비밀번호는 그 기관 화면에서만 직접 입력합니다.</p>
+          <p class="pw-note" id="pwNote"><b>비밀번호는 저장되거나 서버로 전송되지 않습니다.</b> 입력한 경우에만 보안 일회성 메모리로 해당 기관 암호화 창에 전달된 뒤 즉시 삭제되며, 비워 두면 기관 로그인 창에서 직접 입력합니다.</p>
         </div>
 
         
         <div class="checks">
           <label class="chk"><input type="checkbox" id="optSaveInst"><span>기관기호/이름 저장</span></label>
           <label class="chk"><input type="checkbox" id="optSaveId"><span>아이디 저장</span></label>
-          <label class="chk"><input type="checkbox" id="optAuto"><span>자동 연결 <small>(다음부터 바로 기관 창 열기)</small></span></label>
+          <label class="chk"><input type="checkbox" id="optAuto"><span>자동 연결 <small>(다음부터 바로 열기)</small></span></label>
         </div>
         <p class="auto-note" id="autoNote" hidden>자동 연결이 켜져 있습니다. 끄려면 체크를 풀거나 <button type="button" data-open="mTrouble">자동 접속 안내 → 저장 초기화</button>, 주소 끝에 <code>#stay</code>를 붙여 여세요.</p>
 
@@ -763,7 +786,7 @@
     <div class="m-sec">
       <h4>② 로그인이 되지 않을 때</h4>
       <ul>
-        <li>아이디·비밀번호는 <b>각 기관의 암호화 로그인 화면</b>에서 입력합니다. 통합 접속 창에서는 로그인할 수 없습니다.</li>
+        <li>아이디·비밀번호를 함께 입력해 <b>[통합 접속 로그인]</b>을 누르면 해당 기관 ERP로 바로 로그인됩니다. 비밀번호를 비워 두면 기관 로그인 화면에서 직접 입력합니다.</li>
         <li>비밀번호를 <b>5회 연속</b> 잘못 입력하면 <b>10분 동안 잠깁니다.</b> 시설장(관리자)이 [계정·권한 관리]에서 잠금을 해제할 수 있습니다.</li>
         <li>공용 PC라면 사용 후 브라우저 탭을 닫으세요. 인증은 탭을 닫으면 다시 잠깁니다.</li>
       </ul>
@@ -781,7 +804,7 @@
       <div class="row"><span>저장된 기관기호/이름</span><span id="stInst">없음</span></div>
       <div class="row"><span>저장된 아이디</span><span id="stId">없음</span></div>
       <div class="row"><span>자동 연결</span><span id="stAuto">꺼짐</span></div>
-      <div class="row"><span>비밀번호</span><span><b>저장 안 함</b> (통합 접속 창은 비밀번호를 받지 않습니다)</span></div>
+      <div class="row"><span>비밀번호</span><span><b>저장 안 함</b> (서버 전송 없이 일회성 전달 후 즉시 삭제)</span></div>
     </div>
 
     <div class="modal-actions">
@@ -799,7 +822,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.2" cy="15.8" r="4.2"/><path d="m11.2 12.8 8.3-8.3M16.5 7.5l2.6 2.6M14 10l1.8 1.8"/></svg>
       아이디·비밀번호 찾기 안내
     </h3>
-    <p class="modal-lead">통합 접속 창은 아이디·비밀번호를 보관하지 않습니다. 계정은 소속 기관의 <b>시설장(관리자)</b>이 발급·관리합니다.</p>
+    <p class="modal-lead">통합 접속 창은 아이디·비밀번호를 저장·보관하지 않습니다. 계정은 소속 기관의 <b>시설장(관리자)</b>이 발급·관리합니다.</p>
 
     <div class="m-sec">
       <h4>진행 순서</h4>
@@ -883,7 +906,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script id="sec-guard">(function(){"use strict";var e=window,t=document;if(e.__SEC_GUARD_V1__)return;e.__SEC_GUARD_V1__="1.0.0";try{var r=function(){};if(e.console){try{e.console.log=r}catch(e){}try{e.console.debug=r}catch(e){}try{e.console.info=r}catch(e){}}}catch(e){}var n='input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], .allow-select';function a(e){try{if(!e||e.nodeType!==1)return false;if(e.closest)return!!e.closest(n);return false}catch(e){return false}}t.addEventListener("contextmenu",function(e){if(a(e.target))return;e.preventDefault();if(e.stopPropagation)e.stopPropagation();return false},true);function i(e){var t=e.key||"";var r=e.code||"";var n=t.length===1?t.toLowerCase():t;if(n==="F12"||r==="F12")return true;var a=e.ctrlKey||e.metaKey;if(!a)return false;var i=e.altKey,o=e.shiftKey;if(o&&!i&&(n==="i"||n==="j"||n==="c"||n==="k"||r==="KeyI"||r==="KeyJ"||r==="KeyC"||r==="KeyK"))return true;if(!o&&!i&&(n==="u"||r==="KeyU"))return true;if(!o&&!i&&(n==="s"||r==="KeyS"))return true;if(e.metaKey&&i&&(n==="i"||n==="j"||n==="c"||n==="u"))return true;return false}e.addEventListener("keydown",function(e){try{if(e.isComposing)return;if(!i(e))return;e.preventDefault();if(e.stopPropagation)e.stopPropagation();return false}catch(e){}},true);var o=1024;var s=768;var c=300;var l=300;var u="rst.secguard.ack";var f=false;try{f=e.sessionStorage.getItem(u)==="1"}catch(e){}function d(){try{if(!e.matchMedia)return false;if(e.matchMedia("(pointer: coarse)").matches)return false;if(e.navigator&&e.navigator.maxTouchPoints>0)return false;if(e.screen&&Math.min(e.screen.width,e.screen.height)<s)return false;if(e.innerWidth<o)return false;var t=e.outerWidth||0,r=e.outerHeight||0;var n=e.innerWidth||0,a=e.innerHeight||0;if(t<=0||r<=0||n<=0||a<=0)return false;return t-n>=c||r-a>=l}catch(e){return false}}var p=null;function h(){if(p&&p.parentNode)p.parentNode.removeChild(p);p=null}function y(){if(p||f||!t.body)return;p=t.createElement("div");p.id="secGuardOverlay";p.setAttribute("role","alertdialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-label","개발자 도구 사용 경고");p.style.cssText='position:fixed;inset:0;z-index:2147483646;background:rgba(9,20,17,.88);display:flex;align-items:center;justify-content:center;padding:24px;font-family:"Malgun Gothic","맑은 고딕",sans-serif;';var r=t.createElement("div");r.style.cssText="max-width:440px;width:100%;background:#fff;color:#12211c;border-radius:16px;padding:26px 24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);text-align:center;box-sizing:border-box;";var n=t.createElement("div");n.textContent="⚠ 개발자 도구 사용이 감지되었습니다";n.style.cssText="font-size:19px;font-weight:800;color:#8a1f1f;margin-bottom:10px;";var a=t.createElement("div");a.innerHTML="본 시스템은 레스트리(김종문)의 저작권 보호 대상입니다.<br>소스 코드의 열람·복제·배포는 허용되지 않습니다.";a.style.cssText="font-size:15px;line-height:1.65;color:#333;word-break:keep-all;";var i=t.createElement("button");i.type="button";i.id="secGuardOverlayClose";i.textContent="확인";i.style.cssText="margin-top:18px;min-width:120px;height:44px;border:0;border-radius:10px;background:#0f6b58;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;";i.onclick=function(){f=true;try{e.sessionStorage.setItem(u,"1")}catch(e){}h()};r.appendChild(n);r.appendChild(a);r.appendChild(i);p.appendChild(r);t.body.appendChild(p)}var v=null;function g(){if(v)return;v=setTimeout(function(){v=null;try{if(d())y();else h()}catch(e){}},300)}e.addEventListener("resize",g);e.addEventListener("load",g);t.addEventListener("DOMContentLoaded",g);g()})();</script>
-<script>(function(){"use strict";var e=[{id:"bibong",name:"비봉골든케어재활요양원",short:"비봉골든케어",mark:"비",code:"14159000634",kind:"live",badge:"실데이터 운영",meta:"기관기호 14159000634",host:"bibong.restreeco.kr/",url:"https://bibong.restreeco.kr/",keys:["비봉","비봉골든케어","비봉골든케어재활요양원","골든케어","재활요양원","bibong","bibong-erp"],prio:30},{id:"hwplus",name:"화성플러스요양원",short:"화성플러스",mark:"화",code:"14159000813",kind:"live",badge:"실데이터 운영",meta:"기관기호 14159000813",host:"hwplus.restreeco.kr/",url:"https://hwplus.restreeco.kr/",keys:["화성","화성플러스","화성플러스요양원","hwplus","hwplus-erp","향남"],prio:30},{id:"demo",name:"레스트리 데모 (평가중심 ERP)",short:"레스트리 데모",mark:"데",code:"",demoCode:"00000000000",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 평가중심 요양원 ERP",host:"erp.restreeco.kr/eval2025/",url:"https://erp.restreeco.kr/eval2025/",keys:["레스트리","데모","demo","eval2025","평가중심","체험","요양원","restree"],prio:20},{id:"demo-djcare",name:"주야간보호 데모 v2.3",short:"주야간보호 데모",mark:"주",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 주야간보호센터",host:"erp.restreeco.kr/djcare/",url:"https://erp.restreeco.kr/djcare/",keys:["주야간","주야간보호","djcare","데모","재가","체험"],prio:5},{id:"demo-bath",name:"방문목욕 데모 v2.3",short:"방문목욕 데모",mark:"목",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 방문목욕센터",host:"erp.restreeco.kr/bath/",url:"https://erp.restreeco.kr/bath/",keys:["방문목욕","목욕","bath","데모","재가","체험"],prio:5},{id:"demo-visit",name:"방문재가 데모 v2.3",short:"방문재가 데모",mark:"재",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 방문재가센터",host:"erp.restreeco.kr/visit/",url:"https://erp.restreeco.kr/visit/",keys:["방문재가","재가","visit","데모","체험"],prio:5},{id:"demo-welfare",name:"복지용구 연결 데모",short:"복지용구 데모",mark:"복",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 복지용구 연결",host:"erp.restreeco.kr/welfare/",url:"https://erp.restreeco.kr/welfare/",keys:["복지용구","복지용구 연결","welfare","데모","체험"],prio:5}];var t="restree.portal.v1";var r=function(e){return document.getElementById(e)};var n=r("instInput"),i=r("instClear"),a=r("instList"),o=r("instMsg"),s=r("matchBox"),l=r("userId"),c=r("userPw"),u=r("optSaveInst"),d=r("optSaveId"),f=r("optAuto"),v=r("autoNote"),h=r("goBtn"),m=r("formMsg"),p=r("toast"),g=r("autoGo"),b=r("autoGoName"),k=r("autoGoStop"),y=r("regChips");var L=null;var x=[];var E=-1;var w=null;var T=null;var A=null;function I(e){return String(e==null?"":e).replace(/[&<>"']/g,function(e){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e]})}function S(e){return String(e==null?"":e).toLowerCase().replace(/[\s\-_.()\/·]/g,"")}function C(t){for(var r=0;r<e.length;r++)if(e[r].id===t)return e[r];return null}function M(e,t){clearTimeout(T);p.textContent=e;p.classList.add("show");T=setTimeout(function(){p.classList.remove("show")},t||2600)}function q(e,t){var r=0,n,i,a,o,s;var l=[];if(e.code)l.push(e.code);if(e.demoCode)l.push(e.demoCode);for(s=0;s<l.length;s++){n=l[s];i=S(n);if(i===t)r=Math.max(r,1e3);else if(i.indexOf(t)===0)r=Math.max(r,850);else if(i.indexOf(t)>=0)r=Math.max(r,700)}var c=S(e.name);if(c===t)r=Math.max(r,1050);else if(c.indexOf(t)===0)r=Math.max(r,800);else if(c.indexOf(t)>=0)r=Math.max(r,600);var u=[e.short].concat(e.keys||[]);for(s=0;s<u.length;s++){a=u[s];o=S(a);if(!o)continue;if(o===t)r=Math.max(r,500);else if(o.indexOf(t)===0)r=Math.max(r,450);else if(o.indexOf(t)>=0)r=Math.max(r,350)}return r?r+(e.prio||0)*.1:0}function O(t){var r=S(t);if(!r)return[];var n=[];for(var i=0;i<e.length;i++){var a=q(e[i],r);if(a>0)n.push({inst:e[i],score:a})}n.sort(function(e,t){if(t.score!==e.score)return t.score-e.score;return(t.inst.prio||0)-(e.inst.prio||0)});return n.map(function(e){return e.inst})}function D(e){x=e;E=e.length?0:-1;if(!e.length){a.innerHTML="";a.hidden=true;n.setAttribute("aria-expanded","false");n.removeAttribute("aria-activedescendant");return}var t="";for(var r=0;r<e.length;r++){var i=e[r];t+='<li class="opt-item '+i.kind+(r===0?" active":"")+'" role="option" id="opt-'+i.id+'" data-id="'+i.id+'" aria-selected="'+(r===0?"true":"false")+'">'+'<span class="o-mark" aria-hidden="true">'+I(i.mark)+"</span>"+'<span class="o-txt"><b>'+I(i.name)+"</b><small>"+I(i.meta)+'<span class="o-host"> · '+I(H(i.host))+"</span></small></span>"+'<span class="badge '+i.kind+'">'+I(i.badge)+"</span>"+"</li>"}a.innerHTML=t;a.hidden=false;n.setAttribute("aria-expanded","true");if(E>=0)n.setAttribute("aria-activedescendant","opt-"+e[E].id)}function H(e){var t=String(e||"").replace("restreeco.github.io/","");return t.length>34?t.slice(0,32)+"…":t}function N(e){if(!x.length)return;if(e<0)e=x.length-1;if(e>=x.length)e=0;E=e;var t=a.querySelectorAll(".opt-item");for(var r=0;r<t.length;r++){var i=r===e;t[r].classList.toggle("active",i);t[r].setAttribute("aria-selected",i?"true":"false");if(i){n.setAttribute("aria-activedescendant",t[r].id);if(t[r].scrollIntoView)t[r].scrollIntoView({block:"nearest"})}}}function j(){a.hidden=true;n.setAttribute("aria-expanded","false");n.removeAttribute("aria-activedescendant")}function B(e,t){o.textContent=e||"";o.className="msg"+(t?" bad":"")}function F(e){m.textContent=e||""}function G(e){s.className="match "+e.kind;s.innerHTML='<span class="m-mark" aria-hidden="true">'+I(e.mark)+"</span>"+'<div class="m-txt">'+'<div class="m-top"><b>'+I(e.name)+'</b><span class="badge '+e.kind+'">'+I(e.badge)+"</span></div>"+"<small>"+I(e.meta)+"</small>"+'<small class="m-url">'+I(e.host)+"</small>"+"</div>"+'<span class="m-ok" aria-hidden="true">✓</span>';s.hidden=false}function P(){L=null;s.hidden=true;s.innerHTML=""}function R(e,t){t=t||{};L=e;x=[];E=-1;j();a.innerHTML="";if(t.fill)n.value=e.name;i.hidden=!n.value;G(e);B("");F("");if(t.persist!==false)U()}function J(){try{var e=localStorage.getItem(t);if(!e)return null;var r=JSON.parse(e);return r&&typeof r==="object"?r:null}catch(e){return null}}function U(){try{var e=!!u.checked;var r=!!d.checked;var i=!!f.checked&&e;var a={v:1,saveInst:e,saveId:r,auto:i,q:e?n.value.trim():"",inst:e&&L?L.id:"",id:r?l.value.trim():""};if(!e&&!r&&!i)localStorage.removeItem(t);else localStorage.setItem(t,JSON.stringify(a))}catch(e){}}function V(){var e=J();var t=r("stInst"),n=r("stId"),i=r("stAuto");if(!t)return;t.textContent=e&&e.saveInst&&(e.q||e.inst)?(e.q||"")+(e.inst?" — "+((C(e.inst)||{}).name||e.inst):""):"없음";n.textContent=e&&e.saveId&&e.id?e.id:"없음";i.textContent=e&&e.auto?"켜짐":"꺼짐"}function W(){v.hidden=!f.checked}function $(){if(w){clearTimeout(w);w=null}g.hidden=true}function _(){P();F("");var e=n.value.trim();i.hidden=!n.value;if(!e){x=[];j();B("");return}var t=O(e);if(t.length===1){R(t[0],{fill:false,persist:false});return}if(t.length===0){x=[];j();B("“"+e+"”에 해당하는 기관을 찾지 못했습니다. 기관기호(숫자) 또는 기관 이름을 다시 확인해 주세요.",true);return}D(t);B(t.length+"개 기관이 검색되었습니다. 목록에서 선택하세요.")}n.addEventListener("input",_);n.addEventListener("focus",function(){if(n.value.trim()&&!L){var e=O(n.value.trim());if(e.length>1)D(e)}});n.addEventListener("keydown",function(e){if(e.key==="ArrowDown"){if(a.hidden&&x.length){a.hidden=false;n.setAttribute("aria-expanded","true")}else if(a.hidden){var t=O(n.value.trim());if(t.length>1)D(t)}e.preventDefault();N(E+1)}else if(e.key==="ArrowUp"){if(!a.hidden){e.preventDefault();N(E-1)}}else if(e.key==="Enter"){if(!a.hidden&&E>=0&&x[E]){e.preventDefault();R(x[E],{fill:true})}}else if(e.key==="Escape"){if(!a.hidden){e.preventDefault();j()}}else if(e.key==="Tab")j()});a.addEventListener("click",function(e){var t=e.target.closest?e.target.closest(".opt-item"):null;if(!t)return;var r=C(t.getAttribute("data-id"));if(r)R(r,{fill:true})});a.addEventListener("mousemove",function(e){var t=e.target.closest?e.target.closest(".opt-item"):null;if(!t)return;var r=Array.prototype.slice.call(a.querySelectorAll(".opt-item"));var n=r.indexOf(t);if(n>=0&&n!==E)N(n)});i.addEventListener("click",function(){n.value="";i.hidden=true;P();B("");F("");x=[];j();U();n.focus()});document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest(".combo-area"))j()});l.addEventListener("input",function(){if(d.checked)U()});c.addEventListener("focus",function(){c.blur();M("🔒 비밀번호는 이 창에 입력하지 않습니다. 기관을 선택해 [통합 접속]을 누르면 해당 기관의 암호화 로그인 화면으로 이동합니다.",3400)});c.addEventListener("click",function(){c.blur()});f.addEventListener("change",function(){if(f.checked)u.checked=true;W();U()});u.addEventListener("change",function(){if(!u.checked){f.checked=false;$()}W();U()});d.addEventListener("change",function(){U()});function z(){if(L)return L;var e=n.value.trim();if(!e){F("기관기호 또는 요양원 이름을 입력하세요.");n.focus();K(n);return null}var t=O(e);if(t.length===1){R(t[0],{fill:false,persist:false});return t[0]}if(t.length>1){D(t);F("여러 기관이 검색되었습니다. 목록에서 기관을 선택한 뒤 접속하세요.");n.focus();return null}F("“"+e+"”에 해당하는 기관을 찾지 못했습니다. 기관기호(숫자) 또는 이름을 확인해 주세요.");K(n);n.focus();return null}function K(e){e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake")}function Q(){var e=z();if(!e)return;U();var t=l.value.trim();var r=function(){h.classList.add("busy");h.setAttribute("aria-busy","true");location.href=e.url};if(t&&navigator.clipboard&&navigator.clipboard.writeText){var n=false;var i=setTimeout(function(){if(!n){n=true;r()}},400);navigator.clipboard.writeText(t).then(function(){if(n)return;n=true;clearTimeout(i);M("아이디를 복사했습니다. 기관 창에서 붙여넣으세요.",2200);setTimeout(r,120)}).catch(function(){if(n)return;n=true;clearTimeout(i);r()})}else r()}r("loginForm").addEventListener("submit",function(e){e.preventDefault();Q()});(function t(){var r="";for(var n=0;n<e.length;n++){var i=e[n];r+='<button type="button" class="reg-chip '+i.kind+'" data-inst="'+i.id+'" title="'+I(i.meta+" · "+i.url)+'"><i aria-hidden="true"></i>'+I(i.short)+"</button>"}y.innerHTML=r})();y.addEventListener("click",function(e){var t=e.target.closest?e.target.closest(".reg-chip"):null;if(!t)return;var r=C(t.getAttribute("data-inst"));if(r){R(r,{fill:true});n.focus()}});function X(e){var t=r(e);if(!t)return;A=document.activeElement;if(e==="mTrouble")V();t.hidden=false;document.body.classList.add("modal-open");var n=t.querySelector(".modal-x")||t.querySelector("button, a");if(n)try{n.focus()}catch(e){}}function Y(){var e=document.querySelectorAll(".modal");for(var t=0;t<e.length;t++)e[t].hidden=true;document.body.classList.remove("modal-open");if(A&&A.focus)try{A.focus()}catch(e){}A=null}document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var r=t.closest("[data-open]");if(r){X(r.getAttribute("data-open"));return}var n=t.closest("[data-close]");if(n){Y();return}if(t.classList&&t.classList.contains("modal"))Y()});document.addEventListener("keydown",function(e){if(e.key==="Escape"){var t=document.querySelector(".modal:not([hidden])");if(t){e.preventDefault();Y()}}});r("btnFind").addEventListener("click",function(){X("mFind")});r("btnInquiry").addEventListener("click",function(){X("mInquiry")});r("btnReset").addEventListener("click",function(){try{localStorage.removeItem(t)}catch(e){}$();u.checked=false;d.checked=false;f.checked=false;n.value="";l.value="";i.hidden=true;P();B("");F("");x=[];j();W();V();M("저장된 기관기호·아이디·자동 연결을 모두 지웠습니다.")});function Z(){var e=J();var t=/(^|[#&?])stay(=1)?($|&)/.test(location.hash+location.search);if(e){if(e.saveInst){u.checked=true;var r=e.inst?C(e.inst):null;if(r){L=r;n.value=e.q||r.name;G(r)}else if(e.q)n.value=e.q;i.hidden=!n.value}if(e.saveId){d.checked=true;if(e.id)l.value=e.id}if(e.auto&&e.inst&&C(e.inst))f.checked=true}W();if(f.checked&&L&&!t){b.textContent=L.name+" 로그인 화면으로 이동합니다";g.hidden=false;w=setTimeout(function(){w=null;location.replace(L.url)},1800)}else if(t&&f.checked&&L)M("이번에는 자동 연결로 이동하지 않습니다. (주소에 #stay)")}k.addEventListener("click",function(){$();f.checked=false;W();U();M("자동 연결을 껐습니다. 필요할 때 다시 체크하세요.")});Z()})();</script>
+<script>(function(){"use strict";var e=[{id:"bibong",name:"비봉골든케어재활요양원",short:"비봉골든케어",mark:"비",code:"14159000634",kind:"live",badge:"실데이터 운영",meta:"기관기호 14159000634",host:"bibong.restreeco.kr/",url:"https://bibong.restreeco.kr/",keys:["비봉","비봉골든케어","비봉골든케어재활요양원","골든케어","재활요양원","bibong","bibong-erp"],prio:30},{id:"hwplus",name:"화성플러스요양원",short:"화성플러스",mark:"화",code:"14159000813",kind:"live",badge:"실데이터 운영",meta:"기관기호 14159000813",host:"hwplus.restreeco.kr/",url:"https://hwplus.restreeco.kr/",keys:["화성","화성플러스","화성플러스요양원","hwplus","hwplus-erp","향남"],prio:30},{id:"demo",name:"레스트리 데모 (평가중심 ERP)",short:"레스트리 데모",mark:"데",code:"",demoCode:"00000000000",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 평가중심 요양원 ERP",host:"erp.restreeco.kr/eval2025/",url:"https://erp.restreeco.kr/eval2025/",keys:["레스트리","데모","demo","eval2025","평가중심","체험","요양원","restree"],prio:20},{id:"demo-djcare",name:"주야간보호 데모 v2.3",short:"주야간보호 데모",mark:"주",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 주야간보호센터",host:"erp.restreeco.kr/djcare/",url:"https://erp.restreeco.kr/djcare/",keys:["주야간","주야간보호","djcare","데모","재가","체험"],prio:5},{id:"demo-bath",name:"방문목욕 데모 v2.3",short:"방문목욕 데모",mark:"목",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 방문목욕센터",host:"erp.restreeco.kr/bath/",url:"https://erp.restreeco.kr/bath/",keys:["방문목욕","목욕","bath","데모","재가","체험"],prio:5},{id:"demo-visit",name:"방문재가 데모 v2.3",short:"방문재가 데모",mark:"재",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 방문재가센터",host:"erp.restreeco.kr/visit/",url:"https://erp.restreeco.kr/visit/",keys:["방문재가","재가","visit","데모","체험"],prio:5},{id:"demo-welfare",name:"복지용구 연결 데모",short:"복지용구 데모",mark:"복",code:"",demoCode:"",kind:"demo",badge:"데모 · 가상 데이터",meta:"공개 데모 (체험용) · 복지용구 연결",host:"erp.restreeco.kr/welfare/",url:"https://erp.restreeco.kr/welfare/",keys:["복지용구","복지용구 연결","welfare","데모","체험"],prio:5}];var t="restree.portal.v1";var r=function(e){return document.getElementById(e)};var n=r("instInput"),i=r("instClear"),a=r("instList"),o=r("instMsg"),s=r("matchBox"),l=r("userId"),c=r("userPw"),u=r("optSaveInst"),d=r("optSaveId"),f=r("optAuto"),v=r("autoNote"),h=r("goBtn"),m=r("formMsg"),p=r("toast"),g=r("autoGo"),b=r("autoGoName"),k=r("autoGoStop"),y=r("regChips");var L=null;var x=[];var E=-1;var w=null;var T=null;var A=null;function I(e){return String(e==null?"":e).replace(/[&<>"']/g,function(e){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e]})}function S(e){return String(e==null?"":e).toLowerCase().replace(/[\s\-_.()\/·]/g,"")}function C(t){for(var r=0;r<e.length;r++)if(e[r].id===t)return e[r];return null}function M(e,t){clearTimeout(T);p.textContent=e;p.classList.add("show");T=setTimeout(function(){p.classList.remove("show")},t||2600)}function q(e,t){var r=0,n,i,a,o,s;var l=[];if(e.code)l.push(e.code);if(e.demoCode)l.push(e.demoCode);for(s=0;s<l.length;s++){n=l[s];i=S(n);if(i===t)r=Math.max(r,1e3);else if(i.indexOf(t)===0)r=Math.max(r,850);else if(i.indexOf(t)>=0)r=Math.max(r,700)}var c=S(e.name);if(c===t)r=Math.max(r,1050);else if(c.indexOf(t)===0)r=Math.max(r,800);else if(c.indexOf(t)>=0)r=Math.max(r,600);var u=[e.short].concat(e.keys||[]);for(s=0;s<u.length;s++){a=u[s];o=S(a);if(!o)continue;if(o===t)r=Math.max(r,500);else if(o.indexOf(t)===0)r=Math.max(r,450);else if(o.indexOf(t)>=0)r=Math.max(r,350)}return r?r+(e.prio||0)*.1:0}function O(t){var r=S(t);if(!r)return[];var n=[];for(var i=0;i<e.length;i++){var a=q(e[i],r);if(a>0)n.push({inst:e[i],score:a})}n.sort(function(e,t){if(t.score!==e.score)return t.score-e.score;return(t.inst.prio||0)-(e.inst.prio||0)});return n.map(function(e){return e.inst})}function D(e){x=e;E=e.length?0:-1;if(!e.length){a.innerHTML="";a.hidden=true;n.setAttribute("aria-expanded","false");n.removeAttribute("aria-activedescendant");return}var t="";for(var r=0;r<e.length;r++){var i=e[r];t+='<li class="opt-item '+i.kind+(r===0?" active":"")+'" role="option" id="opt-'+i.id+'" data-id="'+i.id+'" aria-selected="'+(r===0?"true":"false")+'">'+'<span class="o-mark" aria-hidden="true">'+I(i.mark)+"</span>"+'<span class="o-txt"><b>'+I(i.name)+"</b><small>"+I(i.meta)+'<span class="o-host"> · '+I(H(i.host))+"</span></small></span>"+'<span class="badge '+i.kind+'">'+I(i.badge)+"</span>"+"</li>"}a.innerHTML=t;a.hidden=false;n.setAttribute("aria-expanded","true");if(E>=0)n.setAttribute("aria-activedescendant","opt-"+e[E].id)}function H(e){var t=String(e||"").replace("restreeco.github.io/","");return t.length>34?t.slice(0,32)+"…":t}function N(e){if(!x.length)return;if(e<0)e=x.length-1;if(e>=x.length)e=0;E=e;var t=a.querySelectorAll(".opt-item");for(var r=0;r<t.length;r++){var i=r===e;t[r].classList.toggle("active",i);t[r].setAttribute("aria-selected",i?"true":"false");if(i){n.setAttribute("aria-activedescendant",t[r].id);if(t[r].scrollIntoView)t[r].scrollIntoView({block:"nearest"})}}}function j(){a.hidden=true;n.setAttribute("aria-expanded","false");n.removeAttribute("aria-activedescendant")}function B(e,t){o.textContent=e||"";o.className="msg"+(t?" bad":"")}function F(e){m.textContent=e||""}function G(e){s.className="match "+e.kind;s.innerHTML='<span class="m-mark" aria-hidden="true">'+I(e.mark)+"</span>"+'<div class="m-txt">'+'<div class="m-top"><b>'+I(e.name)+'</b><span class="badge '+e.kind+'">'+I(e.badge)+"</span></div>"+"<small>"+I(e.meta)+"</small>"+'<small class="m-url">'+I(e.host)+"</small>"+"</div>"+'<span class="m-ok" aria-hidden="true">✓</span>';s.hidden=false}function P(){L=null;s.hidden=true;s.innerHTML=""}function R(e,t){t=t||{};L=e;x=[];E=-1;j();a.innerHTML="";if(t.fill)n.value=e.name;i.hidden=!n.value;G(e);B("");F("");if(t.persist!==false)U()}function J(){try{var e=localStorage.getItem(t);if(!e)return null;var r=JSON.parse(e);return r&&typeof r==="object"?r:null}catch(e){return null}}function U(){try{var e=!!u.checked;var r=!!d.checked;var i=!!f.checked&&e;var a={v:1,saveInst:e,saveId:r,auto:i,q:e?n.value.trim():"",inst:e&&L?L.id:"",id:r?l.value.trim():""};if(!e&&!r&&!i)localStorage.removeItem(t);else localStorage.setItem(t,JSON.stringify(a))}catch(e){}}function V(){var e=J();var t=r("stInst"),n=r("stId"),i=r("stAuto");if(!t)return;t.textContent=e&&e.saveInst&&(e.q||e.inst)?(e.q||"")+(e.inst?" — "+((C(e.inst)||{}).name||e.inst):""):"없음";n.textContent=e&&e.saveId&&e.id?e.id:"없음";i.textContent=e&&e.auto?"켜짐":"꺼짐"}function W(){v.hidden=!f.checked}function $(){if(w){clearTimeout(w);w=null}g.hidden=true}function _(){P();F("");var e=n.value.trim();i.hidden=!n.value;if(!e){x=[];j();B("");return}var t=O(e);if(t.length===1){R(t[0],{fill:false,persist:false});return}if(t.length===0){x=[];j();B("“"+e+"”에 해당하는 기관을 찾지 못했습니다. 기관기호(숫자) 또는 기관 이름을 다시 확인해 주세요.",true);return}D(t);B(t.length+"개 기관이 검색되었습니다. 목록에서 선택하세요.")}n.addEventListener("input",_);n.addEventListener("focus",function(){if(n.value.trim()&&!L){var e=O(n.value.trim());if(e.length>1)D(e)}});n.addEventListener("keydown",function(e){if(e.key==="ArrowDown"){if(a.hidden&&x.length){a.hidden=false;n.setAttribute("aria-expanded","true")}else if(a.hidden){var t=O(n.value.trim());if(t.length>1)D(t)}e.preventDefault();N(E+1)}else if(e.key==="ArrowUp"){if(!a.hidden){e.preventDefault();N(E-1)}}else if(e.key==="Enter"){if(!a.hidden&&E>=0&&x[E]){e.preventDefault();R(x[E],{fill:true})}}else if(e.key==="Escape"){if(!a.hidden){e.preventDefault();j()}}else if(e.key==="Tab")j()});a.addEventListener("click",function(e){var t=e.target.closest?e.target.closest(".opt-item"):null;if(!t)return;var r=C(t.getAttribute("data-id"));if(r)R(r,{fill:true})});a.addEventListener("mousemove",function(e){var t=e.target.closest?e.target.closest(".opt-item"):null;if(!t)return;var r=Array.prototype.slice.call(a.querySelectorAll(".opt-item"));var n=r.indexOf(t);if(n>=0&&n!==E)N(n)});i.addEventListener("click",function(){n.value="";i.hidden=true;P();B("");F("");x=[];j();U();n.focus()});document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest(".combo-area"))j()});l.addEventListener("input",function(){if(d.checked)U()});var pwE=r("pwEye");if(pwE)pwE.addEventListener("click",function(){var e=c.type==="text";c.type=e?"password":"text";pwE.setAttribute("aria-label",e?"비밀번호 보기":"비밀번호 숨기기");pwE.setAttribute("title",e?"비밀번호 보기":"비밀번호 숨기기");pwE.setAttribute("aria-pressed",e?"false":"true");pwE.innerHTML=e?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.6 12S5.6 4.6 12 4.6 22.4 12 22.4 12 18.4 19.4 12 19.4 1.6 12 1.6 12z"/><circle cx="12" cy="12" r="3.2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.6 12S5.6 4.6 12 4.6 22.4 12 22.4 12 18.4 19.4 12 19.4 1.6 12 1.6 12z"/><circle cx="12" cy="12" r="3.2"/><path d="M3.2 3.2l17.6 17.6"/></svg>';try{c.focus()}catch(x){}});f.addEventListener("change",function(){if(f.checked)u.checked=true;W();U()});u.addEventListener("change",function(){if(!u.checked){f.checked=false;$()}W();U()});d.addEventListener("change",function(){U()});function z(){if(L)return L;var e=n.value.trim();if(!e){F("기관기호 또는 요양원 이름을 입력하세요.");n.focus();K(n);return null}var t=O(e);if(t.length===1){R(t[0],{fill:false,persist:false});return t[0]}if(t.length>1){D(t);F("여러 기관이 검색되었습니다. 목록에서 기관을 선택한 뒤 접속하세요.");n.focus();return null}F("“"+e+"”에 해당하는 기관을 찾지 못했습니다. 기관기호(숫자) 또는 이름을 확인해 주세요.");K(n);n.focus();return null}function K(e){e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake")}function bu(e){var t=new TextEncoder().encode(e),r="";for(var n=0;n<t.length;n++)r+=String.fromCharCode(t[n]);return btoa(r).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}function Q(){var e=z();if(!e)return;U();var t=l.value.trim();var pw=c.value;var r=function(u){h.classList.add("busy");h.setAttribute("aria-busy","true");c.value="";location.href=u||e.url};if(pw){var pl="";try{pl=bu(JSON.stringify({u:t,p:pw,t:Date.now()}))}catch(x){pl=""}if(pl){r(e.url+"#_s="+pl);return}c.value="";}if(t&&navigator.clipboard&&navigator.clipboard.writeText){var n=false;var i=setTimeout(function(){if(!n){n=true;r()}},400);navigator.clipboard.writeText(t).then(function(){if(n)return;n=true;clearTimeout(i);M("아이디를 복사했습니다. 기관 창에서 붙여넣으세요.",2200);setTimeout(r,120)}).catch(function(){if(n)return;n=true;clearTimeout(i);r()})}else r()}r("loginForm").addEventListener("submit",function(e){e.preventDefault();Q()});(function t(){var r="";for(var n=0;n<e.length;n++){var i=e[n];r+='<button type="button" class="reg-chip '+i.kind+'" data-inst="'+i.id+'" title="'+I(i.meta+" · "+i.url)+'"><i aria-hidden="true"></i>'+I(i.short)+"</button>"}y.innerHTML=r})();y.addEventListener("click",function(e){var t=e.target.closest?e.target.closest(".reg-chip"):null;if(!t)return;var r=C(t.getAttribute("data-inst"));if(r){R(r,{fill:true});n.focus()}});function X(e){var t=r(e);if(!t)return;A=document.activeElement;if(e==="mTrouble")V();t.hidden=false;document.body.classList.add("modal-open");var n=t.querySelector(".modal-x")||t.querySelector("button, a");if(n)try{n.focus()}catch(e){}}function Y(){var e=document.querySelectorAll(".modal");for(var t=0;t<e.length;t++)e[t].hidden=true;document.body.classList.remove("modal-open");if(A&&A.focus)try{A.focus()}catch(e){}A=null}document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var r=t.closest("[data-open]");if(r){X(r.getAttribute("data-open"));return}var n=t.closest("[data-close]");if(n){Y();return}if(t.classList&&t.classList.contains("modal"))Y()});document.addEventListener("keydown",function(e){if(e.key==="Escape"){var t=document.querySelector(".modal:not([hidden])");if(t){e.preventDefault();Y()}}});r("btnFind").addEventListener("click",function(){X("mFind")});r("btnInquiry").addEventListener("click",function(){X("mInquiry")});r("btnReset").addEventListener("click",function(){try{localStorage.removeItem(t)}catch(e){}$();u.checked=false;d.checked=false;f.checked=false;n.value="";l.value="";i.hidden=true;P();B("");F("");x=[];j();W();V();M("저장된 기관기호·아이디·자동 연결을 모두 지웠습니다.")});function Z(){var e=J();var t=/(^|[#&?])stay(=1)?($|&)/.test(location.hash+location.search);if(e){if(e.saveInst){u.checked=true;var r=e.inst?C(e.inst):null;if(r){L=r;n.value=e.q||r.name;G(r)}else if(e.q)n.value=e.q;i.hidden=!n.value}if(e.saveId){d.checked=true;if(e.id)l.value=e.id}if(e.auto&&e.inst&&C(e.inst))f.checked=true}W();if(f.checked&&L&&!t){b.textContent=L.name+" 로그인 화면으로 이동합니다";g.hidden=false;w=setTimeout(function(){w=null;location.replace(L.url)},1800)}else if(t&&f.checked&&L)M("이번에는 자동 연결로 이동하지 않습니다. (주소에 #stay)")}k.addEventListener("click",function(){$();f.checked=false;W();U();M("자동 연결을 껐습니다. 필요할 때 다시 체크하세요.")});Z()})();</script>
 <script>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.protocol==="http:"))window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})});</script>
 </body>
 </html>
