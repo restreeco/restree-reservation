@@ -21,8 +21,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>레스트리 노인장기요양 통합 ERP · 통합 접속</title>
 <meta name="description" content="레스트리 노인장기요양 통합 ERP — 기관기호 또는 요양원 이름으로 각 기관의 ERP에 바로 접속하는 통합 접속 창">
-<meta name="theme-color" content="#0A6A9C">
+<meta name="theme-color" content="#0F766E">
 <meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="레스트리 ERP">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230B63A1'/%3E%3Cstop offset='1' stop-color='%2314B8B0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-family='Malgun Gothic,Arial,sans-serif' font-size='38' font-weight='800' fill='%23fff'%3ER%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -390,6 +396,11 @@
     display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
     font-size:11px;color:#8699A9;font-weight:600;
   }
+  .page-foot .foot-links{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;color:#7C8FA1;font-weight:600}
+  .page-foot .foot-links a{color:#0B63A1;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+  .page-foot .foot-links a:hover{color:#08486F}
+  .page-foot .foot-links .sep{opacity:.5}
+  .page-foot .foot-links .note{color:#8699A9}
 
   /* ================= 모달 ================= */
   .modal{
@@ -713,6 +724,7 @@
   <footer class="page-foot">
     <span>© 2026 김종문 (Restree). All rights reserved. · 무단 복제·배포·유출 금지</span>
     <span>레스트리 노인장기요양 통합 ERP · 통합 접속 창 v1.0</span>
+    <span class="foot-links"><a href="../privacy/">개인정보처리방침</a><span class="sep">·</span><a href="../account-deletion/">계정 삭제 안내</a><span class="sep">·</span><span class="note">본 앱은 의료기기가 아니며 의료행위·진단·치료를 대체하지 않습니다.</span></span>
   </footer>
 </div>
 
@@ -1448,6 +1460,14 @@
 
   init();
 })();
+</script>
+<script>
+/* PWA 서비스 워커 등록 — 오프라인 안내 전용(로그인·암호문·클라우드 요청은 캐시하지 않음) */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>

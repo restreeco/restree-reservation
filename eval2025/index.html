@@ -19,6 +19,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="레스트리 요양원 ERP">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <title>레스트리 요양원 ERP v1.18 · 평가중심 · 계정·권한 관리</title>
 <style>/* scaled-1.3 */
 /* =========================================================
@@ -601,6 +603,9 @@ table.tbl .rowact{display:flex;gap:4px;justify-content:flex-end}
 }
 .legal-foot .legal-copy{font-size:14.95px;font-weight:800;letter-spacing:.2px;color:var(--ink-2);margin:0;line-height:1.5}
 .legal-foot .legal-warn{font-size:13.65px;line-height:1.55;margin:3px 0 0;color:var(--muted);word-break:keep-all}
+.legal-foot .legal-links{font-size:13.3px;margin:6px 0 0;color:var(--muted)}
+.legal-foot .legal-links a{color:var(--primary-d);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.legal-foot .legal-med{font-size:12.6px;margin:4px 0 0;color:var(--muted);word-break:keep-all}
 
 /* ---------- 법정 별지 바 (v1.1) ---------- */
 .lfbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #cfdbd3;background:linear-gradient(180deg,#f7faf8,#fff);border-radius:12px;padding:11px 14px;margin-bottom:14px}
@@ -1005,6 +1010,8 @@ table.shifttbl th{padding:5px 1px;font-size:12.35px}
   .legal-foot{padding:11px 12px 13px}
   .legal-foot .legal-copy{font-size:14.3px}
   .legal-foot .legal-warn{font-size:13px;line-height:1.5}
+  .legal-foot .legal-links{font-size:12.8px}
+  .legal-foot .legal-med{font-size:12.2px}
 }
 
 /* =========================================================
@@ -1613,6 +1620,8 @@ tr.ckon td{background:#f6fbf8}
     <footer class="legal-foot" role="contentinfo">
       <p class="legal-copy">© 2026 레스트리(김종문). All rights reserved.</p>
       <p class="legal-warn">본 시스템의 저작권은 제작자 레스트리(김종문)에게 있으며, 허가 없는 무단 사용·복제·재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.</p>
+      <p class="legal-links"><a href="../privacy/" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="../account-deletion/" target="_blank" rel="noopener">계정 삭제 안내</a></p>
+      <p class="legal-med">본 앱은 의료기기가 아니며 의료행위·진단·치료를 대체하지 않습니다.</p>
     </footer>
   </div>
 </div>
@@ -21281,7 +21290,10 @@ ERP.load(); ERP.buildNav(); ERP.route();
 if(typeof MSG!=='undefined') MSG.boot();
 window.addEventListener('hashchange',()=>ERP.route());
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') ERP.closeModal(); });
-if('serviceWorker' in navigator){} // 외부 연동 없음
+/* PWA 서비스 워커 등록 — 오프라인 안내 전용(로그인·업무 데이터·클라우드 요청은 캐시하지 않음) */
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.protocol==='http:')){
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); });
+}
 </script>
 </body>
 </html>
@@ -21367,6 +21379,9 @@ body.auth-locked .content, body.auth-locked .app-head, body.auth-locked .topnav 
 .ag-demo-item span { margin-left: auto; font-size: 11.5px; color: #6d7d75; font-variant-numeric: tabular-nums; }
 .ag-demo-note { font-size: 11.5px; color: #8a988f; margin-top: 4px; line-height: 1.5; }
 .ag-foot { margin-top: 14px; text-align: center; font-size: 11px; color: #9aa79f; }
+.ag-foot .ag-links { margin-top: 4px; }
+.ag-foot .ag-links a { color: #166b51; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.ag-foot .ag-nonmed { display: block; margin-top: 4px; font-size: 10.5px; color: #9aa79f; word-break: keep-all; }
 
 /* ---------- 첫 로그인 비밀번호 변경 모달 ---------- */
 #authPwModal { position: fixed; inset: 0; z-index: 100002; display: none; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 26px 16px 40px; background: rgba(9, 26, 21, .62); }
@@ -21982,7 +21997,9 @@ body.auth-locked .content, body.auth-locked .app-head, body.auth-locked .topnav 
         '</form>' +
         '<div class="ag-master">관리자 마스터 계정 — 아이디 <b>마스터</b>(또는 master·빈칸) · 비밀번호 <b>' + esc(mpw) + '</b> · 시설장 전체 권한</div>' +
         demo +
-        '<div class="ag-foot">© 2026 레스트리(김종문) · 무단 복제·배포 금지</div>' +
+        '<div class="ag-foot">© 2026 레스트리(김종문) · 무단 복제·배포 금지' +
+        '<div class="ag-links"><a href="../privacy/" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="../account-deletion/" target="_blank" rel="noopener">계정 삭제 안내</a></div>' +
+        '<span class="ag-nonmed">본 앱은 의료기기가 아니며 의료행위·진단·치료를 대체하지 않습니다.</span></div>' +
         '</div>';
     },
     _masterPw: function () {

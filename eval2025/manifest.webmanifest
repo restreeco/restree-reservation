@@ -1,0 +1,31 @@
+{
+  "name": "레스트리 요양원 ERP (평가중심)",
+  "short_name": "레스트리 평가중심",
+  "description": "레스트리 요양원 ERP 평가중심 — 평가 지표·급여·직원·면회·수납을 한 화면에서 관리하는 요양원 ERP",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0f2f26",
+  "background_color": "#F8FAFC",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
